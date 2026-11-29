@@ -128,6 +128,45 @@ export const TOOL_OVERRIDES: Record<string, ToolOverride> = {
     seoTitle: "Does Notion AI train on your data? No",
     metaDescription: "No. By default, neither Notion nor its AI providers use your Customer Data to train any models. There is nothing to opt out of. Checked 28 October 2026.",
   },
+  // ChatGPT (Elliot, 29 Nov 2026): answer-first title + meta, opt-out steps,
+  // plan rows and FAQ. Backed by OpenAI's help, privacy and enterprise-privacy
+  // pages; verdict, badge, H1 and the answer line are unchanged (no `answer`).
+  "openai.com": {
+    seoTitle: "Does ChatGPT train on your data? Yes, opt out",
+    metaDescription: "Yes, by default on Free, Plus and Pro. Opt out in Data controls. Business, Enterprise, Edu and API are not trained on by default. Checked 28 Oct 2026.",
+    opt_out_steps: [
+      { text: "Open your profile menu.", src: "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt" },
+      { text: "Select Settings.", src: "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt" },
+      { text: "Select Data controls.", src: "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt" },
+      { text: "Turn off Improve the model for everyone.", src: "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt" },
+      { text: "Alternatively, select Do not train on my content in OpenAI's Privacy Portal (https://privacy.openai.com/). Either option is sufficient; you do not need both.", src: "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance" },
+    ],
+    plans: [
+      {
+        plan: "Free, Plus, Pro",
+        training: { text: "When you use our services for individuals (Free, Plus, Pro), we may use your content to train our models.", src: "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance" },
+        retention: { text: "We'll retain your Personal Data for only as long as we need in order to provide our Services to you, or for other legitimate business purposes such as resolving disputes, safety and security reasons, or complying with our legal obligations.", src: "https://openai.com/policies/row-privacy-policy/" },
+      },
+      {
+        plan: "ChatGPT Business, Enterprise and Edu",
+        training: { text: "By default, we don't use inputs or outputs from ChatGPT Business, ChatGPT Enterprise, ChatGPT Edu, or our API to improve our models.", src: "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance" },
+        retention: null,
+      },
+      {
+        plan: "API",
+        training: { text: "By default, we don't use inputs or outputs from ChatGPT Business, ChatGPT Enterprise, ChatGPT Edu, or our API to improve our models.", src: "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance" },
+        retention: { text: "Except for certain endpoints and features listed in our platform documentation, OpenAI may securely retain API inputs and outputs for up to 30 days to provide the services and to identify abuse.", src: "https://openai.com/enterprise-privacy/" },
+      },
+    ],
+    faq: [
+      { q: "Can I stop ChatGPT training on my data?", a: "Yes. On Free, Plus or Pro, turn off Improve the model for everyone under Settings > Data controls, or select Do not train on my content in OpenAI's Privacy Portal (https://privacy.openai.com/). Either option is enough; you do not need both. After you opt out, OpenAI says it will not use your new conversations to improve its models." },
+      { q: "Does ChatGPT Temporary Chat train on my data?", a: "No, not while the chat stays temporary. OpenAI says a temporary chat is not used to improve its models, even if you choose personalisation, and that a copy may be kept for up to 30 days for safety purposes. If you save it, it becomes a regular chat and follows your account's model-improvement setting." },
+      { q: "Does ChatGPT train on business or enterprise accounts?", a: "By default, no. OpenAI says it does not use inputs or outputs from ChatGPT Business, ChatGPT Enterprise, ChatGPT Edu, or its API to improve its models. An organisation can opt in to share data. OpenAI's Enterprise privacy page also says that, by default, data from ChatGPT for Healthcare, ChatGPT for Teachers, and the API Platform (after 1 March 2023) is not used for training unless the organisation has explicitly opted in." },
+      { q: "Does ChatGPT train on API data?", a: "By default, no. The same OpenAI wording covers the API. OpenAI also says that, for a limited subset of API customers who do not have modified retention enabled and are not managed by its sales team, it may use API content to train safety classifiers and run safety evaluations, and that this is separate from foundation model training. API organisation owners can enable voluntary data sharing." },
+      { q: "Does the ChatGPT opt-out apply to my past chats?", a: "OpenAI says that after you opt out, it will not use your new conversations to improve its models. It does not say that content collected before the opt-out is removed from training. Turning the setting off also does not delete or hide saved chats. Even after you opt out, if you give feedback (for example thumbs up or down), OpenAI may use the entire conversation associated with that feedback to train its models. Voice mode has a separate control for sharing data for model training. OpenAI also says that during Trusted Access programmes such as Daybreak Blue, content from those sessions may be used to improve models even when Improve the model for everyone is off." },
+      { q: "How long does ChatGPT keep my data?", a: "OpenAI's privacy policy (updated 6 February 2026) says it retains Personal Data only as long as needed to provide the services, or for legitimate business purposes such as disputes, safety, security or legal compliance. Data you delete is removed from its systems within 30 days, unless it must be kept for safety or legal reasons, or has already been de-identified for model improvement. Temporary Chats are automatically deleted within 30 days, with the same exception; OpenAI also says a copy may be kept for up to 30 days for safety purposes." },
+    ],
+  },
 };
 
 export const overrideFor = (domain: string): ToolOverride | undefined => TOOL_OVERRIDES[domain];
