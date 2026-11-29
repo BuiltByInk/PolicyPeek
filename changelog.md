@@ -13,6 +13,19 @@ real record, not an empty log.
 ---
 
 
+## 2026-11-29 — Rechecks keep steward-approved text (Elliot's ruling)
+
+- `tryAutoPublishAtomic` (backend/src/admin.ts), existing-row UPDATE: on
+  human-approved rows (`auto_published = 0`) a recheck no longer touches
+  `summary` or `data_retention`; on auto-published rows existing text is kept
+  and only a NULL is filled; `auto_published` is never changed by a recheck.
+  Shared-domain rows keep an approved summary instead of the generic line.
+  Facts, sources and `last_checked_at` still refresh. Closes the drift root
+  cause in `data-updates/2026-11-29-d1-drift/README.md`.
+- Trade-off: a recheck with an unchanged verdict no longer refreshes existing
+  wording; wording changes go through a steward update.
+- Tests: `backend/src/admin.keepApprovedText.test.ts` (real schema in
+  node:sqlite). Not deployed: live rechecks use the old code until a deploy.
 ## 2026-11-29 — tools.json generator keeps opt_out_available; D1 drift report
 
 - `scripts/generate-tools-json.mjs` now SELECTs `opt_out_available`, so a

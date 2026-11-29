@@ -243,9 +243,27 @@ export async function tryAutoPublishAtomic(
     // writer changed it in the gap between our read and this call,
     // meta.changes is 0 and we detect we lost, rather than assuming our
     // write landed.
+    //
+    // Keep steward-approved text (2026-11-29, Elliot's ruling; drift report in
+    // data-updates/2026-11-29-d1-drift/). This branch only runs when the
+    // verdict is unchanged (evaluateAutoPublish queues any recheck flip), so
+    // the existing wording still fits the badge:
+    //   - human-approved rows (auto_published = 0): summary and data_retention
+    //     are never touched, a deliberate NULL included;
+    //   - auto-published rows: existing text is kept, only a NULL is filled;
+    //   - auto_published itself is never changed here, so a recheck can't
+    //     re-mark a human-approved row as auto-published.
+    // A shared-domain row therefore keeps its approved summary instead of
+    // getting the generic line from buildPublishFields. SET expressions read
+    // the row's values from before the UPDATE, so `auto_published = 0` below
+    // is the pre-existing flag. Bind order is unchanged.
     const result = await env.DB.prepare(
-      `UPDATE tools SET compliance_status = ?, data_retention = ?, trains_on_user_data = ?, gdpr_mentioned = ?,
-        opt_out_available = ?, source_urls = ?, verified = 1, summary = ?, shared_domain = ?, auto_published = 1, sourced_from_archive = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'),
+      `UPDATE tools SET compliance_status = ?,
+        data_retention = CASE WHEN auto_published = 0 THEN data_retention ELSE COALESCE(data_retention, ?) END,
+        trains_on_user_data = ?, gdpr_mentioned = ?,
+        opt_out_available = ?, source_urls = ?, verified = 1,
+        summary = CASE WHEN auto_published = 0 THEN summary ELSE COALESCE(summary, ?) END,
+        shared_domain = ?, auto_published = auto_published, sourced_from_archive = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'),
         last_checked_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'), last_attempt_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'), last_check_note = NULL
        WHERE id = ? AND compliance_status = ?`
     )
