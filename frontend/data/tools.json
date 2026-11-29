@@ -622,6 +622,26 @@
     "opt_out_available": false
   },
   {
+    "name": "Miro",
+    "domain": "miro.com",
+    "compliance_status": "compliant_with_caveats",
+    "summary": "Rated on Miro's Free plan. Miro AI Terms (effective July 17, 2024): \"If your use of Miro\u2019s Service is not through a subscription to a Miro enterprise plan (e.g. if you are on a free, starter, business, or equivalent plan), and Miro seeks to use your Input and Output for improving its AI Features, including for training or fine tuning underlying models, Miro will provide you with reasonable means to object to such use.\" \"Miro will remove direct identifiers when using Input and Output to improve AI Features consistent with industry standards.\" Miro's help article on Miro AI quality improvements (no printed date; Miro's Help Center shows it was last edited 15 September 2026): \"Starting February 3, 2025, we will collect AI interaction data from Free Plan users to improve Miro AI features like AI summaries, diagrams and sidekicks.\" \"Admins on a free Plan can disable data collection any time.\" Free-plan AI interaction data is collected by default and an admin can switch it off, so PolicyPeek rates the Free plan as training by default with an opt-out. Only an admin can switch it off. PolicyPeek counts using your data, including de-identified data, to improve AI features as training (ruling 29 November 2026), even though Miro's help pages say it does not use AI interactions to train or fine-tune models. Miro's Trust Center (undated) says only opted-in, non-enterprise user data may be used for AI improvement, which conflicts with the help article's Free-plan default. The same help article says only Free Plan interaction data is used to improve Miro AI, although the AI Terms would also let Miro use Starter and Business data, with a means to object. Enterprise customers are asked for consent first and can withdraw it. Guests and Visitors on paid and Education plans are excluded from collection. Sources: Miro AI Terms (effective July 17, 2024) and Privacy Policy (effective August 1, 2025), checked 29 November 2026. The help articles and Trust Center carry no printed date; PolicyPeek saved their text on 29 November 2026.",
+    "data_retention": "Miro may retain Services Data for as long as necessary for the purposes described in this Privacy Policy.",
+    "trains_on_user_data": true,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://miro.com/legal/ai-features-addendum/",
+      "https://miro.com/legal/privacy-policy/",
+      "https://help.miro.com/hc/en-us/articles/22874000865554-Miro-AI-quality-improvements",
+      "https://help.miro.com/hc/en-us/articles/11277533556626-Miro-AI-Admin-security",
+      "https://trust.miro.com/"
+    ],
+    "verified": true,
+    "auto_published": false,
+    "shared_domain": false,
+    "last_checked_at": "2026-11-29T11:47:46.000Z"
+  },
+  {
     "name": "Mistral Vibe (formerly Le Chat)",
     "domain": "mistral.ai",
     "compliance_status": "compliant_with_caveats",

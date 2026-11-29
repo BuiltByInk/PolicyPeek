@@ -320,3 +320,26 @@ test("Claude: the Privacy Policy and Commercial Terms quotes match the saved pag
   const needle = norm(CLAUDE_COMMERCIAL);
   assert.equal((commercial.split(needle).length - 1), 1);
 });
+
+// Miro (29 Nov 2026): new card, rated on the Free plan. HELD for the steward's
+// wording check and Elliot's yes (data-updates/2026-11-29-miro/). Legal quotes
+// are from the AI Terms (effective July 17, 2024); help lines are undated.
+const MIRO_QUOTES = [
+  "If your use of Miro’s Service is not through a subscription to a Miro enterprise plan (e.g. if you are on a free, starter, business, or equivalent plan), and Miro seeks to use your Input and Output for improving its AI Features, including for training or fine tuning underlying models, Miro will provide you with reasonable means to object to such use.",
+  "Miro will remove direct identifiers when using Input and Output to improve AI Features consistent with industry standards.",
+  "Starting February 3, 2025, we will collect AI interaction data from Free Plan users to improve Miro AI features like AI summaries, diagrams and sidekicks.",
+  "Admins on a free Plan can disable data collection any time.",
+];
+
+test("Miro: new Free-plan card renders as trains by default with an opt-out", () => {
+  const t = tools.find((x) => x.domain === "miro.com");
+  assert.equal(t.compliance_status, "compliant_with_caveats");
+  assert.equal(t.trains_on_user_data, true);
+  assert.equal(t.auto_published, false);
+  assert.ok(t.summary.startsWith("Rated on Miro's Free plan."));
+  for (const q of MIRO_QUOTES) assert.ok(t.summary.includes(`"${q}"`), q.slice(0, 40));
+  assert.ok(t.source_urls.includes("https://miro.com/legal/ai-features-addendum/"));
+  const h = read("tools/miro.com/index.html");
+  assert.ok(/Trains by default, you can opt out/.test(h));
+  assert.ok(text(h).includes("Rated on Miro's Free plan."));
+});
