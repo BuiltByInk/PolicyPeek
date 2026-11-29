@@ -26,6 +26,17 @@ real record, not an empty log.
   wording; wording changes go through a steward update.
 - Tests: `backend/src/admin.keepApprovedText.test.ts` (real schema in
   node:sqlite). Not deployed: live rechecks use the old code until a deploy.
+## 2026-11-29 — tools.json generator keeps opt_out_available; D1 drift report
+
+- `scripts/generate-tools-json.mjs` now SELECTs `opt_out_available`, so a
+  regenerate no longer drops Midjourney's committed `false`. Row mapping moved
+  to `scripts/tools-json-rows.mjs`, tested in
+  `frontend/tests/generate-tools-json.test.mjs`. The next refresh will add the
+  field to every row (null where D1 has NULL). tools.json not regenerated here.
+- Read-only D1 vs tools.json drift check for eight rows:
+  `data-updates/2026-11-29-d1-drift/README.md`. No D1 writes. Root cause noted
+  (the auto-publish UPDATE in `backend/src/admin.ts` overwrites
+  steward-approved text and sets `auto_published = 1`) for the Backend Agent.
 
 ## 2026-11-08: public site is the free checker only (not deployed)
 
