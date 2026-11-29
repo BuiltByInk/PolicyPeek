@@ -5,6 +5,7 @@ import { handleListPending, handleApprove, handleReject, handleDemote } from "./
 import { handleAlertTest, alertHeldReviewQueue } from "./heldAlert";
 import { checkStuckPending, runDueRechecks } from "./cron";
 import { purgeOldAnonymousChecks } from "./rateLimit";
+import { runClarifySends, isSendWindow, handleClarifyAdmin } from "./clarify";
 import { withCors, corsPreflightResponse } from "./cors";
 import { withSecurityHeaders } from "./securityHeaders";
 
@@ -28,6 +29,12 @@ export interface Env {
   // Optional, read-only use: policypeek-outreach D1, so held alerts can show
   // clarification-email status. Only SELECTs are issued (heldDetail.ts).
   OUTREACH_DB?: D1Database;
+  // Clarification emails to AI tool companies (clarify.ts). Off unless
+  // OUTREACH_AUTOSEND is "on" ("dry_run" logs what it would send). CLARIFY_EMAIL
+  // is a send_email binding NOT pinned to one destination, so it is only ever
+  // called from clarify.ts, after the role-address vetting and caps there.
+  OUTREACH_AUTOSEND?: string;
+  CLARIFY_EMAIL?: SendEmail;
 }
 
 
@@ -73,6 +80,16 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return handleAlertTest(env);
     }
 
+    // Clarification-email admin (mark replied/stopped, confirmations, verdict
+    // re-approvals, preview). The only HTTP path that reaches clarify.ts, and
+    // only after the admin token check.
+    if (url.pathname.startsWith("/v1/admin/clarify/")) {
+      if (!(await requireAdminToken(request, env))) {
+        return Response.json({ error: "unauthorized" }, { status: 401 });
+      }
+      return handleClarifyAdmin(request, env, url.pathname);
+    }
+
     const adminMatch = url.pathname.match(/^\/v1\/admin\/pending(?:\/(\d+)(?:\/(approve|reject))?)?$/);
     if (adminMatch) {
       if (!(await requireAdminToken(request, env))) {
@@ -111,6 +128,12 @@ export default {
         return;
       case "stuck-check":
         ctx.waitUntil(checkStuckPending(env));
+        // Clarification emails ride the */15 trigger's 10:00 UTC tick (no new
+        // cron). runClarifySends returns straight away unless OUTREACH_AUTOSEND
+        // is "on" or "dry_run".
+        if (isSendWindow(new Date(controller.scheduledTime))) {
+          ctx.waitUntil(runClarifySends(env, new Date(controller.scheduledTime)).then(() => undefined));
+        }
         return;
       default:
         // A cron string that matches nothing here (a typo in wrangler.toml)

@@ -13,6 +13,21 @@ real record, not an empty log.
 ---
 
 
+## 2026-11-29 — Clarification emails to AI tool companies (built, off, not deployed)
+
+- `backend/src/clarify.ts`: up to 5 neutral emails a UTC day (counted together
+  with the `policypeek-outreach` Worker's sends) asking a company to confirm or
+  correct how its card reads its policy; one follow-up after 14 days unless marked
+  replied; max 2 per company per policy version. Role addresses only, verified by
+  hand, suppression list shared with the outreach Worker, 10 Nov audit-flagged cards
+  excluded until their current verdict is re-approved. Replies go to Elliot only.
+- Kill switch `OUTREACH_AUTOSEND` (`off` default, `dry_run`, `on`); runs on the
+  10:00 UTC tick of the existing */15 cron. Admin: `/v1/admin/clarify/*`.
+- OUTREACH_DB migration, rollback and a 15-row seed under
+  `backend/migrations/outreach/` (not applied; no seed address verified yet).
+- Tests: `backend/src/clarify.test.ts` (real schemas in node:sqlite), OUTREACH_DB
+  scan rules widened for clarify.ts. Needs Security review before deploy.
+
 ## 2026-11-29 — Rechecks keep steward-approved text (Elliot's ruling)
 
 - `tryAutoPublishAtomic` (backend/src/admin.ts), existing-row UPDATE: on

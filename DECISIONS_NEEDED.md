@@ -4,7 +4,7 @@ This file holds decisions and questions that are still open or waiting on Elliot
 
 ## What is open right now
 
-Rows 1-7 are items still waiting on Elliot (some from the archived 2026-09-19 security-audit entry, some tracked elsewhere). Rows 8-17 are the entries kept in full below (row 17 lives inside row 16's entry). Row 18 is a one-line entry kept only in this table.
+Rows 1-7 are items still waiting on Elliot (some from the archived 2026-09-19 security-audit entry, some tracked elsewhere). Rows 8-17 are the entries kept in full below (row 17 lives inside row 16's entry). Rows 18 and 19 are one-line entries kept only in this table.
 
 | # | Item | Date | Status | Needed from Elliot |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@ Rows 1-7 are items still waiting on Elliot (some from the archived 2026-09-19 se
 | 16 | Submit-flow reliability pass: questions only you can answer | 2026-10-09 | [x] **Resolved 2026-10-09.** Elliot ruled on all five; items 1, 2 and 4 built and tested, item 3 kept as is on purpose (documented in `admin.ts` `handleApprove`), item 5 moved to row 17. Branch `claude/submit-flow`, not deployed. | Nothing (deploy is row 1). |
 | 17 | Frontend `npm audit`: 4 advisories in indirect dependencies | 2026-10-09 | Open. Fails `scripts/predeploy-check.mjs`. Deliberately not touched on `claude/submit-flow` (Elliot, 2026-10-09). | Run `npm audit fix` in `frontend/` as its own change, or approve an agent doing it. |
 | 18 | Frontend `npm audit` waiver: GHSA-fc5q-39xc-vjpf (picomatch ReDoS) | 2026-11-18 | [x] **Resolved 2026-11-29: waiver removed.** A fresh `npm audit --json` in `frontend/` on 29 Nov 2026 reports 0 vulnerabilities (GHSA-fc5q-39xc-vjpf no longer reported; lockfile unchanged, `picomatch@4.0.7` and `anymatch`'s `picomatch@2.3.2`). The GitHub advisory page, read 29 Nov 2026, shows it as "Unreviewed" with "No package listed" and patched versions "Unknown"; npm `picomatch` latest is still 4.0.7, so no version was bumped. `scripts/audit-frontend.mjs`, its test and the 18 Nov fixture are deleted; `scripts/predeploy-check.mjs` runs plain `npm audit` on the frontend again (network failure is still a warning). No astro downgrade. Backend `--omit=dev` audit unchanged (0 vulnerabilities). | Nothing. If npm audit starts reporting it again, that fails predeploy as a normal finding. |
+| 19 | Automated clarification emails (`clarify.ts`, PR `claude/clarify-emails-2026-11-29`) | 2026-11-29 | Built and tested, not merged, not deployed, no D1 written. Overlaps the live `policypeek-outreach` Worker. | Decide which sender stays; confirm Reply-To `elliotink@pm.me`; verify the 15 seed addresses; re-approve any audit-flagged card; Security review; see `backend/migrations/outreach/README.md`. |
 
 Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 built locally, 4 is dashboard-only, 5 still unverified" is the top entry of `DECISIONS_ARCHIVE.md`; its items still awaiting Elliot are rows 1-6 above.
 
