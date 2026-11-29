@@ -38,4 +38,8 @@ export interface Tool {
   // live page (the live page blocks automated checks) -- already folded
   // into `summary`'s trailing note, this is here for completeness/future use.
   sourced_from_archive?: boolean;
+  // D1's opt_out_available fact (true/false/null). Emitted for every row by
+  // scripts/generate-tools-json.mjs since 29 Nov 2026; older committed rows
+  // may lack it. Not read by any page today.
+  opt_out_available?: boolean | null;
 }
