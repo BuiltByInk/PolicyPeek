@@ -13,7 +13,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-04T00:00:00.000Z"
+    "last_checked_at": "2026-11-04T10:30:44.125Z",
+    "opt_out_available": false
   },
   {
     "name": "Ahrefs",
@@ -29,7 +30,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": false
   },
   {
     "name": "Amazon Q Developer",
@@ -45,7 +47,8 @@
     "verified": true,
     "auto_published": true,
     "shared_domain": true,
-    "last_checked_at": "2026-10-16T04:01:08.276Z"
+    "last_checked_at": "2026-11-21T04:01:16.640Z",
+    "opt_out_available": true
   },
   {
     "name": "Base44",
@@ -62,7 +65,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": false
   },
   {
     "name": "Bolt.new",
@@ -78,7 +82,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-28T12:00:00.000Z"
+    "last_checked_at": "2026-10-28T12:00:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Buffer",
@@ -94,7 +99,26 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": false
+  },
+  {
+    "name": "ChatGPT",
+    "domain": "openai.com",
+    "compliance_status": "compliant_with_caveats",
+    "summary": "\"When you use our services for individuals (Free, Plus, Pro), we may use your content to train our models.\" \"To opt out, turn off Improve the model for everyone under Settings > Data controls in ChatGPT, or select Do not train on my content in our Privacy Portal.\" \"By default, we don't use inputs or outputs from ChatGPT Business, ChatGPT Enterprise, ChatGPT Edu, or our API to improve our models.\" Conversations you give feedback on may still be used.",
+    "data_retention": "Personal Data retained as long as needed to provide Services or for legitimate business purposes including resolving disputes, safety, security, and legal compliance. Specific retention periods vary by data type: user-deletable data removed within 30 days of deletion request unless retention needed for safety/legal reasons; Temporary Chats auto-deleted within 30 days unless safety/legal reasons require retention; some data retained longer for security, safety, or legal reasons.",
+    "trains_on_user_data": true,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "https://openai.com/policies/row-privacy-policy/"
+    ],
+    "verified": true,
+    "auto_published": false,
+    "shared_domain": false,
+    "last_checked_at": "2026-10-28T12:00:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Claude",
@@ -111,7 +135,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-18T11:20:00.000Z"
+    "last_checked_at": "2026-11-18T11:20:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Copy.ai",
@@ -127,7 +152,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-09-03T10:43:26.255Z"
+    "last_checked_at": "2026-09-03T10:43:26.255Z",
+    "opt_out_available": null
   },
   {
     "name": "Cursor",
@@ -144,7 +170,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T11:53:00.000Z"
+    "last_checked_at": "2026-11-09T11:53:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "DeepL",
@@ -161,7 +188,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-15T16:02:55.792Z"
+    "last_checked_at": "2026-10-15T16:02:55.792Z",
+    "opt_out_available": null
   },
   {
     "name": "DeepSeek",
@@ -177,7 +205,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": true
   },
   {
     "name": "Duck.ai (DuckDuckGo AI Chat)",
@@ -195,7 +224,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-10T09:24:00.000Z"
+    "last_checked_at": "2026-11-10T09:24:00.000Z",
+    "opt_out_available": false
   },
   {
     "name": "ElevenLabs",
@@ -211,7 +241,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-15T16:02:55.792Z"
+    "last_checked_at": "2026-10-15T16:02:55.792Z",
+    "opt_out_available": null
   },
   {
     "name": "Figma AI",
@@ -228,7 +259,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-04T00:00:00.000Z"
+    "last_checked_at": "2026-11-04T10:30:44.125Z",
+    "opt_out_available": true
   },
   {
     "name": "Fireflies.ai",
@@ -244,7 +276,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-08T18:06:01.777Z"
+    "last_checked_at": "2026-11-08T18:06:01.777Z",
+    "opt_out_available": true
   },
   {
     "name": "Frase",
@@ -260,7 +293,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:07.587Z"
+    "last_checked_at": "2026-10-24T06:39:07.587Z",
+    "opt_out_available": true
   },
   {
     "name": "Freshdesk Freddy",
@@ -276,7 +310,25 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-17T09:42:00.000Z"
+    "last_checked_at": "2026-11-17T09:42:00.000Z",
+    "opt_out_available": true
+  },
+  {
+    "name": "Gemini",
+    "domain": "google.com",
+    "compliance_status": "shared_domain_unverified",
+    "summary": "Policy text is shared across multiple company products \u2014 not verified as specific to this tool.",
+    "data_retention": "Default 18 months, configurable to 3 months, 36 months, or indefinite. Chats reviewed by human reviewers retained for up to three years. Some data retained until Google Account deletion.",
+    "trains_on_user_data": true,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://support.google.com/gemini/answer/13594961"
+    ],
+    "verified": true,
+    "auto_published": true,
+    "shared_domain": true,
+    "last_checked_at": "2026-10-22T04:01:18.111Z",
+    "opt_out_available": true
   },
   {
     "name": "GitHub Copilot",
@@ -294,23 +346,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T16:00:00.000Z"
-  },
-  {
-    "name": "Gemini",
-    "domain": "google.com",
-    "compliance_status": "shared_domain_unverified",
-    "summary": "Policy text is shared across multiple company products \u2014 not verified as specific to this tool.",
-    "data_retention": "Default 18 months, configurable to 3 months, 36 months, or indefinite. Chats reviewed by human reviewers retained for up to three years. Some data retained until Google Account deletion.",
-    "trains_on_user_data": true,
-    "gdpr_mentioned": true,
-    "source_urls": [
-      "https://support.google.com/gemini/answer/13594961"
-    ],
-    "verified": true,
-    "auto_published": true,
-    "shared_domain": true,
-    "last_checked_at": "2026-10-22T04:01:18.111Z"
+    "last_checked_at": "2026-10-24T16:00:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Grammarly",
@@ -326,7 +363,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T11:53:00.000Z"
+    "last_checked_at": "2026-11-09T11:53:00.000Z",
+    "opt_out_available": null
   },
   {
     "name": "Granola",
@@ -342,7 +380,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-15T16:02:55.792Z"
+    "last_checked_at": "2026-10-15T16:02:55.792Z",
+    "opt_out_available": true
   },
   {
     "name": "hancocyber.com",
@@ -358,7 +397,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-09-18T19:57:27.064Z"
+    "last_checked_at": "2026-09-18T19:57:27.064Z",
+    "opt_out_available": true
   },
   {
     "name": "HeyGen",
@@ -374,7 +414,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-28T12:00:00.000Z"
+    "last_checked_at": "2026-10-28T12:00:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "HubSpot",
@@ -390,7 +431,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:11.684Z"
+    "last_checked_at": "2026-10-24T06:39:11.684Z",
+    "opt_out_available": true
   },
   {
     "name": "Ideogram",
@@ -406,7 +448,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-15T16:02:55.792Z"
+    "last_checked_at": "2026-10-15T16:02:55.792Z",
+    "opt_out_available": false
   },
   {
     "name": "Intercom Fin",
@@ -422,7 +465,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T09:09:24.000Z"
+    "last_checked_at": "2026-11-09T09:09:24.000Z",
+    "opt_out_available": true
   },
   {
     "name": "InVideo",
@@ -438,7 +482,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": false
   },
   {
     "name": "Jasper",
@@ -454,7 +499,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-09-03T10:43:26.448Z"
+    "last_checked_at": "2026-09-03T10:43:26.448Z",
+    "opt_out_available": null
   },
   {
     "name": "JetBrains AI Assistant",
@@ -471,7 +517,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-28T12:00:00.000Z"
+    "last_checked_at": "2026-10-28T12:00:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Kagi",
@@ -487,7 +534,8 @@
     "verified": true,
     "auto_published": true,
     "shared_domain": false,
-    "last_checked_at": "2026-10-16T04:01:05.043Z"
+    "last_checked_at": "2026-11-18T04:01:12.184Z",
+    "opt_out_available": false
   },
   {
     "name": "Kimi",
@@ -503,7 +551,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T11:53:00.000Z"
+    "last_checked_at": "2026-11-09T11:53:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Kling AI",
@@ -520,7 +569,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-10T11:39:00.000Z"
+    "last_checked_at": "2026-11-10T11:39:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Lovable",
@@ -536,7 +586,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:03.657Z"
+    "last_checked_at": "2026-10-24T06:39:03.657Z",
+    "opt_out_available": true
   },
   {
     "name": "Luma AI (Dream Machine)",
@@ -552,7 +603,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-09-18T09:20:36.869Z"
+    "last_checked_at": "2026-10-26T04:01:07.790Z",
+    "opt_out_available": false
   },
   {
     "name": "Mailchimp",
@@ -569,7 +621,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-10T11:45:00.000Z"
+    "last_checked_at": "2026-11-10T11:45:00.000Z",
+    "opt_out_available": null
   },
   {
     "name": "Meshy",
@@ -585,14 +638,15 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-10T11:39:00.000Z"
+    "last_checked_at": "2026-11-10T11:39:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Microsoft Copilot",
     "domain": "microsoft.com",
     "compliance_status": "shared_domain_unverified",
     "summary": "Policy text is shared across multiple company products \u2014 not verified as specific to this tool.",
-    "data_retention": "18 months by default",
+    "data_retention": "By default, we store conversation activity for 18 months.",
     "trains_on_user_data": true,
     "gdpr_mentioned": false,
     "source_urls": [
@@ -601,7 +655,8 @@
     "verified": true,
     "auto_published": true,
     "shared_domain": true,
-    "last_checked_at": "2026-10-18T04:01:07.085Z"
+    "last_checked_at": "2026-11-29T04:01:11.458Z",
+    "opt_out_available": true
   },
   {
     "name": "Midjourney",
@@ -639,7 +694,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-29T11:47:46.000Z"
+    "last_checked_at": "2026-11-29T11:47:46.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Mistral Vibe (formerly Le Chat)",
@@ -655,7 +711,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-28T12:00:00.000Z"
+    "last_checked_at": "2026-10-28T12:00:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Moises",
@@ -672,7 +729,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": false
   },
   {
     "name": "Monday.com AI",
@@ -688,7 +746,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T09:09:24.000Z"
+    "last_checked_at": "2026-11-09T09:09:24.000Z",
+    "opt_out_available": false
   },
   {
     "name": "n8n",
@@ -704,7 +763,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:16.453Z"
+    "last_checked_at": "2026-10-24T06:39:16.453Z",
+    "opt_out_available": true
   },
   {
     "name": "Notion AI",
@@ -720,24 +780,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-28T12:00:00.000Z"
-  },
-  {
-    "name": "ChatGPT",
-    "domain": "openai.com",
-    "compliance_status": "compliant_with_caveats",
-    "summary": "\"When you use our services for individuals (Free, Plus, Pro), we may use your content to train our models.\" \"To opt out, turn off Improve the model for everyone under Settings > Data controls in ChatGPT, or select Do not train on my content in our Privacy Portal.\" \"By default, we don't use inputs or outputs from ChatGPT Business, ChatGPT Enterprise, ChatGPT Edu, or our API to improve our models.\" Conversations you give feedback on may still be used.",
-    "data_retention": "Personal Data retained as long as needed to provide Services or for legitimate business purposes including resolving disputes, safety, security, and legal compliance. Specific retention periods vary by data type: user-deletable data removed within 30 days of deletion request unless retention needed for safety/legal reasons; Temporary Chats auto-deleted within 30 days unless safety/legal reasons require retention; some data retained longer for security, safety, or legal reasons.",
-    "trains_on_user_data": true,
-    "gdpr_mentioned": true,
-    "source_urls": [
-      "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
-      "https://openai.com/policies/row-privacy-policy/"
-    ],
-    "verified": true,
-    "auto_published": false,
-    "shared_domain": false,
-    "last_checked_at": "2026-10-28T12:00:00.000Z"
+    "last_checked_at": "2026-10-28T12:00:00.000Z",
+    "opt_out_available": null
   },
   {
     "name": "Otter.ai",
@@ -754,7 +798,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T11:53:00.000Z"
+    "last_checked_at": "2026-11-09T11:53:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Perplexity AI",
@@ -771,7 +816,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T11:53:00.000Z"
+    "last_checked_at": "2026-11-09T11:53:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Photoroom",
@@ -787,7 +833,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:15.948Z"
+    "last_checked_at": "2026-10-24T06:39:15.948Z",
+    "opt_out_available": true
   },
   {
     "name": "Pictory AI",
@@ -803,7 +850,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": false
   },
   {
     "name": "Pika",
@@ -819,7 +867,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": false
   },
   {
     "name": "Poe",
@@ -835,7 +884,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": false
   },
   {
     "name": "Remove.bg",
@@ -851,7 +901,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": false
   },
   {
     "name": "Replit AI",
@@ -867,7 +918,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-09-03T10:43:26.622Z"
+    "last_checked_at": "2026-09-03T10:43:26.622Z",
+    "opt_out_available": null
   },
   {
     "name": "Runway",
@@ -883,7 +935,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-04T00:00:00.000Z"
+    "last_checked_at": "2026-11-04T00:00:00.000Z",
+    "opt_out_available": false
   },
   {
     "name": "Semrush",
@@ -899,7 +952,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:08.099Z"
+    "last_checked_at": "2026-10-24T06:39:08.099Z",
+    "opt_out_available": null
   },
   {
     "name": "Slack AI",
@@ -916,7 +970,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T08:53:00.000Z"
+    "last_checked_at": "2026-11-09T08:53:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Sourcegraph Cody",
@@ -932,7 +987,8 @@
     "verified": true,
     "auto_published": true,
     "shared_domain": false,
-    "last_checked_at": "2026-10-21T04:01:09.276Z"
+    "last_checked_at": "2026-10-21T04:01:09.276Z",
+    "opt_out_available": null
   },
   {
     "name": "Stability AI (DreamStudio)",
@@ -948,7 +1004,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-09-03T10:43:26.815Z"
+    "last_checked_at": "2026-09-03T10:43:26.815Z",
+    "opt_out_available": null
   },
   {
     "name": "Suno",
@@ -964,7 +1021,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": false
   },
   {
     "name": "Tabnine",
@@ -980,7 +1038,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:04.143Z"
+    "last_checked_at": "2026-10-24T06:39:04.143Z",
+    "opt_out_available": null
   },
   {
     "name": "tl;dv",
@@ -996,7 +1055,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z"
+    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "opt_out_available": false
   },
   {
     "name": "v0",
@@ -1012,7 +1072,8 @@
     "verified": true,
     "auto_published": true,
     "shared_domain": true,
-    "last_checked_at": "2026-09-01T19:41:05.556Z"
+    "last_checked_at": "2026-10-25T04:01:02.349Z",
+    "opt_out_available": true
   },
   {
     "name": "VEED",
@@ -1029,7 +1090,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-18T09:45:00.000Z"
+    "last_checked_at": "2026-11-18T09:45:00.000Z",
+    "opt_out_available": false
   },
   {
     "name": "Venice AI",
@@ -1048,7 +1110,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-18T09:12:00.000Z"
+    "last_checked_at": "2026-11-18T09:12:00.000Z",
+    "opt_out_available": false
   },
   {
     "name": "Windsurf",
@@ -1065,7 +1128,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-15T16:02:55.792Z"
+    "last_checked_at": "2026-10-15T16:02:55.792Z",
+    "opt_out_available": true
   },
   {
     "name": "Writesonic",
@@ -1081,7 +1145,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:07.109Z"
+    "last_checked_at": "2026-10-24T06:39:07.109Z",
+    "opt_out_available": true
   },
   {
     "name": "You.com",
@@ -1097,7 +1162,8 @@
     "verified": true,
     "auto_published": true,
     "shared_domain": false,
-    "last_checked_at": "2026-10-17T04:01:00.827Z"
+    "last_checked_at": "2026-11-22T04:01:16.877Z",
+    "opt_out_available": false
   },
   {
     "name": "Zapier",
@@ -1114,7 +1180,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T07:25:50.915Z"
+    "last_checked_at": "2026-10-24T07:25:50.915Z",
+    "opt_out_available": true
   },
   {
     "name": "Zendesk AI",
@@ -1131,7 +1198,8 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-10T09:24:00.000Z"
+    "last_checked_at": "2026-11-10T09:24:00.000Z",
+    "opt_out_available": true
   },
   {
     "name": "Zoom AI Companion",
@@ -1148,6 +1216,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-08T18:06:01.777Z"
+    "last_checked_at": "2026-11-08T18:06:01.777Z",
+    "opt_out_available": null
   }
 ]
