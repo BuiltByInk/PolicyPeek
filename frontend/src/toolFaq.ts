@@ -84,6 +84,8 @@ export function checkedMonthYear(tool: Tool): string | null {
  */
 export function cardTitle(tool: Tool, suffixLen = TITLE_SUFFIX.length, max = 60): string {
   if (tool.compliance_status === "not_ai_tool") return `${tool.name}: not an AI tool`;
+  const override = overrideFor(tool.domain)?.seoTitle;
+  if (override && override.length <= max - suffixLen) return override;
   const budget = max - suffixLen;
   const short = tool.name.includes(" (") ? tool.name.slice(0, tool.name.indexOf(" (")) : tool.name;
   for (const n of [tool.name, short]) {

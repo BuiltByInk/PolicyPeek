@@ -110,7 +110,7 @@ test("plan table on tool pages only where /questions/ per-plan data exists (the 
   }
 });
 
-test("tool titles ask the question, stay at or under 60 characters, and omit the checked-month", () => {
+test("tool titles ask the question (optionally with a short answer), stay at or under 60 characters, and omit the checked-month", () => {
   for (const t of tools) {
     const title = decode(read(`tools/${t.domain}/index.html`).match(/<title>([^<]*)<\/title>/)[1]);
     assert.ok(title.endsWith(" · PolicyPeek"), t.domain);
@@ -119,8 +119,27 @@ test("tool titles ask the question, stay at or under 60 characters, and omit the
     if (t.compliance_status === "not_ai_tool") {
       assert.match(title, /not an AI tool/, t.domain);
     } else {
-      assert.match(title, /Does .+\? · PolicyPeek$/, t.domain);
+      // A short answer may follow the "?" (answer-first titles, 29 Nov 2026).
+      assert.match(title, /Does .+\?( [^·?]+)? · PolicyPeek$/, t.domain);
     }
+  }
+});
+
+test("answer-first title and meta overrides render on the five tool pages", () => {
+  const expect = {
+    "heygen.com": ["Does HeyGen train on your data? Yes, opt out", /^Yes, by default\. HeyGen /],
+    "perplexity.ai": ["Does Perplexity AI train on your data? Yes", /^Yes, by default on Free, Pro and Max\./],
+    "intercom.com": ["Does Intercom Fin train on your data? Yes", /^Yes, by default\. Fin trains /],
+    "deepseek.com": ["Does DeepSeek train on your data? Yes, opt out", /^Yes, by default\. DeepSeek /],
+    "notion.com": ["Does Notion AI train on your data? No", /^No\. By default, neither Notion /],
+  };
+  for (const [domain, [title, meta]] of Object.entries(expect)) {
+    const h = read(`tools/${domain}/index.html`);
+    assert.equal(decode(h.match(/<title>([^<]*)<\/title>/)[1]), `${title} · PolicyPeek`, domain);
+    const d = decode(h.match(/<meta name="description" content="([^"]*)"/)[1]);
+    assert.match(d, meta, domain);
+    assert.ok(d.length >= 140 && d.length <= 155, `${domain}: ${d.length}`);
+    assert.match(d, /Checked \d{1,2} \w+ 2026\.$/, domain);
   }
 });
 

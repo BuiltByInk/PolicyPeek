@@ -37,6 +37,19 @@ real record, not an empty log.
   `data-updates/2026-11-29-d1-drift/README.md`. No D1 writes. Root cause noted
   (the auto-publish UPDATE in `backend/src/admin.ts` overwrites
   steward-approved text and sets `auto_published = 1`) for the Backend Agent.
+## 2026-11-29 — Answer-first titles and meta for six pages (Elliot's instruction)
+
+- UK guide `ai-tools-that-dont-train-on-your-data-uk`: new `seoTitle` and
+  meta description (`frontend/src/guides.ts`); `applyCounts` now also runs on
+  `seoTitle`; `modified` set to 2026-11-29 for sitemap lastmod. Markdown
+  "Last checked" line unchanged.
+- Tool pages for HeyGen, Perplexity AI, Intercom Fin, DeepSeek and Notion AI:
+  optional `seoTitle` / `metaDescription` on `ToolOverride`
+  (`frontend/src/toolOverrides.ts`), used by `cardTitle()` and the tool page's
+  `pageDescription` when present. Wording backed by each tool's stored quotes;
+  no verdict, badge, H1, summary or answer-line changes.
+- Tests: tool-title assertions now allow a short answer after the "?"; new
+  test pins the five overrides. Not merged or deployed.
 
 ## 2026-11-08: public site is the free checker only (not deployed)
 
