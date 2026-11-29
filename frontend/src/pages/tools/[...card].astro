@@ -7,6 +7,7 @@ import toolsData from "../../../data/tools.json";
 import { guidesForDomain } from "../../guides";
 import { toolSummary } from "../../toolSummary";
 import { toolFaq, cardTitle, clamp } from "../../toolFaq";
+import { overrideFor } from "../../toolOverrides";
 import { qaForDomain, NOT_STATED } from "../../qa";
 import { answerLine, asOfText, checkedDate, primarySource, quoteParts, optOut, ICO_AI_GUIDANCE } from "../../toolAnswer";
 import { categoryFor, relatedTools } from "../../categories";
@@ -114,7 +115,9 @@ const pageTitle = cardTitle(tool);
 // line). The summary itself still shows on the page, next to the badge. The
 // sourcing tail is dropped when it would push the line past ~160 characters,
 // where search engines start truncating.
-const pageDescription = isNotAi
+// Steward-approved per-tool meta (toolOverrides.ts) wins when present.
+const metaOverride = overrideFor(tool.domain)?.metaDescription;
+const pageDescription = metaOverride && !isNotAi ? metaOverride : isNotAi
   ? `PolicyPeek's data-training check doesn't apply to ${tool.name}: the policy we found shows no sign it's an AI product.`
   : clamp(plainAnswer, 160);
 
