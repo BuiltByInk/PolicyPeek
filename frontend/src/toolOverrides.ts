@@ -128,6 +128,13 @@ export const TOOL_OVERRIDES: Record<string, ToolOverride> = {
     seoTitle: "Does Notion AI train on your data? No",
     metaDescription: "No. By default, neither Notion nor its AI providers use your Customer Data to train any models. There is nothing to opt out of. Checked 28 October 2026.",
   },
+  // ChatGPT (Elliot, 29 Nov 2026): answer-first title and meta only. Backed by
+  // the stored quotes in tools.json `summary`; verdict, badge, H1 and the
+  // answer line are unchanged (no `answer`).
+  "openai.com": {
+    seoTitle: "Does ChatGPT train on your data? Yes, opt out",
+    metaDescription: "Yes, by default on Free, Plus and Pro. Opt out in Data controls. Business, Enterprise, Edu and API are not trained on by default. Checked 28 Oct 2026.",
+  },
 };
 
 export const overrideFor = (domain: string): ToolOverride | undefined => TOOL_OVERRIDES[domain];

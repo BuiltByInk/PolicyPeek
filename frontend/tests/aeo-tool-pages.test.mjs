@@ -125,13 +125,14 @@ test("tool titles ask the question (optionally with a short answer), stay at or 
   }
 });
 
-test("answer-first title and meta overrides render on the five tool pages", () => {
+test("answer-first title and meta overrides render on the six tool pages", () => {
   const expect = {
     "heygen.com": ["Does HeyGen train on your data? Yes, opt out", /^Yes, by default\. HeyGen /],
     "perplexity.ai": ["Does Perplexity AI train on your data? Yes", /^Yes, by default on Free, Pro and Max\./],
     "intercom.com": ["Does Intercom Fin train on your data? Yes", /^Yes, by default\. Fin trains /],
     "deepseek.com": ["Does DeepSeek train on your data? Yes, opt out", /^Yes, by default\. DeepSeek /],
     "notion.com": ["Does Notion AI train on your data? No", /^No\. By default, neither Notion /],
+    "openai.com": ["Does ChatGPT train on your data? Yes, opt out", /^Yes, by default on Free, Plus and Pro\. Opt out in Data controls\. Business, Enterprise, Edu and API are not trained on by default\. Checked 28 Oct 2026\./],
   };
   for (const [domain, [title, meta]] of Object.entries(expect)) {
     const h = read(`tools/${domain}/index.html`);

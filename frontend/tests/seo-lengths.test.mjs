@@ -20,9 +20,10 @@ test("every meta description is 160 characters or fewer", () => {
   assert.deepEqual(bad, []);
 });
 test("openai and claude titles ask the question, keep the PolicyPeek suffix, and omit the checked-month", () => {
-  for (const [d, n] of [["openai.com", "ChatGPT"], ["claude.com", "Claude"]]) {
+  // ChatGPT carries an answer-first override (Elliot, 29 Nov 2026); Claude keeps the plain question.
+  for (const [d, want] of [["openai.com", "Does ChatGPT train on your data? Yes, opt out · PolicyPeek"], ["claude.com", "Does Claude train on your data? · PolicyPeek"]]) {
     const t = unesc(readFileSync(join(dist, "tools", d, "index.html"), "utf8").match(/<title>([^<]*)<\/title>/)[1]);
-    assert.equal(t, `Does ${n} train on your data? · PolicyPeek`);
+    assert.equal(t, want);
     assert.ok(t.length <= 60, t);
   }
 });
