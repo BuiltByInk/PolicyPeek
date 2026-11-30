@@ -17,7 +17,7 @@
 -- the table with a fixed column list and would silently drop these columns.
 -- MUST be applied BEFORE the backend that uses these columns is deployed (the
 -- new code writes them on every publish). Rollback:
--- 2026-09-19-add-last-checked.rollback.sql
+-- backend/rollbacks/2026-09-19-add-last-checked.rollback.sql
 
 ALTER TABLE tools ADD COLUMN last_checked_at TEXT;
 ALTER TABLE tools ADD COLUMN last_attempt_at TEXT;

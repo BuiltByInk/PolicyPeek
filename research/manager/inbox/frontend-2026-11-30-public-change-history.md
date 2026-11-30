@@ -6,4 +6,4 @@
 
 **Risk:** New public-facing text. Nothing is shown unless Elliot has approved it (`approved_at` set by his publish step). The watcher's gate logic and its INSERTs are unchanged. policypeek-db is untouched.
 
-**Undo:** Run `0004_public_change_history.rollback.sql` on policypeek-watcher and re-export, or revert the PR.
+**Undo:** Run `workers/policy-watcher/rollbacks/0004_public_change_history.rollback.sql` on policypeek-watcher and re-export, or revert the PR.

@@ -214,7 +214,7 @@ export function toApplySql(rows) {
 --   3. verify.sql
 --   4. scripts/refresh-site.mjs (regenerates tools.json, now with policy_facts)
 -- Rollback: delete these rows (DELETE FROM tool_policy_facts;) or run
--- backend/migrations/2026-11-30-add-tool-policy-facts.rollback.sql.
+-- backend/rollbacks/2026-11-30-add-tool-policy-facts.rollback.sql.
 -- Each statement is keyed on tools.domain and is safe to run twice (upsert).
 `;
   const stmts = rows.map((r) => {

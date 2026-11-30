@@ -7,7 +7,7 @@
 --   3. verify.sql
 --   4. scripts/refresh-site.mjs (regenerates tools.json, now with policy_facts)
 -- Rollback: delete these rows (DELETE FROM tool_policy_facts;) or run
--- backend/migrations/2026-11-30-add-tool-policy-facts.rollback.sql.
+-- backend/rollbacks/2026-11-30-add-tool-policy-facts.rollback.sql.
 -- Each statement is keyed on tools.domain and is safe to run twice (upsert).
 
 INSERT INTO tool_policy_facts (tool_id, trains_by_default, opt_out_method, opt_out_url, opt_out_available_on, retention_period, retention_days, zero_data_retention_offered, business_plan_differs, business_plan_note, source_url, last_verified_at, evidence)
