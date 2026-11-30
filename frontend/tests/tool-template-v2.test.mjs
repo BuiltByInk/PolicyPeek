@@ -17,14 +17,18 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
-const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
+const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8")); // same file the child process reads below
 const firstPub = JSON.parse(readFileSync(join(FRONTEND, "data/first-published.json"), "utf8"));
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const text = (h) => decode(h.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
 const ldBlocks = (h) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => { const v = JSON.parse(m[1]); return Array.isArray(v) ? v : [v]; });
 const ts = (file, expr) => JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
   `const m = await import(${JSON.stringify(join(FRONTEND, file))}); console.log(JSON.stringify(${expr}));`], { encoding: "utf8" }));
-const { VERDICTS, reasons } = ts("src/verdicts.ts", `{ VERDICTS: m.VERDICTS, reasons: Object.fromEntries(${JSON.stringify(tools)}.map((t) => [t.domain, m.reasonFor(t)])) }`);
+// The child reads the same tools.json from disk (not via argv: a process
+// argument is capped at 128 KiB, which the catalog outgrows). Same data, same checks.
+const TOOLS_PATH = join(FRONTEND, "data/tools.json");
+const readTools = `JSON.parse((await import("node:fs")).readFileSync(${JSON.stringify(TOOLS_PATH)}, "utf8"))`;
+const { VERDICTS, reasons } = ts("src/verdicts.ts", `{ VERDICTS: m.VERDICTS, reasons: Object.fromEntries(${readTools}.map((t) => [t.domain, m.reasonFor(t)])) }`);
 const QA = ts("src/qa.ts", "m.PUBLISHED_QA");
 const VCLASS = { compliant: "green", compliant_with_caveats: "caveat", not_compliant: "red", unrated: "amber", shared_domain_unverified: "shared", not_ai_tool: "gray" };
 const isHttp = (u) => { try { return ["https:", "http:"].includes(new URL(u).protocol); } catch { return false; } };
