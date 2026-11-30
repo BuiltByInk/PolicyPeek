@@ -1,0 +1,164 @@
+[
+ {
+  "tool_slug": "bolt.new",
+  "before": "compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-09-07T08:57:15.963Z"
+ },
+ {
+  "tool_slug": "bolt.new",
+  "before": "compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-09-07T08:57:16.111Z"
+ },
+ {
+  "tool_slug": "heygen.com",
+  "before": "compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-09-07T08:57:22.038Z"
+ },
+ {
+  "tool_slug": "heygen.com",
+  "before": "compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-09-07T08:57:22.059Z"
+ },
+ {
+  "tool_slug": "ideogram.ai",
+  "before": "compliant",
+  "after": "not_compliant",
+  "at": "2026-09-18T09:18:23.655Z"
+ },
+ {
+  "tool_slug": "ideogram.ai",
+  "before": "compliant",
+  "after": "not_compliant",
+  "at": "2026-09-18T09:18:23.681Z"
+ },
+ {
+  "tool_slug": "jetbrains.com",
+  "before": "compliant",
+  "after": "not_compliant",
+  "at": "2026-09-18T09:18:23.891Z"
+ },
+ {
+  "tool_slug": "jetbrains.com",
+  "before": "compliant",
+  "after": "not_compliant",
+  "at": "2026-09-18T09:18:23.927Z"
+ },
+ {
+  "tool_slug": "lumalabs.ai",
+  "before": "compliant",
+  "after": "not_compliant",
+  "at": "2026-09-18T09:18:24.136Z"
+ },
+ {
+  "tool_slug": "lumalabs.ai",
+  "before": "compliant",
+  "after": "not_compliant",
+  "at": "2026-09-18T09:18:24.176Z"
+ },
+ {
+  "tool_slug": "claude.com",
+  "before": "compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-10-15T16:02:55.792Z"
+ },
+ {
+  "tool_slug": "granola.ai",
+  "before": "compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-10-15T16:02:55.792Z"
+ },
+ {
+  "tool_slug": "cursor.com",
+  "before": "compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-10-15T16:02:55.792Z"
+ },
+ {
+  "tool_slug": "windsurf.com",
+  "before": "not_compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-10-15T16:02:55.792Z"
+ },
+ {
+  "tool_slug": "jetbrains.com",
+  "before": "not_compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-10-15T16:02:55.792Z"
+ },
+ {
+  "tool_slug": "zoom.com",
+  "before": "unrated",
+  "after": "compliant",
+  "at": "2026-10-15T16:02:55.792Z"
+ },
+ {
+  "tool_slug": "midjourney.com",
+  "before": "compliant_with_caveats",
+  "after": "unrated",
+  "at": "2026-10-15T16:02:55.792Z"
+ },
+ {
+  "tool_slug": "perplexity.ai",
+  "before": "compliant_with_caveats",
+  "after": "unrated",
+  "at": "2026-10-15T16:02:55.792Z"
+ },
+ {
+  "tool_slug": "perplexity.ai",
+  "before": "unrated",
+  "after": "not_compliant",
+  "at": "2026-10-24T07:25:50.915Z"
+ },
+ {
+  "tool_slug": "github.com",
+  "before": "unrated",
+  "after": "compliant_with_caveats",
+  "at": "2026-10-24T16:03:26.338Z"
+ },
+ {
+  "tool_slug": "otter.ai",
+  "before": "not_compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-10-24T16:03:26.338Z"
+ },
+ {
+  "tool_slug": "perplexity.ai",
+  "before": "not_compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-11-05T09:16:35.746Z"
+ },
+ {
+  "tool_slug": "runway.com",
+  "before": "unrated",
+  "after": "not_compliant",
+  "at": "2026-11-05T09:16:49.377Z"
+ },
+ {
+  "tool_slug": "midjourney.com",
+  "before": "unrated",
+  "after": "not_compliant",
+  "at": "2026-11-05T09:21:36.751Z"
+ },
+ {
+  "tool_slug": "meshy.ai",
+  "before": "not_compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-11-10T11:54:49.958Z"
+ },
+ {
+  "tool_slug": "kling.ai",
+  "before": "not_compliant",
+  "after": "compliant_with_caveats",
+  "at": "2026-11-10T11:54:49.958Z"
+ },
+ {
+  "tool_slug": "mailchimp.com",
+  "before": "not_compliant",
+  "after": "unrated",
+  "at": "2026-11-10T12:01:45.087Z"
+ }
+]
