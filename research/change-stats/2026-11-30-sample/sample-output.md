@@ -3,7 +3,7 @@ Sample output of `node scripts/change-stats.mjs --from research/change-stats/202
 Real data, read with SELECT only on 30 Nov 2026 via the Cloudflare API:
   - changes.json: policypeek-watcher `changes` (empty: the watcher hasn't run yet).
   - catalog.json: policypeek-db `compliance_changelog` status changes.
-  - published.json: absent. v_public_change_history doesn't exist until watcher migration 0003 (Phase 2, PR #80) is applied, so B shows "Not run".
+  - published.json: absent. v_public_change_history doesn't exist until watcher migration 0004_public_change_history (Phase 2, PR #80) is applied, so B shows "Not run".
 Section C is PolicyPeek's OWN verdict history, so it is mostly our corrections and methodology rulings. It is not vendors changing their policies, and it must not be quoted as vendor behaviour.
 -->
 # PolicyPeek change stats (2026-11-30)

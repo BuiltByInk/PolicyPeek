@@ -5,7 +5,7 @@
 //   A. policypeek-watcher `changes`: every detected vendor policy-text change
 //      (raw, includes changes nobody has reviewed). Internal stats only.
 //   B. policypeek-watcher `v_public_change_history`: published changes only
-//      (Phase 2 migration 0003). Use this for anything quoted publicly.
+//      (Phase 2 migration 0004_public_change_history). Use this for anything quoted publicly.
 //   C. policypeek-db `compliance_changelog`: PolicyPeek's own verdict history.
 //      Includes PolicyPeek's corrections and methodology rulings, so it is NOT
 //      a measure of vendors changing their policies.

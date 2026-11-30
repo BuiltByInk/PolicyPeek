@@ -6,7 +6,7 @@
 //                                                 # catalog.json (each the `results` array) from <dir>
 //
 // Sources and what they mean: see scripts/change-stats-lib.mjs. B needs the
-// Phase 2 watcher migration (0003); if the view is missing, B is reported as
+// Phase 2 watcher migration (0004_public_change_history); if the view is missing, B is reported as
 // not run rather than failing the whole report.
 import { readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
