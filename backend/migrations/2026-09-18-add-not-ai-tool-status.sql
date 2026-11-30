@@ -18,7 +18,7 @@
 -- Column list matches the live D1 table (opt_out_available was added by
 -- ALTER TABLE, so it sits last there).
 --
--- Rollback: 2026-09-18-add-not-ai-tool-status.rollback.sql
+-- Rollback: backend/rollbacks/2026-09-18-add-not-ai-tool-status.rollback.sql
 
 PRAGMA defer_foreign_keys = true;
 

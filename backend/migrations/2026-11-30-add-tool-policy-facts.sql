@@ -18,7 +18,7 @@
 -- Pure CREATE, no change to existing tables. Apply BEFORE
 -- data-updates/2026-11-30-structured-facts/apply.sql and before any
 -- tools.json regenerate that expects the table (scripts/tools-json-rows.mjs
--- LEFT JOINs it). Rollback: 2026-11-30-add-tool-policy-facts.rollback.sql
+-- LEFT JOINs it). Rollback: backend/rollbacks/2026-11-30-add-tool-policy-facts.rollback.sql
 CREATE TABLE IF NOT EXISTS tool_policy_facts (
   tool_id INTEGER PRIMARY KEY REFERENCES tools (id),
   trains_by_default TEXT NOT NULL DEFAULT 'unclear' CHECK (trains_by_default IN ('yes', 'no', 'unclear')),

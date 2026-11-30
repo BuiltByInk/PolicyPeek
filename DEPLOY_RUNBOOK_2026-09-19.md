@@ -69,7 +69,7 @@ afterwards, and the rollback file and a re-apply both worked. (Local
 SQLite/miniflare, not the real D1, so the backup in 1b is still the safety net.)
 
 **Way back:** roll the backend back first, then undo the migrations in the REVERSE order:
-`npx wrangler d1 execute policypeek-db --remote --file migrations/2026-09-19-add-last-checked.rollback.sql`
+`npx wrangler d1 execute policypeek-db --remote --file rollbacks/2026-09-19-add-last-checked.rollback.sql`
 (drops the three new columns), then, only if you also need to,
 `.../2026-09-18-add-not-ai-tool-status.rollback.sql` (maps any `not_ai_tool` rows back to
 `unrated`). Undoing them in the other order breaks the second rollback, because the

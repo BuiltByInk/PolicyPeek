@@ -5,7 +5,7 @@
 // any policypeek-db table. Alerts go only to the run summary / D1 / R2 report.
 // (Verdict calls for a detected change live in evaluatePending.ts/model.ts.)
 import { safeFetch, SsrfBlockedError, type SafeFetchOptions, type SafeFetchResult } from "../../../backend/src/ssrf";
-import { normaliseHtml, normaliseText, sha256Hex, unifiedDiff } from "./normalise";
+import { NORMALISER_VERSION, normaliseHtml, normaliseText, sameLinesReordered, sha256Hex, unifiedDiff } from "./normalise";
 import { isAllowed } from "./robots";
 import { recordHealth } from "./health";
 
@@ -13,7 +13,14 @@ export const USER_AGENT = "PolicyPeek-PolicyWatch/1.0 (+https://getpolicypeek.co
 export const MAX_CONCURRENT_HOSTS = 6;
 export const PER_HOST_GAP_MS = 3_000;
 export const TIMEOUT_MS = 10_000;
-export const MAX_BODY_BYTES = 500_000;
+// Raw download cap. Was 500 KB: DeepL, Anthropic and docs.devin.ai serve
+// pages over that (mostly inline JS/JSON), so the policy text was cut and the
+// cut point moved between runs (false "changes"). Scripts are stripped before
+// anything is kept, and the NORMALISED text has its own cap below. A body that
+// still hits this cap is NOT snapshotted or diffed (failed: body_over_cap), so a
+// truncated page can never produce a change.
+export const MAX_BODY_BYTES = 5_000_000;
+export const MAX_TEXT_BYTES = 500_000;
 export const KEEP_SNAPSHOTS = 10;
 export const ROBOTS_TTL_MS = 24 * 3_600_000;
 // text/markdown (e.g. GitBook/Mintlify docs pages ending .md) is plain text for
@@ -140,28 +147,39 @@ export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps:
 
   let normalised: string | null = null;
   let sha: string;
+  if (res.truncated) return record(env, runId, { ...base, status: "failed", reason: `body_over_cap (> ${MAX_BODY_BYTES / 1_000_000} MB raw; not snapshotted, so no diff)`, http_status: res.status, final_host: finalHost, content_kind: kind }, now);
   if (kind === "pdf") sha = await sha256Hex(res.bytes);
   else {
     const raw = new TextDecoder().decode(res.bytes);
     normalised = kind === "html" ? normaliseHtml(raw) : normaliseText(raw);
     if (normalised.length < 200) return record(env, runId, { ...base, status: "failed", reason: "thin_content_after_normalise (likely JS-rendered)", http_status: res.status, final_host: finalHost, content_kind: kind }, now);
+    if (new TextEncoder().encode(normalised).byteLength > MAX_TEXT_BYTES) return record(env, runId, { ...base, status: "failed", reason: `text_over_cap (> ${MAX_TEXT_BYTES / 1000} KB after normalise; not snapshotted)`, http_status: res.status, final_host: finalHost, content_kind: kind }, now);
     sha = await sha256Hex(normalised);
   }
   const urlHash = (await sha256Hex(t.policy_url)).slice(0, 16);
   const prev = await env.DB.prepare("SELECT sha256, r2_key, content_kind FROM snapshots WHERE url_hash = ? AND tool_slug = ? ORDER BY fetched_at DESC, id DESC LIMIT 1").bind(urlHash, t.tool_slug).first<{ sha256: string; r2_key: string; content_kind: string }>();
-  const extra = { http_status: res.status, final_host: finalHost, content_kind: kind, sha256: sha, truncated: res.truncated };
-  if (prev && prev.sha256 === sha) return record(env, runId, { ...base, status: "ok_unchanged", http_status: res.status, final_host: finalHost, content_kind: kind, sha256: sha }, now);
+  const unchanged = { ...base, status: "ok_unchanged" as const, http_status: res.status, final_host: finalHost, content_kind: kind, sha256: sha };
+  if (prev && prev.sha256 === sha) return record(env, runId, unchanged, now);
+
+  // Read the previous snapshot before writing anything new.
+  const prevObj = prev && kind !== "pdf" && prev.content_kind !== "pdf" ? await env.SNAPSHOTS.get(prev.r2_key) : null;
+  const oldText = prevObj ? await prevObj.text() : undefined;
+  // A previous snapshot made by an older normaliser (or from a body that was cut
+  // at the old 500 KB cap) is not comparable: re-baseline once, no change row.
+  const prevMeta = prevObj?.customMetadata ?? {};
+  const rebaseline = !!prevObj && ((prevMeta.normaliser ?? "1") !== NORMALISER_VERSION || prevMeta.truncated === "true");
+  // Same lines, different order (reordered boilerplate): not a wording change.
+  if (oldText !== undefined && !rebaseline && sameLinesReordered(oldText, normalised!)) return record(env, runId, { ...unchanged, reason: "reordered_lines_only" }, now);
 
   const ts = now.toISOString().replace(/[:.]/g, "-");
   const key = `snapshots/${t.tool_slug}/${urlHash}/${ts}-${sha.slice(0, 12)}.${kind === "pdf" ? "pdf" : "txt"}`;
-  // Read the previous text before writing anything new.
-  const oldText = prev && kind !== "pdf" && prev.content_kind !== "pdf" ? await (await env.SNAPSHOTS.get(prev.r2_key))?.text() : undefined;
-  await env.SNAPSHOTS.put(key, kind === "pdf" ? res.bytes : normalised!, { customMetadata: { tool_slug: t.tool_slug, policy_url: t.policy_url, sha256: sha, truncated: String(extra.truncated) } });
+  await env.SNAPSHOTS.put(key, kind === "pdf" ? res.bytes : normalised!, { customMetadata: { tool_slug: t.tool_slug, policy_url: t.policy_url, sha256: sha, truncated: "false", normaliser: NORMALISER_VERSION } });
   await env.DB.prepare("INSERT INTO snapshots (tool_slug, policy_url, url_hash, sha256, content_kind, r2_key, bytes, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(t.tool_slug, t.policy_url, urlHash, sha, kind, key, kind === "pdf" ? res.bytes.byteLength : normalised!.length, now.toISOString()).run();
 
   let status: Status = "ok_first";
-  let reason: string | undefined = res.truncated ? "body_truncated_at_500KB" : undefined;
-  if (prev) {
+  let reason: string | undefined;
+  if (rebaseline) reason = `rebaselined (previous snapshot: normaliser v${prevMeta.normaliser ?? "1"}${prevMeta.truncated === "true" ? ", body cut at 500 KB" : ""}; now v${NORMALISER_VERSION}); no change recorded`;
+  else if (prev) {
     status = "ok_changed";
     let diffKey: string | null = null, truncated = false, added = 0, removed = 0;
     if (kind !== "pdf" && prev.content_kind !== "pdf") {

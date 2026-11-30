@@ -12,4 +12,10 @@ Host pin is exact. A target that redirects to another host (including a `www.` v
 
 Weekly new-tool selection (`weeklyNewTools.ts`) is code only. Batch size is configurable, clamped 5–10 (default 8). It does not research or add tools by itself. Cards must cite the vendor's own page and pass the same gate.
 
+Normaliser v2 (30 Nov 2026, noise fix after the 15:38 manual run): main content first (`<main>`, `role="main"`, `<article>`, used only when it holds most of the page's text), depth-aware removal of nav/header/footer/aside/form/dialog, ARIA chrome roles and cookie/consent banners (OneTrust, Cookiebot, Didomi, Usercentrics, generic `cookie-banner` etc. as whole class/id tokens, so a "cookie policy" section is kept), human-readable dates and relative times, tracking/cache-busting URL params, and exact site-chrome lines ("Accept all cookies", "Was this page helpful?"). A change that only reorders lines is `ok_unchanged` (`reordered_lines_only`). Snapshots carry `normaliser` in R2 metadata. A target whose last snapshot came from an older normaliser, or from a body cut at the old 500 KB cap, is re-baselined once (`ok_first`, reason `rebaselined ...`, no `changes` row), so the first run after deploying v2 reports no changes.
+
+Size limits: 5 MB raw download (was 500 KB; DeepL, Anthropic and docs.devin.ai exceeded it, mostly inline JS), 500 KB of normalised text. A page over either cap fails (`body_over_cap` / `text_over_cap`) and is never snapshotted or diffed, so a half-read page can't produce a change; three failures in a row go to `elliot_queue` as before.
+
+Rollbacks live in `rollbacks/`, never `migrations/` (`wrangler d1 migrations apply` runs every .sql in `migrations_dir`). A test enforces this for the watcher and backend.
+
 Local tests: from `workers/`, `npm test` and `npm run typecheck`. Migrations 0001–0002 are applied to both remote DBs. 0003 must be applied before this version runs (see the deploy steps on PR #50).

@@ -20,7 +20,7 @@
   "env": {
     "production": {
       "name": "policypeek-policy-watcher",
-      "workers_dev": false,
+      "workers_dev": true, // manual runs: POST /admin/run (X-Admin-Token) on the workers.dev URL
       "d1_databases": [{ "binding": "DB", "database_name": "policypeek-watcher", "database_id": "aca8d977-d4b4-4b0d-bb3b-dabeceaa1f3f", "migrations_dir": "migrations" }],
       "r2_buckets": [{ "binding": "SNAPSHOTS", "bucket_name": "policypeek-policy-snapshots" }],
       "queues": {

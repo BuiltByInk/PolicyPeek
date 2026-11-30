@@ -76,11 +76,11 @@ describe("robots.txt (F5)", () => {
 });
 
 describe("fetch rules (F1, F3, F4, F6, F7)", () => {
-  it("https only, our UA, 10 s timeout, 500 KB cap on every fetch", async () => {
+  it("https only, our UA, 10 s timeout, 5 MB raw cap on every page fetch", async () => {
     deps.fetch.mockResolvedValueOnce(res("", { status: 404 })).mockResolvedValueOnce(res(POLICY));
     await checkTarget(env, "r", target, deps);
     for (const call of deps.fetch.mock.calls) expect(call[1]).toMatchObject({ httpsOnly: true, userAgent: USER_AGENT, timeoutMs: 10_000, maxBodyBytes: expect.any(Number) });
-    expect(deps.fetch.mock.calls[1][1].maxBodyBytes).toBe(500_000);
+    expect(deps.fetch.mock.calls[1][1].maxBodyBytes).toBe(5_000_000);
     expect(USER_AGENT).toBe("PolicyPeek-PolicyWatch/1.0 (+https://getpolicypeek.com/about; privacy@getpolicypeek.com)");
     expect((await checkTarget(env, "r", { ...target, policy_url: "http://example.com/privacy" }, deps)).reason).toBe("not_https");
   });

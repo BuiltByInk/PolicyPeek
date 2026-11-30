@@ -13,6 +13,13 @@ real record, not an empty log.
 ---
 
 
+## 2026-11-30 — Policy watcher: noise fix and 5 MB cap (PR, not deployed)
+
+- Normaliser v2: main content first; nav/header/footer, ARIA chrome roles and cookie/consent banners removed depth-aware; human-readable dates, relative times and tracking params neutralised; site-chrome lines dropped; reorder-only changes ignored. Old snapshots re-baselined once (no change rows).
+- Raw fetch cap 500 KB → 5 MB (DeepL, Anthropic, docs.devin.ai were cut), normalised text capped at 500 KB; anything over a cap fails and is never diffed.
+- Rollback .sql files moved to `backend/rollbacks/` and `workers/policy-watcher/rollbacks/`; a test keeps them out of `migrations/`.
+- `workers_dev: true` for the watcher's production block; cron still commented out.
+
 ## 2026-11-30 — Structured policy facts per tool (Phase 1, draft PR, not applied)
 
 - New D1 table `tool_policy_facts` (backend/migrations/2026-11-30-add-tool-policy-facts.sql,
