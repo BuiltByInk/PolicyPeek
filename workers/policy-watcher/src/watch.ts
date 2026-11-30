@@ -1,15 +1,15 @@
 // Policy watcher core (F1-F7). Fetches ONLY D1 watch_targets URLs, https only,
 // honours robots.txt, paces requests per host, accepts html/plain/pdf only,
 // normalises + hashes, stores the last N snapshots and capped diffs.
-// It never sends email, never calls an LLM, never writes a verdict or any
-// policypeek-db table. Alerts go only to the run summary / D1 / R2 report.
+// This file never sends email, never calls an LLM, never writes a verdict or
+// any policypeek-db table. Alerts go only to the run summary / D1 / R2 report.
+// (Verdict calls for a detected change live in evaluatePending.ts/model.ts.)
 import { safeFetch, SsrfBlockedError, type SafeFetchOptions, type SafeFetchResult } from "../../../backend/src/ssrf";
 import { normaliseHtml, normaliseText, sha256Hex, unifiedDiff } from "./normalise";
 import { isAllowed } from "./robots";
 import { recordHealth } from "./health";
 
 export const USER_AGENT = "PolicyPeek-PolicyWatch/1.0 (+https://getpolicypeek.com/about; privacy@getpolicypeek.com)";
-export const MAX_LLM_CALLS_PER_RUN = 0; // F2: the watcher makes no LLM calls at all.
 export const MAX_CONCURRENT_HOSTS = 6;
 export const PER_HOST_GAP_MS = 3_000;
 export const TIMEOUT_MS = 10_000;
@@ -19,20 +19,40 @@ export const ROBOTS_TTL_MS = 24 * 3_600_000;
 export const ACCEPTED_TYPES = ["text/html", "application/xhtml+xml", "text/plain", "application/pdf"];
 
 export interface WatchEnv { DB: D1Database; SNAPSHOTS: R2Bucket }
-export interface Target { id: number; tool_slug: string; policy_url: string; pinned_host: string }
+export interface Target { id: number; tool_slug: string; policy_url: string; pinned_host: string; extra_hosts?: string | null }
+export const TARGET_COLUMNS = "id, tool_slug, policy_url, pinned_host, extra_hosts";
 export interface Deps { fetch: (url: string, opts: SafeFetchOptions) => Promise<SafeFetchResult>; sleep: (ms: number) => Promise<void>; now: () => Date }
 export const defaultDeps: Deps = { fetch: safeFetch, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), now: () => new Date() };
 
 export type Status = "ok_unchanged" | "ok_first" | "ok_changed" | "failed" | "blocked_robots" | "flagged_redirect" | "skipped";
-export interface Result { tool_slug: string; policy_url: string; status: Status; reason?: string; http_status?: number; final_host?: string; content_kind?: string; sha256?: string }
+export interface Result { tool_slug: string; policy_url: string; status: Status; reason?: string; http_status?: number; final_host?: string; content_kind?: string; sha256?: string; replayed?: boolean }
 
 const FETCH_OPTS: SafeFetchOptions = { httpsOnly: true, userAgent: USER_AGENT, timeoutMs: TIMEOUT_MS, maxBodyBytes: MAX_BODY_BYTES };
 
-// F1 host pin: same host, a www. variant, or a subdomain of the pinned host.
-export function onPinnedHost(finalHost: string, pinned: string): boolean {
-  const bare = (h: string) => h.toLowerCase().replace(/^www\./, "");
-  const f = bare(finalHost), p = bare(pinned);
-  return f === p || f.endsWith(`.${p}`);
+// F1 host pin: EXACT match only (Security review 2026-11-30). No wildcard
+// subdomains and no implicit www. variant: on a shared host (x.notion.site,
+// y.github.io) a subdomain is someone else's site. A target that really does
+// redirect to another host lists it in watch_targets.extra_hosts.
+const canonHost = (h: string) => h.trim().toLowerCase().replace(/\.+$/, "");
+export function parseExtraHosts(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const v = JSON.parse(raw);
+    return Array.isArray(v) ? v.filter((h): h is string => typeof h === "string" && h.trim() !== "").map(canonHost) : [];
+  } catch {
+    return [];
+  }
+}
+export function onPinnedHost(finalHost: string, pinned: string, extraHosts: string[] = []): boolean {
+  const f = canonHost(finalHost);
+  return f === canonHost(pinned) || extraHosts.map(canonHost).includes(f);
+}
+
+// Thrown from the safeFetch beforeRedirect hook: the next hop is never requested.
+export class RedirectRefused extends Error {
+  constructor(readonly kind: "off_host" | "robots", readonly host: string, readonly detail: string) {
+    super(`${kind}:${host}`);
+  }
 }
 
 export function contentKind(ct: string): "html" | "text" | "pdf" | null {
@@ -58,8 +78,10 @@ async function robotsFor(env: WatchEnv, host: string, deps: Deps): Promise<{ txt
 }
 
 async function record(env: WatchEnv, runId: string, r: Result, now: Date): Promise<Result> {
-  await env.DB.prepare("INSERT INTO results (run_id, tool_slug, policy_url, status, reason, http_status, final_host, content_kind, sha256, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+  // Unique (run_id, tool_slug, policy_url): a retried message can't write twice.
+  const ins = await env.DB.prepare("INSERT INTO results (run_id, tool_slug, policy_url, status, reason, http_status, final_host, content_kind, sha256, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (run_id, tool_slug, policy_url) DO NOTHING")
     .bind(runId, r.tool_slug, r.policy_url, r.status, r.reason ?? null, r.http_status ?? null, r.final_host ?? null, r.content_kind ?? null, r.sha256 ?? null, now.toISOString()).run();
+  if (!ins.meta?.changes) return { ...r, replayed: true }; // already recorded: don't count health twice
   await recordHealth(env, r, now);
   // Logs: slug, host, status, hash prefix only. Never page text.
   console.log(JSON.stringify({ event: "watch", tool_slug: r.tool_slug, host: r.final_host ?? null, status: r.status, reason: r.reason ?? null, sha: r.sha256?.slice(0, 12) ?? null }));
@@ -69,6 +91,13 @@ async function record(env: WatchEnv, runId: string, r: Result, now: Date): Promi
 export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps: Deps): Promise<Result> {
   const base = { tool_slug: t.tool_slug, policy_url: t.policy_url };
   const now = deps.now();
+  // Queue retry: this target already finished in this run. Do nothing again
+  // (no fetch, no second snapshot, no second failure count).
+  const done = await env.DB.prepare("SELECT status, reason, http_status, final_host, content_kind, sha256 FROM results WHERE run_id = ? AND tool_slug = ? AND policy_url = ?")
+    .bind(runId, t.tool_slug, t.policy_url)
+    .first<{ status: Status; reason: string | null; http_status: number | null; final_host: string | null; content_kind: string | null; sha256: string | null }>();
+  if (done) return { ...base, status: done.status, reason: done.reason ?? undefined, http_status: done.http_status ?? undefined, final_host: done.final_host ?? undefined, content_kind: done.content_kind ?? undefined, sha256: done.sha256 ?? undefined, replayed: true };
+  const extraHosts = parseExtraHosts(t.extra_hosts);
   let url: URL;
   try { url = new URL(t.policy_url); } catch { return record(env, runId, { ...base, status: "skipped", reason: "invalid_url" }, now); }
   if (url.protocol !== "https:") return record(env, runId, { ...base, status: "skipped", reason: "not_https" }, now);
@@ -79,15 +108,30 @@ export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps:
   if (robots.txt === null) return record(env, runId, { ...base, status: "blocked_robots", reason: `${robots.unavailable} (treated as disallow this run)` }, now);
   if (!isAllowed(robots.txt, url.pathname + url.search)) return record(env, runId, { ...base, status: "blocked_robots", reason: "disallowed_for_our_ua" }, now);
 
+  // Every redirect hop: must be on the pinned host (or an explicitly listed
+  // extra host) AND allowed by that host's robots.txt, checked before the hop
+  // is requested, so nothing is downloaded from a host we would refuse.
+  const beforeRedirect = async (next: URL): Promise<void> => {
+    const host = next.hostname.toLowerCase();
+    if (!onPinnedHost(host, t.pinned_host, extraHosts)) throw new RedirectRefused("off_host", host, `redirected off pinned host to ${host}`);
+    const rb = await robotsFor(env, host, deps);
+    if (rb.fetched) await deps.sleep(PER_HOST_GAP_MS);
+    if (rb.txt === null) throw new RedirectRefused("robots", host, `redirect hop ${host}: ${rb.unavailable} (treated as disallow this run)`);
+    if (!isAllowed(rb.txt, next.pathname + next.search)) throw new RedirectRefused("robots", host, `redirect hop ${host}: disallowed_for_our_ua`);
+  };
+
   let res: SafeFetchResult;
   try {
-    res = await deps.fetch(t.policy_url, FETCH_OPTS);
+    res = await deps.fetch(t.policy_url, { ...FETCH_OPTS, beforeRedirect });
   } catch (e) {
+    if (e instanceof RedirectRefused)
+      return record(env, runId, e.kind === "off_host" ? { ...base, status: "flagged_redirect", reason: e.detail, final_host: e.host } : { ...base, status: "blocked_robots", reason: e.detail, final_host: e.host }, now);
     const reason = e instanceof SsrfBlockedError ? `ssrf_${e.message}` : (e as Error)?.name === "AbortError" ? "timeout" : "network_error";
     return record(env, runId, { ...base, status: "failed", reason }, now);
   }
   const finalHost = new URL(res.finalUrl).hostname.toLowerCase();
-  if (!onPinnedHost(finalHost, t.pinned_host)) return record(env, runId, { ...base, status: "flagged_redirect", reason: `redirected off pinned host to ${finalHost}`, http_status: res.status, final_host: finalHost }, now);
+  // Defence in depth: the hook above should already have refused this.
+  if (!onPinnedHost(finalHost, t.pinned_host, extraHosts)) return record(env, runId, { ...base, status: "flagged_redirect", reason: `redirected off pinned host to ${finalHost}`, http_status: res.status, final_host: finalHost }, now);
   if (res.status < 200 || res.status >= 300) return record(env, runId, { ...base, status: "failed", reason: `http_${res.status}`, http_status: res.status, final_host: finalHost }, now);
   const kind = contentKind(res.contentType);
   if (!kind) return record(env, runId, { ...base, status: "failed", reason: `unsupported_content_type ${res.contentType.split(";")[0].slice(0, 60)}`, http_status: res.status, final_host: finalHost }, now);
@@ -155,7 +199,7 @@ export function groupByHost(targets: Target[]): Map<string, Target[]> {
 
 // In-process runner (manual dry run / tests): <= 6 hosts at once.
 export async function runAll(env: WatchEnv, runId: string, deps: Deps = defaultDeps): Promise<Result[]> {
-  const targets = (await env.DB.prepare("SELECT id, tool_slug, policy_url, pinned_host FROM watch_targets WHERE active = 1 ORDER BY id").all<Target>()).results;
+  const targets = (await env.DB.prepare(`SELECT ${TARGET_COLUMNS} FROM watch_targets WHERE active = 1 ORDER BY id`).all<Target>()).results;
   await env.DB.prepare("INSERT OR IGNORE INTO runs (run_id, started_at, targets) VALUES (?, ?, ?)").bind(runId, deps.now().toISOString(), targets.length).run();
   const hosts = [...groupByHost(targets).values()];
   const results: Result[] = [];
@@ -182,6 +226,9 @@ export async function finishRun(env: WatchEnv, runId: string, now: Date): Promis
   if (rows.length && counts.failed / rows.length > 0.2) alerts.push(`failure spike: ${counts.failed}/${rows.length}`);
   if (counts.ok_changed > 10) alerts.push(`many changes: ${counts.ok_changed}`);
   if (counts.flagged_redirect > 0) alerts.push(`cross-host redirects: ${counts.flagged_redirect}`);
+  // A verdict evaluation claimed but never finished (crash mid-call): Elliot should look.
+  const stuck = await env.DB.prepare("SELECT COUNT(*) AS n FROM verdict_evals WHERE run_id = ? AND outcome = 'pending'").bind(runId).first<{ n: number }>();
+  if (stuck?.n) alerts.push(`verdict evals left pending: ${stuck.n}`);
   const summary: RunSummary = { run_id: runId, targets: rows.length, counts, alerts, changed: rows.filter((r) => r.status === "ok_changed").map((r) => `${r.tool_slug} ${r.policy_url}`), flagged: rows.filter((r) => r.status === "flagged_redirect").map((r) => `${r.tool_slug} ${r.policy_url}: ${r.reason}`) };
   // Daily list for Research (R2 JSON + markdown). No email, ever.
   const day = now.toISOString().slice(0, 10);
