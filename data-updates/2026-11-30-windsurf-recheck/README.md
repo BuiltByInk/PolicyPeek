@@ -22,8 +22,8 @@ The card was right that Windsurf trains by default. It was wrong to say "you can
 
 | Plan | Trains by default? | Opt-out? | Vendor wording |
 |---|---|---|---|
-| Free | Yes | **No** (none offered) | Platform Terms 3.3.1: "Cognition may use Customer Data for model training purposes and to improve and enhance the Services." The opt-out sentence covers paid tiers only: "If you subscribe to a paid Service Tier, you may opt out of this use (“Opt-Out”)." Security page: "If you're on a paid plan, you can opt out at any time on the Data Controls settings page." |
-| Paid individual (Pro, Max) | Yes | Yes, in Data Controls | Same two sentences. Security page: "After you opt out, your data will not be used for training and Zero Data Retention will be enabled with our model providers." |
+| Free | Yes | **No** (none offered) | Platform Terms 3.3.1: "Cognition may use Customer Data for model training purposes and to improve and enhance the Services." The opt-out sentence covers paid tiers only: "If you subscribe to a paid Service Tier, you may opt out of this use (“Opt-Out”)." Security page: "If you’re on a paid plan, you can opt out at any time by turning on Disable training under Data controls & privacy in Settings > General". |
+| Paid individual (Pro, Max) | Yes | Yes, in Settings > General > Data controls & privacy | Same two sentences. Security page: "After you opt out, your data will not be used for training and Zero Data Retention will be enabled with our model providers." |
 | Teams | Yes | Yes, admin only | Platform Terms: "For the Teams Service Tier, only an administrator may exercise the Opt-Out." Security page: "On the Teams plan, only an administrator can exercise the opt-out." |
 | Enterprise | No (consent first) | n/a | Security page: "If you are an Enterprise customer, we will never train on your data without your express prior written consent." |
 
@@ -31,7 +31,7 @@ URLs: https://cognition.com/legal/platform-terms-of-service · https://docs.devi
 
 Plan names (Free, Pro, Max, Teams, Enterprise) come from Windsurf's own plans page: docs.windsurf.com/plugins/accounts/usage.
 
-**Quote caveat:** quotes were read through web fetch, which may normalise apostrophes and quote marks (for example "you're" and “Opt-Out”). Before publishing, the steward should string-match them against a saved copy, as with Miro.
+**Quote check (30 Nov 2026):** the security-page opt-out sentence was corrected to Elliot's live read (fetched 30 Nov, 16:27 UK). The page has a typographic apostrophe in "you’re" and a space before its final full stop, so our quote ends before that space and the full stop sits outside the quotation marks. An earlier fetch the same day returned "on the Data Controls settings page", so the page may have been edited on 30 Nov. Either way, the opt-out is still paid-plans-only. Our fetch tool returns a rendered view, not raw bytes, so it can confirm words and punctuation but not which apostrophe or quote-mark character a page uses. The apostrophe follows Elliot's live read. The curly quotes around “Opt-Out” follow the Platform Terms as fetched. No other quote contains an apostrophe or quote mark.
 
 ## 3. rules.ts
 
@@ -58,7 +58,7 @@ Validated on a scratch SQLite built from `backend/schema.sql`, seeded from main'
 
 If Elliot wants an entry anyway (each excerpt is under 300 characters):
 - Old (as the card quoted it, 15 Oct): "By default, we may use your data for model training purposes to improve and enhance the Services." … "After you opt out, your data will not be used for training"
-- New (docs.devin.ai, 30 Nov): "By default, we may use your data for model training purposes to improve and enhance the Services. If you're on a paid plan, you can opt out at any time on the Data Controls settings page."
+- New (docs.devin.ai, 30 Nov): "By default, we may use your data for model training purposes to improve and enhance the Services. If you’re on a paid plan, you can opt out at any time by turning on Disable training under Data controls & privacy in Settings > General"
 - `verdict_before = trains_opt_out`, `verdict_after = trains_no_opt_out`, direction changed.
 
 ## Needs Elliot's approval
