@@ -35,6 +35,14 @@
   Access-Control-Allow-Origin: *
 /auth.md
   Content-Type: text/markdown; charset=utf-8
+# Open dataset (CC BY 4.0): readable from any origin.
+/data/policypeek.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+/data/policypeek.csv
+  Content-Type: text/csv; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Content-Disposition: inline; filename="policypeek.csv"
 
 # RFC 8288 discovery links on the homepage (HTML and Markdown)
 /

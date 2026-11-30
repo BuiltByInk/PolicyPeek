@@ -1,0 +1,38 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { FIELDS, datasetRows, datasetJsonLd, datasetModified, CITATION, LICENSE_NAME, LICENSE_URL, JSON_PATH, CSV_PATH } from "../../openDataset";
+
+const rows = datasetRows();
+const modified = datasetModified(rows);
+const modifiedText = new Date(`${modified}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+---
+<Layout title="Open dataset" description="Download PolicyPeek's AI tool data-use facts as JSON or CSV, free under CC BY 4.0: training defaults, opt-outs, retention, each with its vendor source." jsonLd={datasetJsonLd(rows)}>
+  <h1>Open dataset</h1>
+  <p>Structured facts on {rows.length} AI tools: whether they train on your data by default, how to opt out, retention, zero data retention and business-plan differences. Each row names the vendor's own policy page and the date PolicyPeek last checked it. Last updated <time datetime={modified}>{modifiedText}</time>.</p>
+  <ul class="dl">
+    <li><a href={JSON_PATH}>policypeek.json</a> (JSON, with field descriptions)</li>
+    <li><a href={CSV_PATH}>policypeek.csv</a> (CSV, UTF-8)</li>
+  </ul>
+
+  <h2>Licence and how to cite</h2>
+  <p>Free to use, share and adapt under <a href={LICENSE_URL} rel="license">{LICENSE_NAME}</a>. Please credit it: <strong>{CITATION}</strong>.</p>
+  <p>Example: "Source: PolicyPeek (getpolicypeek.com), AI tool data-use dataset, accessed {modifiedText}."</p>
+  <p>Vendor quotes are not in the files. They are the vendors' own words, so the licence doesn't cover them. Each tool's page shows the quote behind every fact.</p>
+
+  <h2>What "unclear" means</h2>
+  <p>"unclear" means the vendor text we hold doesn't say. We never fill a gap with a guess. A blank cell means the same for text fields. Facts apply to the plan the tool's card is rated on. The verdict codes are internal names; the badge label is in <code>verdict_label</code>. None of this is legal advice.</p>
+
+  <h2>Fields</h2>
+  <table class="fields">
+    <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+      {FIELDS.map((f) => <tr><th scope="row"><code>{f.name}</code></th><td>{f.description}</td></tr>)}
+    </tbody>
+  </table>
+  <p>See also the <a href="/methodology/">methodology</a> and the <a href="/changes/">policy change log</a>.</p>
+</Layout>
+<style>
+  .fields { border-collapse: collapse; width: 100%; }
+  .fields th, .fields td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line-soft, #ddd); }
+  .fields th code { white-space: nowrap; }
+</style>
