@@ -13,6 +13,8 @@ import { answerLine, asOfText, checkedDate, primarySource, quoteParts, optOut, I
 import { categoryFor, relatedTools } from "../../categories";
 import { toolPath, toolUrl as cardUrl, toolRouteParam } from "../../toolPaths.mjs";
 import { planTable, optOutSteps, policyUpdated, jsonLdV2, REVIEWER_NAME } from "../../toolPageV2";
+import { factRows, fmtDay, safeUrl, type FactEvidenceMap } from "../../policyFacts";
+import factEvidence from "../../../data/policy-facts-evidence.json";
 
 export async function getStaticPaths() {
   const tools = toolsData as Tool[];
@@ -36,6 +38,10 @@ const vclass: Record<Tool["compliance_status"], string> = {
   not_ai_tool: "gray",
 };
 const v = vclass[tool.compliance_status];
+// Structured policy facts (Phase 1, 30 Nov 2026). Not shown for not_ai_tool
+// pages: the training questions don't apply there.
+const pf = tool.compliance_status !== "not_ai_tool" && tool.policy_facts ? tool.policy_facts : null;
+const pfRows = pf ? factRows(pf, ((factEvidence as Record<string, FactEvidenceMap>)[tool.domain] ?? {})) : [];
 
 // One-line reason next to the verdict. Amber/red never render blank (see
 // reasonFor in verdicts.ts): before this, an unrated tool with an empty
@@ -313,6 +319,39 @@ const jsonLd = [
     </dl>
   </section>
 
+
+  {pf && (
+    <section class="pf" aria-labelledby="pf-h" data-policy-facts>
+      <h2 id="pf-h">Policy facts</h2>
+      <p class="pf-intro">Each fact is taken from {tool.name}'s own published policy and links to the page it came from. "Unclear from policy" means the vendor text we hold doesn't say. We don't fill gaps in.</p>
+      <dl class="pf-facts">
+        {pfRows.map((r) => (
+          <div data-fact={r.key}>
+            <dt>{r.label}</dt>
+            <dd>
+              <span class="pf-v">{r.value}</span>
+              {r.link && safeUrl(r.link) && <> <a class="src" href={safeUrl(r.link)!} rel="nofollow noopener noreferrer">opt-out page</a></>}
+              {r.evidence && (
+                <span class="pf-src">
+                  {r.evidence.url.map((u) => safeUrl(u)).filter(Boolean).map((u, i) => <>{i > 0 && " · "}<a href={u!} rel="nofollow noopener noreferrer">{r.evidence!.url.length > 1 ? `source ${i + 1}` : "source"}</a></>)}
+                  {" · checked "}<time datetime={r.evidence.checked}>{fmtDay(r.evidence.checked)}</time>
+                </span>
+              )}
+              {r.evidence?.quote && (
+                <details class="pf-q">
+                  <summary>Vendor wording</summary>
+                  <q>{r.evidence.quote}</q>
+                </details>
+              )}
+              {r.evidence && !r.evidence.quote && <span class="pf-note">From this card's reviewed facts.</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="pf-foot">Facts last verified <time datetime={pf.last_verified_at}>{fmtDay(pf.last_verified_at)}</time>.</p>
+    </section>
+  )}
+
   {sources.length > 0 && (
     <>
       <h2>Sources</h2>
@@ -583,6 +622,21 @@ const jsonLd = [
   @media (max-width: 480px) {
     .facts div { flex-direction: column; gap: 0.25rem; }
     .facts dt { flex-basis: auto; }
+  }
+  .pf { margin: 2rem 0; }
+  .pf-intro, .pf-foot { font-size: 0.95rem; color: var(--muted); max-width: 62ch; }
+  .pf-facts { margin: 0; border: 1px solid var(--line-soft); }
+  .pf-facts div { display: flex; gap: 1rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--line-soft); }
+  .pf-facts div:last-child { border-bottom: none; }
+  .pf-facts dt { margin: 0; flex: 0 0 13rem; color: var(--muted); font-family: var(--font-head); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .pf-facts dd { margin: 0; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .pf-v { font-weight: 600; }
+  .pf-src, .pf-note { display: block; font-size: 0.85rem; color: var(--muted); }
+  .pf-q { font-size: 0.9rem; margin-top: 0.25rem; }
+  .pf-q q { display: block; margin-top: 0.25rem; max-width: 62ch; }
+  @media (max-width: 480px) {
+    .pf-facts div { flex-direction: column; gap: 0.25rem; }
+    .pf-facts dt { flex-basis: auto; }
   }
   .sources { padding-left: 1.25rem; font-family: var(--font-body); }
   .sources li { margin-bottom: 0.4rem; overflow-wrap: anywhere; }

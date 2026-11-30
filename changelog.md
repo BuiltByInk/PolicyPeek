@@ -13,6 +13,21 @@ real record, not an empty log.
 ---
 
 
+## 2026-11-30 — Structured policy facts per tool (Phase 1, draft PR, not applied)
+
+- New D1 table `tool_policy_facts` (backend/migrations/2026-11-30-add-tool-policy-facts.sql,
+  rollback alongside): trains_by_default, opt-out method/URL/plans, retention
+  period/days, zero data retention, business-plan difference, source_url,
+  last_verified_at, plus per-field evidence JSON. Display/data only; never read
+  by rules.ts.
+- Proposed values for all 70 tools in data-updates/2026-11-30-structured-facts/
+  (CSV for review, apply.sql NOT run). scripts/build-policy-facts.mjs refuses to
+  build unless every quote is found word for word in stored vendor text.
+- Tool pages get a "Policy facts" block (value, vendor wording, source link,
+  checked date). tools.json gains `policy_facts`; evidence lives in
+  frontend/data/policy-facts-evidence.json. New guard: frontend/tests/policy-facts.test.mjs.
+- See DECISIONS_NEEDED.md row 19 (including the argv-size watch item).
+
 ## 2026-11-29 — Rechecks keep steward-approved text (Elliot's ruling)
 
 - `tryAutoPublishAtomic` (backend/src/admin.ts), existing-row UPDATE: on

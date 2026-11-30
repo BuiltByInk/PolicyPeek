@@ -31,7 +31,8 @@ test("opt_out_available keeps false, true and null (0 is not dropped)", () => {
 
 test("a regenerated Midjourney row matches the committed one, key order included", () => {
   const mj = committed.find((t) => t.domain === "midjourney.com");
-  const gen = rowToTool(d1Row({ summary: mj.summary, data_retention: mj.data_retention, source_urls: JSON.stringify(mj.source_urls), last_checked_at: mj.last_checked_at }));
+  const pf = Object.fromEntries(Object.entries(mj.policy_facts).map(([k, v]) => [`pf_${k}`, v]));
+  const gen = rowToTool(d1Row({ summary: mj.summary, data_retention: mj.data_retention, source_urls: JSON.stringify(mj.source_urls), last_checked_at: mj.last_checked_at, ...pf }));
   assert.deepEqual(Object.keys(gen), Object.keys(mj));
   assert.equal(escapeNonAscii(JSON.stringify(gen)), escapeNonAscii(JSON.stringify(mj)));
 });
@@ -39,4 +40,13 @@ test("a regenerated Midjourney row matches the committed one, key order included
 test("rows sort case-insensitively by name, as the committed file does", () => {
   const out = rowsToTools([d1Row({ name: "v0", domain: "vercel.com" }), d1Row({ name: "Windsurf", domain: "windsurf.com" }), d1Row({ name: "Stability AI", domain: "stability.ai" })]);
   assert.deepEqual(out.map((t) => t.name), ["Stability AI", "v0", "Windsurf"]);
+});
+
+// Structured policy facts (30 Nov 2026): LEFT JOIN of tool_policy_facts.
+test("policy_facts: null without a facts row; fields only (evidence stays in its own file)", () => {
+  assert.equal(rowToTool(d1Row()).policy_facts, null);
+  const t = rowToTool(d1Row({ pf_trains_by_default: "yes", pf_source_url: "https://x.example/", pf_last_verified_at: "2026-11-30" }));
+  assert.equal(t.policy_facts.trains_by_default, "yes");
+  assert.equal(t.policy_facts.evidence, undefined);
+  assert.match(TOOLS_SELECT_SQL, /LEFT JOIN tool_policy_facts AS policy_facts/);
 });
