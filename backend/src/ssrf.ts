@@ -270,6 +270,11 @@ export interface SafeFetchOptions {
   userAgent?: string;
   timeoutMs?: number;
   maxBodyBytes?: number;
+  /** Called for every redirect hop, after the hop passes the SSRF checks and
+   *  BEFORE it is requested. Throw to stop following the redirect (nothing
+   *  from the new hop is downloaded). Used by the policy watcher for its host
+   *  pin and per-hop robots.txt check. */
+  beforeRedirect?: (next: URL, from: URL) => Promise<void> | void;
 }
 
 export interface SafeFetchResult {
@@ -291,11 +296,18 @@ export async function safeFetch(rawUrl: string, opts: SafeFetchOptions = {}): Pr
   const timeoutMs = opts.timeoutMs ?? FETCH_TIMEOUT_MS;
   const maxBodyBytes = opts.maxBodyBytes ?? MAX_BODY_BYTES;
   let currentUrl = await assertSafeUrl(rawUrl, httpsOnly);
+  let redirectTo: string | null = null;
 
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
     // The timeout covers the whole hop: connect, headers AND body read.
     // (Security review 2026-11-30: it used to be cleared once headers arrived,
     // so a server dripping the body slowly was never timed out.)
+    if (redirectTo !== null) {
+      const from = currentUrl;
+      currentUrl = await assertSafeUrl(new URL(redirectTo, from).toString(), httpsOnly);
+      redirectTo = null;
+      if (opts.beforeRedirect) await opts.beforeRedirect(currentUrl, from);
+    }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -309,8 +321,8 @@ export async function safeFetch(rawUrl: string, opts: SafeFetchOptions = {}): Pr
         await response.body?.cancel().catch(() => {});
         const location = response.headers.get("location");
         if (!location) throw new SsrfBlockedError("redirect_without_location");
-        currentUrl = await assertSafeUrl(new URL(location, currentUrl).toString(), httpsOnly);
-        continue;
+        redirectTo = location;
+        continue; // the finally below clears this hop's timer first
       }
 
       const contentType = response.headers.get("content-type") ?? "";

@@ -117,4 +117,30 @@ describe("safeFetch", () => {
     });
     await expect(safeFetch("https://example.com/drip", { timeoutMs: 50 })).rejects.toThrow("aborted");
   });
+  it("beforeRedirect runs for each hop before it is requested; throwing stops the redirect", async () => {
+    const calls = stub({
+      "https://example.com/a": () => new Response(null, { status: 301, headers: { location: "/b" } }),
+      "https://example.com/b": () => new Response(null, { status: 302, headers: { location: "https://other.example/c" } }),
+      "https://other.example/c": () => new Response("should never be fetched"),
+    });
+    const seen: string[] = [];
+    const hook = async (next: URL, from: URL) => {
+      seen.push(`${from.pathname}->${next.toString()}`);
+      if (next.hostname !== "example.com") throw new Error("off_host");
+    };
+    await expect(safeFetch("https://example.com/a", { beforeRedirect: hook })).rejects.toThrow("off_host");
+    expect(seen).toEqual(["/a->https://example.com/b", "/b->https://other.example/c"]);
+    expect(calls.map((c) => c.url)).toEqual(["https://example.com/a", "https://example.com/b"]);
+  });
+
+  it("beforeRedirect is not called when there is no redirect, and SSRF checks still run before it", async () => {
+    stub({
+      "https://example.com/ok": () => new Response("ok"),
+      "https://example.com/bad": () => new Response(null, { status: 302, headers: { location: "https://127.0.0.1/" } }),
+    });
+    const hook = vi.fn();
+    expect((await safeFetch("https://example.com/ok", { beforeRedirect: hook })).status).toBe(200);
+    await expect(safeFetch("https://example.com/bad", { beforeRedirect: hook })).rejects.toThrow(SsrfBlockedError);
+    expect(hook).not.toHaveBeenCalled();
+  });
 });
