@@ -13,6 +13,8 @@ import { answerLine, asOfText, checkedDate, primarySource, quoteParts, optOut, I
 import { categoryFor, relatedTools } from "../../categories";
 import { toolPath, toolUrl as cardUrl, toolRouteParam } from "../../toolPaths.mjs";
 import { planTable, optOutSteps, policyUpdated, jsonLdV2, REVIEWER_NAME } from "../../toolPageV2";
+import { changesForDomain } from "../../policyChanges";
+import PolicyChangeEntry from "../../components/PolicyChangeEntry.astro";
 
 export async function getStaticPaths() {
   const tools = toolsData as Tool[];
@@ -36,6 +38,9 @@ const vclass: Record<Tool["compliance_status"], string> = {
   not_ai_tool: "gray",
 };
 const v = vclass[tool.compliance_status];
+// Published policy changes for this tool (Phase 2, 30 Nov 2026). Hidden until
+// there is at least one approved record.
+const history = changesForDomain(tool.domain);
 
 // One-line reason next to the verdict. Amber/red never render blank (see
 // reasonFor in verdicts.ts): before this, an unrated tool with an empty
@@ -312,6 +317,15 @@ const jsonLd = [
       </div>
     </dl>
   </section>
+
+
+  {history.length > 0 && (
+    <section class="history" id="policy-history" aria-labelledby="hist-h">
+      <h2 id="hist-h">Policy history</h2>
+      <p>Published changes to {tool.name}'s policy wording, newest first. Excerpts are copied word for word. See all <a href="/changes/">policy changes</a>.</p>
+      {history.map((c) => <PolicyChangeEntry change={c} />)}
+    </section>
+  )}
 
   {sources.length > 0 && (
     <>

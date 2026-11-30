@@ -1,0 +1,139 @@
+// Public change history (Phase 2, 30 Nov 2026): /changes/, RSS + Atom feeds,
+// per-tool "Policy history", and the watcher export/approve helpers.
+// Builds twice: once with the real (empty) data, once with a test-only
+// fixture passed through PP_CHANGES_TEST (same pattern as PP_PRODUCTS_TEST).
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { rowToChange, rowsToChanges, approveSql, PUBLIC_HISTORY_SQL, MAX_EXCERPT } from "../../scripts/policy-changes-lib.mjs";
+
+const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
+const REPO = join(FRONTEND, "..");
+const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+const text = (h) => decode(h.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
+const DOMAINS = new Set(tools.map((t) => t.domain));
+
+const row = (over = {}) => ({
+  id: 7, detected_at: "2026-12-01T02:00:00Z", approved_at: "2026-12-02T09:00:00Z", tool_slug: "openai.com", tool_name: "ChatGPT",
+  policy_url: "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+  summary: "Opt-out steps reworded.", verdict_direction_changed: 0,
+  old_excerpt: "To opt out, turn off Improve the model for everyone.", new_excerpt: "To opt out, switch off Improve the model for everyone.",
+  verdict_before: "trains_opt_out", verdict_after: "trains_opt_out", ...over,
+});
+
+test("export: only approved, sourced rows with short excerpts become public changes", () => {
+  assert.ok(rowToChange(row(), DOMAINS).change);
+  assert.match(rowToChange(row({ approved_at: null }), DOMAINS).error, /not approved/);
+  assert.match(rowToChange(row({ policy_url: "http://x.example/" }), DOMAINS).error, /https/);
+  assert.match(rowToChange(row({ tool_slug: "nope.example" }), DOMAINS).error, /not in tools.json/);
+  assert.match(rowToChange(row({ new_excerpt: "x".repeat(MAX_EXCERPT + 1) }), DOMAINS).error, /excerpt/);
+  assert.match(rowToChange(row({ new_excerpt: null }), DOMAINS).error, /both old and new/);
+  assert.match(rowToChange(row({ verdict_after: "compliant" }), DOMAINS).error, /unknown verdict/);
+  assert.match(rowToChange(row({ verdict_direction_changed: 1 }), DOMAINS).error, /distinct/);
+  const c = rowToChange(row({ verdict_direction_changed: 1, verdict_after: "trains_no_opt_out" }), DOMAINS).change;
+  assert.equal(c.verdictBefore, "compliant_with_caveats");
+  assert.equal(c.verdictAfter, "not_compliant");
+  assert.equal(c.date, "2026-12-02");
+  const { changes, skipped } = rowsToChanges([row(), row({ id: 8, approved_at: null })], DOMAINS);
+  assert.equal(changes.length, 1);
+  assert.equal(skipped.length, 1);
+});
+
+test("export reads only the published view, never proposals or the review queue", () => {
+  assert.match(PUBLIC_HISTORY_SQL, /^SELECT [^;]+ FROM v_public_change_history /);
+  assert.doesNotMatch(PUBLIC_HISTORY_SQL, /proposed_publishes|elliot_queue|INSERT|UPDATE|DELETE/i);
+  const src = readFileSync(join(REPO, "scripts/export-policy-changes.mjs"), "utf8");
+  assert.match(src, /"policypeek-watcher"/);
+  assert.doesNotMatch(src, /policypeek-db"/);
+  const view = readFileSync(join(REPO, "workers/policy-watcher/migrations/0003_public_change_history.sql"), "utf8");
+  assert.match(view, /WHERE approved_at IS NOT NULL\s+AND publishable = 1\s+AND \(verdict_direction_changed = 0 OR elliot_approved = 1\)/);
+});
+
+test("approve helper validates, and only prints SQL for change_log", () => {
+  const sql = approveSql({ id: 3, oldExcerpt: "a", newExcerpt: "b", before: "trains_opt_out", after: "trains_no_opt_out", directionChanged: true, now: "2026-12-02T00:00:00Z" });
+  assert.match(sql, /UPDATE change_log SET elliot_approved = 1, publishable = 1, approved_at = '2026-12-02T00:00:00Z'/);
+  assert.match(sql, /WHERE id = 3 AND verdict_direction_changed = 1;/);
+  assert.doesNotMatch(sql, /\btools\b|proposed_publishes|DELETE/);
+  assert.throws(() => approveSql({ id: 3, oldExcerpt: "a", newExcerpt: "x".repeat(301), before: "trains_opt_out", after: "trains_opt_out" }));
+  assert.throws(() => approveSql({ id: 3, oldExcerpt: "a", newExcerpt: "b", before: "trains_opt_out", after: "trains_opt_out", directionChanged: true }));
+  assert.throws(() => approveSql({ id: 3, oldExcerpt: "it's", newExcerpt: "b", before: "x", after: "trains_opt_out" }));
+  assert.match(approveSql({ id: 4, oldExcerpt: "it's", newExcerpt: "b", before: "doesnt_train", after: "doesnt_train" }), /old_excerpt = 'it''s'/);
+});
+
+// --- builds ---
+const FIXTURE = [
+  rowToChange(row(), DOMAINS).change,
+  rowToChange(row({ id: 9, tool_slug: "claude.com", tool_name: "Claude", policy_url: "https://www.anthropic.com/legal/privacy", approved_at: "2026-12-03T10:00:00Z", summary: "Training default changed.", verdict_direction_changed: 1, verdict_before: "trains_opt_out", verdict_after: "trains_no_opt_out", old_excerpt: "unless you opt out through your account settings.", new_excerpt: "to train and improve Anthropic AI models." }), DOMAINS).change,
+  // Must never appear: a direction change without Elliot's approval, and an over-long excerpt.
+  { id: "proposal-1", date: "2026-12-04", toolName: "Cursor", toolDomain: "cursor.com", summary: "PROPOSAL-NOT-APPROVED", sourceUrl: "https://cursor.com/data-use", verdictDirectionChanged: true, elliotApproved: false, verdictBefore: "compliant_with_caveats", verdictAfter: "not_compliant" },
+  { id: "too-long-1", date: "2026-12-04", toolName: "Figma", toolDomain: "figma.com", summary: "TOO-LONG-EXCERPT", sourceUrl: "https://www.figma.com/legal/privacy/", verdictDirectionChanged: false, oldExcerpt: "a", newExcerpt: "x".repeat(301) },
+];
+
+let realDist, fxDist;
+const build = (env) => {
+  const dir = mkdtempSync(join(tmpdir(), "pp-chg-test-"));
+  const e = { ...process.env, ...env }; delete e.PUBLIC_CF_BEACON_TOKEN;
+  execFileSync("npx", ["astro", "build", "--outDir", dir], { cwd: FRONTEND, env: e, stdio: "pipe" });
+  return dir;
+};
+before(() => { realDist = build({}); fxDist = build({ PP_CHANGES_TEST: JSON.stringify(FIXTURE) }); });
+after(() => { for (const d of [realDist, fxDist]) if (d) rmSync(d, { recursive: true, force: true }); });
+const read = (dist, p) => readFileSync(join(dist, p), "utf8");
+
+test("real data: no history sections, empty but valid feeds, feed autodiscovery on /changes/", () => {
+  for (const t of tools) assert.doesNotMatch(read(realDist, `tools/${t.domain}/index.html`), /id="policy-history"/, t.domain);
+  const atom = read(realDist, "changes/atom.xml");
+  assert.match(atom, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<feed xmlns="http:\/\/www.w3.org\/2005\/Atom"/);
+  assert.doesNotMatch(atom, /<entry>/);
+  assert.match(atom, /<link rel="self" type="application\/atom\+xml" href="https:\/\/getpolicypeek.com\/changes\/atom.xml"\/>/);
+  const h = read(realDist, "changes/index.html");
+  assert.match(h, /<link rel="alternate" type="application\/rss\+xml"[^>]*href="https:\/\/getpolicypeek.com\/changes\/rss.xml"/);
+  assert.match(h, /<link rel="alternate" type="application\/atom\+xml"[^>]*href="https:\/\/getpolicypeek.com\/changes\/atom.xml"/);
+});
+
+test("fixture: /changes/ lists only published entries with before/after wording, verdicts and source", () => {
+  const h = read(fxDist, "changes/index.html");
+  const ids = [...h.matchAll(/data-change-id="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ["watcher-change-9", "watcher-change-7"], "newest first, proposals and over-long excerpts dropped");
+  assert.doesNotMatch(h, /PROPOSAL-NOT-APPROVED|TOO-LONG-EXCERPT/);
+  const claude = h.match(/<article[^>]*data-change-id="watcher-change-9"[\s\S]*?<\/article>/)[0];
+  assert.ok(text(claude).includes("Before unless you opt out through your account settings."));
+  assert.ok(text(claude).includes("After to train and improve Anthropic AI models."));
+  assert.ok(text(claude).includes("Verdict: Trains by default, you can opt out → Trains on your data, no opt-out"));
+  assert.ok(claude.includes('href="https://www.anthropic.com/legal/privacy"'));
+  assert.ok(claude.includes('href="/tools/claude.com/"'));
+  const openai = h.match(/<article[^>]*data-change-id="watcher-change-7"[\s\S]*?<\/article>/)[0];
+  assert.ok(text(openai).includes("Verdict unchanged: Trains by default, you can opt out"));
+});
+
+test("fixture: tool pages get a Policy history section only for their own published changes", () => {
+  const c = read(fxDist, "tools/claude.com/index.html");
+  const sec = c.match(/<section class="history" id="policy-history"[\s\S]*?<\/section>/)[0];
+  assert.deepEqual([...sec.matchAll(/data-change-id="([^"]+)"/g)].map((m) => m[1]), ["watcher-change-9"]);
+  assert.doesNotMatch(sec, /<blockquote|<table/);
+  assert.doesNotMatch(read(fxDist, "tools/cursor.com/index.html"), /id="policy-history"/, "unapproved proposal never shows");
+  assert.doesNotMatch(read(fxDist, "tools/figma.com/index.html"), /id="policy-history"/);
+  assert.doesNotMatch(read(fxDist, "tools/abacus.ai/index.html"), /id="policy-history"/);
+});
+
+test("fixture: RSS and Atom carry the same published entries with before/after text", () => {
+  const rss = read(fxDist, "changes/rss.xml");
+  assert.deepEqual([...rss.matchAll(/<guid isPermaLink="false">([^<]+)<\/guid>/g)].map((m) => m[1]), ["watcher-change-9", "watcher-change-7"]);
+  assert.match(rss, /Before: &quot;unless you opt out through your account settings.&quot;/);
+  assert.doesNotMatch(rss, /PROPOSAL-NOT-APPROVED|TOO-LONG-EXCERPT/);
+  const atom = read(fxDist, "changes/atom.xml");
+  const entries = [...atom.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
+  assert.equal(entries.length, 2);
+  assert.match(atom, /<updated>2026-12-03T00:00:00Z<\/updated>/);
+  for (const e of entries) {
+    assert.match(e, /<id>https:\/\/getpolicypeek.com\/changes\/#watcher-change-\d+<\/id>/);
+    assert.match(e, /<link rel="alternate" type="text\/html" href="https:\/\/getpolicypeek.com\/tools\/[^"]+\/#policy-history"\/>/);
+    assert.match(e, /<link rel="related" href="https:\/\/[^"]+"\/>/);
+  }
+  assert.match(atom, /Verdict: Trains by default, you can opt out -&gt; Trains on your data, no opt-out\./);
+});
