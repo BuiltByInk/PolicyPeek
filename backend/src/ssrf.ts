@@ -293,55 +293,61 @@ export async function safeFetch(rawUrl: string, opts: SafeFetchOptions = {}): Pr
   let currentUrl = await assertSafeUrl(rawUrl, httpsOnly);
 
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
+    // The timeout covers the whole hop: connect, headers AND body read.
+    // (Security review 2026-11-30: it used to be cleared once headers arrived,
+    // so a server dripping the body slowly was never timed out.)
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
-
-    let response: Response;
     try {
-      response = await fetch(currentUrl.toString(), {
+      const response = await fetch(currentUrl.toString(), {
         redirect: "manual",
         signal: controller.signal,
         headers: { "user-agent": userAgent },
       });
+
+      if (response.status >= 300 && response.status < 400) {
+        await response.body?.cancel().catch(() => {});
+        const location = response.headers.get("location");
+        if (!location) throw new SsrfBlockedError("redirect_without_location");
+        currentUrl = await assertSafeUrl(new URL(location, currentUrl).toString(), httpsOnly);
+        continue;
+      }
+
+      const contentType = response.headers.get("content-type") ?? "";
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => {});
+        return { status: response.status, bytes: new Uint8Array(0), finalUrl: currentUrl.toString(), contentType, truncated: false };
+      }
+
+      const reader = response.body?.getReader();
+      if (!reader) return { status: response.status, bytes: new Uint8Array(0), finalUrl: currentUrl.toString(), contentType, truncated: false };
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      let truncated = false;
+      while (total < maxBodyBytes) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          // Never keep more than maxBodyBytes, even if the last chunk overshoots.
+          const room = maxBodyBytes - total;
+          const piece = value.byteLength > room ? value.subarray(0, room) : value;
+          if (piece.byteLength < value.byteLength) truncated = true;
+          chunks.push(piece);
+          total += piece.byteLength;
+        }
+      }
+      if (total >= maxBodyBytes) truncated = true;
+      await reader.cancel().catch(() => {});
+      const buf = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        buf.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      return { status: response.status, bytes: buf, finalUrl: currentUrl.toString(), contentType, truncated };
     } finally {
       clearTimeout(timeout);
     }
-
-    if (response.status >= 300 && response.status < 400) {
-      const location = response.headers.get("location");
-      if (!location) throw new SsrfBlockedError("redirect_without_location");
-      currentUrl = await assertSafeUrl(new URL(location, currentUrl).toString(), httpsOnly);
-      continue;
-    }
-
-    const contentType = response.headers.get("content-type") ?? "";
-    if (!response.ok) {
-      await response.body?.cancel().catch(() => {});
-      return { status: response.status, bytes: new Uint8Array(0), finalUrl: currentUrl.toString(), contentType, truncated: false };
-    }
-
-    const reader = response.body?.getReader();
-    if (!reader) return { status: response.status, bytes: new Uint8Array(0), finalUrl: currentUrl.toString(), contentType, truncated: false };
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    let truncated = false;
-    while (total < maxBodyBytes) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (value) {
-        chunks.push(value);
-        total += value.byteLength;
-      }
-    }
-    if (total >= maxBodyBytes) truncated = true;
-    await reader.cancel().catch(() => {});
-    const buf = new Uint8Array(total);
-    let offset = 0;
-    for (const chunk of chunks) {
-      buf.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-    return { status: response.status, bytes: buf, finalUrl: currentUrl.toString(), contentType, truncated };
   }
 
   throw new SsrfBlockedError("too_many_redirects");

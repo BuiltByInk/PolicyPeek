@@ -87,7 +87,7 @@ describe("safeFetch", () => {
     });
     const r = await safeFetch("https://example.com/big", { maxBodyBytes: 1000 });
     expect(r.truncated).toBe(true);
-    expect(r.bytes.byteLength).toBeGreaterThanOrEqual(1000);
+    expect(r.bytes.byteLength).toBe(1000); // capped exactly, never overshoots
     expect(r.contentType).toBe("text/html; charset=utf-8");
     const s = await safeFetch("https://example.com/small", { maxBodyBytes: 1000 });
     expect(s.truncated).toBe(false);
@@ -100,5 +100,21 @@ describe("safeFetch", () => {
         new Promise<Response>((_res, rej) => init?.signal?.addEventListener("abort", () => rej(new Error("aborted")))),
     });
     await expect(safeFetch("https://example.com/slow", { timeoutMs: 50 })).rejects.toThrow("aborted");
+  });
+
+  it("also aborts when headers arrive fast but the body stalls (slow-drip)", async () => {
+    stub({
+      "https://example.com/drip": (_u, init) => {
+        const body = new ReadableStream<Uint8Array>({
+          start(c) {
+            c.enqueue(new TextEncoder().encode("first bytes"));
+            // Never closes; only the abort signal ends it.
+            init?.signal?.addEventListener("abort", () => c.error(new Error("aborted")));
+          },
+        });
+        return new Response(body, { headers: { "content-type": "text/html" } });
+      },
+    });
+    await expect(safeFetch("https://example.com/drip", { timeoutMs: 50 })).rejects.toThrow("aborted");
   });
 });
