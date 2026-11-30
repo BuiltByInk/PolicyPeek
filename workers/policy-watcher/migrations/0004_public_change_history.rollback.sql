@@ -1,4 +1,4 @@
--- Reverts 0003_public_change_history.sql on policypeek-watcher. The gate never
+-- Reverts 0004_public_change_history.sql on policypeek-watcher. The gate never
 -- reads these columns, so dropping them doesn't affect it. Re-export the
 -- (then empty) public history afterwards: node scripts/export-policy-changes.mjs
 DROP VIEW IF EXISTS v_public_change_history;

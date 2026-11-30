@@ -50,7 +50,7 @@ test("export reads only the published view, never proposals or the review queue"
   const src = readFileSync(join(REPO, "scripts/export-policy-changes.mjs"), "utf8");
   assert.match(src, /"policypeek-watcher"/);
   assert.doesNotMatch(src, /policypeek-db"/);
-  const view = readFileSync(join(REPO, "workers/policy-watcher/migrations/0003_public_change_history.sql"), "utf8");
+  const view = readFileSync(join(REPO, "workers/policy-watcher/migrations/0004_public_change_history.sql"), "utf8");
   assert.match(view, /WHERE approved_at IS NOT NULL\s+AND publishable = 1\s+AND \(verdict_direction_changed = 0 OR elliot_approved = 1\)/);
 });
 

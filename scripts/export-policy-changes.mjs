@@ -1,6 +1,6 @@
 // Exports the PUBLISHED public change history from the watcher's own D1
 // (policypeek-watcher, view v_public_change_history from
-// workers/policy-watcher/migrations/0003_public_change_history.sql) into
+// workers/policy-watcher/migrations/0004_public_change_history.sql) into
 // frontend/data/policy-changes.json, which /changes/, its feeds and each
 // tool page's "Policy history" read at build time.
 //

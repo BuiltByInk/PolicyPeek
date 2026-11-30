@@ -1,8 +1,10 @@
 -- Public change history (Phase 2, 30 Nov 2026). Own D1 only: policypeek-watcher.
 -- Never policypeek-db. NOT applied to any remote database yet.
 --
--- Requires 0001_watcher.sql and 0002_gate_and_queue.sql (PR #50; both already
--- recorded in policypeek-watcher's d1_migrations as of 30 Nov 2026).
+-- Requires 0001_watcher.sql, 0002_gate_and_queue.sql and
+-- 0003_exact_hosts_idempotency_verdicts.sql (PR #50; all three recorded in
+-- policypeek-watcher's d1_migrations as of 30 Nov 2026). Touches only
+-- change_log, which 0003 does not change.
 --
 -- Adds the fields the public /changes/ page and per-tool "Policy history" show,
 -- to the existing neutral change_log. Purely additive and nullable: the watcher's

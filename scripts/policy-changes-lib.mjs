@@ -13,7 +13,7 @@ export const DIRECTION_TO_STATUS = {
 };
 export const DIRECTIONS = Object.keys(DIRECTION_TO_STATUS);
 
-/** Short quoted excerpts only. Mirrors the CHECK in 0003_public_change_history.sql. */
+/** Short quoted excerpts only. Mirrors the CHECK in 0004_public_change_history.sql. */
 export const MAX_EXCERPT = 300;
 
 export const PUBLIC_HISTORY_SQL =
