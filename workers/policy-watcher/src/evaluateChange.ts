@@ -13,6 +13,8 @@ export interface CardSnapshot {
   policyUrl: string;
   oldDirection: VerdictDirection;
   oldQuote: string | null;
+  /** changes.id this evaluation is for (stored on proposed_publishes). */
+  changeId?: number;
 }
 
 export interface ChangeEvalEnv {
@@ -96,9 +98,9 @@ export async function evaluateChanged(
 
   if (gate.publish) {
     await env.DB.prepare(
-      "INSERT INTO proposed_publishes (created_at, tool_slug, policy_url, old_direction, new_direction, quotes_json) VALUES (?, ?, ?, ?, ?, ?)"
+      "INSERT INTO proposed_publishes (created_at, tool_slug, policy_url, old_direction, new_direction, quotes_json, change_id) VALUES (?, ?, ?, ?, ?, ?, ?)"
     )
-      .bind(now.toISOString(), card.toolSlug, card.policyUrl, card.oldDirection, first.direction, JSON.stringify(first.quotes))
+      .bind(now.toISOString(), card.toolSlug, card.policyUrl, card.oldDirection, first.direction, JSON.stringify(first.quotes), card.changeId ?? null)
       .run();
     const summary = wordingSummary(card, first);
     await env.DB.prepare(
@@ -148,7 +150,7 @@ function wordingSummary(card: CardSnapshot, op: Opinion): string {
   return `The published policy text for ${name} changed. Suggested verdict: ${op.direction.replace(/_/g, " ")}.`;
 }
 
-async function enqueue(
+export async function enqueue(
   env: ChangeEvalEnv,
   card: CardSnapshot,
   oldQuote: string | null,

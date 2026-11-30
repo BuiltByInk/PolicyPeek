@@ -14,7 +14,9 @@
     "producers": [{ "binding": "WATCH_QUEUE", "queue": "policypeek-watch-dev" }],
     "consumers": [{ "queue": "policypeek-watch-dev", "max_batch_size": 1, "max_concurrency": 6, "max_retries": 1 }]
   },
-  // Secret: WATCHER_ADMIN_TOKEN (>= 32 chars), wrangler secret put; never here.
+  // Secrets (wrangler secret put, never here): WATCHER_ADMIN_TOKEN (>= 32 chars);
+  // ANTHROPIC_API_KEY (optional; without it, detected changes are queued for
+  // Elliot as no_model_configured and no model call is made).
   "env": {
     "production": {
       "name": "policypeek-policy-watcher",
