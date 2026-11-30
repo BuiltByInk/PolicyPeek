@@ -1,5 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import PolicyChangeEntry from "../../components/PolicyChangeEntry.astro";
+import { changesForDomain } from "../../policyChanges";
 import Badge from "../../components/Badge.astro";
 import type { Tool } from "../../types";
 import { VERDICTS, reasonFor, safeHttpUrl } from "../../verdicts";
@@ -47,6 +49,9 @@ const pfRows = pf ? factRows(pf, ((factEvidence as Record<string, FactEvidenceMa
 // reasonFor in verdicts.ts): before this, an unrated tool with an empty
 // summary (Zoom AI Companion) showed a badge and no reason at all.
 const reason = reasonFor(tool);
+// Published policy changes for this tool (Phase 2, 30 Nov 2026). Hidden until
+// there is at least one approved record.
+const history = changesForDomain(tool.domain);
 const meaning = VERDICTS.find((v) => v.status === tool.compliance_status)?.meaning ?? "";
 const isNotAi = tool.compliance_status === "not_ai_tool";
 // The "what this means" line only adds something when the reason above it is
@@ -365,6 +370,14 @@ const jsonLd = [
         ))}
       </ul>
     </>
+  )}
+
+  {history.length > 0 && (
+    <section class="history" id="policy-history" aria-labelledby="hist-h">
+      <h2 id="hist-h">Policy history</h2>
+      <p>Published changes to {tool.name}'s policy wording, newest first. Excerpts are copied word for word. See all <a href="/changes/">policy changes</a>.</p>
+      {history.map((c) => <PolicyChangeEntry change={c} />)}
+    </section>
   )}
 
   {guides.length > 0 && (

@@ -1,0 +1,49 @@
+---
+// One published policy change: date, (tool), neutral summary, old vs new
+// wording side by side (short word-for-word excerpts), verdict before and
+// after, and the vendor source. Used by /changes/ and the tool page's
+// "Policy history". No <table> or <blockquote>: tool pages reserve those
+// for catalog quotes (see tests/tool-template-v2.test.mjs).
+import type { PolicyChange } from "../policyChanges";
+import { VERDICTS } from "../verdicts";
+import { toolPath } from "../toolPaths.mjs";
+
+interface Props { change: PolicyChange; showTool?: boolean }
+const { change: c, showTool = false } = Astro.props;
+const label = (s: string | null | undefined) => (s ? VERDICTS.find((v) => v.status === s)?.label ?? null : null);
+const before = label(c.verdictBefore);
+const after = label(c.verdictAfter);
+const hasDiff = Boolean(c.oldExcerpt && c.newExcerpt);
+---
+<article class="chg" id={c.id} data-change-id={c.id}>
+  <p class="chg-meta">
+    <time datetime={c.date}>{c.date}</time>
+    {showTool && <> · <a href={toolPath(c.toolDomain)}>{c.toolName}</a></>}
+  </p>
+  <p class="chg-sum">{c.summary}</p>
+  {hasDiff && (
+    <div class="chg-diff">
+      <div class="chg-old"><p class="chg-k">Before</p><q>{c.oldExcerpt}</q></div>
+      <div class="chg-new"><p class="chg-k">After</p><q>{c.newExcerpt}</q></div>
+    </div>
+  )}
+  {before && after && (
+    <p class="chg-verdict">
+      {before === after ? <>Verdict unchanged: {after}</> : <>Verdict: {before} → {after}</>}
+    </p>
+  )}
+  <p class="chg-src"><a href={c.sourceUrl} rel="nofollow noopener noreferrer">Vendor source</a></p>
+</article>
+<style>
+  .chg { margin: 1.2rem 0; padding-bottom: 1rem; border-bottom: 1px solid var(--line-soft, #ddd); }
+  .chg-meta { color: var(--muted, #555); margin: 0 0 0.3rem; }
+  .chg-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.6rem 0; }
+  .chg-diff > div { padding: 0.6rem 0.8rem; border: 1px solid var(--line-soft, #ddd); }
+  .chg-old { border-left: 4px solid #b0b0b0 !important; }
+  .chg-new { border-left: 4px solid #2b6cb0 !important; }
+  .chg-k { margin: 0 0 0.3rem; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted, #555); }
+  .chg-diff q { display: block; overflow-wrap: anywhere; }
+  .chg-verdict { font-weight: 600; }
+  .chg-src { font-size: 0.95rem; }
+  @media (max-width: 600px) { .chg-diff { grid-template-columns: 1fr; } }
+</style>

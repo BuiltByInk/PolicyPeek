@@ -10,9 +10,11 @@ export interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Path of a plain-Markdown copy of this page (advertised as rel="alternate" for AI agents). */
   markdownAlt?: string;
+  /** Feed autodiscovery links (rel="alternate"), e.g. /changes/'s RSS and Atom feeds. */
+  feeds?: { type: "application/rss+xml" | "application/atom+xml"; href: string; title: string }[];
 }
 
-const { title, description, noindex = false, ogImage = "/og-image.png", jsonLd, markdownAlt } = Astro.props;
+const { title, description, noindex = false, ogImage = "/og-image.png", jsonLd, markdownAlt, feeds = [] } = Astro.props;
 const siteOrigin = "https://getpolicypeek.com";
 const pathWithSlash = (() => {
   const raw = Astro.url.pathname || "/";
@@ -48,6 +50,7 @@ const jsonLdString = jsonLd
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
     {markdownAlt && <link rel="alternate" type="text/markdown" href={new URL(markdownAlt, Astro.site)} />}
+    {feeds.map((f) => <link rel="alternate" type={f.type} title={f.title} href={new URL(f.href, Astro.site)} />)}
     {noindex && <meta name="robots" content="noindex, follow" />}
 
     <meta property="og:type" content="website" />
