@@ -14,7 +14,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-04T10:30:44.125Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://abacus.ai/privacy-policy",
+      "last_verified_at": "2026-11-04"
+    }
   },
   {
     "name": "Ahrefs",
@@ -31,7 +44,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://ahrefs.com/legal/terms",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Amazon Q Developer",
@@ -48,7 +74,20 @@
     "auto_published": true,
     "shared_domain": true,
     "last_checked_at": "2026-11-21T04:01:16.640Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "unclear",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/service-improvement.html",
+      "last_verified_at": "2026-11-21"
+    }
   },
   {
     "name": "Base44",
@@ -66,7 +105,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://base44.com/terms-of-service",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Bolt.new",
@@ -83,7 +135,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-28T12:00:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": "Deleted or anonymised within 30 days of account closure, subject to backups, legal and security needs",
+      "retention_days": 30,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://stackblitz.com/privacy-policy",
+      "last_verified_at": "2026-09-06"
+    }
   },
   {
     "name": "Buffer",
@@ -100,7 +165,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "unclear",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://buffer.com/ai-assistant",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "ChatGPT",
@@ -118,7 +196,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-28T12:00:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Turn off \"Improve the model for everyone\" in Settings > Data controls, or use the Privacy Portal",
+      "opt_out_url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "yes",
+      "business_plan_note": "Business, Enterprise, Edu and API inputs and outputs are not used to improve models by default",
+      "source_url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "last_verified_at": "2026-10-28"
+    }
   },
   {
     "name": "Claude",
@@ -136,7 +227,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-18T11:20:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Opt out in account settings",
+      "opt_out_url": "https://www.anthropic.com/legal/privacy",
+      "opt_out_available_on": "unclear",
+      "retention_period": "Deleted conversations are removed from the back-end within 30 days",
+      "retention_days": 30,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "yes",
+      "business_plan_note": "Commercial Terms: no training on Customer Content",
+      "source_url": "https://www.anthropic.com/legal/privacy",
+      "last_verified_at": "2026-10-28"
+    }
   },
   {
     "name": "Copy.ai",
@@ -153,7 +257,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-09-03T10:43:26.255Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "unclear",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.copy.ai/privacy-notice",
+      "last_verified_at": "2026-09-03"
+    }
   },
   {
     "name": "Cursor",
@@ -171,7 +288,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-09T11:53:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Turn Privacy Mode on in Cursor Settings > General",
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "yes",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://cursor.com/help/security-and-privacy/privacy",
+      "last_verified_at": "2026-11-09"
+    }
   },
   {
     "name": "DeepL",
@@ -189,7 +319,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-15T16:02:55.792Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "yes",
+      "business_plan_note": "DeepL Pro, API Pro and Write Pro: texts not used to improve services",
+      "source_url": "https://www.deepl.com/en/privacy",
+      "last_verified_at": "2026-10-15"
+    }
   },
   {
     "name": "DeepSeek",
@@ -206,7 +349,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Turn off \"Improve the model for everyone\"",
+      "opt_out_url": "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Duck.ai (DuckDuckGo AI Chat)",
@@ -225,7 +381,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-10T09:24:00.000Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://duckduckgo.com/duckai/privacy-terms",
+      "last_verified_at": "2026-11-10"
+    }
   },
   {
     "name": "ElevenLabs",
@@ -242,7 +411,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-15T16:02:55.792Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "'Data use' menu in the 'Terms and Privacy' section of your account",
+      "opt_out_url": "https://elevenlabs.io/privacy-policy",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://elevenlabs.io/privacy-policy",
+      "last_verified_at": "2026-10-15"
+    }
   },
   {
     "name": "Figma AI",
@@ -260,7 +442,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-04T10:30:44.125Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Starter team admins switch off content training in team settings",
+      "opt_out_url": "https://help.figma.com/hc/en-us/articles/17725942479127-Manage-AI-settings-and-content-training-for-your-team-or-organization",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "yes",
+      "business_plan_note": "Content training is off by default on Organization and Enterprise plans",
+      "source_url": "https://help.figma.com/hc/en-us/articles/17725942479127-Manage-AI-settings-and-content-training-for-your-team-or-organization",
+      "last_verified_at": "2026-11-04"
+    }
   },
   {
     "name": "Fireflies.ai",
@@ -277,7 +472,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-08T18:06:01.777Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": "Account personal information deleted within 30 days of account closure",
+      "retention_days": 30,
+      "zero_data_retention_offered": "yes",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://fireflies.ai/privacy-policy",
+      "last_verified_at": "2026-10-16"
+    }
   },
   {
     "name": "Frase",
@@ -294,7 +502,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T06:39:07.587Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.frase.io/company/terms",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Freshdesk Freddy",
@@ -311,7 +532,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-17T09:42:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Account holder emails support@freshworks.com asking to opt out",
+      "opt_out_url": "https://www.freshworks.com/terms/supplemental-terms/",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.freshworks.com/terms/supplemental-terms/",
+      "last_verified_at": "2026-11-17"
+    }
   },
   {
     "name": "Gemini",
@@ -328,7 +562,20 @@
     "auto_published": true,
     "shared_domain": true,
     "last_checked_at": "2026-10-22T04:01:18.111Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "unclear",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://support.google.com/gemini/answer/13594961",
+      "last_verified_at": "2026-10-22"
+    }
   },
   {
     "name": "GitHub Copilot",
@@ -347,7 +594,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T16:00:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "free",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "yes",
+      "business_plan_note": "Copilot Business and Copilot Enterprise are not affected by the training change",
+      "source_url": "https://github.blog/changelog/2026-03-25-updates-to-our-privacy-statement-and-terms-of-service-how-we-use-your-data/",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Grammarly",
@@ -364,7 +624,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-09T11:53:00.000Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Switch off the Product Improvement and Training toggle at account.grammarly.com/security/privacy",
+      "opt_out_url": "https://support.grammarly.com/hc/en-us/articles/25555503115277-Product-Improvement-and-Training-Control",
+      "opt_out_available_on": "free",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://support.grammarly.com/hc/en-us/articles/25555503115277-Product-Improvement-and-Training-Control",
+      "last_verified_at": "2026-11-09"
+    }
   },
   {
     "name": "Granola",
@@ -381,7 +654,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-15T16:02:55.792Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Opt out in Granola account settings",
+      "opt_out_url": "https://www.granola.ai/privacy",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.granola.ai/privacy",
+      "last_verified_at": "2026-11-27"
+    }
   },
   {
     "name": "hancocyber.com",
@@ -398,7 +684,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-09-18T19:57:27.064Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "unclear",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://hancocyber.com/privacy-policy/",
+      "last_verified_at": "2026-09-18"
+    }
   },
   {
     "name": "HeyGen",
@@ -415,7 +714,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-28T12:00:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Request by contacting HeyGen (no account setting)",
+      "opt_out_url": "https://www.heygen.com/privacy",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.heygen.com/privacy",
+      "last_verified_at": "2026-10-28"
+    }
   },
   {
     "name": "HubSpot",
@@ -432,7 +744,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T06:39:11.684Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Super Admins switch off AI model training in AI settings",
+      "opt_out_url": "https://knowledge.hubspot.com/account-management/hubspot-ai-mode-training",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://knowledge.hubspot.com/account-management/hubspot-ai-mode-training",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Ideogram",
@@ -449,7 +774,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-15T16:02:55.792Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://ideogram.ai/legal/privacy",
+      "last_verified_at": "2026-10-15"
+    }
   },
   {
     "name": "Intercom Fin",
@@ -466,7 +804,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-09T09:09:24.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Settings > Workspace > Security > AI model training and fine-tuning",
+      "opt_out_url": "https://www.intercom.com/help/en/articles/11993352-ai-model-training-and-fine-tuning",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.intercom.com/help/en/articles/11993352-ai-model-training-and-fine-tuning",
+      "last_verified_at": "2026-11-09"
+    }
   },
   {
     "name": "InVideo",
@@ -483,7 +834,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "No setting; the vendor says deleting the data or closing the account stops this use",
+      "opt_out_url": "https://invideo.io/privacy-policy/",
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://invideo.io/privacy-policy/",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Jasper",
@@ -500,7 +864,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-09-03T10:43:26.448Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "unclear",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.jasper.ai/legal/privacy",
+      "last_verified_at": "2026-09-03"
+    }
   },
   {
     "name": "JetBrains AI Assistant",
@@ -518,7 +895,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-28T12:00:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Opt out in the product settings",
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.jetbrains.com/legal/docs/terms/jetbrains-ai-service/",
+      "last_verified_at": "2026-10-28"
+    }
   },
   {
     "name": "Kagi",
@@ -535,7 +925,20 @@
     "auto_published": true,
     "shared_domain": false,
     "last_checked_at": "2026-11-18T04:01:12.184Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": "Kagi Assistant threads are deleted after one day by default",
+      "retention_days": 1,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://kagi.com/privacy",
+      "last_verified_at": "2026-11-18"
+    }
   },
   {
     "name": "Kimi",
@@ -552,7 +955,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-09T11:53:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Email support@moonshot.cn; registered within 5-7 working days",
+      "opt_out_url": "https://www.kimi.com/en/help/others/data-usage",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "yes",
+      "business_plan_note": "Kimi Business (enterprise) data does not enter the training pipeline",
+      "source_url": "https://www.kimi.com/en/help/others/data-usage",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Kling AI",
@@ -570,7 +986,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-10T11:39:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Email support@kling.ai to revoke the authorisation",
+      "opt_out_url": "https://kling.ai/docs/user-policy",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://kling.ai/docs/user-policy",
+      "last_verified_at": "2026-11-10"
+    }
   },
   {
     "name": "Lovable",
@@ -587,7 +1016,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T06:39:03.657Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Opt out in account settings, on any plan",
+      "opt_out_url": "https://lovable.dev/privacy",
+      "opt_out_available_on": "free",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://lovable.dev/privacy",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Luma AI (Dream Machine)",
@@ -604,7 +1046,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-26T04:01:07.790Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://lumalabs.ai/legal/privacy-policy",
+      "last_verified_at": "2026-10-26"
+    }
   },
   {
     "name": "Mailchimp",
@@ -622,7 +1077,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-10T11:45:00.000Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "unclear",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://mailchimp.com/legal/terms/",
+      "last_verified_at": "2026-11-10"
+    }
   },
   {
     "name": "Meshy",
@@ -639,7 +1107,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-10T11:39:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Email support@meshy.ai (no in-product setting)",
+      "opt_out_url": "https://www.meshy.ai/terms-of-use",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "yes",
+      "business_plan_note": "Enterprise customers are outside this training clause",
+      "source_url": "https://www.meshy.ai/terms-of-use",
+      "last_verified_at": "2026-11-10"
+    }
   },
   {
     "name": "Microsoft Copilot",
@@ -656,7 +1137,20 @@
     "auto_published": true,
     "shared_domain": true,
     "last_checked_at": "2026-11-29T04:01:11.458Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "unclear",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://support.microsoft.com/en-us/microsoft-copilot/privacy-faq-for-microsoft-copilot",
+      "last_verified_at": "2026-11-29"
+    }
   },
   {
     "name": "Midjourney",
@@ -674,7 +1168,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-05T00:00:00.000Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://docs.midjourney.com/hc/en-us/articles/48067080311309-Public-Summary-of-Training-Content",
+      "last_verified_at": "2026-11-05"
+    }
   },
   {
     "name": "Miro",
@@ -695,7 +1202,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-29T11:47:46.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Free-plan admins disable AI data collection",
+      "opt_out_url": "https://help.miro.com/hc/en-us/articles/22874000865554-Miro-AI-quality-improvements",
+      "opt_out_available_on": "free",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "yes",
+      "business_plan_note": "AI Terms treat enterprise plans separately from free, starter and business plans",
+      "source_url": "https://help.miro.com/hc/en-us/articles/22874000865554-Miro-AI-quality-improvements",
+      "last_verified_at": "2026-11-29"
+    }
   },
   {
     "name": "Mistral Vibe (formerly Le Chat)",
@@ -712,7 +1232,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-28T12:00:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Vibe: opt out in your settings; Teams admins can switch it off organisation-wide",
+      "opt_out_url": "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "yes",
+      "business_plan_note": "Vibe Enterprise is opted out of training by default",
+      "source_url": "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Moises",
@@ -730,7 +1263,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://moises.ai/terms/",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Monday.com AI",
@@ -747,7 +1293,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-09T09:09:24.000Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://monday.com/l/legal/ai/",
+      "last_verified_at": "2026-11-09"
+    }
   },
   {
     "name": "n8n",
@@ -764,7 +1323,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T06:39:16.453Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://n8n.io/legal/privacy/",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Notion AI",
@@ -781,7 +1353,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-28T12:00:00.000Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": "Free, Plus and Business: the AI provider keeps data for 30 days or fewer, then deletes it",
+      "retention_days": 30,
+      "zero_data_retention_offered": "yes",
+      "business_plan_differs": "yes",
+      "business_plan_note": "Training is the same on every plan; AI-provider retention differs (Enterprise: mostly zero data retention)",
+      "source_url": "https://www.notion.com/help/notion-ai-security-practices",
+      "last_verified_at": "2026-10-28"
+    }
   },
   {
     "name": "Otter.ai",
@@ -799,7 +1384,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-09T11:53:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Account Settings > Meetings > Feedback and Training: set Help improve Otter to Don't allow sharing",
+      "opt_out_url": "https://help.otter.ai/hc/en-us/articles/25352082563863-Provide-feedback-to-Otter",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://otter.ai/privacy-policy",
+      "last_verified_at": "2026-11-09"
+    }
   },
   {
     "name": "Perplexity AI",
@@ -817,7 +1415,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-09T11:53:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Account settings > Preferences: switch off the AI data retention toggle",
+      "opt_out_url": null,
+      "opt_out_available_on": "free",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "yes",
+      "business_plan_note": "Enterprise data is never used for AI training",
+      "source_url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+      "last_verified_at": "2026-10-28"
+    }
   },
   {
     "name": "Photoroom",
@@ -834,7 +1445,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T06:39:15.948Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "In-app account settings > Data Control",
+      "opt_out_url": "https://www.photoroom.com/legal/terms-and-conditions",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.photoroom.com/legal/terms-and-conditions",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Pictory AI",
@@ -851,7 +1475,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://pictory.ai/terms-of-service",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Pika",
@@ -868,7 +1505,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://pika.art/terms-of-service",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Poe",
@@ -885,7 +1535,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://poe.com/pages/privacy",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Remove.bg",
@@ -902,7 +1565,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.remove.bg/privacy",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Replit AI",
@@ -919,7 +1595,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-09-03T10:43:26.622Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "unclear",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://replit.com/privacy-policy",
+      "last_verified_at": "2026-09-03"
+    }
   },
   {
     "name": "Runway",
@@ -936,7 +1625,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-04T00:00:00.000Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://runway.com/terms-of-use",
+      "last_verified_at": "2026-11-04"
+    }
   },
   {
     "name": "Semrush",
@@ -953,7 +1655,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T06:39:08.099Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.semrush.com/company/legal/semrush-artificial-intelligence-services-terms/",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Slack AI",
@@ -971,7 +1686,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-09T08:53:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Workspace or org owner emails feedback@slack.com with the subject 'Slack global model opt-out request'",
+      "opt_out_url": "https://slack.com/intl/en-gb/trust/data-management/privacy-principles",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://slack.com/intl/en-gb/trust/data-management/privacy-principles",
+      "last_verified_at": "2026-11-09"
+    }
   },
   {
     "name": "Sourcegraph Cody",
@@ -988,7 +1716,20 @@
     "auto_published": true,
     "shared_domain": false,
     "last_checked_at": "2026-10-21T04:01:09.276Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "yes",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://sourcegraph.com/terms/cody-notice",
+      "last_verified_at": "2026-11-30"
+    }
   },
   {
     "name": "Stability AI (DreamStudio)",
@@ -1005,7 +1746,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-09-03T10:43:26.815Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "unclear",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://stability.ai/ds-pp",
+      "last_verified_at": "2026-09-03"
+    }
   },
   {
     "name": "Suno",
@@ -1022,7 +1776,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://suno.com/privacy",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Tabnine",
@@ -1039,7 +1806,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T06:39:04.143Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "yes",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://docs.tabnine.com/main/welcome/readme/privacy.md",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "tl;dv",
@@ -1056,7 +1836,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T09:49:33.351Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://tldv.io/privacy/",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "v0",
@@ -1073,7 +1866,20 @@
     "auto_published": true,
     "shared_domain": true,
     "last_checked_at": "2026-10-25T04:01:02.349Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "unclear",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://vercel.com/legal/privacy-notice",
+      "last_verified_at": "2026-10-25"
+    }
   },
   {
     "name": "VEED",
@@ -1091,7 +1897,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-18T09:45:00.000Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.veed.io/terms-of-use",
+      "last_verified_at": "2026-11-18"
+    }
   },
   {
     "name": "Venice AI",
@@ -1111,7 +1930,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-18T09:12:00.000Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://venice.ai/legal/tos",
+      "last_verified_at": "2026-11-18"
+    }
   },
   {
     "name": "Windsurf",
@@ -1129,7 +1961,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-15T16:02:55.792Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "yes",
+      "business_plan_differs": "yes",
+      "business_plan_note": "Enterprise: never trained on without express prior written consent",
+      "source_url": "https://windsurf.com/security",
+      "last_verified_at": "2026-10-15"
+    }
   },
   {
     "name": "Writesonic",
@@ -1146,7 +1991,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T06:39:07.109Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "no",
+      "business_plan_note": "The no-training term applies equally to trial and free tiers",
+      "source_url": "https://writesonic.com/legal/terms",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "You.com",
@@ -1163,7 +2021,20 @@
     "auto_published": true,
     "shared_domain": false,
     "last_checked_at": "2026-11-22T04:01:16.877Z",
-    "opt_out_available": false
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://you.com/privacy",
+      "last_verified_at": "2026-11-22"
+    }
   },
   {
     "name": "Zapier",
@@ -1181,7 +2052,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-24T07:25:50.915Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": null,
+      "opt_out_url": null,
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "yes",
+      "business_plan_note": "Enterprise customers are opted out automatically",
+      "source_url": "https://zapier.com/legal/automation-platform-information",
+      "last_verified_at": "2026-10-24"
+    }
   },
   {
     "name": "Zendesk AI",
@@ -1199,7 +2083,20 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-10T09:24:00.000Z",
-    "opt_out_available": true
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Account holder contacts Zendesk customer support naming the subdomains to opt out",
+      "opt_out_url": "https://support.zendesk.com/hc/en-us/articles/4408831944730-Supplemental-terms-Zendesk-s-service-specific-terms",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://support.zendesk.com/hc/en-us/articles/4408831944730-Supplemental-terms-Zendesk-s-service-specific-terms",
+      "last_verified_at": "2026-11-10"
+    }
   },
   {
     "name": "Zoom AI Companion",
@@ -1217,6 +2114,19 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-08T18:06:01.777Z",
-    "opt_out_available": null
+    "opt_out_available": null,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.zoom.com/en/trust/terms/",
+      "last_verified_at": "2026-11-08"
+    }
   }
 ]

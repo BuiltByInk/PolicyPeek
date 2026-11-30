@@ -1,3 +1,5 @@
+import type { PolicyFacts } from "./policyFacts";
+
 export interface Tool {
   name: string;
   domain: string;
@@ -42,4 +44,8 @@ export interface Tool {
   // scripts/generate-tools-json.mjs since 29 Nov 2026; older committed rows
   // may lack it. Not read by any page today.
   opt_out_available?: boolean | null;
+  // Structured, sourced policy facts (D1 tool_policy_facts, 30 Nov 2026).
+  // null/absent until the tool has a facts row. Every non-"unclear" value has
+  // its vendor quote, URL and checked date in `evidence`.
+  policy_facts?: PolicyFacts | null;
 }

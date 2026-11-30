@@ -20,8 +20,9 @@ const run = (body) => JSON.parse(execFileSync(process.execPath, ["--experimental
   `import { register } from "node:module"; register(${JSON.stringify("data:text/javascript," + encodeURIComponent(HOOK))});
    const m = await import(${JSON.stringify(join(FRONTEND, "src/toolAnswer.ts"))}); ${body}`], { encoding: "utf8" }));
 
-const all = run(`const t = JSON.parse(process.argv[1]); console.log(JSON.stringify(Object.fromEntries(t.map((x) => [x.domain, { parts: m.quoteParts(x), opt: m.optOut(x), faq: m.genericFaq(x) }]))));`
-  .replace("process.argv[1]", JSON.stringify(JSON.stringify(tools))));
+// The child reads the same tools.json from disk (not via argv: a process
+// argument is capped at 128 KiB, which the catalog outgrows). Same data, same checks.
+const all = run(`const t = JSON.parse((await import("node:fs")).readFileSync(${JSON.stringify(join(FRONTEND, "data/tools.json"))}, "utf8")); console.log(JSON.stringify(Object.fromEntries(t.map((x) => [x.domain, { parts: m.quoteParts(x), opt: m.optOut(x), faq: m.genericFaq(x) }]))));`);
 const unit = (summary) => run(`console.log(JSON.stringify(m.quoteParts(${JSON.stringify({ name: "T", domain: "t.example", compliance_status: "compliant_with_caveats", summary, source_urls: [] })})));`);
 
 test("nested quotes stay inside the outer quote", () => {

@@ -16,7 +16,7 @@ import { writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { TOOLS_SELECT_SQL, rowsToTools, escapeNonAscii } from "./tools-json-rows.mjs";
+import { TOOLS_SELECT_SQL, TOOLS_SELECT_SQL_NO_FACTS, rowsToTools, escapeNonAscii } from "./tools-json-rows.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outputPath = process.argv[2] ?? join(REPO, "frontend/data/tools.generated.json");
@@ -24,10 +24,19 @@ const outputPath = process.argv[2] ?? join(REPO, "frontend/data/tools.generated.
 // Row mapping and escaping live in tools-json-rows.mjs (tested in
 // frontend/tests/generate-tools-json.test.mjs). That module's SELECT now
 // includes opt_out_available (bug fix, 29 Nov 2026).
-const raw = execSync(
-  `npx wrangler d1 execute policypeek-db --remote --json --command "${TOOLS_SELECT_SQL}"`,
-  { cwd: join(REPO, "backend"), encoding: "utf8", maxBuffer: 10_000_000 }
+const select = (sql) => execSync(
+  `npx wrangler d1 execute policypeek-db --remote --json --command "${sql}"`,
+  { cwd: join(REPO, "backend"), encoding: "utf8", maxBuffer: 50_000_000, stdio: ["ignore", "pipe", "pipe"] }
 );
+let raw;
+try {
+  raw = select(TOOLS_SELECT_SQL);
+} catch (e) {
+  // tool_policy_facts not created on this D1 yet (2026-11-30 migration pending).
+  if (!/no such table: tool_policy_facts/.test(String(e.stdout) + String(e.stderr) + e.message)) throw e;
+  console.warn("tool_policy_facts not found: writing policy_facts: null for every tool.");
+  raw = select(TOOLS_SELECT_SQL_NO_FACTS);
+}
 const tools = rowsToTools(JSON.parse(raw)[0].results);
 
 writeFileSync(outputPath, escapeNonAscii(JSON.stringify(tools, null, 2)) + "\n");
