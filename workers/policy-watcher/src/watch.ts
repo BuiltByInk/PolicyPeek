@@ -1,5 +1,5 @@
 // Policy watcher core (F1-F7). Fetches ONLY D1 watch_targets URLs, https only,
-// honours robots.txt, paces requests per host, accepts html/plain/pdf only,
+// honours robots.txt, paces requests per host, accepts html/plain/markdown/pdf only,
 // normalises + hashes, stores the last N snapshots and capped diffs.
 // This file never sends email, never calls an LLM, never writes a verdict or
 // any policypeek-db table. Alerts go only to the run summary / D1 / R2 report.
@@ -16,7 +16,9 @@ export const TIMEOUT_MS = 10_000;
 export const MAX_BODY_BYTES = 500_000;
 export const KEEP_SNAPSHOTS = 10;
 export const ROBOTS_TTL_MS = 24 * 3_600_000;
-export const ACCEPTED_TYPES = ["text/html", "application/xhtml+xml", "text/plain", "application/pdf"];
+// text/markdown (e.g. GitBook/Mintlify docs pages ending .md) is plain text for
+// our purposes: same https/host-pin/robots/size/time limits, normaliseText only.
+export const ACCEPTED_TYPES = ["text/html", "application/xhtml+xml", "text/plain", "text/markdown", "application/pdf"];
 
 export interface WatchEnv { DB: D1Database; SNAPSHOTS: R2Bucket }
 export interface Target { id: number; tool_slug: string; policy_url: string; pinned_host: string; extra_hosts?: string | null }
@@ -58,7 +60,7 @@ export class RedirectRefused extends Error {
 export function contentKind(ct: string): "html" | "text" | "pdf" | null {
   const t = ct.split(";")[0].trim().toLowerCase();
   if (!ACCEPTED_TYPES.includes(t)) return null;
-  return t === "application/pdf" ? "pdf" : t === "text/plain" ? "text" : "html";
+  return t === "application/pdf" ? "pdf" : t === "text/plain" || t === "text/markdown" ? "text" : "html";
 }
 
 async function robotsFor(env: WatchEnv, host: string, deps: Deps): Promise<{ txt: string | null; fetched: boolean; unavailable?: string }> {

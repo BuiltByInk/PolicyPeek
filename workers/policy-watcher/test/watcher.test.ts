@@ -101,6 +101,23 @@ describe("fetch rules (F1, F3, F4, F6, F7)", () => {
     expect(contentKind("application/json")).toBeNull();
     expect(contentKind("image/png")).toBeNull();
   });
+  it("text/markdown is accepted as text: normalised with normaliseText, not parsed as HTML", async () => {
+    expect(contentKind("text/markdown; charset=utf-8")).toBe("text");
+    expect(contentKind("text/x-markdown")).toBeNull();
+    const md = "# Privacy\n\nTabnine has a *no-train-no-retain* policy.\n\n" + "- Tabnine does not train on your code. Long enough line to pass the thin check.\n".repeat(4);
+    deps.fetch.mockImplementation(async (url: string) => (url.endsWith("robots.txt") ? res("", { status: 404 }) : res(md, { ct: "text/markdown; charset=utf-8" })));
+    const r = await checkTarget(env, "md1", target, deps);
+    expect(r.status).toBe("ok_first");
+    expect(r.content_kind).toBe("text");
+  });
+  it("text/markdown keeps every other guard: off-host redirect still refused", async () => {
+    deps.fetch.mockImplementation(async (url: string, o: any) => {
+      if (url.endsWith("robots.txt")) return res("", { status: 404 });
+      await o.beforeRedirect(new URL("https://evil.example/p.md"));
+      return res("x".repeat(500), { ct: "text/markdown" });
+    });
+    expect((await checkTarget(env, "md2", target, deps)).status).toBe("flagged_redirect");
+  });
   it("first snapshot, unchanged, then changed with a stored diff; only the last 10 kept", async () => {
     let n = 0;
     deps.fetch.mockImplementation(async (url: string) => (url.endsWith("robots.txt") ? res("", { status: 404 }) : res(n++ < 2 ? POLICY : POLICY.replace("do not sell", "may sell"))));
