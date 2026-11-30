@@ -8,6 +8,7 @@
 |---|---|
 | `facts.source.mjs` | Hand-written source: one entry per tool, each value paired with a vendor quote. |
 | `d1-evidence.json` | Sentences copied from `pending_checks.raw_fetch` (SELECT only, 30 Nov 2026) for pages the card cites, with the fetch date. All 17 re-checked against D1 the same day. |
+| `web-evidence.json` | Vendor sentences read on the live page and recorded in a reviewed data update (URLs, date and origin kept as stored in D1 `tool_policy_facts.evidence`). Added 30 Nov 2026 for Windsurf's re-check (`data-updates/2026-11-30-windsurf-recheck/policy-facts-update.sql`). D1 and web rows only count for URLs the card still cites. |
 | `proposed-policy-facts.csv` | **The file to review.** One row per tool: every value, its vendor quote, the quote's URL, the checked date, where the quote came from, and why anything is "unclear". |
 | `apply.sql` | Generated upserts into `tool_policy_facts`, keyed on `tools.domain`. Safe to run twice. |
 | `verify.sql` | Read-only checks after applying. |

@@ -26,9 +26,10 @@ export async function loadInputs() {
   const tools = JSON.parse(readFileSync(TOOLS_PATH, "utf8"));
   const { SPEC } = await import(pathToFileURL(join(DIR, "facts.source.mjs")).href);
   const d1 = JSON.parse(readFileSync(join(DIR, "d1-evidence.json"), "utf8")).rows;
+  const web = JSON.parse(readFileSync(join(DIR, "web-evidence.json"), "utf8")).rows;
   const qaJson = execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
     `const m = await import(${JSON.stringify(pathToFileURL(join(REPO, "frontend/src/qa.ts")).href)}); console.log(JSON.stringify(m.PUBLISHED_QA));`], { encoding: "utf8" });
-  return { tools, SPEC, d1, qa: JSON.parse(qaJson) };
+  return { tools, SPEC, d1, web, qa: JSON.parse(qaJson) };
 }
 
 const UNCLEAR_STATUS = {
@@ -47,17 +48,24 @@ function qaQuotes(qa, domain) {
   return all.map((q) => { const s = e.sources.find((x) => x.id === q.src); return { text: q.text, url: s.url, checked: s.fetched }; });
 }
 
-/** Find a quote in stored vendor text. Order: /questions/ snapshot, D1 raw text, catalog summary quote. */
+/** Find a quote in stored vendor text. Order: /questions/ snapshot, D1 raw text, recorded web fetch, catalog summary quote.
+ *  D1 and web rows only count for URLs the card still cites (a re-check can move a card to new pages). */
 export function locate(quote, tool, ctx, pin) {
   const n = fold(quote);
   for (const q of qaQuotes(ctx.qa, tool.domain)) {
     const i = fold(q.text).indexOf(n);
     if (i >= 0) return { quote: q.text.slice(i, i + quote.length), url: [q.url], checked: q.checked, origin: "qa-snapshot" };
   }
-  for (const r of ctx.d1.filter((x) => x.domain === tool.domain)) {
+  for (const r of ctx.d1.filter((x) => x.domain === tool.domain && tool.source_urls.includes(x.url))) {
     for (const s of r.sentences) {
       const i = fold(s).indexOf(n);
       if (i >= 0) return { quote: s.slice(i, i + quote.length), url: [r.url], checked: r.fetched, origin: `d1-raw:pending_checks#${r.id}` };
+    }
+  }
+  for (const r of (ctx.web ?? []).filter((x) => x.domain === tool.domain && x.url.every((u) => tool.source_urls.includes(u)))) {
+    for (const s of r.sentences) {
+      const i = fold(s).indexOf(n);
+      if (i >= 0) return { quote: s.slice(i, i + quote.length), url: [...r.url], checked: r.checked, origin: r.origin };
     }
   }
   const i = findInQuotedSpan(tool.summary, quote);
@@ -111,11 +119,21 @@ export function buildOne(tool, spec, ctx) {
       if (spec.m && need("opt_out_method", spec.m[1], pinOf(spec.m))) {
         f.opt_out_method = spec.m[0];
         const u = evidence.opt_out_method.url;
-        f.opt_out_url = u.length === 1 ? u[0] : null;
-        if (u.length !== 1) unclear.push({ field: "opt_out_url", reason: "Card cites several pages and the stored quote isn't pinned to one" });
+        const last = spec.m[spec.m.length - 1];
+        if (last && typeof last === "object" && "url" in last) {
+          // Explicit opt_out_url (null = the opt-out is an in-app setting, no page to link).
+          if (last.url !== null && !tool.source_urls.includes(last.url)) errors.push(`${tool.domain}.opt_out_url: not cited on the card`);
+          f.opt_out_url = last.url;
+        } else {
+          f.opt_out_url = u.length === 1 ? u[0] : null;
+          if (u.length !== 1) unclear.push({ field: "opt_out_url", reason: "Card cites several pages and the stored quote isn't pinned to one" });
+        }
       } else if (!spec.m) unclear.push({ field: "opt_out_method", reason: "No stored vendor sentence says how to opt out" });
-      if (tool.opt_out_available === false) { f.opt_out_available_on = "none"; evidence.opt_out_available_on = catalogFact(tool, "opt_out_available=false"); }
-      else if (spec.a && need("opt_out_available_on", spec.a[1], pinOf(spec.a))) f.opt_out_available_on = spec.a[0];
+      // A quoted plan scope (spec.a) is more specific than the card's opt_out_available=false, which is
+      // the rated plan only (e.g. Windsurf: rated on Free, opt-out on paid plans).
+      if (spec.a && tool.opt_out_available === false && !["paid", "business"].includes(spec.a[0])) errors.push(`${tool.domain}: card has no opt-out on the rated plan but spec.a says "${spec.a[0]}"`);
+      if (spec.a && need("opt_out_available_on", spec.a[1], pinOf(spec.a))) f.opt_out_available_on = spec.a[0];
+      else if (tool.opt_out_available === false) { f.opt_out_available_on = "none"; evidence.opt_out_available_on = catalogFact(tool, "opt_out_available=false"); }
       else { f.opt_out_available_on = "unclear"; unclear.push({ field: "opt_out_available_on", reason: "Stored quotes don't name the plans the opt-out covers" }); }
     }
 
@@ -133,7 +151,8 @@ export function buildOne(tool, spec, ctx) {
   }
 
   // Row source + date: the page behind trains_by_default, else the card's first source.
-  f.source_url = evidence.trains_by_default?.url?.[0] ?? tool.source_urls.find((u) => /^https:\/\//.test(u)) ?? null;
+  f.source_url = spec.s ?? evidence.trains_by_default?.url?.[0] ?? tool.source_urls.find((u) => /^https:\/\//.test(u)) ?? null;
+  if (spec.s && !tool.source_urls.includes(spec.s)) errors.push(`${tool.domain}: spec.s is not cited on the card`);
   const dates = Object.values(evidence).map((e) => e.checked).filter(Boolean);
   f.last_verified_at = dates.length ? dates.sort()[0] : day(tool.last_checked_at);
 

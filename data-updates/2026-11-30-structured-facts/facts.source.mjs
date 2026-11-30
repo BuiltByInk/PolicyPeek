@@ -24,7 +24,12 @@
 // short words, days or null, quote]; z = ["yes"|"no", quote]; b = ["yes"|"no",
 // note, quote]; n = row note; u = index into the card's source_urls when a
 // catalog quote's page must be pinned (otherwise all cited URLs are listed);
-// a trailing { u } on a field array pins that field alone.
+// a trailing { u } on a field array pins that field alone; a trailing { url } on m
+// sets opt_out_url explicitly (null = in-app setting, no page); s = row source_url
+// when it isn't the trains_by_default page (must be cited on the card).
+// Quotes are also looked up in web-evidence.json (sentences read on the live page
+// and recorded in a reviewed data update, with their URLs, date and origin).
+// a overrides the card's opt_out_available=false only with a quoted paid/business scope.
 
 export const SPEC = {
   "abacus.ai": { t: "We do not use any personal information, Google user data, or customer-provided content (including prompts, uploads, or API data) to develop, improve, or train any generalized or proprietary AI or ML models." },
@@ -219,10 +224,15 @@ export const SPEC = {
   "venice.ai": { t: "Notwithstanding anything to the contrary, Venice.ai agrees that it shall not use, and shall require that third-party large language model providers (“Third-Party LLM Providers”) do not use, any User Content to train any machine learning, deep learning, or statistical learning algorithms, LLMs, neural networks, or models.", u: 0 },
   "vercel.com": {},
   "windsurf.com": {
-    t: "By default, we may use your data for model training purposes to improve and enhance the Services.",
+    // Re-checked 30 Nov 2026 (data-updates/2026-11-30-windsurf-recheck): quotes and URLs as
+    // in policy-facts-update.sql, held in web-evidence.json. Rated on the Free plan.
+    t: "Cognition may use Customer Data for model training purposes and to improve and enhance the Services.",
+    m: ["Settings > General > Data controls & privacy > Disable training (paid plans only; Teams: admin only)", "If you’re on a paid plan, you can opt out at any time by turning on Disable training under Data controls & privacy in Settings > General", { url: null }],
+    a: ["paid", "If you subscribe to a paid Service Tier, you may opt out of this use (“Opt-Out”)."],
     z: ["yes", "After you opt out, your data will not be used for training and Zero Data Retention will be enabled with our model providers."],
     b: ["yes", "Enterprise: never trained on without express prior written consent", "If you are an Enterprise customer, we will never train on your data without your express prior written consent."],
-    n: "Zero Data Retention with model providers is stated to apply after you opt out.",
+    s: "https://docs.devin.ai/admin/security",
+    n: "Rated on the Free plan: the opt-out is for paid plans only (Teams: admin only). Zero Data Retention with model providers is stated to apply after you opt out.",
   },
   "writesonic.com": {
     t: "Writesonic does not use Customer Data to train or fine-tune any general-purpose, foundation, or large-language model",

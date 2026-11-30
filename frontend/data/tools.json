@@ -1708,15 +1708,15 @@
     "summary": "Sourcegraph and Sourcegraph Partner LLMs do not use code from Cody Enterprise or Cody Pro teams to train models.",
     "data_retention": "Zero Retention: Sourcegraph Partner LLMs will not retain any input or output from the model, including embeddings, beyond the time it takes to generate the output",
     "trains_on_user_data": false,
-    "gdpr_mentioned": false,
+    "gdpr_mentioned": null,
     "source_urls": [
       "https://sourcegraph.com/terms/cody-notice"
     ],
     "verified": true,
     "auto_published": true,
     "shared_domain": false,
-    "last_checked_at": "2026-10-21T04:01:09.276Z",
-    "opt_out_available": null,
+    "last_checked_at": "2026-11-30T04:01:07.745Z",
+    "opt_out_available": false,
     "policy_facts": {
       "trains_by_default": "no",
       "opt_out_method": "Not applicable (does not train by default)",
@@ -1948,32 +1948,33 @@
   {
     "name": "Windsurf",
     "domain": "windsurf.com",
-    "compliance_status": "compliant_with_caveats",
-    "summary": "\"By default, we may use your data for model training purposes to improve and enhance the Services.\" \u2026 \"After you opt out, your data will not be used for training\". Enterprise: never trained on without express prior written consent.",
+    "compliance_status": "not_compliant",
+    "summary": "Rated on the Free plan. Windsurf is now Devin Desktop (renamed by Cognition on 2 June 2026), and Cognition's Platform Terms of Service refer to it as Devin Desktop, formerly Windsurf. Platform Terms (last updated November 16, 2026), section 3.3.1: \"Cognition may use Customer Data for model training purposes and to improve and enhance the Services.\" \"If you subscribe to a paid Service Tier, you may opt out of this use (\u201cOpt-Out\u201d).\" Cognition's security page: \"By default, we may use your data for model training purposes to improve and enhance the Services.\" \"If you\u2019re on a paid plan, you can opt out at any time by turning on Disable training under Data controls & privacy in Settings > General\". Neither page offers an opt-out on the Free plan. Paid individual plans can opt out in Settings; \"On the Teams plan, only an administrator can exercise the opt-out.\" Enterprise: \"If you are an Enterprise customer, we will never train on your data without your express prior written consent.\" Sources: Cognition Platform Terms of Service and the docs.devin.ai Security page, checked 30 November 2026.",
     "data_retention": null,
     "trains_on_user_data": true,
     "gdpr_mentioned": false,
     "source_urls": [
-      "https://windsurf.com/security",
-      "https://windsurf.com/privacy-policy"
+      "https://cognition.com/legal/platform-terms-of-service",
+      "https://docs.devin.ai/admin/security",
+      "https://cognition.com/legal/privacy-policy"
     ],
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-15T16:02:55.792Z",
-    "opt_out_available": true,
+    "last_checked_at": "2026-11-30T16:00:00.000Z",
+    "opt_out_available": false,
     "policy_facts": {
       "trains_by_default": "yes",
-      "opt_out_method": null,
+      "opt_out_method": "Settings > General > Data controls & privacy > Disable training (paid plans only; Teams: admin only)",
       "opt_out_url": null,
-      "opt_out_available_on": "unclear",
+      "opt_out_available_on": "paid",
       "retention_period": null,
       "retention_days": null,
       "zero_data_retention_offered": "yes",
       "business_plan_differs": "yes",
       "business_plan_note": "Enterprise: never trained on without express prior written consent",
-      "source_url": "https://windsurf.com/security",
-      "last_verified_at": "2026-10-15"
+      "source_url": "https://docs.devin.ai/admin/security",
+      "last_verified_at": "2026-11-30"
     }
   },
   {
