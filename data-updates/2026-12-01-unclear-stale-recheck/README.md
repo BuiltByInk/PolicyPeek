@@ -2,7 +2,7 @@
 
 Status: **candidate list only. No proposal, no SQL yet.** Each proposal needs the
 vendor's current page read one at a time with Elliot's approval; the first fetch
-(Copy.ai) timed out waiting for approval on 1 Dec, so nothing has been read.
+(Copy.ai) timed out waiting for approval twice on 1 Dec, so nothing has been read.
 Nothing applied to D1.
 
 Source of the list: `frontend/data/tools.json` (synced read-only from live D1 on
@@ -32,6 +32,12 @@ resolve it (Amazon Q precedent, `DECISIONS_NEEDED.md`). So reading these pages
 can't move the verdict under current rules. The only route is a policy on the
 product's own domain (e.g. v0 on v0.app, if one exists). Changing the rule itself
 is Elliot's decision, not this PR's.
+
+**Elliot's ruling, 1 Dec 2026: option (b), no rule change.** For each of the four,
+look for a policy on the product's own domain. If one exists and states the
+training practice, propose a verdict from it with the quote and URL. If none
+exists, the card stays unchanged. Not yet checked: the fetches are waiting on
+approval.
 
 **Method for each proposal** (when pages can be read): the vendor's own current
 page; an exact quote; the source URL; the plan the card is rated on; the existing
