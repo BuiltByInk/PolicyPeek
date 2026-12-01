@@ -77,6 +77,10 @@ export function makeR2(): R2Bucket & { store: Map<string, { body: string | Uint8
         customMetadata: v.meta,
       } as any;
     },
+    head: async (key: string) => {
+      const v = store.get(key);
+      return v ? ({ key, customMetadata: v.meta } as any) : null;
+    },
     delete: async (keys: string | string[]) => { for (const k of Array.isArray(keys) ? keys : [keys]) store.delete(k); },
     list: async (opts?: { prefix?: string }) => ({
       objects: [...store.keys()].filter((k) => !opts?.prefix || k.startsWith(opts.prefix)).sort().map((key) => ({ key })),

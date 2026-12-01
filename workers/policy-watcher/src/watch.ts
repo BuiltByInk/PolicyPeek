@@ -5,7 +5,7 @@
 // any policypeek-db table. Alerts go only to the run summary / D1 / R2 report.
 // (Verdict calls for a detected change live in evaluatePending.ts/model.ts.)
 import { safeFetch, SsrfBlockedError, type SafeFetchOptions, type SafeFetchResult } from "../../../backend/src/ssrf";
-import { NORMALISER_VERSION, normaliseHtml, normaliseText, sameLinesReordered, sha256Hex, unifiedDiff } from "./normalise";
+import { NORMALISER_VERSION, normaliseHtml, normaliseText, onlyLinkLinesChanged, sameLinesReordered, sha256Hex, unifiedDiff } from "./normalise";
 import { isAllowed } from "./robots";
 import { recordHealth } from "./health";
 
@@ -159,7 +159,19 @@ export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps:
   const urlHash = (await sha256Hex(t.policy_url)).slice(0, 16);
   const prev = await env.DB.prepare("SELECT sha256, r2_key, content_kind FROM snapshots WHERE url_hash = ? AND tool_slug = ? ORDER BY fetched_at DESC, id DESC LIMIT 1").bind(urlHash, t.tool_slug).first<{ sha256: string; r2_key: string; content_kind: string }>();
   const unchanged = { ...base, status: "ok_unchanged" as const, http_status: res.status, final_host: finalHost, content_kind: kind, sha256: sha };
-  if (prev && prev.sha256 === sha) return record(env, runId, unchanged, now);
+  if (prev && prev.sha256 === sha) {
+    // Same normalised text under a newer normaliser: the stored snapshot is
+    // already valid for this version, so stamp it (otherwise the next REAL
+    // change would be swallowed as a re-baseline).
+    if (kind !== "pdf" && prev.content_kind !== "pdf") {
+      const head = await env.SNAPSHOTS.head(prev.r2_key);
+      if (head && (head.customMetadata?.normaliser ?? "1") !== NORMALISER_VERSION && head.customMetadata?.truncated !== "true") {
+        await env.SNAPSHOTS.put(prev.r2_key, normalised!, { customMetadata: { ...head.customMetadata, normaliser: NORMALISER_VERSION } });
+        return record(env, runId, { ...unchanged, reason: `normaliser_stamped (v${head.customMetadata?.normaliser ?? "1"} -> v${NORMALISER_VERSION}, text identical)` }, now);
+      }
+    }
+    return record(env, runId, unchanged, now);
+  }
 
   // Read the previous snapshot before writing anything new.
   const prevObj = prev && kind !== "pdf" && prev.content_kind !== "pdf" ? await env.SNAPSHOTS.get(prev.r2_key) : null;
@@ -170,6 +182,9 @@ export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps:
   const rebaseline = !!prevObj && ((prevMeta.normaliser ?? "1") !== NORMALISER_VERSION || prevMeta.truncated === "true");
   // Same lines, different order (reordered boilerplate): not a wording change.
   if (oldText !== undefined && !rebaseline && sameLinesReordered(oldText, normalised!)) return record(env, runId, { ...unchanged, reason: "reordered_lines_only" }, now);
+  // Only link-only lines differ (related-post titles swapped, a related or promo
+  // link dropped): not a wording change. Like reordering, the baseline is kept.
+  if (oldText !== undefined && !rebaseline && onlyLinkLinesChanged(oldText, normalised!)) return record(env, runId, { ...unchanged, reason: "link_only_lines" }, now);
 
   const ts = now.toISOString().replace(/[:.]/g, "-");
   const key = `snapshots/${t.tool_slug}/${urlHash}/${ts}-${sha.slice(0, 12)}.${kind === "pdf" ? "pdf" : "txt"}`;

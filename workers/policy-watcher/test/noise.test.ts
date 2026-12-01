@@ -107,7 +107,7 @@ describe("watch: noise never becomes a change row", () => {
     env.raw.prepare("UPDATE snapshots SET sha256 = 'v1hash'").run();
     const r = await checkTarget(env, "r2", target, deps);
     expect(r.status).toBe("ok_first");
-    expect(r.reason).toMatch(/^rebaselined \(previous snapshot: normaliser v1, body cut at 500 KB; now v2\)/);
+    expect(r.reason).toBe(`rebaselined (previous snapshot: normaliser v1, body cut at 500 KB; now v${NORMALISER_VERSION}); no change recorded`);
     expect(changes()).toBe(0);
     serve(page({ body: SECTIONS.replace("do not sell", "may sell") }));
     expect((await checkTarget(env, "r3", target, deps)).status).toBe("ok_changed");
