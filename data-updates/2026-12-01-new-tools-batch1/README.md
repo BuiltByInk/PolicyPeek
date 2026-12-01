@@ -4,8 +4,8 @@ Status: **approved list, not researched yet.** No apply.sql, rollback or watcher
 targets until each vendor's own pages have been read (one fetch at a time, with
 Elliot's approval). Nothing applied to D1.
 
-Approved by Elliot on 1 Dec 2026. CapCut dropped. Its replacement is still open:
-Perplexity, Claude and Poe are all already in the catalogue.
+Approved by Elliot on 1 Dec 2026. CapCut dropped; Perplexity, Claude and Poe were
+already in the catalogue, so Elliot chose Synthesia for slot 10.
 
 | # | Tool | Domain (to confirm) | Note |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Perplexity, Claude and Poe are all already in the catalogue.
 | 7 | Adobe Firefly | adobe.com | may resolve to Company-wide policy under the shared-domain rule |
 | 8 | Leonardo.Ai | leonardo.ai | |
 | 9 | Descript | descript.com | |
-| 10 | (swap pending) | | |
+| 10 | Synthesia | synthesia.io | |
 
 Method per tool: vendor's own privacy policy / terms / AI-data page; exact quote;
 source URL; plan rated (free/personal unless stated); last checked date; verdict
