@@ -1,5 +1,6 @@
-// Policy watcher. NOT DEPLOYED. No cron at top level; the nightly cron sits in
-// the production block, commented out. No send_email binding, no AI binding.
+// Policy watcher. Deployed to production with the nightly cron ON (02:00 UTC,
+// production block only). No cron at top level or in dev. No send_email
+// binding, no AI binding.
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "policypeek-policy-watcher-dev",
@@ -26,9 +27,8 @@
       "queues": {
         "producers": [{ "binding": "WATCH_QUEUE", "queue": "policypeek-watch" }],
         "consumers": [{ "queue": "policypeek-watch", "max_batch_size": 1, "max_concurrency": 6, "max_retries": 1 }]
-      }
-      // Enable only after Security approves the watcher:
-      // "triggers": { "crons": ["0 2 * * *"] }   // 02:00 UTC nightly
+      },
+      "triggers": { "crons": ["0 2 * * *"] } // 02:00 UTC nightly (live in production)
     }
   }
 }
