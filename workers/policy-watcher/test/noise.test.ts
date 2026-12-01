@@ -148,12 +148,30 @@ describe("watch: large pages (DeepL, Anthropic, docs.devin.ai) are read whole or
 
 describe("wrangler config", () => {
   const cfg = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
-  const live = cfg.replace(/^\s*\/\/.*$/gm, "");
-  it("workers_dev is on for dev and production; the cron stays commented out", () => {
+  // Strip // comments (full-line and trailing) outside strings, then parse.
+  const stripComments = (src: string) => {
+    let out = "", inStr = false;
+    for (let i = 0; i < src.length; i++) {
+      const c = src[i];
+      if (inStr) { out += c; if (c === "\\") out += src[++i] ?? ""; else if (c === '"') inStr = false; continue; }
+      if (c === '"') { inStr = true; out += c; continue; }
+      if (c === "/" && src[i + 1] === "/") { while (i < src.length && src[i] !== "\n") i++; out += "\n"; continue; }
+      out += c;
+    }
+    return out;
+  };
+  const live = stripComments(cfg);
+  const parsed = JSON.parse(live) as { workers_dev?: boolean; triggers?: unknown; env: Record<string, { workers_dev?: boolean; triggers?: { crons?: string[] } }> };
+  it("workers_dev is on for dev and production; the nightly cron is on in production only", () => {
     expect(live.match(/"workers_dev": true/g)).toHaveLength(2);
     expect(live).not.toMatch(/"workers_dev": false/);
-    expect(live).not.toMatch(/triggers|crons/);
-    expect(cfg).toMatch(/\/\/\s*"triggers": \{ "crons": \["0 2 \* \* \*"\] \}/);
+    expect(parsed.workers_dev).toBe(true);
+    expect(parsed.env.production.workers_dev).toBe(true);
+    expect(parsed.env.production.triggers).toEqual({ crons: ["0 2 * * *"] });
+    expect(parsed.triggers).toBeUndefined();
+    expect(parsed.env.dev?.triggers).toBeUndefined();
+    expect(Object.keys(parsed.env)).toEqual(["production"]);
+    expect(live.match(/triggers|crons/g)).toHaveLength(2); // the one production entry: "triggers" + "crons"
   });
 });
 

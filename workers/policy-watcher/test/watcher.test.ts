@@ -367,7 +367,7 @@ describe("F2 and isolation", () => {
     for (const t of written) expect(watcherTables.has(t), `writes unexpected table ${t}`).toBe(true);
     expect(written.has("tools")).toBe(false);
     const cfg = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
-    expect(cfg).not.toMatch(/send_email|"ai"|policypeek-db|triggers/);
+    expect(cfg).not.toMatch(/send_email|"ai"|policypeek-db/); // cron placement is asserted in noise.test.ts
     expect(cfg.match(/"binding": "DB"/g)).toHaveLength(2); // dev + production, both the watcher DB
     expect(cfg.match(/"d1_databases"/g)).toHaveLength(2);
   });
