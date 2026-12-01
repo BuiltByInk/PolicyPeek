@@ -1,10 +1,15 @@
 // F7: normalise before hashing/diffing, so only real wording changes count.
 // v2 (30 Nov 2026, noise fix after run 15:38): main-content first, depth-aware
 // removal of nav/header/footer/cookie/consent chrome, tracking params, relative
-// times and human-readable dates, and site-chrome lines. Bump NORMALISER_VERSION
-// whenever the output can change: watch.ts then re-baselines each target once
-// instead of reporting a "change" that is only our own normaliser moving.
-export const NORMALISER_VERSION = "2";
+// times and human-readable dates, and site-chrome lines.
+// v3 (1 Dec 2026, noise fix after run 08:43): related-posts / related-content /
+// "you may also like" blocks (by whole class/id token or by heading text) and
+// promo/announcement banners are removed; lines that are only link text are
+// marked with LINK_MARK so watch.ts can ignore a diff made only of them.
+// Bump NORMALISER_VERSION whenever the output can change: watch.ts then
+// re-baselines each target once instead of reporting a "change" that is only
+// our own normaliser moving.
+export const NORMALISER_VERSION = "3";
 
 // Raw-text elements: their bodies are not HTML, so a non-greedy match is right.
 const RAW_BLOCKS = ["script", "style", "noscript", "svg", "template", "iframe", "head", "object", "canvas"];
@@ -21,6 +26,10 @@ const CHROME_CLASS = [
   /^(onetrust|ot-sdk|optanon|cookiebot|cybot|didomi|usercentrics|osano|truste|trustarc|termly|iubenda|cookieyes|cky|cmp|qc-cmp2|sp_message|fc-consent)/i,
   /^(cookie|cookies|consent|gdpr|ccpa)[-_]?(banner|bar|notice|popup|modal|consent|dialog|wrapper|container|overlay|manager|preferences|settings)$/i,
   /^(cc|cky|cmplz)[-_](window|banner|consent|revoke)/i,
+  // v3: related-content / recommendation blocks (whole tokens only).
+  /^(related|related[-_]?(posts?|articles?|content|links?|resources?|reading|stories|items|entries|topics|products|docs|guides|news)|more[-_]?(from|posts|articles|stories|like[-_]?this|to[-_]?read)|(you[-_]?)?may[-_]?also[-_]?like|also[-_]?like|recommended[-_]?(posts|articles|content|reading|for[-_]?you)|read[-_]?next|yarpp([-_][a-z0-9]+)*|jp[-_]relatedposts|crp[-_]related)$/i,
+  // v3: promo / announcement banners (whole tokens only; a bare "banner" is not enough).
+  /^(promo|promos|promotion|promotional|promo[-_]?(bar|strip|ribbon|banner)|announcement|announcements|announcement[-_]?(banner|bar|strip|ribbon)|site[-_]?(banner|announcement|notice)|top[-_]?(banner|bar)|sticky[-_]?banner|notification[-_]?(banner|bar)|alert[-_]?banner|(offer|sale|deal|marketing|campaign)[-_]?banner|hello[-_]?bar|banner[-_]?(promo|announcement))$/i,
   /^(skip[-_]?link|skip[-_]?to[-_]?(main[-_]?)?content|breadcrumbs?|navbar|nav[-_]?bar|site[-_]?(header|footer|nav)|global[-_]?(header|footer|nav)|page[-_]?footer|footer[-_]?nav|mega[-_]?menu|table[-_]?of[-_]?contents|toc|on[-_]?this[-_]?page|newsletter[-_]?(signup|form)?|announcement[-_]?bar|promo[-_]?banner|feedback[-_]?widget|pagination|edit[-_]?this[-_]?page)$/i,
 ];
 
@@ -54,6 +63,7 @@ function elementEnd(html: string, tag: string, openEnd: number): number {
 
 // One pass: drop every element whose tag is in `tags`, or (any tag) whose
 // attributes mark it as chrome. Nested matches go with their parent.
+const NEVER_REMOVE = new Set(["html", "body", "main"]);
 export function removeChrome(html: string): string {
   const open = /<([a-z][a-z0-9-]*)\b([^>]*)>/gi;
   const tags = new Set(CHROME_TAGS);
@@ -62,7 +72,7 @@ export function removeChrome(html: string): string {
   for (let m = open.exec(html); m; m = open.exec(html)) {
     const tag = m[1].toLowerCase();
     if (m[2].endsWith("/")) continue;
-    if (!tags.has(tag) && !isChromeAttrs(m[2])) continue;
+    if (NEVER_REMOVE.has(tag) || (!tags.has(tag) && !isChromeAttrs(m[2]))) continue;
     const end = elementEnd(html, tag, open.lastIndex);
     // Unclosed chrome element: drop only its start tag, never the rest of the page.
     out.push(html.slice(cursor, m.index), "\n");
@@ -111,12 +121,117 @@ export function decodeEntities(s: string): string {
   });
 }
 
+// v3: a related-content block announced only by its heading ("Related posts",
+// "More from GitHub", "You may also like"), whatever its classes are.
+const RELATED_HEADING = /^(?:related(?: posts?| articles?| content| reading| resources?| stories| links?| topics| guides| news)?|more (?:from|on|in) [^.!?]{1,60}|more (?:posts|articles|stories|news|to read)|you (?:may|might) also (?:like|enjoy)|recommended(?: for you| reading| articles| posts)?|read next|keep reading|popular (?:posts|articles))[:.]?$/i;
+const HEADING_OPEN = /<(h[1-6]|p|div|span|strong|b)\b[^>]*>/gi;
+const CONTAINERS = new Set(["section", "div", "aside", "ul", "ol", "nav"]);
+const linkTextLen = (h: string) => {
+  let n = 0;
+  for (const m of h.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a\s*>/gi)) n += textLen(m[1]);
+  return n;
+};
+
+// Ancestors (outermost first) open at `pos`, as [tag, start] pairs.
+function ancestorsAt(html: string, pos: number): Array<[string, number]> {
+  const stack: Array<[string, number]> = [];
+  const re = /<(\/?)([a-z][a-z0-9-]*)\b[^>]*?(\/?)>/gi;
+  for (let m = re.exec(html); m && m.index < pos; m = re.exec(html)) {
+    const tag = m[2].toLowerCase();
+    if (VOID.has(tag) || m[3] === "/") continue;
+    if (!m[1]) stack.push([tag, m.index]);
+    else {
+      const i = stack.map((x) => x[0]).lastIndexOf(tag);
+      if (i >= 0) stack.length = i;
+    }
+  }
+  return stack;
+}
+
+// Drops each block headed by RELATED_HEADING: the smallest enclosing container
+// that holds more than the heading, at most 4000 chars and at most half the
+// page's text, widened outwards only while a wider ancestor adds nothing but
+// link text (<= 300 chars of non-link text). Failing that, the heading plus its
+// next sibling element when that element is mostly link text, else the heading
+// alone. Never drops a container holding most of the page (the policy).
+export function removeRelatedBlocks(html: string): string {
+  const full = textLen(html);
+  for (let guard = 0; guard < 20; guard++) {
+    let cut: [number, number] | null = null;
+    HEADING_OPEN.lastIndex = 0;
+    for (let m = HEADING_OPEN.exec(html); m && !cut; m = HEADING_OPEN.exec(html)) {
+      const tag = m[1].toLowerCase();
+      const end = elementEnd(html, tag, m.index + m[0].length);
+      if (end < 0) continue;
+      const text = tagsToText(html.slice(m.index, end)).replace(/\s+/g, " ").trim();
+      if (!RELATED_HEADING.test(text)) continue;
+      const own = textLen(html.slice(m.index, end));
+      // Smallest enclosing container with more than the heading, then widened
+      // while each wider ancestor only adds link text (cards, "See all").
+      const limit = (n: number) => n <= 4000 && n <= 0.5 * full;
+      let cur: { s: number; e: number; n: number; links: number } | null = null;
+      for (const [atag, start] of ancestorsAt(html, m.index).reverse()) {
+        if (!CONTAINERS.has(atag)) continue;
+        const aend = elementEnd(html, atag, html.indexOf(">", start) + 1);
+        if (aend < 0) break;
+        const blk = html.slice(start, aend);
+        const n = textLen(blk);
+        if (!cur) {
+          if (n <= own) continue;
+          if (!limit(n)) break;
+          cur = { s: start, e: aend, n, links: linkTextLen(blk) };
+          continue;
+        }
+        const links = linkTextLen(blk);
+        if (!limit(n) || (n - cur.n) - (links - cur.links) > 300) break;
+        cur = { s: start, e: aend, n, links };
+      }
+      if (cur) cut = [cur.s, cur.e];
+      if (!cut) {
+        const next = /^\s*<([a-z][a-z0-9-]*)\b[^>]*>/i.exec(html.slice(end));
+        const ntag = next?.[1].toLowerCase();
+        if (next && ntag && CONTAINERS.has(ntag)) {
+          const nend = elementEnd(html, ntag, end + next[0].length);
+          const blk = nend < 0 ? "" : html.slice(end, nend);
+          const n = textLen(blk);
+          cut = n > 0 && linkTextLen(blk) >= 0.8 * n && n <= 0.5 * full ? [m.index, nend] : [m.index, end];
+        } else cut = [m.index, end];
+      }
+    }
+    if (!cut) break;
+    html = html.slice(0, cut[0]) + "\n" + html.slice(cut[1]);
+  }
+  return html;
+}
+
+// Marker for a line that is only link text (a link title, not a sentence).
+// Stored in snapshots, so the diff can tell link-list churn from wording.
+export const LINK_MARK = "[link] ";
+const L_OPEN = "\u0001", L_CLOSE = "\u0002";
+function markLinks(html: string): string {
+  return html.replace(/<a\b[^>]*>([\s\S]*?)<\/a\s*>/gi, (_m, inner: string) =>
+    L_OPEN + inner.replace(BLOCK_TAGS, `${L_CLOSE}\n${L_OPEN}`) + L_CLOSE);
+}
+// Whole line is link text (allowing separators between links), no sentence end,
+// at most 20 words.
+const LINK_ONLY_LINE = /^(?:\s*\u0001[^\u0001\u0002]*\u0002[\s|·•,/–—-]*)+$/;
+function classifyLinkLines(text: string): string {
+  return text.split("\n").map((l) => {
+    const plain = l.replace(/[\u0001\u0002]/g, "");
+    const t = plain.replace(/\s+/g, " ").trim();
+    if (!t) return "";
+    const words = t.split(" ").length;
+    return LINK_ONLY_LINE.test(l) && !/[.!?]["')\]]?$/.test(t) && words <= 20 ? LINK_MARK + plain : plain;
+  }).join("\n");
+}
+
 export function htmlToText(html: string): string {
-  let s = html.replace(/<!--[\s\S]*?-->/g, " ");
+  let s = html.replace(/[\u0001\u0002]/g, "").replace(/<!--[\s\S]*?-->/g, " ");
   for (const t of RAW_BLOCKS) s = s.replace(new RegExp(`<${t}\\b[\\s\\S]*?<\\/${t}\\s*>`, "gi"), "\n");
   s = removeChrome(s);
+  s = removeRelatedBlocks(s);
   s = mainContent(s);
-  return tagsToText(s);
+  return classifyLinkLines(tagsToText(markLinks(s)));
 }
 
 // Volatile tokens that change without the policy changing.
@@ -179,8 +294,38 @@ export function normaliseText(text: string): string {
   return s
     .split("\n")
     .map((l) => l.replace(/[ \t  -​ ⁠﻿]+/g, " ").trim())
-    .filter((l) => l && !CHROME_LINES.test(l))
+    .map(markMarkdownLink)
+    .filter((l) => {
+      if (l === LINK_MARK.trim()) return false;
+      const bare = l.startsWith(LINK_MARK) ? l.slice(LINK_MARK.length).trim() : l;
+      return bare && !CHROME_LINES.test(bare);
+    })
     .join("\n");
+}
+
+// Plain-text / markdown pages: a line that is only "[title](url)" is link-only too.
+const MD_LINK_ONLY = /^(?:\[[^\]\n]+\]\([^)\s]+\)[\s|·•,/–—-]*)+$/;
+function markMarkdownLink(l: string): string {
+  return !l.startsWith(LINK_MARK) && MD_LINK_ONLY.test(l) && !/[.!?]\]\(/.test(l) ? LINK_MARK + l : l;
+}
+
+export const isLinkOnlyLine = (l: string) => l.startsWith(LINK_MARK);
+
+// True when the two texts differ only in link-only lines (added, removed or
+// swapped "Related posts" titles, a dropped related link, a dropped promo
+// link). Any changed sentence or non-link line makes this false.
+export function onlyLinkLinesChanged(a: string, b: string): boolean {
+  if (a === b) return false;
+  const count = new Map<string, number>();
+  for (const l of a.split("\n")) count.set(l, (count.get(l) ?? 0) + 1);
+  for (const l of b.split("\n")) count.set(l, (count.get(l) ?? 0) - 1);
+  let changed = 0;
+  for (const [l, n] of count) {
+    if (n === 0) continue;
+    if (!isLinkOnlyLine(l)) return false;
+    changed++;
+  }
+  return changed > 0;
 }
 
 export function normaliseHtml(html: string): string {
