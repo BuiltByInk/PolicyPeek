@@ -54,6 +54,11 @@
 # Cloudflare Pages substitutes :slug in the header value.
 /guides/:slug.md
   Link: <https://getpolicypeek.com/guides/:slug/>; rel="canonical"
+# Guide tables as CSV (same data as the HTML table): readable from any origin.
+/guides/:slug.csv
+  Content-Type: text/csv; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Link: <https://getpolicypeek.com/guides/:slug/>; rel="canonical"
 
 # llms.txt files are for AI agents, not for Google's web index.
 /llms.txt
