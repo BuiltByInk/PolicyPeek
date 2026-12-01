@@ -35,6 +35,14 @@
   Access-Control-Allow-Origin: *
 /auth.md
   Content-Type: text/markdown; charset=utf-8
+# Open dataset (CC BY 4.0): readable from any origin.
+/data/policypeek.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+/data/policypeek.csv
+  Content-Type: text/csv; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Content-Disposition: inline; filename="policypeek.csv"
 
 # RFC 8288 discovery links on the homepage (HTML and Markdown)
 /
@@ -45,6 +53,11 @@
 # Guide Markdown twins: keep crawlable for AI agents, but point indexers at the HTML guide.
 # Cloudflare Pages substitutes :slug in the header value.
 /guides/:slug.md
+  Link: <https://getpolicypeek.com/guides/:slug/>; rel="canonical"
+# Guide tables as CSV (same data as the HTML table): readable from any origin.
+/guides/:slug.csv
+  Content-Type: text/csv; charset=utf-8
+  Access-Control-Allow-Origin: *
   Link: <https://getpolicypeek.com/guides/:slug/>; rel="canonical"
 
 # llms.txt files are for AI agents, not for Google's web index.

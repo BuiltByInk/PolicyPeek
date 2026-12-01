@@ -73,11 +73,15 @@ const Q_LEGACY_SENDS = `SELECT recipient_domain AS domain, contact_email FROM ou
 const Q_FLAGGED = `SELECT tool_slug FROM card_gate WHERE flagged = 1`;
 const Q_REAPPROVALS = `SELECT domain, verdict FROM clarify_verdict_reapprovals`;
 const Q_SUPPRESSIONS = `SELECT kind, value FROM suppressions`;
+// Every row, any status: used to spot a later row that differs from an earlier
+// one for the same company only by its date (see substanceKey).
+const Q_SUBSTANCE = `SELECT id, domain, policy_quote, policy_source_url, verdict_at_queue FROM clarify_queue`;
 
 // The claim is the final authority: it re-checks the row's status, the day's
 // cap across BOTH senders (this one and the policypeek-outreach Worker's
-// outreach_sends), the 2-per-company-per-version cap and the suppression list,
-// in one statement. Inserts nothing if any of them fails.
+// outreach_sends), the 2-per-company-per-version cap, the suppression list and
+// (exact text only; the code also ignores dates) that no earlier row for the
+// company asks about the same quote, source and verdict, in one statement. Inserts nothing if any of them fails.
 // ?1 queue id, ?2 kind, ?3 send_day, ?4 subject, ?5 now ISO, ?6 expected status,
 // ?7 start of UTC day ISO, ?8 the address's registrable domain
 const Q_CLAIM = `INSERT INTO clarify_send_log (queue_id, domain, policy_version, kind, mode, status, send_day, slot, recipient, subject, created_at)
@@ -91,7 +95,12 @@ const Q_CLAIM = `INSERT INTO clarify_send_log (queue_id, domain, policy_version,
     AND (SELECT COUNT(*) FROM clarify_send_log l WHERE l.domain = q.domain AND l.policy_version = q.policy_version
          AND l.mode = 'live' AND l.status IN ('claimed', 'sent')) < 2
     AND NOT EXISTS (SELECT 1 FROM suppressions s
-         WHERE (s.kind = 'address' AND s.value = q.role_address) OR (s.kind = 'domain' AND (s.value = q.domain OR s.value = ?8)))`;
+         WHERE (s.kind = 'address' AND s.value = q.role_address) OR (s.kind = 'domain' AND (s.value = q.domain OR s.value = ?8)))
+    AND NOT EXISTS (SELECT 1 FROM clarify_queue o
+         WHERE o.domain = q.domain AND o.id < q.id AND o.policy_quote = q.policy_quote
+           AND o.policy_source_url = q.policy_source_url AND o.verdict_at_queue = q.verdict_at_queue)`;
+/** For tests only: the claim statement, so a test can check its date-only guard. */
+export const __Q_CLAIM_FOR_TESTS = Q_CLAIM;
 const Q_LOG_SENT = `UPDATE clarify_send_log SET status = 'sent', message_id = ?, sent_at = ? WHERE queue_id = ? AND kind = ? AND mode = 'live' AND status = 'claimed'`;
 const Q_LOG_FAILED = `UPDATE clarify_send_log SET status = 'failed', error_code = ? WHERE queue_id = ? AND kind = ? AND mode = 'live' AND status = 'claimed'`;
 const Q_QUEUE_SENT = `UPDATE clarify_queue SET status = 'sent', sent_at = ?, message_id = ? WHERE id = ? AND status = 'queued'`;
@@ -169,6 +178,8 @@ export interface DayContext {
   legacyDomains: Set<string>;
   legacyAddresses: Set<string>;
   liveLog: LogRow[];
+  /** substanceKey -> lowest clarify_queue id with that key. Missing = no date-only check. */
+  substanceOwner?: Map<string, number>;
 }
 
 export interface Email {
@@ -259,6 +270,55 @@ function formatUkDate(isoString: string): string {
   const d = new Date(isoString);
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+// ---------------------------------------------------------------- date-only changes
+
+// Elliot, 1 Dec 2026: a policy whose only change is the date bump is not a
+// change. policy_version is the card's last-checked date, so a recheck that
+// finds the same text gives a new date but the same policy. Two rows for one
+// company whose quoted sentence, source page and verdict are the same (dates
+// ignored) are one policy version: only the earliest row may ever be emailed,
+// so a date bump never opens a fresh 2-email allowance.
+const MONTHS = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
+const DATE_PATTERNS: RegExp[] = [
+  /\b\d{4}-\d{1,2}-\d{1,2}\b/g, // 2026-11-30
+  /\b\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4}\b/g, // 30/11/2026, 11.30.26
+  new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTHS})\\.?,?\\s+\\d{4}\\b`, "gi"), // 30 November 2026
+  new RegExp(`\\b(?:${MONTHS})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}\\b`, "gi"), // November 30, 2026
+  new RegExp(`\\b(?:${MONTHS})\\.?\\s+\\d{4}\\b`, "gi"), // November 2026
+];
+const DATE_LABEL = /\b(?:last\s+(?:updated|modified|revised|reviewed)|effective(?:\s+(?:date|from|as\s+of))?|updated(?:\s+on)?|revised(?:\s+on)?)\s*:?\s*(?:on\s+)?/gi;
+
+/** The text with dates (and "last updated:"-style labels in front of them) removed. */
+export function withoutDates(text: string): string {
+  let s = String(text ?? "").normalize("NFKC").toLowerCase();
+  for (const re of DATE_PATTERNS) s = s.replace(re, " <date> ");
+  s = s.replace(new RegExp(DATE_LABEL.source + "<date>", "gi"), " <date> ");
+  return s.replace(/[“”"']/g, "").replace(/\s+/g, " ").replace(/(?:\s*<date>\s*)+/g, " <date> ").trim();
+}
+
+/** What the email asks the company about, with dates ignored. Equal keys = same policy version. */
+export function substanceKey(row: Pick<QueueRow, "domain" | "policy_quote" | "policy_source_url" | "verdict_at_queue">): string {
+  let src = String(row.policy_source_url ?? "").trim();
+  try {
+    const u = new URL(src);
+    u.hash = "";
+    src = `${u.hostname.toLowerCase().replace(/^www\./, "")}${u.pathname.replace(/\/+$/, "")}${u.search}`;
+  } catch {
+    src = src.toLowerCase();
+  }
+  return [lc(row.domain), withoutDates(row.policy_quote), src, String(row.verdict_at_queue ?? "").trim()].join("\u0001");
+}
+
+export function substanceOwners(rows: Pick<QueueRow, "id" | "domain" | "policy_quote" | "policy_source_url" | "verdict_at_queue">[]): Map<string, number> {
+  const owners = new Map<string, number>();
+  for (const r of rows) {
+    const k = substanceKey(r);
+    const cur = owners.get(k);
+    if (cur === undefined || r.id < cur) owners.set(k, r.id);
+  }
+  return owners;
 }
 
 // ---------------------------------------------------------------- address vetting
@@ -402,6 +462,9 @@ export function ineligibleReason(row: QueueRow, kind: Kind, ctx: DayContext, now
     return "audit_flagged_awaiting_reapproval";
   }
 
+  const owner = ctx.substanceOwner?.get(substanceKey(row));
+  if (owner !== undefined && owner !== row.id) return `date_only_change_of_row_${owner}`;
+
   const sameVersion = ctx.liveLog.filter(
     (l) => lc(l.domain) === domain && l.policy_version === row.policy_version && (l.status === "claimed" || l.status === "sent")
   );
@@ -427,7 +490,7 @@ export function ineligibleReason(row: QueueRow, kind: Kind, ctx: DayContext, now
 // ---------------------------------------------------------------- planning (read only)
 
 async function loadContext(env: Env, now: Date): Promise<{ ctx: DayContext; rows: QueueRow[]; legacyToday: number }> {
-  const [rows, log, legacyToday, lc1, ls1, flagged, re, sup, tools] = await Promise.all([
+  const [rows, log, legacyToday, lc1, ls1, flagged, re, sup, tools, all] = await Promise.all([
     env.OUTREACH_DB!.prepare(Q_CANDIDATES).all<QueueRow>(),
     env.OUTREACH_DB!.prepare(Q_LIVE_LOG).all<LogRow>(),
     env.OUTREACH_DB!.prepare(Q_LEGACY_TODAY).bind(dayStartIso(now)).first<{ n: number }>(),
@@ -437,6 +500,7 @@ async function loadContext(env: Env, now: Date): Promise<{ ctx: DayContext; rows
     env.OUTREACH_DB!.prepare(Q_REAPPROVALS).all<{ domain: string; verdict: string }>(),
     env.OUTREACH_DB!.prepare(Q_SUPPRESSIONS).all<{ kind: string; value: string }>(),
     env.DB.prepare(Q_TOOLS).all<ToolRow>(),
+    env.OUTREACH_DB!.prepare(Q_SUBSTANCE).all<Pick<QueueRow, "id" | "domain" | "policy_quote" | "policy_source_url" | "verdict_at_queue">>(),
   ]);
   const legacy = [...lc1.results, ...ls1.results];
   const ctx: DayContext = {
@@ -450,6 +514,7 @@ async function loadContext(env: Env, now: Date): Promise<{ ctx: DayContext; rows
     ),
     legacyAddresses: new Set(legacy.map((l) => lc(l.contact_email))),
     liveLog: log.results,
+    substanceOwner: substanceOwners(all.results),
   };
   return { ctx, rows: rows.results, legacyToday: Number(legacyToday?.n ?? 0) };
 }

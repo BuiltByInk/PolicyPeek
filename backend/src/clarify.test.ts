@@ -30,7 +30,7 @@ const here = (p: string) => new URL(p, (import.meta as unknown as { url: string 
 const SCHEMA = readFileSync(here("../schema.sql"), "utf8");
 const LEGACY = readFileSync(here("../test-fixtures/outreach/legacy-schema.sql"), "utf8");
 const MIGRATION = readFileSync(here("../migrations/outreach/2026-11-29-clarify-emails.sql"), "utf8");
-const ROLLBACK = readFileSync(here("../migrations/outreach/2026-11-29-clarify-emails.rollback.sql"), "utf8");
+const ROLLBACK = readFileSync(here("../rollbacks/outreach/2026-11-29-clarify-emails.rollback.sql"), "utf8");
 const SEED = readFileSync(here("../migrations/outreach/2026-11-29-clarify-seed.sql"), "utf8");
 
 function d1Over(db: SqliteDb, counter?: { n: number }): D1Database {
@@ -60,7 +60,7 @@ function d1Over(db: SqliteDb, counter?: { n: number }): D1Database {
 }
 
 const clarify = await import("./clarify");
-const { runClarifySends, planDay, renderEmail, vetAddress, ineligibleReason, FOOTER, DAILY_CAP, AUDIT_FLAGGED_2026_11_10 } = clarify;
+const { runClarifySends, planDay, renderEmail, vetAddress, ineligibleReason, FOOTER, DAILY_CAP, AUDIT_FLAGGED_2026_11_10, substanceKey, withoutDates } = clarify;
 const worker = (await import("./index")).default;
 
 const ADMIN = "test-admin-token-0123456789abcdef";
@@ -251,7 +251,8 @@ describe.skipIf(!DatabaseSync)("clarification emails", () => {
     it("never emails one company twice in one run", async () => {
       tool("acme.ai");
       queue("acme.ai", { policy_version: "2026-10-01" });
-      queue("acme.ai", { policy_version: "2026-11-01" });
+      // A real policy change (different quote), so it isn't a date-only repeat.
+      queue("acme.ai", { policy_version: "2026-11-01", policy_quote: "We train our models on your content unless you opt out." });
       const r = await runClarifySends(env, T0);
       expect(r.sent).toHaveLength(1);
       expect(r.skipped!.map((s) => s.reason)).toContain("one_email_per_company_per_day");
@@ -313,6 +314,91 @@ describe.skipIf(!DatabaseSync)("clarification emails", () => {
            VALUES (?, 'acme.ai', '2026-10-28', 'followup', 'live', 'claimed', '2026-12-30', 1, 'privacy@acme.ai', 's', 'now')`
         ).run(id)
       ).toThrow(/UNIQUE/);
+    });
+
+    // Elliot, 1 Dec 2026: a policy whose only change is the date bump is not a change.
+    describe("date-only changes are not a new policy version", () => {
+      it("a re-queued row that differs only by policy_version (last-checked date) is never emailed", async () => {
+        tool("acme.ai");
+        const first = queue("acme.ai");
+        await runClarifySends(env, T0);
+        await runClarifySends(env, days(14));
+        expect(sent).toHaveLength(2);
+        const second = queue("acme.ai", { policy_version: "2026-12-10" });
+        const r = await runClarifySends(env, days(30));
+        expect(sent).toHaveLength(2);
+        expect(r.skipped).toContainEqual(expect.objectContaining({ queue_id: second, reason: `date_only_change_of_row_${first}` }));
+        await runClarifySends(env, days(44));
+        expect(sent).toHaveLength(2);
+      });
+
+      it("still blocked when the earlier row was stopped or replied, not just sent", async () => {
+        tool("acme.ai");
+        const first = queue("acme.ai");
+        outreach.prepare(`UPDATE clarify_queue SET status = 'stopped', stopped_at = 'x' WHERE id = ?`).run(first);
+        outreach.prepare(`DELETE FROM suppressions`).run();
+        queue("acme.ai", { policy_version: "2026-12-10" });
+        await runClarifySends(env, T0);
+        expect(sent).toHaveLength(0);
+      });
+
+      it("dates inside the quote, a trailing slash or #fragment on the source don't make a new version", async () => {
+        tool("acme.ai");
+        const first = queue("acme.ai", { policy_quote: "Last updated: 1 October 2026. We may use your content to train our models." });
+        outreach.prepare(`UPDATE clarify_queue SET status = 'replied', sent_at = 'x', replied_at = 'x' WHERE id = ?`).run(first);
+        const second = queue("acme.ai", {
+          policy_version: "2026-12-10",
+          policy_quote: "Last updated: November 30, 2026. We may use your content to train our models.",
+          policy_source_url: "https://acme.ai/privacy/#training",
+        });
+        const r = await runClarifySends(env, T0);
+        expect(sent).toHaveLength(0);
+        expect(r.skipped).toContainEqual(expect.objectContaining({ queue_id: second, reason: `date_only_change_of_row_${first}` }));
+      });
+
+      it("a real change (new quote, new source page or new verdict) is a new version and can be emailed", async () => {
+        tool("acme.ai");
+        const first = queue("acme.ai");
+        outreach.prepare(`UPDATE clarify_queue SET status = 'replied', sent_at = 'x', replied_at = 'x' WHERE id = ?`).run(first);
+        queue("acme.ai", { policy_version: "2026-12-10", policy_quote: "We do not use your content to train our models unless you opt in." });
+        await runClarifySends(env, T0);
+        expect(sent).toHaveLength(1);
+      });
+
+      it("of two queued rows that differ only by date, only the earliest is ever sent", async () => {
+        tool("acme.ai");
+        const first = queue("acme.ai");
+        const second = queue("acme.ai", { policy_version: "2026-12-10" });
+        const r = await runClarifySends(env, T0);
+        expect(r.sent.map((x) => x.queue_id)).toEqual([first]);
+        expect(r.skipped).toContainEqual(expect.objectContaining({ queue_id: second, reason: `date_only_change_of_row_${first}` }));
+      });
+
+      it("the claim refuses it even if the planner is bypassed (exact-text database check)", async () => {
+        tool("acme.ai");
+        queue("acme.ai");
+        const second = queue("acme.ai", { policy_version: "2026-12-10" });
+        const claim = outreach.prepare(
+          `INSERT INTO clarify_send_log (queue_id, domain, policy_version, kind, mode, status, send_day, slot, recipient, subject, created_at)
+           SELECT q.id, q.domain, q.policy_version, 'initial', 'live', 'claimed', '2026-12-01', 1, q.role_address, 's', 'now'
+           FROM clarify_queue q WHERE q.id = ?
+             AND NOT EXISTS (SELECT 1 FROM clarify_queue o WHERE o.domain = q.domain AND o.id < q.id AND o.policy_quote = q.policy_quote
+               AND o.policy_source_url = q.policy_source_url AND o.verdict_at_queue = q.verdict_at_queue)`
+        );
+        expect(Number(claim.run(second).changes)).toBe(0);
+        expect(clarify.__Q_CLAIM_FOR_TESTS).toContain("o.id < q.id AND o.policy_quote = q.policy_quote");
+      });
+
+      it("withoutDates / substanceKey", () => {
+        expect(withoutDates("Effective from 8th September 2026. We train.")).toBe(withoutDates("Effective from 1 December 2026. We train."));
+        expect(withoutDates("Updated 2026-11-30: we train")).toBe(withoutDates("Updated 30/11/2026: we train"));
+        expect(withoutDates("We may use your content")).toBe("we may use your content");
+        const base = { domain: "acme.ai", policy_quote: "We train.", policy_source_url: "https://acme.ai/p", verdict_at_queue: "compliant" };
+        expect(substanceKey(base)).toBe(substanceKey({ ...base, policy_source_url: "https://www.acme.ai/p/#x" }));
+        expect(substanceKey(base)).not.toBe(substanceKey({ ...base, verdict_at_queue: "not_compliant" }));
+        expect(substanceKey(base)).not.toBe(substanceKey({ ...base, policy_quote: "We don't train." }));
+        expect(substanceKey(base)).not.toBe(substanceKey({ ...base, domain: "other.ai" }));
+      });
     });
 
     it("a send that errors is never retried and still counts", async () => {
@@ -641,6 +727,23 @@ describe.skipIf(!DatabaseSync)("clarification emails", () => {
         expect(vetAddress({ ...(r as Record<string, unknown>), address_verified_by: "x", address_verified_at: "x" } as never).ok, String(r.domain)).toBe(true);
         expect(() => renderEmail(r as never, "initial"), String(r.domain)).not.toThrow();
       }
+    });
+
+    it("Granola uses privacy@granola.so from its own privacy policy, with a domain exception", () => {
+      outreach.exec(SEED);
+      const g = outreach.prepare(`SELECT * FROM clarify_queue WHERE domain = 'granola.ai'`).get() as Record<string, unknown>;
+      expect(g.role_address).toBe("privacy@granola.so");
+      expect(g.address_source_url).toBe("https://docs.granola.ai/help-center/policies/privacy-policy");
+      expect(String(g.address_domain_exception ?? "")).toMatch(/granola\.so/);
+      const ok = vetAddress({ ...(g as Record<string, unknown>), address_verified_by: "x", address_verified_at: "x" } as never);
+      expect(ok).toEqual({ ok: true, address: "privacy@granola.so", addressDomain: "granola.so" });
+      expect(vetAddress({ ...(g as Record<string, unknown>), address_domain_exception: null, address_verified_by: "x", address_verified_at: "x" } as never))
+        .toEqual({ ok: false, reason: "address_domain_mismatch" });
+    });
+
+    it("the rollback file sits in backend/rollbacks/, not under migrations/", () => {
+      expect(() => readFileSync(here("../migrations/outreach/2026-11-29-clarify-emails.rollback.sql"), "utf8")).toThrow();
+      expect(ROLLBACK).toMatch(/DROP TABLE IF EXISTS clarify_queue/);
     });
   });
 

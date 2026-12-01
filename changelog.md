@@ -13,6 +13,15 @@ real record, not an empty log.
 ---
 
 
+## 2026-12-01 — Clarification emails: Elliot's answers applied (PR #78, still off)
+
+- Date-only changes aren't a new policy version: a queue row whose quote, source page
+  and verdict match an earlier row for the same company (dates ignored) is never emailed
+  (`date_only_change_of_row_<id>`); the claim SQL also refuses exact-text repeats.
+- Rollback moved to `backend/rollbacks/outreach/` (main's rule: no rollbacks under migrations/).
+- Seed: Granola → `privacy@granola.so`, source docs.granola.ai privacy policy, domain exception recorded.
+- Merged main. workers_dev unchanged (on). OUTREACH_AUTOSEND stays `off`.
+
 ## 2026-11-29 — Clarification emails to AI tool companies (built, off, not deployed)
 
 - `backend/src/clarify.ts`: up to 5 neutral emails a UTC day (counted together
@@ -27,6 +36,28 @@ real record, not an empty log.
   `backend/migrations/outreach/` (not applied; no seed address verified yet).
 - Tests: `backend/src/clarify.test.ts` (real schemas in node:sqlite), OUTREACH_DB
   scan rules widened for clarify.ts. Needs Security review before deploy.
+
+## 2026-11-30 — Policy watcher: noise fix and 5 MB cap (PR, not deployed)
+
+- Normaliser v2: main content first; nav/header/footer, ARIA chrome roles and cookie/consent banners removed depth-aware; human-readable dates, relative times and tracking params neutralised; site-chrome lines dropped; reorder-only changes ignored. Old snapshots re-baselined once (no change rows).
+- Raw fetch cap 500 KB → 5 MB (DeepL, Anthropic, docs.devin.ai were cut), normalised text capped at 500 KB; anything over a cap fails and is never diffed.
+- Rollback .sql files moved to `backend/rollbacks/` and `workers/policy-watcher/rollbacks/`; a test keeps them out of `migrations/`.
+- `workers_dev: true` for the watcher's production block; cron still commented out.
+
+## 2026-11-30 — Structured policy facts per tool (Phase 1, draft PR, not applied)
+
+- New D1 table `tool_policy_facts` (backend/migrations/2026-11-30-add-tool-policy-facts.sql,
+  rollback alongside): trains_by_default, opt-out method/URL/plans, retention
+  period/days, zero data retention, business-plan difference, source_url,
+  last_verified_at, plus per-field evidence JSON. Display/data only; never read
+  by rules.ts.
+- Proposed values for all 70 tools in data-updates/2026-11-30-structured-facts/
+  (CSV for review, apply.sql NOT run). scripts/build-policy-facts.mjs refuses to
+  build unless every quote is found word for word in stored vendor text.
+- Tool pages get a "Policy facts" block (value, vendor wording, source link,
+  checked date). tools.json gains `policy_facts`; evidence lives in
+  frontend/data/policy-facts-evidence.json. New guard: frontend/tests/policy-facts.test.mjs.
+- See DECISIONS_NEEDED.md row 19 (including the argv-size watch item).
 
 ## 2026-11-29 — Rechecks keep steward-approved text (Elliot's ruling)
 

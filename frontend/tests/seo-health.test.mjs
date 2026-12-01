@@ -98,7 +98,9 @@ test("guides: the answer comes before the 'Last checked … Not legal advice' bo
     const paras = [...article.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1]).filter((p) => !/class="byline"/.test(p));
     const firstBody = paras.findIndex((p) => !/^By <a/.test(p));
     const bp = paras.findIndex((p) => /Last checked:/.test(p));
-    assert.ok(bp > firstBody, `${s}: boilerplate at ${bp}, answer at ${firstBody}`);
+    // A guide with no "Last checked" boilerplate (its dateline says "Sources checked") passes as long as the answer exists.
+    assert.ok(firstBody >= 0, `${s}: no body paragraph`);
+    if (bp !== -1) assert.ok(bp > firstBody, `${s}: boilerplate at ${bp}, answer at ${firstBody}`);
   }
 });
 

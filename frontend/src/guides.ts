@@ -16,7 +16,9 @@ const applyCounts = (s: string) => applyCountsWith(COUNT_TOKENS, s);
 // seoTitle: the <title> (before " · PolicyPeek"). The H1 in the Markdown can be
 // longer; the full <title> must stay at or under 60 characters (SEO health
 // check, 2026-11-04), which tests/guides.test.mjs enforces.
-interface Meta { slug: string; seoTitle: string; description: string; published: string; modified: string }
+// csvTable: optional H2 heading whose Markdown table is also served as CSV at
+// /guides/<slug>.csv (built from the same Markdown, so the two can't drift).
+interface Meta { slug: string; seoTitle: string; description: string; published: string; modified: string; csvTable?: string }
 // Order = priority on the /guides/ index and in llms.txt.
 const META: Meta[] = [
   { slug: "do-uk-small-businesses-need-an-ai-policy", seoTitle: "Do UK Small Businesses Need an AI Policy?", description: "No UK law requires a standalone AI policy, but UK GDPR and the EU AI Act's AI literacy duty can apply. What a small-business AI policy should cover.", modified: "2026-11-17" },
@@ -32,7 +34,8 @@ const META: Meta[] = [
   { slug: "ai-tools-that-train-on-your-data-no-opt-out", seoTitle: "AI Tools That Train on Your Data, No Opt-Out", description: "12 AI tools whose own policies let them train on your content with no confirmed training opt-out, from Ahrefs to Suno. Quotes and sources, checked Nov 2026." },
   { slug: "does-mailchimp-use-your-data-for-ai-training", seoTitle: "Does Mailchimp Use Your Data for AI Training?", description: "PolicyPeek rates Mailchimp Policy unclear: the published pages do not clearly say whether your data is used for training. How HubSpot and Ahrefs compare." },
   { slug: "ai-meeting-note-takers-that-dont-train-on-your-data", seoTitle: "Do AI Note-Takers Train on Your Recordings?", description: "Which AI note-takers train on your recordings and how to opt out. Zoom, Fireflies and tl;dv say they don't; Granola and Otter let you opt out.", modified: "2026-11-04" },
-  { slug: "do-ai-coding-assistants-train-on-your-code", seoTitle: "Do AI Coding Assistants Train on Your Code?", description: "Which AI coding tools train on your code: Tabnine and Cody say no, Cursor, Copilot and Windsurf let you opt out, Base44 has none." },
+  { slug: "which-ai-coding-tools-train-on-your-code", seoTitle: "Which AI Coding Tools Train on Your Code?", description: "13 AI coding tools checked: Windsurf Free and Base44 train with no opt-out, Cursor and Copilot let you opt out, Tabnine and Cody say no. Checked 30 Nov 2026.", published: "2026-12-01", modified: "2026-12-01", csvTable: "The 13 AI coding tools at a glance" },
+  { slug: "do-ai-coding-assistants-train-on-your-code", seoTitle: "Do AI Coding Assistants Train on Your Code?", description: "Which AI coding tools train on your code: Tabnine and Cody say no, Cursor and Copilot let you opt out, Windsurf Free and Base44 don't." },
   { slug: "how-to-opt-out-of-ai-training-image-video-music-tools", seoTitle: "How to Opt Out of AI Training: Creative Tools", description: "Which AI image, video, voice and music tools train on your uploads, which let you opt out, and how. Suno, Pika, ElevenLabs, Photoroom and more." },
 ].map((m) => ({ published: "2026-10-24", modified: "2026-10-24", ...m }));
 
@@ -76,3 +79,25 @@ function parse(m: Meta): Guide {
 export const GUIDES: Guide[] = META.map(parse);
 export const guideUrl = (g: Guide) => `${SITE}/guides/${g.slug}/`;
 export const guidesForDomain = (domain: string) => GUIDES.filter((g) => g.domains.includes(domain));
+
+// Markdown table under `## <heading>` -> CSV (links and bold stripped; each
+// /tools/<domain>/ link also fills a domain and tool_page column).
+const csvCell = (v: string) => {
+  const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+  return /[",\n\r]/.test(safe) || safe !== v ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
+export function guideTableCsv(g: Guide): string | null {
+  if (!g.csvTable) return null;
+  const section = g.markdown.split(new RegExp(`^## ${g.csvTable.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "m"))[1]?.split(/^## /m)[0];
+  if (!section) throw new Error(`guides: ${g.slug}: no "## ${g.csvTable}" section`);
+  const rows = section.split("\n").filter((l) => l.startsWith("|")).map((l) => l.slice(1, -1).split(" | ").map((c) => c.trim()));
+  if (rows.length < 3) throw new Error(`guides: ${g.slug}: no table under "## ${g.csvTable}"`);
+  const [head, , ...body] = rows;
+  const clean = (c: string) => c.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1");
+  const out = [[clean(head[0]), "domain", "tool_page", ...head.slice(1).map(clean)]];
+  for (const r of body) {
+    const page = r[0].match(/\((https:\/\/getpolicypeek\.com\/tools\/([^/)]+)\/)\)/);
+    out.push([clean(r[0]), page?.[2] ?? "", page?.[1] ?? "", ...r.slice(1).map(clean)]);
+  }
+  return out.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}

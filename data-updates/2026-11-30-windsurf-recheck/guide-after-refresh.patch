@@ -1,0 +1,42 @@
+diff --git a/frontend/src/guides.ts b/frontend/src/guides.ts
+index f16d047..a5b1fdc 100644
+--- a/frontend/src/guides.ts
++++ b/frontend/src/guides.ts
+@@ -32,7 +32,7 @@ const META: Meta[] = [
+   { slug: "ai-tools-that-train-on-your-data-no-opt-out", seoTitle: "AI Tools That Train on Your Data, No Opt-Out", description: "12 AI tools whose own policies let them train on your content with no confirmed training opt-out, from Ahrefs to Suno. Quotes and sources, checked Nov 2026." },
+   { slug: "does-mailchimp-use-your-data-for-ai-training", seoTitle: "Does Mailchimp Use Your Data for AI Training?", description: "PolicyPeek rates Mailchimp Policy unclear: the published pages do not clearly say whether your data is used for training. How HubSpot and Ahrefs compare." },
+   { slug: "ai-meeting-note-takers-that-dont-train-on-your-data", seoTitle: "Do AI Note-Takers Train on Your Recordings?", description: "Which AI note-takers train on your recordings and how to opt out. Zoom, Fireflies and tl;dv say they don't; Granola and Otter let you opt out.", modified: "2026-11-04" },
+-  { slug: "do-ai-coding-assistants-train-on-your-code", seoTitle: "Do AI Coding Assistants Train on Your Code?", description: "Which AI coding tools train on your code: Tabnine and Cody say no, Cursor, Copilot and Windsurf let you opt out, Base44 has none." },
++  { slug: "do-ai-coding-assistants-train-on-your-code", seoTitle: "Do AI Coding Assistants Train on Your Code?", description: "Which AI coding tools train on your code: Tabnine and Cody say no, Cursor and Copilot let you opt out, Windsurf Free and Base44 don't." },
+   { slug: "how-to-opt-out-of-ai-training-image-video-music-tools", seoTitle: "How to Opt Out of AI Training: Creative Tools", description: "Which AI image, video, voice and music tools train on your uploads, which let you opt out, and how. Suno, Pika, ElevenLabs, Photoroom and more." },
+ ].map((m) => ({ published: "2026-10-24", modified: "2026-10-24", ...m }));
+ 
+diff --git a/frontend/src/guides/do-ai-coding-assistants-train-on-your-code.md b/frontend/src/guides/do-ai-coding-assistants-train-on-your-code.md
+index 560ac1e..8929094 100644
+--- a/frontend/src/guides/do-ai-coding-assistants-train-on-your-code.md
++++ b/frontend/src/guides/do-ai-coding-assistants-train-on-your-code.md
+@@ -1,6 +1,6 @@
+ # Do AI Coding Assistants Train on Your Code? Cursor, Copilot, Tabnine, Windsurf and App Builders
+ 
+-It depends on the tool and plan. Tabnine and Sourcegraph Cody (Pro teams and Enterprise) say they don't train on your code. Cursor, Windsurf, GitHub Copilot (Free, Pro and Pro+), JetBrains AI (free licence), Lovable and Bolt.new train by default but let you opt out. Base44's terms allow training with no opt-out found. [Replit AI](https://getpolicypeek.com/tools/replit.com/) is also in the catalog, rated **Policy unclear**, because the published policy does not clearly say whether your code is used for training. ([All tools](https://getpolicypeek.com/tools/))
++It depends on the tool and plan. Tabnine and Sourcegraph Cody (Pro teams and Enterprise) say they don't train on your code. Cursor, GitHub Copilot (Free, Pro and Pro+), JetBrains AI (free licence), Lovable and Bolt.new train by default but let you opt out. Windsurf (now Devin Desktop) trains by default and only paid plans can opt out, so its Free plan has no opt-out. Base44's terms allow training with no opt-out found. [Replit AI](https://getpolicypeek.com/tools/replit.com/) is also in the catalog, rated **Policy unclear**, because the published policy does not clearly say whether your code is used for training. ([All tools](https://getpolicypeek.com/tools/))
+ 
+ *Last checked: 28 October 2026. Verdicts come from each company's own published policy, read by [PolicyPeek](https://getpolicypeek.com/). Not legal advice.*
+ 
+@@ -11,7 +11,7 @@ It depends on the tool and plan. Tabnine and Sourcegraph Cody (Pro teams and Ent
+ | [Tabnine](https://getpolicypeek.com/tools/tabnine.com/) | **Doesn't train on your data** | "Tabnine has a *no-train-no-retain* policy." and "Tabnine does not train on your code." | [policy](https://docs.tabnine.com/main/welcome/readme/privacy.md) | 2026-10-24 |
+ | [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) | **Doesn't train on your data** | Sourcegraph and Sourcegraph Partner LLMs do not use code from Cody Enterprise or Cody Pro teams to train models. | [policy](https://sourcegraph.com/terms/cody-notice) | 2026-10-21 |
+ | [Cursor](https://getpolicypeek.com/tools/cursor.com/) | **Trains by default, you can opt out** | If you choose to turn off "Privacy Mode": we may use and store codebase data, prompts, editor actions, code snippets ... to improve our AI features and train our models. | [policy](https://cursor.com/data-use) | 2026-10-15 |
+-| [Windsurf](https://getpolicypeek.com/tools/windsurf.com/) | **Trains by default, you can opt out** | "By default, we may use your data for model training purposes to improve and enhance the Services." … "After you opt out, your data will not be used for training". Enterprise: never trained on without express prior written consent. | [policy](https://windsurf.com/security) | 2026-10-15 |
++| [Windsurf](https://getpolicypeek.com/tools/windsurf.com/) | **Trains on your data, no opt-out** | Rated on the Free plan. "By default, we may use your data for model training purposes to improve and enhance the Services." "If you’re on a paid plan, you can opt out at any time by turning on Disable training under Data controls & privacy in Settings > General". Enterprise: never trained on without express prior written consent. | [policy](https://docs.devin.ai/admin/security) | 2026-11-30 |
+ | [JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/) | **Trains by default, you can opt out** | "Detailed code-related data can be used for product improvement and training AI models." For the free Non-commercial licence: "We may collect analytics as specified above by default based on our legitimate interest. You may opt out in the product settings." | [policy](https://www.jetbrains.com/legal/docs/terms/product_data_collection/) | 2026-10-28 |
+ | [Lovable](https://getpolicypeek.com/tools/lovable.dev/) | **Trains by default, you can opt out** | Trains on Customer Content; "You can opt out of model training at any time in your account settings, on any plan, at no cost". Business/Enterprise content is not trained on. | [policy](https://lovable.dev/privacy) | 2026-10-24 |
+ | [Bolt.new](https://getpolicypeek.com/tools/bolt.new/) | **Trains by default, you can opt out** | Bolt.new links to StackBlitz's policy: "Unless you opt out and subject to the regional and consent rules below, we may use Bolt Model Development Content ... to train, fine-tune, evaluate, benchmark, and improve artificial-intelligence models developed by or for StackBlitz." | [policy](https://stackblitz.com/privacy-policy) | 2026-10-28 |
+@@ -38,6 +38,7 @@ An AI model extracts the facts from the company's own policy, then fixed rules p
+ 
+ ## Changes
+ 
++- 30 November 2026: Windsurf (now Devin Desktop) re-rated on its Free plan: only paid plans can opt out of training.
+ - 4 November 2026: Cursor and Windsurf verdicts kept on the site while PolicyPeek re-checks them.
+ - 28 October 2026: JetBrains and Bolt.new quotes replaced with word-for-word text.
+ 

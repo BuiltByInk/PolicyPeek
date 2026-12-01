@@ -6,7 +6,8 @@
 --
 --   npx wrangler d1 execute policypeek-outreach --remote --file=./migrations/outreach/2026-11-29-clarify-emails.sql
 --
--- Rollback: ./2026-11-29-clarify-emails.rollback.sql (drops only the clarify_* tables).
+-- Rollback: backend/rollbacks/outreach/2026-11-29-clarify-emails.rollback.sql (drops only
+-- the clarify_* tables). Kept out of migrations/ so wrangler never applies it.
 --
 -- Additive only. It creates four new clarify_* tables and touches no existing
 -- table. The suppression list is the EXISTING `suppressions` table that the
@@ -56,7 +57,10 @@ CREATE TABLE clarify_queue (
   -- tools.compliance_status when the row was written. If the live card's verdict
   -- has changed since, the sender skips the row (the question may no longer fit).
   verdict_at_queue TEXT NOT NULL,
-  -- The card's "last checked" date (YYYY-MM-DD) the question is about.
+  -- The card's "last checked" date (YYYY-MM-DD) the question is about. A date-only
+  -- change is not a new version: a later row with the same policy_quote,
+  -- policy_source_url and verdict_at_queue as an earlier row for the company is
+  -- never emailed (clarify.ts substanceKey; dates inside the quote are ignored too).
   policy_version TEXT NOT NULL,
   -- Lower = more page views (Cloudflare Web Analytics). NULL sorts last.
   view_rank INTEGER,

@@ -6,7 +6,7 @@ policypeek-db. None of them has been applied anywhere. Code: `backend/src/clarif
 | File | What it does |
 |---|---|
 | `2026-11-29-clarify-emails.sql` | Adds `clarify_queue`, `clarify_send_log`, `clarify_confirmations`, `clarify_verdict_reapprovals`. Reuses the existing `suppressions` table (no-op on live). |
-| `2026-11-29-clarify-emails.rollback.sql` | Drops only the `clarify_*` tables. |
+| `../../rollbacks/outreach/2026-11-29-clarify-emails.rollback.sql` | Drops only the `clarify_*` tables. Lives in `backend/rollbacks/` so `wrangler d1 migrations apply` can never run it. |
 | `2026-11-29-clarify-seed.sql` | First 15 rows. **No address is verified**, so nothing sends until each is checked. |
 
 ## Turning it on (Elliot, in this order)
@@ -43,12 +43,14 @@ policypeek-db. None of them has been applied anywhere. Code: `backend/src/clarif
   `{"domain","company","confirmed_on":"YYYY-MM-DD","quote","approved":true|false,"queue_id"}`;
   approve later with `POST /v1/admin/clarify/confirmations/<id>/approve`. No badge uses this yet.
 - New rows: `INSERT INTO clarify_queue (...)` with `verdict_at_queue` = the card's current
-  `compliance_status` and `policy_version` = its last-checked date.
+  `compliance_status` and `policy_version` = its last-checked date. A date bump alone is not a
+  new version: if the quote, source page and verdict match an earlier row for that company
+  (dates ignored), the new row is never emailed (skip reason `date_only_change_of_row_<id>`).
 
 ## Rules the code enforces
 
 - Max 5 live sends a UTC day across this sender and `outreach_sends`; the table also refuses a 6th (`slot` 1–5).
-- One follow-up, 14+ days after the first, only if the row is still `sent`. Max 2 per company per policy version (one row per `(domain, policy_version)`, one initial + one follow-up per row).
+- One follow-up, 14+ days after the first, only if the row is still `sent`. Max 2 per company per policy version (one row per `(domain, policy_version)`, one initial + one follow-up per row). A row that differs from an earlier one only by dates doesn't count as a new version.
 - Role addresses only (privacy, dpo, dataprotection, legal, compliance; support only with `support_fallback = 1`), on the company's domain or with a recorded exception, copied from a page on the company's own site, and checked by a person.
 - Skipped: suppressed address/domain; any company the old outreach Worker already has; tools not in the published catalog; shared-domain and not-an-AI-tool cards; a card whose verdict changed since the row was queued; audit-flagged cards without a re-approval of the current verdict.
 - Template: fixed copy, banned sales/accusation wording (outside the company's own quote), links only to the card and the company's policy page, the fixed footer.
