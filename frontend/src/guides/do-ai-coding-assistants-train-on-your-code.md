@@ -4,6 +4,8 @@ It depends on the tool and plan. Tabnine and Sourcegraph Cody (Pro teams and Ent
 
 *Last checked: 28 October 2026. Verdicts come from each company's own published policy, read by [PolicyPeek](https://getpolicypeek.com/). Not legal advice.*
 
+For all 13 coding tools in one table, with opt-out steps, plan differences and check dates, see [Which AI coding tools train on your code?](https://getpolicypeek.com/guides/which-ai-coding-tools-train-on-your-code/)
+
 ## Which coding tools train on your code?
 
 | Tool | PolicyPeek verdict | What the policy says (PolicyPeek summary) | Source | Last checked |
