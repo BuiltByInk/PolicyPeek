@@ -46,11 +46,30 @@ rules in `backend/src/rules.ts`. If the text still doesn't say, the verdict stay
 table (tool, old verdict, proposed verdict, quote, URL), each row approved by
 Elliot before anything goes live.
 
-## Findings so far
+## Findings (all 14 read 1 Dec 2026)
 
-| Tool | Old verdict | Proposed | Quote | URL | Read |
-|---|---|---|---|---|---|
-| Copy.ai | Policy unclear | **No change: still Policy unclear** | Privacy notice (last updated 27 Nov 2023) lists "To improve, upgrade or enhance our Services;" with no mention of AI/ML training; terms (12 Oct 2023) license User Content for "providing, operating, securing, and improving their services", again with no mention of model training. No training opt-in/opt-out described. | https://www.copy.ai/privacy-notice ; https://www.copy.ai/terms-of-service | 2026-12-01 |
+Only one verdict change is proposed (Jasper). v0 needs a decision. Everything else stays as it is.
 
-Still to read: Jasper (fetch timed out waiting for approval, 1 Dec), then the other 12.
-No SQL: no verdict change proposed yet.
+| Tool | Old verdict | Proposed | Quote (vendor's words) | URL |
+|---|---|---|---|---|
+| **Jasper** | Policy unclear | **Trains by default, you can opt out** (Creator/Pro) | "Jasper uses Customer Property, including Input and Output," … "including for the purpose of developing and enhancing Jasper's artificial intelligence models." UK/EU: "Upon verification, Jasper will cease using your Customer Property for model training and improvement" | https://www.jasper.ai/legal/terms |
+| **v0** | Company-wide policy | **Decision needed** (see below) | v0's own page: Hobby/trial Pro data is excluded only if "(a) on a Hobby plan or a trial Pro plan, and have opted out of Model Training"; "we do not use or share data from Enterprise plan customers for Model Training." | https://v0.app/policy |
+| Copy.ai | Policy unclear | No change | Lists "To improve, upgrade or enhance our Services;" with no mention of model training | https://www.copy.ai/privacy-notice |
+| Replit AI | Policy unclear | No change | "to improve the accuracy of our machine learning technologies such as code generation" (Personal Data; doesn't say user code or prompts) | https://replit.com/privacy-policy |
+| Stability AI | Policy unclear | No change | "the use of information collected through the Services will be limited to the purpose of providing the Services" (no training statement) | https://stability.ai/ds-pp |
+| Buffer | Policy unclear | No change | FAQ "Does Buffer scrape my content to train the AI?" answers only that text "will be shared with OpenAI" | https://buffer.com/ai-assistant |
+| Mailchimp | Policy unclear | No change (same gap you held on 10 Nov) | "We may use your Inputs and Outputs, including Customer Data, for machine learning purposes"; the only setting is a "data analytics" opt-out that never mentions AI | https://mailchimp.com/legal/terms/ |
+| DeepL | No opt-out | No change | Free: "to train and improve our neural networks and algorithms" | https://www.deepl.com/en/privacy |
+| ElevenLabs | Opt-out | No change | "You can opt out of our use of your personal information at any time by navigating to the 'Data use' menu" | https://elevenlabs.io/privacy-policy |
+| Granola | Opt-out | No change (card source now redirects to the docs URL) | "We only use de-identified data to train AI models, which you can opt-out of" | https://docs.granola.ai/help-center/policies/privacy-policy |
+| Ideogram | No opt-out | No change | Uses User Input to "improve and develop our products and technology"; no training opt-out | https://ideogram.ai/legal/privacy |
+| Gemini | Company-wide | No change: no own domain (gemini.google redirects to gemini.google.com) | | |
+| Microsoft Copilot | Company-wide | No change: copilot.com links only to microsoft.com policies | | https://copilot.com/ |
+| Amazon Q Developer | Company-wide | No change: no own domain (docs are on aws.amazon.com) | | |
+
+**Jasper caveat:** the opt-out is a right to object by emailing legal@jasper.ai, for UK and EU users only. Same shape as HeyGen (opt-out on request), which is "you can opt out".
+
+**v0 decision:** v0 has its own AI policy on its own domain (v0.app), and on the Hobby (free) plan it trains by default with an opt-out. But the card is keyed on vercel.com, which is in `sharedDomains.ts`, so the hard override keeps it Company-wide whatever the facts. Moving it needs the card re-keyed to v0.app. Options: (1) re-key to v0.app and rate it "Trains by default, you can opt out"; (2) leave as is. No SQL until you choose.
+
+**Files:** `jasper-card-update.sql` (guarded), `verify.sql`, rollback `backend/rollbacks/2026-12-01-jasper-recheck.rollback.sql`. Tested apply → verify → rollback on a local SQLite copy of the schema. Nothing run against D1.
+**Check before approving:** the quotes come from a web-fetch summary of the page. Please check them word for word on the live page.
