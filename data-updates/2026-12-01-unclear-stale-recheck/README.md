@@ -45,3 +45,12 @@ rules in `backend/src/rules.ts`. If the text still doesn't say, the verdict stay
 "Policy unclear". Output: `proposed.sql`, a rollback in `backend/rollbacks/`, and a
 table (tool, old verdict, proposed verdict, quote, URL), each row approved by
 Elliot before anything goes live.
+
+## Findings so far
+
+| Tool | Old verdict | Proposed | Quote | URL | Read |
+|---|---|---|---|---|---|
+| Copy.ai | Policy unclear | **No change: still Policy unclear** | Privacy notice (last updated 27 Nov 2023) lists "To improve, upgrade or enhance our Services;" with no mention of AI/ML training; terms (12 Oct 2023) license User Content for "providing, operating, securing, and improving their services", again with no mention of model training. No training opt-in/opt-out described. | https://www.copy.ai/privacy-notice ; https://www.copy.ai/terms-of-service | 2026-12-01 |
+
+Still to read: Jasper (fetch timed out waiting for approval, 1 Dec), then the other 12.
+No SQL: no verdict change proposed yet.
