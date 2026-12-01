@@ -1,38 +1,94 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { FIELDS, datasetRows, datasetJsonLd, datasetModified, CITATION, LICENSE_NAME, LICENSE_URL, JSON_PATH, CSV_PATH } from "../../openDataset";
+import {
+  FIELDS, datasetRows, datasetJsonLd, datasetVersion, datasetStats, suggestedCitation, snapshotPath, CHANGELOG,
+  CITATION, LICENSE_NAME, LICENSE_URL, JSON_PATH, CSV_PATH, DICTIONARY_PATH,
+} from "../../openDataset";
+import { VERDICTS } from "../../verdicts";
 
+// Every figure on this page is computed from the data at build time. Nothing is typed in.
 const rows = datasetRows();
-const modified = datasetModified(rows);
-const modifiedText = new Date(`${modified}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const version = datasetVersion(rows);
+const stats = datasetStats(rows);
+const ukDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const versionText = ukDate(version);
+const N = stats.total;
+const label = (s: string) => VERDICTS.find((v) => v.status === s)?.label ?? s;
+const list = (xs: string[]) => (xs.length > 8 ? `${xs.slice(0, 8).join(", ")} and ${xs.length - 8} more` : xs.join(", "));
+const citation = suggestedCitation(version);
 ---
 <Layout title="Open dataset" description="Download PolicyPeek's AI tool data-use facts as JSON or CSV, free under CC BY 4.0: training defaults, opt-outs, retention, each with its vendor source." jsonLd={datasetJsonLd(rows)}>
   <h1>Open dataset</h1>
-  <p>Structured facts on {rows.length} AI tools: whether they train on your data by default, how to opt out, retention, zero data retention and business-plan differences. Each row names the vendor's own policy page and the date PolicyPeek last checked it. Last updated <time datetime={modified}>{modifiedText}</time>.</p>
+  <p>Structured facts on {N} AI tools: whether they train on your data by default, how to opt out, retention, zero data retention and business-plan differences. Each row names the vendor's own policy page and the date PolicyPeek last checked it. Version <time datetime={version}>{versionText}</time>.</p>
+
+  <h2>Downloads</h2>
   <ul class="dl">
-    <li><a href={JSON_PATH}>policypeek.json</a> (JSON, with field descriptions)</li>
-    <li><a href={CSV_PATH}>policypeek.csv</a> (CSV, UTF-8)</li>
+    <li><a href={JSON_PATH}>policypeek.json</a> (JSON, with field descriptions). Always the latest version.</li>
+    <li><a href={CSV_PATH}>policypeek.csv</a> (CSV, UTF-8). Always the latest version.</li>
+    <li>This version, fixed and never changed: <a href={snapshotPath(version, "json")}>{`policypeek-${version}.json`}</a> and <a href={snapshotPath(version, "csv")}>{`policypeek-${version}.csv`}</a>. Cite these if you need your figures to stay checkable.</li>
+    <li><a href={DICTIONARY_PATH}>policypeek-data-dictionary.csv</a> (every column, its allowed values and meaning)</li>
   </ul>
 
-  <h2>Licence and how to cite</h2>
+  <h2>Headline figures</h2>
+  <p class="note">Counted from version {versionText}, out of {N} AI tools in the dataset.</p>
+  <ul class="stats">
+    <li><strong>{stats.trains_by_default.yes} of {N}</strong> tools say they train on your data by default.</li>
+    <li><strong>{stats.trains_by_default.no} of {N}</strong> say they don't train on your data by default.</li>
+    <li><strong>{stats.trains_by_default.unclear} of {N}</strong>: the policy doesn't say clearly.</li>
+    <li><strong>{stats.opt_out_on_free_plan} of {N}</strong> offer an opt-out on every plan, including free.</li>
+    <li><strong>{stats.no_opt_out_found} of {N}</strong>: we found no opt-out.</li>
+    <li><strong>{stats.zero_data_retention_yes} of {N}</strong> state they offer zero data retention.</li>
+    <li><strong>{stats.business_plan_differs_yes} of {N}</strong> say business or enterprise plans are treated differently.</li>
+  </ul>
+  <p>By badge: {Object.entries(stats.by_verdict).sort((a, b) => b[1] - a[1]).map(([s, c]) => `${label(s)} ${c} of ${N}`).join("; ")}.</p>
+
+  <h2>How to cite</h2>
   <p>Free to use, share and adapt under <a href={LICENSE_URL} rel="license">{LICENSE_NAME}</a>. Please credit it: <strong>{CITATION}</strong>.</p>
-  <p>Example: "Source: PolicyPeek (getpolicypeek.com), AI tool data-use dataset, accessed {modifiedText}."</p>
+  <p>Suggested citation, with the version date:</p>
+  <pre class="cite"><code>{citation}</code></pre>
   <p>Vendor quotes are not in the files. They are the vendors' own words, so the licence doesn't cover them. Each tool's page shows the quote behind every fact.</p>
 
   <h2>What "unclear" means</h2>
   <p>"unclear" means the vendor text we hold doesn't say. We never fill a gap with a guess. A blank cell means the same for text fields. Facts apply to the plan the tool's card is rated on. The verdict codes are internal names; the badge label is in <code>verdict_label</code>. None of this is legal advice.</p>
 
-  <h2>Fields</h2>
+  <h2>Data dictionary</h2>
   <table class="fields">
-    <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+    <thead><tr><th scope="col">Column</th><th scope="col">Allowed values</th><th scope="col">Meaning</th></tr></thead>
     <tbody>
-      {FIELDS.map((f) => <tr><th scope="row"><code>{f.name}</code></th><td>{f.description}</td></tr>)}
+      {FIELDS.map((f) => <tr><th scope="row"><code>{f.name}</code></th><td>{f.allowed}</td><td>{f.description}</td></tr>)}
+    </tbody>
+  </table>
+
+  <h2>Dataset changelog</h2>
+  <p class="note">Built from the recorded history of the catalogue. Counts are rated AI tools in the catalogue at the end of that day. The downloadable files were first published on 30 November 2026; earlier entries describe the catalogue they come from.</p>
+  <table class="changelog">
+    <thead><tr><th scope="col">Date</th><th scope="col">What changed</th><th scope="col">Tools</th></tr></thead>
+    <tbody>
+      {CHANGELOG.map((e) => (
+        <tr>
+          <th scope="row"><time datetime={e.date}>{ukDate(e.date)}</time></th>
+          <td>
+            <ul>
+              {e.added.length > 0 && <li>Added {e.added.length}: {list(e.added)}</li>}
+              {e.removed.length > 0 && <li>Removed {e.removed.length}: {list(e.removed)}</li>}
+              {e.verdict_changes.map((v) => <li>{v.tool}: {label(v.from)} → {label(v.to)}</li>)}
+              {e.facts_added > 0 && <li>Structured facts added for {e.facts_added} tools</li>}
+              {e.facts_updated > 0 && <li>Structured facts updated for {e.facts_updated} tools</li>}
+            </ul>
+          </td>
+          <td>{e.counts.rated_tools}</td>
+        </tr>
+      ))}
     </tbody>
   </table>
   <p>See also the <a href="/methodology/">methodology</a> and the <a href="/changes/">policy change log</a>.</p>
 </Layout>
 <style>
-  .fields { border-collapse: collapse; width: 100%; }
-  .fields th, .fields td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line-soft, #ddd); }
+  .fields, .changelog { border-collapse: collapse; width: 100%; }
+  .fields th, .fields td, .changelog th, .changelog td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line-soft, #ddd); }
   .fields th code { white-space: nowrap; }
+  .changelog ul { margin: 0; padding-left: 1.1rem; }
+  .changelog th { white-space: nowrap; font-weight: normal; }
+  .cite { white-space: pre-wrap; word-break: break-word; }
+  .note { color: var(--muted, #555); }
 </style>
