@@ -27,3 +27,15 @@ card is "Policy unclear". Deliverables per batch: `apply.sql` (policypeek-db
 `tools` + `tool_policy_facts`), a rollback in `backend/rollbacks/`,
 `verify.sql`, and watcher targets (policypeek-watcher `watch_targets`, same
 shape as `data-updates/2026-11-30-watcher-sources/watch-targets.sql`).
+
+## Research, 1 Dec 2026
+
+No SQL yet. All three readable tools come out "Policy unclear", and 7 of the 10 couldn't be read from this session.
+
+| Tool | Would be | Why | Source |
+|---|---|---|---|
+| Canva Magic Studio | Policy unclear | Personal accounts: use for AI depends on Privacy Settings, default not stated ("Canva won't use your user content to improve AI-powered features unless this is consistent with your Privacy Settings"). Business/Teams/Enterprise and Education content not used. | https://www.canva.com/trust/privacy/ ; https://www.canva.com/policies/ai-product-terms/ |
+| Descript | Policy unclear (judgment call) | Lists "research and development purposes including training our artificial intelligence models"; the "Share Data with Descript" opt-out covers using Projects "to improve the Descript Service" but never says training, and the default isn't stated. Same gap as Mailchimp. | https://www.descript.com/privacy (last updated 14 Apr 2025) |
+| Synthesia | Policy unclear | Privacy policy (effective 1 Oct 2026) doesn't say whether customer inputs/outputs train models; Avatar biometric data is used to fine-tune the user's own avatar. Terms page wouldn't load. | https://www.synthesia.io/legal/privacy-policy |
+
+Not readable here (site refused the fetch, robots, or JavaScript-only page): Grok (x.ai), Meta AI (meta.ai), Character.AI, QuillBot, Gamma, Adobe Firefly, Leonardo.Ai.
