@@ -58,3 +58,19 @@ allowed_sender_addresses = ["privacy@mail.getpolicypeek.com"]
 binding = "OUTREACH_DB"
 database_name = "policypeek-outreach"
 database_id = "1c15b227-8642-4642-9301-b1e8598a966a"
+
+# Clarification emails to AI tool companies (29 Nov 2026, clarify.ts). PR only.
+# Kill switch: OUTREACH_AUTOSEND. "off" (default) = nothing runs; "dry_run" = logs
+# what it would send and sends nothing; "on" = sends (max 5 a UTC day across this
+# and the policypeek-outreach Worker). Elliot flips it in the dashboard, not here.
+[vars]
+OUTREACH_AUTOSEND = "off"
+
+# Not pinned to a destination (it must reach company role addresses), so the
+# code gates every send: verified role address on the company's own domain,
+# caps, suppression list, audit exclusions. Same sender as the outreach Worker.
+# Using OUTREACH_DB for writes from this Worker (clarify_* tables and
+# suppressions) needs Security review before deploy.
+[[send_email]]
+name = "CLARIFY_EMAIL"
+allowed_sender_addresses = ["privacy@mail.getpolicypeek.com"]

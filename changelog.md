@@ -13,6 +13,30 @@ real record, not an empty log.
 ---
 
 
+## 2026-12-01 — Clarification emails: Elliot's answers applied (PR #78, still off)
+
+- Date-only changes aren't a new policy version: a queue row whose quote, source page
+  and verdict match an earlier row for the same company (dates ignored) is never emailed
+  (`date_only_change_of_row_<id>`); the claim SQL also refuses exact-text repeats.
+- Rollback moved to `backend/rollbacks/outreach/` (main's rule: no rollbacks under migrations/).
+- Seed: Granola → `privacy@granola.so`, source docs.granola.ai privacy policy, domain exception recorded.
+- Merged main. workers_dev unchanged (on). OUTREACH_AUTOSEND stays `off`.
+
+## 2026-11-29 — Clarification emails to AI tool companies (built, off, not deployed)
+
+- `backend/src/clarify.ts`: up to 5 neutral emails a UTC day (counted together
+  with the `policypeek-outreach` Worker's sends) asking a company to confirm or
+  correct how its card reads its policy; one follow-up after 14 days unless marked
+  replied; max 2 per company per policy version. Role addresses only, verified by
+  hand, suppression list shared with the outreach Worker, 10 Nov audit-flagged cards
+  excluded until their current verdict is re-approved. Replies go to Elliot only.
+- Kill switch `OUTREACH_AUTOSEND` (`off` default, `dry_run`, `on`); runs on the
+  10:00 UTC tick of the existing */15 cron. Admin: `/v1/admin/clarify/*`.
+- OUTREACH_DB migration, rollback and a 15-row seed under
+  `backend/migrations/outreach/` (not applied; no seed address verified yet).
+- Tests: `backend/src/clarify.test.ts` (real schemas in node:sqlite), OUTREACH_DB
+  scan rules widened for clarify.ts. Needs Security review before deploy.
+
 ## 2026-11-30 — Policy watcher: noise fix and 5 MB cap (PR, not deployed)
 
 - Normaliser v2: main content first; nav/header/footer, ARIA chrome roles and cookie/consent banners removed depth-aware; human-readable dates, relative times and tracking params neutralised; site-chrome lines dropped; reorder-only changes ignored. Old snapshots re-baselined once (no change rows).

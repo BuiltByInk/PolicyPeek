@@ -6,8 +6,9 @@ const { readdirSync, readFileSync } = (await import(NODE_FS)) as {
   readFileSync: (p: URL, enc: "utf8") => string;
 };
 
-// Security conditions for the OUTREACH_DB binding (18 Nov). Static scan over
-// backend/src. Any change that touches OUTREACH_DB goes to Security review.
+// Security conditions for the OUTREACH_DB binding (18 Nov; widened 29 Nov for
+// clarify.ts, PENDING Security review). Static scan over backend/src. Any change
+// that touches OUTREACH_DB goes to Security review.
 const SRC = new URL("./", (import.meta as unknown as { url: string }).url);
 const files = readdirSync(SRC).filter((f: string) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !f.endsWith(".d.ts"));
 const read = (f: string) => readFileSync(new URL(f, SRC), "utf8");
@@ -15,10 +16,10 @@ const read = (f: string) => readFileSync(new URL(f, SRC), "utf8");
 const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
 
 describe("OUTREACH_DB access rules", () => {
-  it("is referenced only in heldDetail.ts (plus the Env type declaration in index.ts)", () => {
+  it("is referenced only in heldDetail.ts and clarify.ts (plus the Env type declaration in index.ts)", () => {
     const offenders: string[] = [];
     for (const f of files) {
-      if (f === "heldDetail.ts") continue;
+      if (f === "heldDetail.ts" || f === "clarify.ts") continue;
       const lines = code(read(f)).split("\n").filter((l) => l.includes("OUTREACH_DB"));
       for (const l of lines) {
         if (f === "index.ts" && l.trim() === "OUTREACH_DB?: D1Database;") continue;
@@ -52,6 +53,68 @@ describe("OUTREACH_DB access rules", () => {
     expect(src).not.toMatch(/\bnew\s+(Request|Response)\b|Response\.json|\bRequest\b/);
     const importers = files.filter((f: string) => f !== "heldDetail.ts" && /from\s+["']\.\/heldDetail["']/.test(read(f)));
     expect(importers).toEqual(["heldAlert.ts"]);
+  });
+
+  // clarify.ts (29 Nov): the only module that WRITES to OUTREACH_DB.
+  describe("clarify.ts", () => {
+    const src = code(read("clarify.ts"));
+    // Top-level `const Q_X = `...`;` SQL constants (backtick, no interpolation).
+    const consts = new Map<string, string>();
+    for (const m of src.matchAll(/^const (Q_[A-Z_]+) = `([^`]*)`;/gm)) consts.set(m[1], m[2]);
+
+    it("every OUTREACH_DB use is a presence check or .prepare(Q_CONSTANT)", () => {
+      const uses = [...src.matchAll(/OUTREACH_DB/g)].map((m) => src.slice(m.index!, m.index! + 80));
+      expect(uses.length).toBeGreaterThan(0);
+      const used = new Set<string>();
+      for (const u of uses) {
+        if (/^OUTREACH_DB\)/.test(u)) continue; // if (!env.OUTREACH_DB)
+        const m = u.match(/^OUTREACH_DB!?\.prepare\((Q_[A-Z_]+)\)/);
+        expect(m, `unsafe OUTREACH_DB use: ${u}`).not.toBeNull();
+        expect(consts.has(m![1]), `${m![1]} must be a top-level backtick constant`).toBe(true);
+        used.add(m![1]);
+      }
+      expect(src).not.toMatch(/\[\s*["'`]OUTREACH_DB["'`]\s*\]/);
+      expect(src).not.toMatch(/\{\s*[^}]*\bOUTREACH_DB\b[^}]*\}\s*=\s*env/);
+      expect(src).not.toMatch(/=\s*env\.OUTREACH_DB!?\s*[;,)]/);
+      for (const name of used) {
+        const sql = consts.get(name)!;
+        expect(sql, name).not.toMatch(/\$\{/);
+        expect(sql, name).not.toMatch(/\b(DELETE|DROP|ALTER|CREATE|ATTACH|DETACH|PRAGMA|VACUUM|REPLACE)\b/i);
+        // Writes go only to clarify_* tables, plus INSERT OR IGNORE into the shared suppression list.
+        // (an upsert's `ON CONFLICT ... DO UPDATE SET` updates the row it inserts into)
+        for (const w of sql.matchAll(/\b(INSERT(?:\s+OR\s+\w+)?\s+INTO|(?<!DO\s)UPDATE)\s+(\w+)/gi)) {
+          const target = w[2];
+          const ok = /^clarify_/.test(target) || (target === "suppressions" && /^INSERT OR IGNORE INTO$/i.test(w[1].replace(/\s+/g, " ")));
+          expect(ok, `${name} writes to ${target}`).toBe(true);
+        }
+      }
+    });
+
+    it("has no fetch or HTTP client, and only index.ts imports it", () => {
+      expect(src).not.toMatch(/\bfetch\s*\(/);
+      const importers = files.filter((f: string) => f !== "clarify.ts" && /from\s+["']\.\/clarify["']/.test(read(f)));
+      expect(importers).toEqual(["index.ts"]);
+    });
+
+    it("its only HTTP route is behind the admin token", () => {
+      const idx = code(read("index.ts"));
+      const at = idx.indexOf("handleClarifyAdmin(request");
+      expect(at).toBeGreaterThan(0);
+      const block = idx.slice(idx.lastIndexOf('url.pathname.startsWith("/v1/admin/clarify/")', at), at);
+      expect(block).toMatch(/if \(!\(await requireAdminToken\(request, env\)\)\)/);
+      expect([...idx.matchAll(/handleClarifyAdmin\(/g)]).toHaveLength(1);
+    });
+
+    it("CLARIFY_EMAIL is only used in clarify.ts", () => {
+      for (const f of files) {
+        if (f === "clarify.ts") continue;
+        const lines = code(read(f)).split("\n").filter((l) => l.includes("CLARIFY_EMAIL"));
+        for (const l of lines) {
+          if (f === "index.ts" && l.trim() === "CLARIFY_EMAIL?: SendEmail;") continue;
+          throw new Error(`CLARIFY_EMAIL referenced in ${f}: ${l.trim()}`);
+        }
+      }
+    });
   });
 
   it("the request path never asks for outreach data: only the scheduled recheck does", () => {
