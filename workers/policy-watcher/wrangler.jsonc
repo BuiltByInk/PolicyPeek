@@ -1,6 +1,7 @@
 // Policy watcher. Deployed to production with the nightly cron ON (02:00 UTC,
-// production block only). No cron at top level or in dev. No send_email
-// binding, no AI binding.
+// production block only). No cron at top level or in dev. No AI binding.
+// send_email (ALERT_EMAIL, failure alerts) in the production block only; dev
+// has none, so alerts there are a logged no-op.
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "policypeek-policy-watcher-dev",
@@ -17,7 +18,9 @@
   },
   // Secrets (wrangler secret put, never here): WATCHER_ADMIN_TOKEN (>= 32 chars);
   // ANTHROPIC_API_KEY (optional; without it, detected changes are queued for
-  // Elliot as no_model_configured and no model call is made).
+  // Elliot as no_model_configured and no model call is made); ALERT_EMAIL_TO
+  // (production; the address failure alerts go to. Kept out of code and config.
+  // Without it no alert is sent).
   "env": {
     "production": {
       "name": "policypeek-policy-watcher",
@@ -28,6 +31,10 @@
         "producers": [{ "binding": "WATCH_QUEUE", "queue": "policypeek-watch" }],
         "consumers": [{ "queue": "policypeek-watch", "max_batch_size": 1, "max_concurrency": 6, "max_retries": 1 }]
       },
+      // Failure alerts (src/alert.ts). Same sender as the backend's alerts.
+      // The destination is the ALERT_EMAIL_TO secret, so it is not pinned here;
+      // it must be a verified Email Routing destination on this account.
+      "send_email": [{ "name": "ALERT_EMAIL", "allowed_sender_addresses": ["privacy@mail.getpolicypeek.com"] }],
       "triggers": { "crons": ["0 2 * * *"] } // 02:00 UTC nightly (live in production)
     }
   }

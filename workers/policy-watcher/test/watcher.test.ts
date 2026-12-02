@@ -420,16 +420,24 @@ describe("F2 and isolation", () => {
     const urls = (read("model.ts").match(/https:\/\/[^\s"'`]+/g) ?? []);
     expect(urls).toEqual(["https://api.anthropic.com/v1/messages"]);
   });
-  it("no email, no AI binding, no other DB; only watcher tables are ever written", () => {
+  it("email only from alert.ts via ALERT_EMAIL (production only, no address in code/config, no Telegram); no AI binding, no other DB; only watcher tables are ever written", () => {
     const files = ["watch.ts", "index.ts", "normalise.ts", "robots.ts", "health.ts", "evaluateChange.ts", "evaluatePending.ts", "gate.ts", "verdict.ts", "model.ts", "heldLists.ts"];
     const code = files.map(read).join("\n");
-    expect(code).not.toMatch(/\.send\(|env\.EMAIL|env\.AI\b|\.forward\(|send_email/);
-    const written = new Set([...code.matchAll(/\b(?:INSERT(?: OR \w+)? INTO|(?<!DO )UPDATE|DELETE FROM)\s+([a-z_]+)/gi)].map((m) => m[1].toLowerCase()));
+    expect(code).not.toMatch(/\.send\(|env\.EMAIL|env\.ALERT_EMAIL|env\.AI\b|\.forward\(|send_email/);
+    const alert = read("alert.ts");
+    expect(alert.match(/\.send\(/g)).toHaveLength(1);
+    expect(alert).toMatch(/env\.ALERT_EMAIL\.send\(\{[^}]*\}[^}]*\bto,/); // destination = ALERT_EMAIL_TO secret
+    const all = [...files, "alert.ts"].map(read).join("\n");
+    expect(all).not.toMatch(/telegram|api\.telegram/i);
+    expect(all).not.toMatch(/elliotink@|@pm\.me|proton/i);
+    const written = new Set([...all.matchAll(/\b(?:INSERT(?: OR \w+)? INTO|(?<!DO )UPDATE|DELETE FROM)\s+([a-z_]+)/gi)].map((m) => m[1].toLowerCase()));
     const watcherTables = new Set(["watch_targets", "robots_cache", "runs", "results", "snapshots", "changes", "elliot_queue", "proposed_publishes", "change_log", "verdict_evals"]);
     for (const t of written) expect(watcherTables.has(t), `writes unexpected table ${t}`).toBe(true);
     expect(written.has("tools")).toBe(false);
     const cfg = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
-    expect(cfg).not.toMatch(/send_email|"ai"|policypeek-db/); // cron placement is asserted in noise.test.ts
+    expect(cfg).not.toMatch(/"ai"|policypeek-db|telegram|@pm\.me|elliotink@/i); // cron placement is asserted in noise.test.ts
+    expect(cfg.match(/send_email/g)).toHaveLength(1); // production block only, not dev
+    expect(cfg.slice(cfg.indexOf('"production"'))).toContain('"send_email": [{ "name": "ALERT_EMAIL"');
     expect(cfg.match(/"binding": "DB"/g)).toHaveLength(2); // dev + production, both the watcher DB
     expect(cfg.match(/"d1_databases"/g)).toHaveLength(2);
   });
