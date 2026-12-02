@@ -1,0 +1,5 @@
+-- Read-only verify for jasper-card-update.sql. TARGET: policypeek-db. Every line should print ok.
+SELECT CASE WHEN (SELECT COUNT(*) FROM tools WHERE domain='jasper.ai' AND compliance_status='compliant_with_caveats' AND trains_on_user_data=1 AND opt_out_available=1 AND manual_override=1 AND last_checked_at='2026-12-02T12:00:00.000Z')=1 THEN 'ok: jasper.ai card' ELSE json('VERIFY FAILED: jasper.ai card') END AS verify_card;
+SELECT CASE WHEN (SELECT COUNT(*) FROM tools WHERE last_checked_at='2026-12-02T12:00:00.000Z')=1 THEN 'ok: only jasper.ai changed' ELSE json('VERIFY FAILED: scope') END AS verify_scope;
+SELECT CASE WHEN (SELECT COUNT(*) FROM tool_policy_facts f JOIN tools t ON t.id=f.tool_id WHERE t.domain='jasper.ai' AND f.trains_by_default='yes' AND f.opt_out_available_on='paid' AND f.last_verified_at='2026-12-02' AND json_valid(f.evidence))=1 THEN 'ok: jasper.ai facts' ELSE json('VERIFY FAILED: jasper.ai facts') END AS verify_facts;
+SELECT CASE WHEN (SELECT COUNT(*) FROM tools)=70 THEN 'ok: 70 tools' ELSE 'FAIL: tools count' END AS check_count;

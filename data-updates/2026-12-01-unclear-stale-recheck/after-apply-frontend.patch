@@ -1,0 +1,227 @@
+diff --git a/data-updates/2026-11-30-structured-facts/facts.source.mjs b/data-updates/2026-11-30-structured-facts/facts.source.mjs
+index 2184d97..5ccbe4c 100644
+--- a/data-updates/2026-11-30-structured-facts/facts.source.mjs
++++ b/data-updates/2026-11-30-structured-facts/facts.source.mjs
+@@ -116,7 +116,13 @@ export const SPEC = {
+     t: "We may use your User Data to train, fine-tune or otherwise adjust the parameters of our artificial intelligence and machine-learning models.",
+     m: ["No setting; the vendor says deleting the data or closing the account stops this use", "You can stop this use by deleting the relevant User Data or closing your account"],
+   },
+-  "jasper.ai": {},
++  "jasper.ai": {
++    t: "Jasper uses Customer Property, including Input and Output, to provide, maintain, and improve the Services, including for the purpose of developing and enhancing Jasper’s artificial intelligence models.",
++    m: ["UK and EU users: object by emailing legal@jasper.ai (no account setting described; no opt-out described for other regions)", "Upon verification, Jasper will cease using your Customer Property for model training and improvement, subject to applicable law.", { url: "https://www.jasper.ai/legal/terms" }],
++    a: ["paid", "For users located in the European Union or United Kingdom, you may have the right to object to the use of your Customer Property for the purpose of improving artificial intelligence models."],
++    u: 0,
++    n: "Rechecked 2 Dec 2026 (PR #92). Opt-out is a UK/EU right to object by email; Creator and Pro terms.",
++  },
+   "jetbrains.com": {
+     t: "Detailed code-related data can be used for product improvement and training AI models.",
+     m: ["Opt out in the product settings", "You may opt out in the product settings."],
+@@ -222,7 +228,13 @@ export const SPEC = {
+     n: "Rated on the Free plan. Free users can object, but must then delete their account or upgrade, which PolicyPeek does not count as an opt-out.",
+   },
+   "venice.ai": { t: "Notwithstanding anything to the contrary, Venice.ai agrees that it shall not use, and shall require that third-party large language model providers (“Third-Party LLM Providers”) do not use, any User Content to train any machine learning, deep learning, or statistical learning algorithms, LLMs, neural networks, or models.", u: 0 },
+-  "vercel.com": {},
++  "v0.app": {
++    t: "Such content may also be used by Vercel's models and learning systems to improve our AI Products and provide more accurate and relevant recommendations to our users.",
++    m: ["Team Settings (Hobby and trial Pro: opt out; paid Pro: off unless you opt in)", "Users can change their opt out of such use and sharing at any time through their Team Settings or by purchasing the appropriate subscription.", { url: "https://v0.app/policy" }],
++    a: ["free", "If you are (a) on a Hobby plan or a trial Pro plan, and have opted out of Model Training"],
++    b: ["yes", "Paid Pro: not used unless you opt in. Enterprise: never used for Model Training", "For clarity, we do not use or share data from Enterprise plan customers for Model Training."],
++    n: "Re-keyed from vercel.com on 2 Dec 2026 (PR #92): rated from v0's own AI policy on v0.app.",
++  },
+   "windsurf.com": {
+     // Re-checked 30 Nov 2026 (data-updates/2026-11-30-windsurf-recheck): quotes and URLs as
+     // in policy-facts-update.sql, held in web-evidence.json. Rated on the Free plan.
+diff --git a/frontend/public/_redirects b/frontend/public/_redirects
+index 82d9658..f7e1181 100644
+--- a/frontend/public/_redirects
++++ b/frontend/public/_redirects
+@@ -16,6 +16,10 @@
+ /reports /tools/ 301
+ /reports/ /tools/ 301
+ 
++# v0 card re-keyed from vercel.com to v0.app (2 Dec 2026): v0's own policy lives on v0.app.
++/tools/vercel.com /tools/v0.app/ 301
++/tools/vercel.com/ /tools/v0.app/ 301
++
+ # Common aliases for existing catalog cards (13 Nov 2026).
+ # stackblitz.com was an old catalog domain; the live card is bolt.new
+ # (StackBlitz's product). Added 17 Nov 2026 after a live 404.
+diff --git a/frontend/src/categories.ts b/frontend/src/categories.ts
+index ee921e8..75fbf18 100644
+--- a/frontend/src/categories.ts
++++ b/frontend/src/categories.ts
+@@ -26,7 +26,7 @@ export const CATEGORIES: Category[] = [
+     name: "AI coding tools",
+     title: "AI coding tools: which train on your data?",
+     description: "PolicyPeek badges for AI coding tools in the catalog, sourced from each tool's own published policy.",
+-    domains: ["github.com", "cursor.com", "sourcegraph.com", "amazon.com", "tabnine.com", "windsurf.com", "replit.com", "jetbrains.com", "bolt.new", "lovable.dev", "vercel.com", "base44.com", "abacus.ai"],
++    domains: ["github.com", "cursor.com", "sourcegraph.com", "amazon.com", "tabnine.com", "windsurf.com", "replit.com", "jetbrains.com", "bolt.new", "lovable.dev", "v0.app", "base44.com", "abacus.ai"],
+   },
+   {
+     slug: "writing",
+diff --git a/frontend/src/guides.ts b/frontend/src/guides.ts
+index e895769..63b4bbb 100644
+--- a/frontend/src/guides.ts
++++ b/frontend/src/guides.ts
+@@ -34,7 +34,7 @@ const META: Meta[] = [
+   { slug: "ai-tools-that-train-on-your-data-no-opt-out", seoTitle: "AI Tools That Train on Your Data, No Opt-Out", description: "12 AI tools whose own policies let them train on your content with no confirmed training opt-out, from Ahrefs to Suno. Quotes and sources, checked Nov 2026." },
+   { slug: "does-mailchimp-use-your-data-for-ai-training", seoTitle: "Does Mailchimp Use Your Data for AI Training?", description: "PolicyPeek rates Mailchimp Policy unclear: the published pages do not clearly say whether your data is used for training. How HubSpot and Ahrefs compare." },
+   { slug: "ai-meeting-note-takers-that-dont-train-on-your-data", seoTitle: "Do AI Note-Takers Train on Your Recordings?", description: "Which AI note-takers train on your recordings and how to opt out. Zoom, Fireflies and tl;dv say they don't; Granola and Otter let you opt out.", modified: "2026-11-04" },
+-  { slug: "which-ai-coding-tools-train-on-your-code", seoTitle: "Which AI Coding Tools Train on Your Code?", description: "13 AI coding tools checked: Windsurf Free and Base44 train with no opt-out, Cursor and Copilot let you opt out, Tabnine and Cody say no. Checked 30 Nov 2026.", published: "2026-12-01", modified: "2026-12-01", csvTable: "The 13 AI coding tools at a glance" },
++  { slug: "which-ai-coding-tools-train-on-your-code", seoTitle: "Which AI Coding Tools Train on Your Code?", description: "13 AI coding tools checked: Windsurf Free and Base44 train with no opt-out, Cursor and Copilot let you opt out, Tabnine and Cody say no. Checked 30 Nov 2026.", published: "2026-12-01", modified: "2026-12-02", csvTable: "The 13 AI coding tools at a glance" },
+   { slug: "do-ai-coding-assistants-train-on-your-code", seoTitle: "Do AI Coding Assistants Train on Your Code?", description: "Which AI coding tools train on your code: Tabnine and Cody say no, Cursor and Copilot let you opt out, Windsurf Free and Base44 don't." },
+   { slug: "how-to-opt-out-of-ai-training-image-video-music-tools", seoTitle: "How to Opt Out of AI Training: Creative Tools", description: "Which AI image, video, voice and music tools train on your uploads, which let you opt out, and how. Suno, Pika, ElevenLabs, Photoroom and more." },
+ ].map((m) => ({ published: "2026-10-24", modified: "2026-10-24", ...m }));
+diff --git a/frontend/src/guides/do-ai-coding-assistants-train-on-your-code.md b/frontend/src/guides/do-ai-coding-assistants-train-on-your-code.md
+index 3bbda72..61f1a66 100644
+--- a/frontend/src/guides/do-ai-coding-assistants-train-on-your-code.md
++++ b/frontend/src/guides/do-ai-coding-assistants-train-on-your-code.md
+@@ -20,7 +20,7 @@ For all 13 coding tools in one table, with opt-out steps, plan differences and c
+ | [Base44](https://getpolicypeek.com/tools/base44.com/) | **Trains on your data, no opt-out** | Terms licence Customer Data and Generated Output "for the purpose of maintaining, providing and improving the Platform", including to "(5) train Company software tools (e.g. artificial intelligence and machine learning models)"; no training opt-out. | [policy](https://base44.com/terms-of-service) | 2026-10-24 |
+ | [GitHub Copilot](https://getpolicypeek.com/tools/github.com/) | **Trains by default, you can opt out** | Rated on Copilot Free, Pro and Pro+: from 24 April 2026 GitHub uses "interaction data—specifically inputs, outputs, code snippets, and associated context ... to train and improve our AI models unless you opt out". Business and Enterprise aren't affected. | [GitHub changelog](https://github.blog/changelog/2026-03-25-updates-to-our-privacy-statement-and-terms-of-service-how-we-use-your-data/) | 2026-10-24 |
+ | [Amazon Q Developer](https://getpolicypeek.com/tools/amazon.com/) | **Company-wide policy** | Policy text is shared across multiple company products — not verified as specific to this tool. | [policy](https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/service-improvement.html) | 2026-10-16 |
+-| [v0](https://getpolicypeek.com/tools/vercel.com/) | **Company-wide policy** | Company-wide policy, not product-verified — the only available source is Vercel's general Privacy Notice, which was never scoped to v0 specifically and has no v0-specific policy text to verify facts against. | [policy](https://vercel.com/legal/privacy-notice) | 2026-09-01 |
++| [v0](https://getpolicypeek.com/tools/v0.app/) | **Trains by default, you can opt out** | Rated on the Hobby plan, from v0's own AI policy: content may be used to improve its AI products unless you opt out in Team Settings. Paid Pro isn't used unless you opt in; Enterprise is never used. | [policy](https://v0.app/policy) | 2026-12-02 |
+ 
+ ## How do I stop Cursor training on my code?
+ 
+@@ -32,7 +32,7 @@ No. StackBlitz's policy, which Bolt.new links to, says: "We do not use Bolt Mode
+ 
+ ## What about GitHub Copilot, Amazon Q and v0?
+ 
+-Since 24 April 2026 GitHub trains on Copilot Free, Pro and Pro+ interaction data unless you opt out in your GitHub settings under "Privacy"; GitHub says "Copilot Business and Copilot Enterprise users are not affected by this update." PolicyPeek rates it "Trains by default, you can opt out". Amazon Q Developer and v0 only have company-wide policies, so PolicyPeek doesn't give them a product verdict.
++Since 24 April 2026 GitHub trains on Copilot Free, Pro and Pro+ interaction data unless you opt out in your GitHub settings under "Privacy"; GitHub says "Copilot Business and Copilot Enterprise users are not affected by this update." PolicyPeek rates it "Trains by default, you can opt out". Amazon Q Developer only has a company-wide policy, so PolicyPeek doesn't give it a product verdict. v0 now has its own AI policy on v0.app: on the Hobby plan it trains by default and you can opt out in Team Settings.
+ 
+ ## How PolicyPeek decides
+ 
+diff --git a/frontend/src/guides/does-mailchimp-use-your-data-for-ai-training.md b/frontend/src/guides/does-mailchimp-use-your-data-for-ai-training.md
+index 523666c..b35dbd2 100644
+--- a/frontend/src/guides/does-mailchimp-use-your-data-for-ai-training.md
++++ b/frontend/src/guides/does-mailchimp-use-your-data-for-ai-training.md
+@@ -36,7 +36,7 @@ Yes. HubSpot's own help article says the AI training setting is on by default an
+ | [Frase](https://getpolicypeek.com/tools/frase.io/) | **Doesn't train on your data** | "Frase does not use Customer Data to develop or train generalized artificial intelligence or machine learning models". | [policy](https://www.frase.io/company/terms) | 2026-10-24 |
+ | [Writesonic](https://getpolicypeek.com/tools/writesonic.com/) | **Doesn't train on your data** | "Writesonic does not use Customer Data to train or fine-tune any general-purpose, foundation, or large-language model", which "applies equally to… any Trial or free tier". | [policy](https://writesonic.com/legal/terms) | 2026-10-24 |
+ | [Copy.ai](https://getpolicypeek.com/tools/copy.ai/) | **Policy unclear** | We retain different types of Personal Data for different periods, depending on the purposes for processing the information, our legitimate business purposes as well as pursuant to legal requirements. | [policy](https://www.copy.ai/privacy-notice) | 2026-09-03 |
+-| [Jasper](https://getpolicypeek.com/tools/jasper.ai/) | **Policy unclear** | For the purpose of the GDPR, the Company is the Data Controller. | [policy](https://www.jasper.ai/legal/privacy) | 2026-09-03 |
++| [Jasper](https://getpolicypeek.com/tools/jasper.ai/) | **Trains by default, you can opt out** | Rated on the Creator and Pro plans. Jasper's terms use your inputs and outputs for "developing and enhancing Jasper’s artificial intelligence models"; UK and EU users can object by emailing legal@jasper.ai. | [policy](https://www.jasper.ai/legal/terms) | 2026-12-02 |
+ 
+ ## Which marketing tools don't train on your data?
+ 
+@@ -48,6 +48,7 @@ An AI model extracts the facts from the company's own policy, then fixed rules p
+ 
+ ## Changes
+ 
++- 2 December 2026: Jasper re-checked and moved to **Trains by default, you can opt out** (UK and EU users can object by email).
+ - 10 November 2026: Mailchimp moved to **Policy unclear**. The published pages do not clearly say whether data is used for training or whether the Data analytics setting would stop it.
+ - 4 November 2026: Mailchimp, Copy.ai and Jasper kept on the site with their existing verdicts while PolicyPeek re-checks them.
+ - 28 October 2026: Mailchimp terms and help-page text quoted word for word.
+diff --git a/frontend/src/guides/which-ai-coding-tools-train-on-your-code.md b/frontend/src/guides/which-ai-coding-tools-train-on-your-code.md
+index 2a93297..97b43f9 100644
+--- a/frontend/src/guides/which-ai-coding-tools-train-on-your-code.md
++++ b/frontend/src/guides/which-ai-coding-tools-train-on-your-code.md
+@@ -2,7 +2,7 @@
+ 
+ *Published 1 December 2026 · Sources checked 30 November 2026*
+ 
+-Of the 13 AI coding tools PolicyPeek tracks, two train on your code with no opt-out on the rated plan (Windsurf Free and Base44), five train by default but let you opt out, and three — Tabnine, Sourcegraph Cody and Abacus.AI — say they don't. Replit AI is unclear; Amazon Q Developer and v0 have a company-wide policy.
++Of the 13 AI coding tools PolicyPeek tracks, two train on your code with no opt-out on the rated plan (Windsurf Free and Base44), six train by default but let you opt out, and three — Tabnine, Sourcegraph Cody and Abacus.AI — say they don't. Replit AI is unclear; Amazon Q Developer has a company-wide policy.
+ 
+ ## How we checked
+ 
+@@ -19,14 +19,14 @@ Every verdict comes from the vendor's own published privacy policy and terms, no
+ | [JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/) | **Trains by default, you can opt out** | Yes | In the product settings. Recorded for the free Non-commercial licence only | Not stated for other licences | 2026-10-28 |
+ | [Lovable](https://getpolicypeek.com/tools/lovable.dev/) | **Trains by default, you can opt out** | Yes | In account settings, on any plan, at no cost | The card says Business and Enterprise content isn't trained on; the structured business-plan field is unclear | 2026-10-24 |
+ | [Bolt.new](https://getpolicypeek.com/tools/bolt.new/) | **Trains by default, you can opt out** | Yes, unless you opt out | Opt-out exists; steps not recorded | EEA, UK and Swiss accounts aren't used for AI model development | 2026-10-28 (dataset 2026-09-06) |
++| [v0](https://getpolicypeek.com/tools/v0.app/) | **Trains by default, you can opt out** | Yes (rated on the Hobby plan) | Team Settings, on Hobby and trial Pro | Paid Pro: not used unless you opt in. Enterprise: never used | 2026-12-02 |
+ | [Tabnine](https://getpolicypeek.com/tools/tabnine.com/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-10-24 |
+ | [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) | **Doesn't train on your data** | No, unless you give permission | Not needed | The recorded notice names Cody Enterprise and Cody Pro teams only | 2026-11-30 |
+ | [Abacus.AI](https://getpolicypeek.com/tools/abacus.ai/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-11-04 |
+ | [Replit AI](https://getpolicypeek.com/tools/replit.com/) | **Policy unclear** | Unclear | Not stated | Not stated | 2026-09-03 |
+ | [Amazon Q Developer](https://getpolicypeek.com/tools/amazon.com/) | **Company-wide policy** | No product verdict | No product verdict | No product verdict | 2026-11-21 |
+-| [v0](https://getpolicypeek.com/tools/vercel.com/) | **Company-wide policy** | No product verdict | No product verdict | No product verdict | 2026-10-25 |
+ 
+-Replit AI is rated Policy unclear because its published policy doesn't clearly say whether your code is used for training. Amazon Q Developer and v0 only have company-wide policies that aren't specific to the product, so PolicyPeek gives them no training verdict. "Not stated" means the policy text PolicyPeek holds doesn't say.
++Replit AI is rated Policy unclear because its published policy doesn't clearly say whether your code is used for training. Amazon Q Developer only has a company-wide policy that isn't specific to the product, so PolicyPeek gives it no training verdict. "Not stated" means the policy text PolicyPeek holds doesn't say.
+ 
+ ## No opt-out
+ 
+@@ -68,13 +68,14 @@ On 30 November 2026 PolicyPeek re-rated Windsurf (now Devin Desktop) from "Train
+ - **Lovable:** account settings, on any plan.
+ - **Bolt.new:** an opt-out exists, but PolicyPeek hasn't recorded the steps. Check the [Bolt.new card](https://getpolicypeek.com/tools/bolt.new/) for the source.
+ - **Tabnine, Sourcegraph Cody and Abacus.AI:** nothing to opt out of; they say they don't train on your code.
+-- **Replit AI, Amazon Q Developer and v0:** no training verdict, so no opt-out is listed.
++- **v0:** Team Settings, on the Hobby and trial Pro plans. Paid Pro isn't used unless you opt in.
++- **Replit AI and Amazon Q Developer:** no training verdict, so no opt-out is listed.
+ 
+ ## FAQ
+ 
+ ### Which AI coding tools train on your code?
+ 
+-Of the 13 AI coding tools PolicyPeek tracks, Windsurf (Free plan) and Base44 train on your code with no opt-out. Cursor, GitHub Copilot, JetBrains AI Assistant, Lovable and Bolt.new train by default but let you opt out. Tabnine, Sourcegraph Cody and Abacus.AI say they don't. Replit AI's policy is unclear, and Amazon Q Developer and v0 only have company-wide policies.
++Of the 13 AI coding tools PolicyPeek tracks, Windsurf (Free plan) and Base44 train on your code with no opt-out. Cursor, GitHub Copilot, JetBrains AI Assistant, Lovable, Bolt.new and v0 train by default but let you opt out. Tabnine, Sourcegraph Cody and Abacus.AI say they don't. Replit AI's policy is unclear, and Amazon Q Developer only has a company-wide policy.
+ 
+ ### Does Cursor train on my code?
+ 
+diff --git a/frontend/tests/coding-tools-guide.test.mjs b/frontend/tests/coding-tools-guide.test.mjs
+index 9ad56e9..b25e0ca 100644
+--- a/frontend/tests/coding-tools-guide.test.mjs
++++ b/frontend/tests/coding-tools-guide.test.mjs
+@@ -18,7 +18,7 @@ const SRC = readFileSync(join(FRONTEND, `src/guides/${SLUG}.md`), "utf8");
+ const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
+ const DATELINE = "Published 1 December 2026 · Sources checked 30 November 2026";
+ const ANSWER =
+-  "Of the 13 AI coding tools PolicyPeek tracks, two train on your code with no opt-out on the rated plan (Windsurf Free and Base44), five train by default but let you opt out, and three — Tabnine, Sourcegraph Cody and Abacus.AI — say they don't. Replit AI is unclear; Amazon Q Developer and v0 have a company-wide policy.";
++  "Of the 13 AI coding tools PolicyPeek tracks, two train on your code with no opt-out on the rated plan (Windsurf Free and Base44), six train by default but let you opt out, and three — Tabnine, Sourcegraph Cody and Abacus.AI — say they don't. Replit AI is unclear; Amazon Q Developer has a company-wide policy.";
+ 
+ // The coding category's domain list, read from src/categories.ts.
+ const catSrc = readFileSync(join(FRONTEND, "src/categories.ts"), "utf8");
+@@ -26,10 +26,10 @@ const CODING = [...catSrc.split('slug: "coding"')[1].split("domains: [")[1].spli
+ 
+ const EXPECTED = {
+   not_compliant: ["windsurf.com", "base44.com"],
+-  compliant_with_caveats: ["cursor.com", "github.com", "jetbrains.com", "lovable.dev", "bolt.new"],
++  compliant_with_caveats: ["cursor.com", "github.com", "jetbrains.com", "lovable.dev", "bolt.new", "v0.app"],
+   compliant: ["tabnine.com", "sourcegraph.com", "abacus.ai"],
+   unrated: ["replit.com"],
+-  shared_domain_unverified: ["amazon.com", "vercel.com"],
++  shared_domain_unverified: ["amazon.com"],
+ };
+ 
+ let dir;
+@@ -71,7 +71,7 @@ test("route, title, dateline and exact first paragraph", () => {
+   assert.equal(lines[1], `*${DATELINE}*`);
+   assert.equal(lines[2], ANSWER);
+   assert.equal(lines.at(-1), `*${DATELINE}*`);
+-  assert.equal(ANSWER.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length, 56);
++  assert.equal(ANSWER.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length, 54);
+   // HTML: first body paragraph after the dateline is the answer (smart quotes normalised).
+   const article = h.slice(h.indexOf('<article class="guide"'));
+   const paras = [...article.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => decode(m[1]).trim()).filter((p) => !p.startsWith("By PolicyPeek"));
+@@ -102,7 +102,7 @@ test("table: exactly the 13 coding tools, catalog badge and last-checked date on
+   }
+   assert.deepEqual([...seen].sort(), [...CODING].sort());
+   // v0 and Amazon Q link to their catalog keys.
+-  assert.ok(SRC.includes("[v0](https://getpolicypeek.com/tools/vercel.com/)"));
++  assert.ok(SRC.includes("[v0](https://getpolicypeek.com/tools/v0.app/)"));
+   assert.ok(SRC.includes("[Amazon Q Developer](https://getpolicypeek.com/tools/amazon.com/)"));
+   // Bolt.new: card date plus dataset date.
+   assert.ok(SRC.includes("2026-10-28 (dataset 2026-09-06)"));
+@@ -138,7 +138,7 @@ test("JSON-LD: Article (1 Dec 2026) and FAQPage matching the visible FAQ", () =>
+   const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1])].flat());
+   const article = ld.find((x) => x["@type"] === "Article");
+   assert.equal(article.datePublished, "2026-12-01");
+-  assert.equal(article.dateModified, "2026-12-01");
++  assert.equal(article.dateModified, "2026-12-02");
+   assert.equal(article.mainEntityOfPage, URL_);
+   const faq = ld.find((x) => x["@type"] === "FAQPage");
+   assert.deepEqual(faq.mainEntity.map((q) => q.name), [
+@@ -153,7 +153,7 @@ test("JSON-LD: Article (1 Dec 2026) and FAQPage matching the visible FAQ", () =>
+ 
+ test("guides index, sitemap, llms.txt and the dataset's JSON-LD", () => {
+   assert.ok(read("guides/index.html").includes(`href="/guides/${SLUG}/"`));
+-  assert.ok(read("sitemap-0.xml").includes(`<loc>${URL_}</loc><lastmod>2026-12-01T00:00:00.000Z</lastmod>`));
++  assert.ok(read("sitemap-0.xml").includes(`<loc>${URL_}</loc><lastmod>2026-12-02T00:00:00.000Z</lastmod>`));
+   assert.match(read("llms.txt"), new RegExp(`- \\[Which AI coding tools train on your code\\?\\]\\(https://getpolicypeek\\.com/guides/${SLUG}\\.md\\): `));
+   const data = read("data/index.html");
+   assert.match(data, /"@type":"Dataset"/);
