@@ -28,11 +28,14 @@ UPDATE tool_policy_facts SET
   opt_out_method='UK and EU users: object by emailing legal@jasper.ai (no account setting described; no opt-out described for other regions)',
   opt_out_url='https://www.jasper.ai/legal/terms',
   opt_out_available_on='paid',
-  business_plan_differs='yes',
-  business_plan_note='Business plans are under separate terms, not covered here',
+  retention_period=NULL,
+  retention_days=NULL,
+  zero_data_retention_offered='unclear',
+  business_plan_differs='unclear',
+  business_plan_note=NULL,
   source_url='https://www.jasper.ai/legal/terms',
   last_verified_at='2026-12-02',
-  evidence='{"trains_by_default": {"quote": "Jasper uses Customer Property, including Input and Output, to provide, maintain, and improve the Services, including for the purpose of developing and enhancing Jasper’s artificial intelligence models.", "url": ["https://www.jasper.ai/legal/terms"], "section": "7", "checked": "2026-12-02", "origin": "web-fetch-2026-12-02 (verbatim chunks, rejoined)"}, "opt_out_method": {"quote": "Upon verification, Jasper will cease using your Customer Property for model training and improvement, subject to applicable law. To exercise this right, submit a request by contacting legal@jasper.ai.", "url": ["https://www.jasper.ai/legal/terms"], "section": "12", "checked": "2026-12-02", "origin": "web-fetch-2026-12-02 (verbatim chunks, rejoined)"}, "opt_out_available_on": {"quote": "For users located in the European Union or United Kingdom, you may have the right to object to the use of your Customer Property for the purpose of improving artificial intelligence models.", "url": ["https://www.jasper.ai/legal/terms"], "section": "3(a)", "checked": "2026-12-02", "origin": "web-fetch-2026-12-02 (verbatim chunks, rejoined)"}}',
+  evidence='{"trains_by_default": {"quote": "Jasper uses Customer Property, including Input and Output, to provide, maintain, and improve the Services, including for the purpose of developing and enhancing Jasper’s artificial intelligence models.", "url": ["https://www.jasper.ai/legal/terms"], "checked": "2026-12-02", "origin": "catalog-summary-quote"}, "opt_out_method": {"quote": "Upon verification, Jasper will cease using your Customer Property for model training and improvement, subject to applicable law.", "url": ["https://www.jasper.ai/legal/terms", "https://www.jasper.ai/legal/privacy"], "checked": "2026-12-02", "origin": "catalog-summary-quote"}, "opt_out_available_on": {"quote": "For users located in the European Union or United Kingdom, you may have the right to object to the use of your Customer Property for the purpose of improving artificial intelligence models.", "url": ["https://www.jasper.ai/legal/terms"], "checked": "2026-12-02", "origin": "catalog-summary-quote"}}',
   updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
 WHERE tool_id=(SELECT id FROM tools WHERE domain='jasper.ai')
   AND trains_by_default='unclear' AND opt_out_available_on='unclear' AND source_url='https://www.jasper.ai/legal/privacy' AND last_verified_at='2026-09-03';
