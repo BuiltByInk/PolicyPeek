@@ -43,6 +43,14 @@ Cursor card renamed "Grok Build desktop app (formerly Cursor)" (PR, not deployed
   the open-dataset test allows a name-only difference until the next dated snapshot.
   See `data-updates/2026-12-02-cursor-grok-build-rename/README.md`.
 
+ElevenLabs + Grammarly opt-out flag (PR, not applied, not deployed):
+
+- Consistency check findings: both cards rated "Trains by default, you can opt out" with `opt_out_available`
+  NULL, which the rules read as "no opt-out". Vendor pages re-read 2 Dec 2026: both describe a real opt-out, so
+  the flag was wrong, not the verdict. `opt_out_available` NULL → 1 on both; badges unchanged. Plans: Grammarly
+  stays `free` (vendor states it), ElevenLabs stays `unclear` (vendor doesn't). Guarded D1 SQL + rollback, not run.
+  Findings 22 → 20. See `data-updates/2026-12-02-elevenlabs-grammarly-optout/README.md`.
+
 ## 2026-12-02 — Policy watcher failure email (PR, not deployed)
 
 - Elliot's request: after each nightly cron run, one short plain-text email when
