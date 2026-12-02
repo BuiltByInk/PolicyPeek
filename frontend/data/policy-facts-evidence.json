@@ -145,35 +145,6 @@
     }
   },
   "copy.ai": {},
-  "cursor.com": {
-    "trains_by_default": {
-      "quote": "If you choose to turn off Privacy Mode: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.",
-      "url": [
-        "https://cursor.com/help/security-and-privacy/privacy",
-        "https://cursor.com/data-use"
-      ],
-      "checked": "2026-11-09",
-      "origin": "catalog-summary-quote"
-    },
-    "opt_out_method": {
-      "quote": "To opt out of training: open Cursor Settings (Mac: Cmd+Shift+J; Windows/Linux: Ctrl+Shift+J), click General in the sidebar, then toggle Privacy Mode on.",
-      "url": [
-        "https://cursor.com/help/security-and-privacy/privacy",
-        "https://cursor.com/data-use"
-      ],
-      "checked": "2026-11-09",
-      "origin": "catalog-summary-quote"
-    },
-    "zero_data_retention_offered": {
-      "quote": "Cursor maintains zero data retention (ZDR) agreements with all providers, and AI model providers will not store or train on your data.",
-      "url": [
-        "https://cursor.com/help/security-and-privacy/privacy",
-        "https://cursor.com/data-use"
-      ],
-      "checked": "2026-11-09",
-      "origin": "catalog-summary-quote"
-    }
-  },
   "deepl.com": {
     "trains_by_default": {
       "quote": "We process the content you upload and their translations or improvements for a limited period of time to train and improve our neural networks and algorithms.",
@@ -397,6 +368,35 @@
       ],
       "checked": "2026-12-02",
       "origin": "web-fetch-2026-12-02"
+    }
+  },
+  "cursor.com": {
+    "trains_by_default": {
+      "quote": "If you choose to turn off Privacy Mode: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.",
+      "url": [
+        "https://cursor.com/help/security-and-privacy/privacy",
+        "https://cursor.com/data-use"
+      ],
+      "checked": "2026-11-09",
+      "origin": "catalog-summary-quote"
+    },
+    "opt_out_method": {
+      "quote": "To opt out of training: open Cursor Settings (Mac: Cmd+Shift+J; Windows/Linux: Ctrl+Shift+J), click General in the sidebar, then toggle Privacy Mode on.",
+      "url": [
+        "https://cursor.com/help/security-and-privacy/privacy",
+        "https://cursor.com/data-use"
+      ],
+      "checked": "2026-11-09",
+      "origin": "catalog-summary-quote"
+    },
+    "zero_data_retention_offered": {
+      "quote": "Cursor maintains zero data retention (ZDR) agreements with all providers, and AI model providers will not store or train on your data.",
+      "url": [
+        "https://cursor.com/help/security-and-privacy/privacy",
+        "https://cursor.com/data-use"
+      ],
+      "checked": "2026-11-09",
+      "origin": "catalog-summary-quote"
     }
   },
   "hancocyber.com": {},

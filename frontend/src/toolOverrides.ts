@@ -135,6 +135,14 @@ export const TOOL_OVERRIDES: Record<string, ToolOverride> = {
     seoTitle: "Does ChatGPT train on your data? Yes, opt out",
     metaDescription: "Yes, by default on Free, Plus and Pro. Opt out in Data controls. Business, Enterprise, Edu and API are not trained on by default. Checked 28 Oct 2026.",
   },
+  // Cursor -> Grok Build rename (Elliot, 2 Dec 2026). cursor.com's own banner
+  // says "Cursor is now Grok Build"; the vendor announcement calls the editor
+  // "the Grok Build desktop app". Title only, so it still carries the name
+  // people search for. The generated title would drop "(formerly Cursor)" for
+  // length. No verdict wording, so it can't drift from the live badge.
+  "cursor.com": {
+    seoTitle: "Does Grok Build (Cursor) train on your data?",
+  },
 };
 
 export const overrideFor = (domain: string): ToolOverride | undefined => TOOL_OVERRIDES[domain];
