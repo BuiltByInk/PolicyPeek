@@ -14,6 +14,18 @@ real record, not an empty log.
 
 
 
+## 2026-12-02 — Policy watcher keeps full policy history (PR, not deployed)
+
+- Removed the watcher's keep-last-10 snapshot pruning: no snapshot R2 object or
+  `snapshots` row is deleted any more, so every policy version is kept.
+- On every new snapshot (cleaned text changed, first snapshot, re-baseline) the
+  raw fetched page (HTML/text/PDF bytes, unmodified) is saved to R2 next to the
+  cleaned text, keyed by target id + ISO timestamp + raw sha256, and linked via
+  the new nullable `snapshots.raw_r2_key` (migration 0005, rollback in
+  `workers/policy-watcher/rollbacks/`). Not applied anywhere yet.
+- Change detection unchanged (reorder-only and link-only edits still ignored).
+  No public pages or frontend changes. Elliot's direct instruction, 2026-12-02.
+
 ## 2026-12-01 — Open dataset: easier to cite (PR, not deployed)
 
 - /data/: data dictionary (table + /data/policypeek-data-dictionary.csv), dated

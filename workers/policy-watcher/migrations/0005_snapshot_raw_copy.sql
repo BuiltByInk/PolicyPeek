@@ -1,0 +1,15 @@
+-- Raw page copies for snapshots (2 Dec 2026). Own D1 only: policypeek-watcher.
+-- Never policypeek-db. NOT applied to any remote database yet.
+--
+-- Requires 0001_watcher.sql (snapshots table). Touches only snapshots; does not
+-- depend on 0002–0004.
+--
+-- From this version the watcher keeps every snapshot (the old keep-last-10
+-- pruning is gone) and, whenever it writes a new snapshot (cleaned text changed,
+-- first snapshot, or a re-baseline), also saves the raw fetched page (HTML/text/
+-- PDF bytes, unmodified) to R2 next to the cleaned text. raw_r2_key is that
+-- object's key. Nullable: rows written before this migration have no raw copy.
+--
+-- MUST be applied before the new watcher code is deployed: the new INSERT names
+-- this column and would fail without it.
+ALTER TABLE snapshots ADD COLUMN raw_r2_key TEXT;

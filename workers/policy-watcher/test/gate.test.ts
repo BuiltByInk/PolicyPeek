@@ -16,6 +16,7 @@ import type { Result } from "../src/watch";
 const MIG = new URL("../migrations/0001_watcher.sql", import.meta.url).pathname;
 const MIG2 = new URL("../migrations/0002_gate_and_queue.sql", import.meta.url).pathname;
 const MIG3 = new URL("../migrations/0003_exact_hosts_idempotency_verdicts.sql", import.meta.url).pathname;
+const MIG5 = new URL("../migrations/0005_snapshot_raw_copy.sql", import.meta.url).pathname;
 
 const text = "We do not use your content to train models. You can also read the terms.";
 const quote = "We do not use your content to train models.";
@@ -138,7 +139,7 @@ describe("independent second opinion + evaluateChange", () => {
   let env: { DB: D1Database; raw: any };
 
   beforeEach(() => {
-    const db = makeDb(MIG, MIG2, MIG3);
+    const db = makeDb(MIG, MIG2, MIG3, MIG5);
     env = { DB: db.d1, raw: db.raw };
   });
 
@@ -255,7 +256,7 @@ describe("parseOpinion", () => {
 
 describe("consecutive fetch failures", () => {
   it("resets on success, and flags Elliot's queue at 3 failures, once", async () => {
-    const db = makeDb(MIG, MIG2, MIG3);
+    const db = makeDb(MIG, MIG2, MIG3, MIG5);
     db.raw.prepare("INSERT INTO watch_targets (tool_slug, policy_url, pinned_host) VALUES ('example.com','https://example.com/privacy','example.com')").run();
     const fail: Result = { tool_slug: "example.com", policy_url: "https://example.com/privacy", status: "failed", reason: "http_403", http_status: 403 };
     const ok: Result = { tool_slug: "example.com", policy_url: "https://example.com/privacy", status: "ok_unchanged" };

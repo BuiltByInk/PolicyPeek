@@ -12,7 +12,7 @@ import { makeDb, makeR2 } from "../../test-utils/d1shim";
 import { LINK_MARK, NORMALISER_VERSION, isChromeAttrs, normaliseHtml, normaliseText, onlyLinkLinesChanged, removeRelatedBlocks, sha256Hex } from "../src/normalise";
 import { checkTarget, type Deps } from "../src/watch";
 
-const MIG = ["0001_watcher.sql", "0002_gate_and_queue.sql", "0003_exact_hosts_idempotency_verdicts.sql"].map((f) => new URL(`../migrations/${f}`, import.meta.url).pathname);
+const MIG = ["0001_watcher.sql", "0002_gate_and_queue.sql", "0003_exact_hosts_idempotency_verdicts.sql", "0005_snapshot_raw_copy.sql"].map((f) => new URL(`../migrations/${f}`, import.meta.url).pathname);
 const h = async (html: string) => sha256Hex(normaliseHtml(html));
 
 // ---------- GitHub changelog post with a "Related posts" sidebar ----------
@@ -257,7 +257,7 @@ describe("watch: the 1 Dec 08:43 run replayed", () => {
 
 describe(`watch: normaliser bump to v${NORMALISER_VERSION}`, () => {
   const ageSnapshot = (version: string | undefined, prefixText = "") => {
-    const [key, v] = [...env.SNAPSHOTS.store.entries()].find(([k]: [string]) => k.startsWith("snapshots/"))!;
+    const [key, v] = [...env.SNAPSHOTS.store.entries()].find(([k]: [string]) => k.startsWith("snapshots/") && !k.includes("/raw/"))!;
     env.SNAPSHOTS.store.set(key, { body: prefixText + v.body, meta: { ...v.meta, normaliser: version } });
     if (prefixText) env.raw.prepare("UPDATE snapshots SET sha256 = 'v2hash'").run();
   };
