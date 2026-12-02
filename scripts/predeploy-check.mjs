@@ -2,6 +2,7 @@
 // D1 or any PolicyPeek endpoint. Exit code 1 if anything fails.
 //
 //   node scripts/predeploy-check.mjs
+//   node scripts/predeploy-check.mjs --warn   catalogue consistency findings are WARN, not FAIL
 //
 // Checks: backend tests + type-check, frontend build, npm audit (both packages),
 // secret-looking strings in tracked files, that env/secret files are not tracked,
@@ -10,7 +11,8 @@
 // limit, ADMIN_TOKEN strength) can't be checked from here; the runbook lists them.
 
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { checkCatalogue } from "./lib/catalogue-consistency.mjs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -58,6 +60,18 @@ const dumpsWithIps = tracked.filter((f) => f.endsWith(".sql") && (() => {
   try { return /anonymous_check_log/.test(readFileSync(join(REPO, f), "utf8")) && /INSERT INTO[^\n]*anonymous_check_log[^\n]*\d+\.\d+\.\d+\.\d+/.test(readFileSync(join(REPO, f), "utf8")); } catch { return false; }
 })());
 results.push({ name: "no client IPs in tracked SQL dumps", status: dumpsWithIps.length ? "WARN" : "PASS", detail: dumpsWithIps.join(", ") });
+
+run("scripts tests", "node", ["--test", ...readdirSync(join(REPO, "scripts/tests")).filter((f) => f.endsWith(".test.mjs")).map((f) => join("scripts/tests", f))], REPO);
+
+// Catalogue consistency (2 Dec 2026): contradictions inside tools.json. Read-only;
+// it reports and never changes card data. Full list: node scripts/check-catalogue-consistency.mjs
+// --warn turns findings into a warning so known cases don't block a deploy.
+{
+  const findings = checkCatalogue(JSON.parse(readFileSync(join(REPO, "frontend/data/tools.json"), "utf8")));
+  const tools = [...new Set(findings.map((f) => f.domain))];
+  const status = !findings.length ? "PASS" : process.argv.includes("--warn") ? "WARN" : "FAIL";
+  results.push({ name: "catalogue consistency", status, detail: findings.length ? `${findings.length} finding(s) in ${tools.length} tool(s): ${tools.slice(0, 6).join(", ")}${tools.length > 6 ? ", ..." : ""} (node scripts/check-catalogue-consistency.mjs)` : "" });
+}
 
 const dirty = spawnSync("git", ["status", "--porcelain"], { cwd: REPO, encoding: "utf8" }).stdout.trim();
 results.push({ name: "git working tree clean", status: dirty ? "WARN" : "PASS", detail: dirty ? `${dirty.split("\n").length} changed path(s)` : "" });
