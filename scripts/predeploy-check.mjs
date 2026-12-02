@@ -1,9 +1,12 @@
 // One command to run before any deploy. Local only: it never touches Cloudflare,
 // D1 or any PolicyPeek endpoint. Exit code 1 if anything fails.
 //
-//   node scripts/predeploy-check.mjs
+//   node scripts/predeploy-check.mjs          (strict)
+//   node scripts/predeploy-check.mjs --warn   (catalogue contradictions warn, not fail)
 //
 // Checks: backend tests + type-check, frontend build, npm audit (both packages),
+// catalogue consistency (cards that contradict themselves; see
+// scripts/catalogue-consistency-lib.mjs),
 // secret-looking strings in tracked files, that env/secret files are not tracked,
 // and a warning if tracked SQL dumps contain client IPs. Run it, then follow
 // DEPLOY_RUNBOOK_*.md. Dashboard-only settings (rate-limit rules, Anthropic spend
@@ -16,6 +19,10 @@ import { dirname, join } from "node:path";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const results = [];
+// --warn only softens the catalogue consistency check (2 Dec 2026), so the
+// contradictions already in the catalogue don't block deploys while they're
+// fixed. Every other check fails the same way with or without it.
+const WARN_CONSISTENCY = process.argv.includes("--warn");
 
 function run(name, cmd, args, cwd, { warnOnly = false } = {}) {
   const r = spawnSync(cmd, args, { cwd, encoding: "utf8", timeout: 300_000 });
@@ -27,6 +34,12 @@ function run(name, cmd, args, cwd, { warnOnly = false } = {}) {
 run("backend tests", "npx", ["vitest", "run"], join(REPO, "backend"));
 run("backend type-check", "npx", ["tsc", "--noEmit", "--noUnusedLocals", "--noUnusedParameters", "-p", "."], join(REPO, "backend"));
 run("frontend build", "npm", ["run", "build"], join(REPO, "frontend"));
+{
+  const r = spawnSync("node", [join(REPO, "scripts/check-catalogue-consistency.mjs")], { cwd: REPO, encoding: "utf8", timeout: 60_000 });
+  const last = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").pop() ?? "";
+  const status = r.status === 0 ? "PASS" : WARN_CONSISTENCY ? "WARN" : "FAIL";
+  results.push({ name: "catalogue consistency", status, detail: r.status === 0 ? "" : `${last.slice(0, 160)} Run node scripts/check-catalogue-consistency.mjs for the list.` });
+}
 // npm audit needs the registry; a network failure is a warning, a real advisory is a failure.
 // Both packages run plain `npm audit` with no waivers (backend --omit=dev). The 18 Nov 2026
 // frontend waiver for GHSA-fc5q-39xc-vjpf was removed 29 Nov 2026: npm audit no longer

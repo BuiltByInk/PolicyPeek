@@ -56,11 +56,13 @@ The submit form on the site posts to `PUBLIC_API_BASE_URL`, which is set for pro
 
 Extension: load `extension/` as an unpacked extension. `extension/config.js` points at the production API; to try it against a local `wrangler dev`, change `API_BASE_URL` there and add that origin to `host_permissions` in `manifest.json`.
 
-Everything before a deploy in one command (backend tests and type-check, frontend build, `npm audit`, secret-looking strings, tracked env files, client IPs in tracked dumps):
+Everything before a deploy in one command (backend tests and type-check, frontend build, catalogue consistency, `npm audit`, secret-looking strings, tracked env files, client IPs in tracked dumps):
 
 ```bash
 node scripts/predeploy-check.mjs
 ```
+
+The catalogue consistency check fails on cards that contradict themselves (an opt-out method with availability "unclear", training fields that disagree with each other or the verdict, a graded verdict with no source). `node scripts/check-catalogue-consistency.mjs` lists them. Until the contradictions that predate the check are fixed, run `node scripts/predeploy-check.mjs --warn` (CI does) to report them without failing; `--warn` changes nothing else.
 
 ## Deploys
 
