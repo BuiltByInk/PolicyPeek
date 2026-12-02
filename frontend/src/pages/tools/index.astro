@@ -7,6 +7,7 @@ import type { Tool } from "../../types";
 import { VERDICTS, VERDICT_SLUG, reasonFor } from "../../verdicts";
 import toolsData from "../../../data/tools.json";
 import { toolPath, toolUrl } from "../../toolPaths.mjs";
+import { searchAliasesFor } from "../../searchAliases";
 
 const tools = (toolsData as Tool[]).slice().sort((a, b) => a.name.localeCompare(b.name));
 const counts = Object.fromEntries(VERDICTS.map((v) => [v.status, tools.filter((t) => t.compliance_status === v.status).length]));
@@ -74,6 +75,7 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
           class="row"
           data-name={tool.name.toLowerCase()}
           data-domain={tool.domain.toLowerCase()}
+          data-aliases={searchAliasesFor(tool.domain) || undefined}
           data-status={tool.compliance_status}
           data-rank={rank[tool.compliance_status]}
         >
@@ -266,7 +268,7 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
       const needle = q.value.trim().toLowerCase();
       let shown = 0;
       for (const row of rows) {
-        const hay = (row.dataset.name ?? "") + " " + (row.dataset.domain ?? "");
+        const hay = (row.dataset.name ?? "") + " " + (row.dataset.domain ?? "") + " " + (row.dataset.aliases ?? "");
         const ok = (!needle || hay.includes(needle)) && (!status || row.dataset.status === status);
         row.hidden = !ok;
         if (ok) shown++;
