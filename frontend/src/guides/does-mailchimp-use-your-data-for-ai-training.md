@@ -38,6 +38,12 @@ Yes. HubSpot's own help article says the AI training setting is on by default an
 | [Copy.ai](https://getpolicypeek.com/tools/copy.ai/) | **Policy unclear** | We retain different types of Personal Data for different periods, depending on the purposes for processing the information, our legitimate business purposes as well as pursuant to legal requirements. | [policy](https://www.copy.ai/privacy-notice) | 2026-09-03 |
 | [Jasper](https://getpolicypeek.com/tools/jasper.ai/) | **Policy unclear** | For the purpose of the GDPR, the Company is the Data Controller. | [policy](https://www.jasper.ai/legal/privacy) | 2026-09-03 |
 
+If Mailchimp is wired into other apps, check those too. [Does Zapier train on your data?](https://getpolicypeek.com/tools/zapier.com/) By default, yes: Zapier says all customers can opt out at any time, and Enterprise customers are opted out automatically.
+
+## What about the other AI tools marketing teams use?
+
+Campaign copy and assets often pass through general AI tools as well. [Does Notion AI train on your data?](https://getpolicypeek.com/tools/notion.com/) Notion says neither it nor its AI providers use your Customer Data to train models by default. [Does Runway train on your data?](https://getpolicypeek.com/tools/runway.com/) Runway's terms say your inputs and outputs may be used to train its AI models, and PolicyPeek found no training opt-out. [Does DeepSeek train on your data?](https://getpolicypeek.com/tools/deepseek.com/) By default, yes, but its terms say you can opt out by turning off "Improve the model for everyone".
+
 ## Which marketing tools don't train on your data?
 
 Semrush, n8n, Frase and Writesonic, according to their own policies. Writesonic says its promise "applies equally to… any Trial or free tier". ([All tools](https://getpolicypeek.com/tools/))
