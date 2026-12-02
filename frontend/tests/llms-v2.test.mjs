@@ -45,7 +45,9 @@ test("## Tools lists every rated tool once, with its badge label and a working .
 test("counts add up: header = rated AI tools (same figure as tool pages), breakdown sums to the total", () => {
   assert.match(llms, new RegExp(`\\. ${rated.length} AI tools rated, `));
   const counts = llms.match(/^Current counts: (.*)$/m)[1];
-  const nums = [...counts.replace(/\(\d+ in total\)/, "").matchAll(/(\d+) /g)].map((m) => Number(m[1]));
+  // Only the breakdown before "(N in total)" is summed; the catalogue-vs-dataset
+  // sentence after it carries its own figures.
+  const nums = [...counts.slice(0, counts.indexOf("in total)")).replace(/\(\d+ $/, "").matchAll(/(\d+) /g)].map((m) => Number(m[1]));
   assert.equal(nums.reduce((a, b) => a + b, 0), tools.length);
   assert.match(counts, new RegExp(`\\(${tools.length} in total\\)`));
   const page = readFileSync(join(dist, `tools/${rated[0].domain}/index.html`), "utf8");

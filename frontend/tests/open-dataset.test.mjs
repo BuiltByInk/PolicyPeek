@@ -212,7 +212,10 @@ test("dataset changelog: from git history, newest first, latest counts match the
   assert.equal(new Set(dates).size, dates.length, "one entry per day");
   for (const e of log) {
     assert.match(e.commit, /^[0-9a-f]{7}$/);
-    assert.ok(e.added.length || e.removed.length || e.verdict_changes.length || e.facts_added || e.facts_updated, `${e.date} has a real change`);
+    assert.ok(e.added.length || e.removed.length || e.moved.length || e.verdict_changes.length || e.facts_added || e.facts_updated, `${e.date} has a real change`);
+    for (const m of e.moved) {
+      assert.ok(!e.added.includes(m.tool) && !e.removed.includes(m.tool), `${e.date}: a moved tool isn't also listed as added/removed`);
+    }
   }
   const rated = tools.filter((t) => t.compliance_status !== "not_ai_tool");
   assert.equal(log[0].counts.rated_tools, rated.length, "latest entry = current catalogue: rerun scripts/build-dataset-changelog.mjs");
@@ -231,4 +234,18 @@ test("llms.txt lists the dataset, this version's snapshots and the citation", ()
   assert.ok(l.includes(`https://getpolicypeek.com/data/policypeek-data-dictionary.csv`));
   assert.ok(l.includes(j.suggested_citation));
   assert.ok(l.includes(`${j.tools.filter((r) => r.trains_by_default === "yes").length} of ${j.tools.length} train on your data by default`));
+});
+
+test("/data/ and llms.txt say why the catalogue and the dataset counts differ (hancocyber.com)", () => {
+  const notAi = tools.filter((t) => t.compliance_status === "not_ai_tool").map((t) => t.domain);
+  assert.deepEqual(notAi, ["hancocyber.com"], "fixture: one not-an-AI-tool row");
+  assert.equal(included.length, tools.length - 1, "every other row has structured facts");
+  const note = `The catalogue lists ${tools.length} entries; the dataset has ${included.length} because hancocyber.com is rated "Not an AI tool" and is excluded by design.`;
+  const h = readDist("data/index.html");
+  assert.ok(h.includes(note.replace(/"/g, "&quot;")) || h.includes(note), "/data/ carries the note");
+  const l = readDist("llms.txt");
+  const data = l.slice(l.indexOf("## Data\n"), l.indexOf("\n## ", l.indexOf("## Data\n") + 1));
+  assert.ok(data.includes(`- ${note}`), "llms.txt Data section carries the note");
+  const counts = l.match(/^Current counts: (.*)$/m)[1];
+  assert.ok(counts.endsWith(`(${tools.length} in total). ${note}`), "Current counts line carries the same note");
 });

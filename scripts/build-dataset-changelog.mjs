@@ -5,6 +5,7 @@
 // entry is a real recorded change. Nothing is typed in by hand.
 //
 // One entry per UTC day on which the catalogue changed: tools added or removed,
+// tools whose catalogue key moved (same tool, new domain; see pairMoves),
 // verdict changes, tools whose structured policy facts changed, and the counts
 // at the end of that day. Days where only wording outside these changed are
 // left out.
@@ -22,24 +23,52 @@ const PATH = "frontend/data/tools.json";
 const OUT = join(ROOT, "frontend/data/dataset-changelog.json");
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, env: { ...process.env, TZ: "UTC" } });
 
+// A catalogue key (domain) can change while the tool stays the same: Bolt.new
+// on 18 Aug 2026, v0 (vercel.com -> v0.app) on 2 Dec 2026. Without this the
+// day showed the tool as both removed and added. A removed key and an added
+// key are paired as a move when they carry the same tool name (case and
+// surrounding spaces ignored) and that name matches exactly one removed and
+// one added row that day, so an ambiguous pair is never guessed. A move is
+// listed under `moved`, not added/removed; a verdict change across the move
+// is listed under verdict_changes like any other.
+export function pairMoves(removedRows, addedRows) {
+  const key = (t) => String(t.name ?? t.domain).trim().toLowerCase();
+  const group = (rows) => { const m = new Map(); for (const t of rows) m.set(key(t), [...(m.get(key(t)) ?? []), t]); return m; };
+  const r = group(removedRows);
+  const a = group(addedRows);
+  const pairs = [];
+  for (const [k, olds] of r) {
+    const news = a.get(k);
+    if (olds.length === 1 && news?.length === 1) pairs.push([olds[0], news[0]]);
+  }
+  return pairs;
+}
+
 export function diffDay(prev, next) {
   const byDomain = (rows) => new Map(rows.map((t) => [t.domain, t]));
   const p = byDomain(prev);
   const n = byDomain(next);
   const name = (t) => t.name ?? t.domain;
-  const added = [...n.values()].filter((t) => !p.has(t.domain)).map(name).sort();
-  const removed = [...p.values()].filter((t) => !n.has(t.domain)).map(name).sort();
+  const addedRows = [...n.values()].filter((t) => !p.has(t.domain));
+  const removedRows = [...p.values()].filter((t) => !n.has(t.domain));
+  const pairs = pairMoves(removedRows, addedRows);
+  const movedOld = new Set(pairs.map(([o]) => o.domain));
+  const movedNew = new Set(pairs.map(([, t]) => t.domain));
+  const added = addedRows.filter((t) => !movedNew.has(t.domain)).map(name).sort();
+  const removed = removedRows.filter((t) => !movedOld.has(t.domain)).map(name).sort();
+  const moved = pairs.map(([o, t]) => ({ tool: name(t), from: o.domain, to: t.domain })).sort((x, y) => x.tool.localeCompare(y.tool));
+  // Same tool on both sides: existing keys, plus the old -> new key of each move.
+  const same = [...[...n].filter(([d]) => p.has(d)).map(([d, t]) => [p.get(d), t]), ...pairs];
   const verdict_changes = [];
   let facts_updated = 0;
-  for (const [d, t] of n) {
-    const o = p.get(d);
-    if (!o) continue;
+  let facts_added = 0;
+  for (const [o, t] of same) {
     if (o.compliance_status !== t.compliance_status) verdict_changes.push({ tool: name(t), from: o.compliance_status, to: t.compliance_status });
     if (o.policy_facts && t.policy_facts && JSON.stringify(o.policy_facts) !== JSON.stringify(t.policy_facts)) facts_updated++;
+    if (t.policy_facts && !o.policy_facts) facts_added++;
   }
-  const facts_added = [...n.values()].filter((t) => t.policy_facts && p.has(t.domain) && !p.get(t.domain).policy_facts).length;
   verdict_changes.sort((a, b) => a.tool.localeCompare(b.tool));
-  return { added, removed, verdict_changes, facts_added, facts_updated };
+  return { added, removed, moved, verdict_changes, facts_added, facts_updated };
 }
 
 export function counts(rows) {
@@ -70,7 +99,7 @@ export function buildChangelog() {
     if (!Array.isArray(rows)) continue;
     const d = diffDay(prev, rows);
     prev = rows;
-    if (!d.added.length && !d.removed.length && !d.verdict_changes.length && !d.facts_added && !d.facts_updated) continue;
+    if (!d.added.length && !d.removed.length && !d.moved.length && !d.verdict_changes.length && !d.facts_added && !d.facts_updated) continue;
     entries.push({ date, commit: c.sha.slice(0, 7), ...d, counts: counts(rows) });
   }
   return entries.reverse(); // newest first

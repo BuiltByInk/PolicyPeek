@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import {
-  FIELDS, datasetRows, datasetJsonLd, datasetVersion, datasetStats, suggestedCitation, snapshotPath, CHANGELOG,
+  FIELDS, datasetRows, datasetJsonLd, datasetVersion, datasetStats, suggestedCitation, snapshotPath, CHANGELOG, catalogueVsDatasetNote,
   CITATION, LICENSE_NAME, LICENSE_URL, JSON_PATH, CSV_PATH, DICTIONARY_PATH,
 } from "../../openDataset";
 import { VERDICTS } from "../../verdicts";
@@ -16,10 +16,12 @@ const N = stats.total;
 const label = (s: string) => VERDICTS.find((v) => v.status === s)?.label ?? s;
 const list = (xs: string[]) => (xs.length > 8 ? `${xs.slice(0, 8).join(", ")} and ${xs.length - 8} more` : xs.join(", "));
 const citation = suggestedCitation(version);
+const coverageNote = catalogueVsDatasetNote(undefined, rows);
 ---
 <Layout title="Open dataset" description="Download PolicyPeek's AI tool data-use facts as JSON or CSV, free under CC BY 4.0: training defaults, opt-outs, retention, each with its vendor source." jsonLd={datasetJsonLd(rows)}>
   <h1>Open dataset</h1>
   <p>Structured facts on {N} AI tools: whether they train on your data by default, how to opt out, retention, zero data retention and business-plan differences. Each row names the vendor's own policy page and the date PolicyPeek last checked it. Version <time datetime={version}>{versionText}</time>.</p>
+  <p class="note">{coverageNote}</p>
 
   <h2>Downloads</h2>
   <ul class="dl">
@@ -71,6 +73,7 @@ const citation = suggestedCitation(version);
             <ul>
               {e.added.length > 0 && <li>Added {e.added.length}: {list(e.added)}</li>}
               {e.removed.length > 0 && <li>Removed {e.removed.length}: {list(e.removed)}</li>}
+              {(e.moved ?? []).map((m) => <li>{m.tool}: moved to {m.to}</li>)}
               {e.verdict_changes.map((v) => <li>{v.tool}: {label(v.from)} → {label(v.to)}</li>)}
               {e.facts_added > 0 && <li>Structured facts added for {e.facts_added} tools</li>}
               {e.facts_updated > 0 && <li>Structured facts updated for {e.facts_updated} tools</li>}

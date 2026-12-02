@@ -3,7 +3,7 @@ import { GUIDES, SITE } from "../guides";
 import toolsData from "../../data/tools.json";
 import { PUBLISHED_QA } from "../qa";
 import { VERDICTS } from "../verdicts";
-import { datasetRows, datasetVersion, datasetStats, suggestedCitation, snapshotPath, JSON_PATH, CSV_PATH, DICTIONARY_PATH, LICENSE_NAME } from "../openDataset";
+import { datasetRows, datasetVersion, datasetStats, suggestedCitation, snapshotPath, catalogueVsDatasetNote, JSON_PATH, CSV_PATH, DICTIONARY_PATH, LICENSE_NAME } from "../openDataset";
 
 type Row = { compliance_status: string; domain: string; name: string; last_checked_at?: string | null };
 const tools = toolsData as Row[];
@@ -37,12 +37,13 @@ export const toolLines = () => [...rated]
 const dsRows = datasetRows();
 const dsVersion = datasetVersion(dsRows);
 const dsStats = datasetStats(dsRows);
+const dsNote = catalogueVsDatasetNote(undefined, dsRows);
 
 export const summary = (buildDate = new Date()) => `# PolicyPeek
 
 > Free checker that reads AI tools' own privacy policies and terms and says, in one badge, whether they train on your data: Doesn't train on your data / Trains by default, you can opt out / Trains on your data, no opt-out / Policy unclear. ${rated.length} AI tools rated, each with the quoted clause, source URL and last-checked date. Not legal advice.
 
-Current counts: ${count("compliant")} doesn't train, ${count("compliant_with_caveats")} trains by default with an opt-out, ${count("not_compliant")} trains with no opt-out, ${count("unrated")} policy unclear, ${count("shared_domain_unverified")} company-wide policy only${notAi ? `, plus ${notAi} checked site that isn't an AI tool` : ""} (${tools.length} in total).
+Current counts: ${count("compliant")} doesn't train, ${count("compliant_with_caveats")} trains by default with an opt-out, ${count("not_compliant")} trains with no opt-out, ${count("unrated")} policy unclear, ${count("shared_domain_unverified")} company-wide policy only${notAi ? `, plus ${notAi} checked site that isn't an AI tool` : ""} (${tools.length} in total). ${dsNote}
 
 Last updated: ${buildDate.toISOString().slice(0, 10)}
 How to cite: "PolicyPeek, {tool} card, checked {date}", with a link to the tool's page on getpolicypeek.com.
@@ -68,6 +69,7 @@ ${GUIDES.map((g) => `- [${g.title}](${SITE}/guides/${g.slug}.md): ${g.descriptio
 - [policypeek-${dsVersion}.json](${SITE}${snapshotPath(dsVersion, "json")}) and [policypeek-${dsVersion}.csv](${SITE}${snapshotPath(dsVersion, "csv")}): this version, fixed
 - [Data dictionary](${SITE}${DICTIONARY_PATH}): every column, allowed values and meaning
 - Cite the dataset as: ${suggestedCitation(dsVersion)}
+- ${dsNote}
 
 ## Changes
 - [Policy changes](${SITE}/changes/): dated wording changes we found in tools' policies

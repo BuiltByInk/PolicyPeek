@@ -109,6 +109,28 @@ export interface DatasetStats {
   by_verdict: Record<string, number>;
 }
 
+const joinAnd = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+
+/**
+ * Why the catalogue and the dataset have different row counts (2 Dec 2026),
+ * in one sentence for /data/ and llms.txt. Computed from the data: today it
+ * says the catalogue lists 73 entries and the dataset 72 because hancocyber.com
+ * is rated "Not an AI tool". Rows left out for missing structured facts are
+ * named too, so the sentence can't go quietly wrong if that ever happens.
+ */
+export function catalogueVsDatasetNote(tools: Tool[] = toolsData as Tool[], rows: DatasetRow[] = datasetRows(tools)): string {
+  const inDataset = new Set(rows.map((r) => r.domain));
+  const left = tools.filter((t) => !inDataset.has(t.domain));
+  if (left.length === 0) return `The catalogue and the dataset both list ${tools.length} entries.`;
+  const notAi = left.filter((t) => t.compliance_status === "not_ai_tool").map((t) => t.domain).sort();
+  const noFacts = left.filter((t) => t.compliance_status !== "not_ai_tool").map((t) => t.domain).sort();
+  const notAiLabel = VERDICTS.find((v) => v.status === "not_ai_tool")?.label ?? "not an AI tool";
+  const reasons: string[] = [];
+  if (notAi.length) reasons.push(`${joinAnd(notAi)} ${notAi.length === 1 ? "is" : "are"} rated "${notAiLabel}" and ${notAi.length === 1 ? "is" : "are"} excluded by design`);
+  if (noFacts.length) reasons.push(`${joinAnd(noFacts)} ${noFacts.length === 1 ? "has" : "have"} no structured facts yet`);
+  return `The catalogue lists ${tools.length} entries; the dataset has ${rows.length} because ${reasons.join(", and ")}.`;
+}
+
 export function datasetStats(rows: DatasetRow[]): DatasetStats {
   const n = (k: string, v: unknown) => rows.filter((r) => r[k] === v).length;
   const by_verdict: Record<string, number> = {};
@@ -135,6 +157,8 @@ export interface ChangelogEntry {
   commit: string;
   added: string[];
   removed: string[];
+  /** Same tool, new catalogue key (e.g. v0: vercel.com -> v0.app). Not counted as added or removed. */
+  moved: { tool: string; from: string; to: string }[];
   verdict_changes: { tool: string; from: string; to: string }[];
   facts_added: number;
   facts_updated: number;
