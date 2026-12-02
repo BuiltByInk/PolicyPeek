@@ -17,6 +17,7 @@ import { toolPath, toolUrl as cardUrl, toolRouteParam } from "../../toolPaths.mj
 import { planTable, optOutSteps, policyUpdated, jsonLdV2, REVIEWER_NAME } from "../../toolPageV2";
 import { factRows, fmtDay, safeUrl, type FactEvidenceMap } from "../../policyFacts";
 import factEvidence from "../../../data/policy-facts-evidence.json";
+import { vendorFeedbackFor, vendorFeedbackText } from "../../vendorFeedback";
 
 export async function getStaticPaths() {
   const tools = toolsData as Tool[];
@@ -174,6 +175,7 @@ const jsonLd = [
       }]
     : []),
 ];
+const vendorFeedback = vendorFeedbackFor(tool.domain);
 ---
 <Layout title={pageTitle} description={pageDescription} noindex={isNotAi} jsonLd={jsonLd}>
   <a class="back" href="/tools/">← All tools</a>
@@ -311,6 +313,12 @@ const jsonLd = [
         <dt>Last checked</dt>
         <dd>{lastCheckedValid ? <><time datetime={lastCheckedDate!.toISOString().slice(0, 10)}>{lastCheckedText}</time><span class="age" data-age-from={lastCheckedDate!.toISOString().slice(0, 10)}></span></> : lastCheckedText}</dd>
       </div>
+      {vendorFeedback && (
+        <div data-vendor-feedback>
+          <dt>Vendor feedback</dt>
+          <dd><time datetime={vendorFeedback.date}>{vendorFeedbackText(vendorFeedback, fmtDay)}</time></dd>
+        </div>
+      )}
       {policyDate && (
         <div>
           <dt>Policy last updated</dt>

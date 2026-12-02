@@ -1,5 +1,6 @@
 import { handleLookup } from "./lookup";
-import { resolveTier, requireAdminToken } from "./auth";
+import { resolveTier, requireAdminToken, requireAdminBasic } from "./auth";
+import { CHALLENGE_FORM_PATH, handleChallengeApi, handleChallengeForm } from "./challengeLog";
 import { handleCheck } from "./check";
 import { handleListPending, handleApprove, handleReject, handleDemote } from "./admin";
 import { handleAlertTest, alertHeldReviewQueue } from "./heldAlert";
@@ -57,6 +58,20 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return withCors(await handleCheck(request, env, ctx));
     }
 
+    // Challenge log (2 Dec 2026): private, admin-only, filled in by Elliot alone.
+    if (url.pathname === CHALLENGE_FORM_PATH) {
+      if (!(await requireAdminBasic(request, env))) {
+        return new Response("Admin login required", { status: 401, headers: { "WWW-Authenticate": 'Basic realm="PolicyPeek admin", charset="UTF-8"', "Cache-Control": "no-store" } });
+      }
+      return handleChallengeForm(request, env);
+    }
+    if (url.pathname === "/v1/admin/challenge-log" || url.pathname.startsWith("/v1/admin/challenge-log/")) {
+      if (!(await requireAdminToken(request, env))) {
+        return Response.json({ error: "unauthorized" }, { status: 401 });
+      }
+      return handleChallengeApi(request, env, url.pathname);
+    }
+
     const demoteMatch = url.pathname.match(/^\/v1\/admin\/tools\/(\d+)\/demote$/);
     if (demoteMatch && request.method === "POST") {
       if (!(await requireAdminToken(request, env))) {
@@ -96,7 +111,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    return withSecurityHeaders(await route(request, env, ctx));
+    return withSecurityHeaders(await route(request, env, ctx), new URL(request.url).pathname);
   },
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     switch (cronJobFor(controller.cron)) {
