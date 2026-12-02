@@ -16,7 +16,9 @@ import { writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { TOOLS_SELECT_SQL, TOOLS_SELECT_SQL_NO_FACTS, rowsToTools, escapeNonAscii } from "./tools-json-rows.mjs";
+import {
+  TOOLS_SELECT_SQL, TOOLS_SELECT_SQL_NO_FACTS, VENDOR_FEEDBACK_SQL, rowsToTools, escapeNonAscii, latestVendorFeedback, attachVendorFeedback,
+} from "./tools-json-rows.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outputPath = process.argv[2] ?? join(REPO, "frontend/data/tools.generated.json");
@@ -37,7 +39,16 @@ try {
   console.warn("tool_policy_facts not found: writing policy_facts: null for every tool.");
   raw = select(TOOLS_SELECT_SQL_NO_FACTS);
 }
-const tools = rowsToTools(JSON.parse(raw)[0].results);
+let tools = rowsToTools(JSON.parse(raw)[0].results);
+
+// Optional "Vendor confirmed on <date>" / "Corrected after vendor feedback on
+// <date>" line (2 Dec 2026). Off unless PP_VENDOR_FEEDBACK=1; see
+// tools-json-rows.mjs for exactly what is copied out of challenge_log.
+if (process.env.PP_VENDOR_FEEDBACK === "1") {
+  const feedback = latestVendorFeedback(JSON.parse(select(VENDOR_FEEDBACK_SQL))[0].results);
+  tools = attachVendorFeedback(tools, feedback);
+  console.log(`PP_VENDOR_FEEDBACK=1: vendor_feedback on ${feedback.size} tool(s).`);
+}
 
 writeFileSync(outputPath, escapeNonAscii(JSON.stringify(tools, null, 2)) + "\n");
 console.log(`Wrote ${tools.length} tools to ${outputPath}`);

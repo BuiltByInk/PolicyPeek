@@ -73,6 +73,13 @@ const retentionIsLong = retention.length > 48;
 // before the column existed.
 const lastCheckedDate = tool.last_checked_at ? new Date(tool.last_checked_at) : null;
 const lastCheckedValid = lastCheckedDate !== null && !Number.isNaN(lastCheckedDate.getTime());
+// Optional vendor-feedback line (2 Dec 2026): only when tools.json carries
+// vendor_feedback, which needs PP_VENDOR_FEEDBACK=1 at generate time (off by
+// default). Shown for "confirmed" and "corrected" only.
+const vf = tool.vendor_feedback;
+const vfValid = Boolean(vf && (vf.outcome === "confirmed" || vf.outcome === "corrected") && /^\d{4}-\d{2}-\d{2}$/.test(vf.date));
+const vfDateText = vfValid ? new Date(`${vf!.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
+const vfLead = vf?.outcome === "corrected" ? "Corrected after vendor feedback on" : "Vendor confirmed on";
 const lastCheckedText = lastCheckedValid
   ? lastCheckedDate!.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
   : "Not recorded yet";
@@ -315,6 +322,12 @@ const jsonLd = [
         <div>
           <dt>Policy last updated</dt>
           <dd><time datetime={policyDate.iso}>{policyDate.text}</time> <a class="src" href={policyDate.href} rel="nofollow noopener noreferrer">source</a></dd>
+        </div>
+      )}
+      {vfValid && (
+        <div data-vendor-feedback>
+          <dt>Vendor feedback</dt>
+          <dd>{vfLead} <time datetime={vf!.date}>{vfDateText}</time></dd>
         </div>
       )}
       <div>

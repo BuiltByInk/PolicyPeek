@@ -11,8 +11,13 @@ export const SECURITY_HEADERS: Record<string, string> = {
   "X-Robots-Tag": "noindex",
 };
 
-export function withSecurityHeaders(response: Response): Response {
+// keepCsp (2 Dec 2026): used only for the admin challenge-log form page,
+// which needs a nonce'd script and same-origin fetch. If that response set no
+// CSP of its own, the lock-down one still applies.
+export function withSecurityHeaders(response: Response, { keepCsp = false }: { keepCsp?: boolean } = {}): Response {
   const headers = new Headers(response.headers);
+  const ownCsp = keepCsp ? response.headers.get("Content-Security-Policy") : null;
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
+  if (ownCsp) headers.set("Content-Security-Policy", ownCsp);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }

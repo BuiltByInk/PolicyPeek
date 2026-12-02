@@ -48,4 +48,9 @@ export interface Tool {
   // null/absent until the tool has a facts row. Every non-"unclear" value has
   // its vendor quote, URL and checked date in `evidence`.
   policy_facts?: PolicyFacts | null;
+  // Optional, off by default (2 Dec 2026): only present when tools.json was
+  // generated with PP_VENDOR_FEEDBACK=1. The latest vendor answer that either
+  // confirmed the card or led to a correction, and its date (YYYY-MM-DD).
+  // Comes from the private vendor-question log in D1; nothing else from it is ever copied.
+  vendor_feedback?: { outcome: "confirmed" | "corrected"; date: string } | null;
 }

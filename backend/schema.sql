@@ -122,6 +122,26 @@ CREATE TABLE IF NOT EXISTS tool_policy_facts (
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- challenge_log: private record of questions raised with vendors and their
+-- outcomes (2 Dec 2026, migrations/2026-12-02-add-challenge-log.sql -- see
+-- that file for value meanings). Written only by Elliot via admin.ts; not in
+-- the outreach D1, tools.json or the open dataset.
+CREATE TABLE IF NOT EXISTS challenge_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tool_key TEXT NOT NULL CHECK (length(tool_key) BETWEEN 1 AND 253),
+  date_raised TEXT NOT NULL CHECK (date_raised GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  question TEXT NOT NULL CHECK (length(question) >= 1),
+  contacted_role_address TEXT,
+  outcome TEXT NOT NULL DEFAULT 'no_reply' CHECK (outcome IN ('confirmed', 'corrected', 'disputed', 'no_reply')),
+  outcome_date TEXT CHECK (outcome_date IS NULL OR outcome_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  change_made TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  CHECK (outcome = 'no_reply' OR outcome_date IS NOT NULL)
+);
+CREATE INDEX IF NOT EXISTS idx_challenge_log_tool_key ON challenge_log (tool_key);
+
 -- api_keys: hashed API keys, resolved to a pricing tier on each request.
 CREATE TABLE IF NOT EXISTS api_keys (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

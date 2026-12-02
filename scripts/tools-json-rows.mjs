@@ -62,3 +62,30 @@ export function escapeNonAscii(jsonString) {
   }
   return out;
 }
+
+// Optional vendor-feedback line on tool cards (2 Dec 2026). OFF by default:
+// generate-tools-json.mjs only runs this when PP_VENDOR_FEEDBACK=1. It reads
+// the private challenge_log table (backend migration 2026-12-02) and copies
+// exactly two things per tool: the latest outcome, if it is "confirmed" or
+// "corrected", and that outcome's date. Questions, addresses, notes, disputed
+// and no-reply entries never leave the table, and nothing here goes into the
+// open dataset (openDataset.ts builds its rows from a fixed column list).
+export const VENDOR_FEEDBACK_SQL =
+  "SELECT id, tool_key, outcome, outcome_date FROM challenge_log WHERE outcome IN ('confirmed', 'corrected') AND outcome_date IS NOT NULL;";
+
+/** Latest confirmed/corrected entry per catalogue key (by outcome_date, then id). */
+export function latestVendorFeedback(rows) {
+  const best = new Map();
+  for (const r of rows) {
+    if (r.outcome !== "confirmed" && r.outcome !== "corrected") continue;
+    if (typeof r.outcome_date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.outcome_date)) continue;
+    const cur = best.get(r.tool_key);
+    if (!cur || r.outcome_date > cur.outcome_date || (r.outcome_date === cur.outcome_date && r.id > cur.id)) best.set(r.tool_key, r);
+  }
+  return new Map([...best].map(([k, r]) => [k, { outcome: r.outcome, date: r.outcome_date }]));
+}
+
+/** Adds vendor_feedback only to tools that have one; every other row is returned unchanged. */
+export function attachVendorFeedback(tools, feedback) {
+  return tools.map((t) => (feedback.has(t.domain) ? { ...t, vendor_feedback: feedback.get(t.domain) } : t));
+}
