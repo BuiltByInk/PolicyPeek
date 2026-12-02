@@ -14,6 +14,20 @@ real record, not an empty log.
 
 
 
+## 2026-12-02 — Policy watcher failure email (PR, not deployed)
+
+- Elliot's request: after each nightly cron run, one short plain-text email when
+  the run throws, any target ends `failed`, or zero targets were checked; also
+  one at the start of a cron run when no successful run finished in the last
+  26 hours. No email when the run succeeded. Email only, never Telegram.
+- New `workers/policy-watcher/src/alert.ts`; `index.ts` records a host's
+  last-attempt error (each unchecked target -> `failed`, `worker_error: ...`)
+  so the run still finishes and the email names it. Manual `/admin/run` runs
+  don't email on completion.
+- Binding `ALERT_EMAIL` (send_email, production only); destination is the
+  `ALERT_EMAIL_TO` secret, not in code or config. Migration `0006_run_alerts.sql`
+  (runs.source/errors/alert_sent_at) + rollback. Not applied, not deployed.
+
 ## 2026-12-02 — Policy watcher keeps full policy history (PR, not deployed)
 
 - Removed the watcher's keep-last-10 snapshot pruning: no snapshot R2 object or

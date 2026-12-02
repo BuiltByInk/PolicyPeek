@@ -3,7 +3,8 @@
 // normalises + hashes, keeps EVERY snapshot (never pruned) plus the raw fetched
 // page for each one, and capped diffs.
 // This file never sends email, never calls an LLM, never writes a verdict or
-// any policypeek-db table. Alerts go only to the run summary / D1 / R2 report.
+// any policypeek-db table. Alerts go to the run summary / D1 / R2 report here;
+// the failure email is sent by index.ts via alert.ts.
 // (Verdict calls for a detected change live in evaluatePending.ts/model.ts.)
 import { safeFetch, SsrfBlockedError, type SafeFetchOptions, type SafeFetchResult } from "../../../backend/src/ssrf";
 import { NORMALISER_VERSION, normaliseHtml, normaliseText, onlyLinkLinesChanged, sameLinesReordered, sha256Hex, unifiedDiff } from "./normalise";
@@ -274,7 +275,8 @@ export async function finishRun(env: WatchEnv, runId: string, now: Date): Promis
   const stuck = await env.DB.prepare("SELECT COUNT(*) AS n FROM verdict_evals WHERE run_id = ? AND outcome = 'pending'").bind(runId).first<{ n: number }>();
   if (stuck?.n) alerts.push(`verdict evals left pending: ${stuck.n}`);
   const summary: RunSummary = { run_id: runId, targets: rows.length, counts, alerts, changed: rows.filter((r) => r.status === "ok_changed").map((r) => `${r.tool_slug} ${r.policy_url}`), flagged: rows.filter((r) => r.status === "flagged_redirect").map((r) => `${r.tool_slug} ${r.policy_url}: ${r.reason}`) };
-  // Daily list for Research (R2 JSON + markdown). No email, ever.
+  // Daily list for Research (R2 JSON + markdown). No email from here (failure
+  // emails: alert.ts, called from index.ts once the whole run has finished).
   const day = now.toISOString().slice(0, 10);
   await env.SNAPSHOTS.put(`reports/${day}/changed-tools.json`, JSON.stringify(summary, null, 2));
   const md = [`# Policy watcher, ${day} (run ${runId})`, "", `Counts: ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(", ")}`, "", alerts.length ? `Alerts: ${alerts.join("; ")}` : "Alerts: none", "", "## Changed", ...(summary.changed.length ? summary.changed.map((c) => `- ${c}`) : ["- none"]), "", "## Cross-host redirects (not diffed; review)", ...(summary.flagged.length ? summary.flagged.map((c) => `- ${c}`) : ["- none"]), ""].join("\n");
