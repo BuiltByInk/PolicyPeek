@@ -11,8 +11,15 @@ export const SECURITY_HEADERS: Record<string, string> = {
   "X-Robots-Tag": "noindex",
 };
 
-export function withSecurityHeaders(response: Response): Response {
+// The one HTML page the API serves: the admin-only challenge-log form
+// (challengeLog.ts). Same lock-down, except its forms may post back to this
+// origin. Still no scripts, styles, images, frames or other origins.
+export const ADMIN_FORM_PATH = "/v1/admin/challenge-log/form";
+export const ADMIN_FORM_CSP = "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+
+export function withSecurityHeaders(response: Response, pathname?: string): Response {
   const headers = new Headers(response.headers);
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
+  if (pathname === ADMIN_FORM_PATH) headers.set("Content-Security-Policy", ADMIN_FORM_CSP);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }

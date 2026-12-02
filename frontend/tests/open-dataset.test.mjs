@@ -264,7 +264,7 @@ test("dataset changelog: from git history, newest first, latest counts match the
   assert.equal(new Set(dates).size, dates.length, "one entry per day");
   for (const e of log) {
     assert.match(e.commit, /^[0-9a-f]{7}$/);
-    assert.ok(e.added.length || e.removed.length || e.verdict_changes.length || e.facts_added || e.facts_updated, `${e.date} has a real change`);
+    assert.ok(e.added.length || e.removed.length || e.moved.length || e.verdict_changes.length || e.facts_added || e.facts_updated, `${e.date} has a real change`);
   }
   const rated = tools.filter((t) => t.compliance_status !== "not_ai_tool");
   assert.equal(log[0].counts.rated_tools, rated.length, "latest entry = current catalogue: rerun scripts/build-dataset-changelog.mjs");
@@ -283,4 +283,60 @@ test("llms.txt lists the dataset, this version's snapshots and the citation", ()
   assert.ok(l.includes(`https://getpolicypeek.com/data/policypeek-data-dictionary.csv`));
   assert.ok(l.includes(j.suggested_citation));
   assert.ok(l.includes(`${j.tools.filter((r) => r.trains_by_default === "yes").length} of ${j.tools.length} train on your data by default`));
+});
+
+// ---- PR #97 (2 Dec 2026): moved catalogue keys and the catalogue/dataset count note ----
+
+test("changelog script: a moved key is one move (plus any verdict change), not removed + added", async () => {
+  const { diffDay } = await import("../../scripts/build-dataset-changelog.mjs");
+  const prev = [
+    { name: "v0", domain: "vercel.com", compliance_status: "shared_domain_unverified", policy_facts: { a: 1 } },
+    { name: "Gone", domain: "gone.ai", compliance_status: "compliant" },
+  ];
+  const next = [
+    { name: "v0", domain: "v0.app", compliance_status: "compliant_with_caveats", policy_facts: { a: 2 } },
+    { name: "New", domain: "new.ai", compliance_status: "unrated" },
+  ];
+  const d = diffDay(prev, next);
+  assert.deepEqual(d.moved, [{ tool: "v0", from: "vercel.com", to: "v0.app" }]);
+  assert.deepEqual(d.added, ["New"]);
+  assert.deepEqual(d.removed, ["Gone"]);
+  assert.deepEqual(d.verdict_changes, [{ tool: "v0", from: "shared_domain_unverified", to: "compliant_with_caveats" }]);
+  assert.equal(d.facts_updated, 1);
+  // Ambiguous names are never paired.
+  const amb = diffDay([{ name: "X", domain: "a.ai", compliance_status: "unrated" }], [{ name: "X", domain: "b.ai", compliance_status: "unrated" }, { name: "x", domain: "c.ai", compliance_status: "unrated" }]);
+  assert.deepEqual(amb.moved, []);
+  assert.deepEqual(amb.removed, ["X"]);
+});
+
+test("changelog: 2 Dec shows v0 moved to v0.app with its verdict change; 18 Aug shows Bolt.new moved", () => {
+  const log = JSON.parse(readFileSync(join(FRONTEND, "data/dataset-changelog.json"), "utf8"));
+  const dec2 = log.find((e) => e.date === "2026-12-02");
+  assert.deepEqual(dec2.moved, [{ tool: "v0", from: "vercel.com", to: "v0.app" }]);
+  assert.ok(!dec2.added.includes("v0") && !dec2.removed.includes("v0"));
+  assert.deepEqual(dec2.added, ["Canva Magic Studio", "Descript", "Synthesia"]);
+  assert.ok(dec2.verdict_changes.some((v) => v.tool === "v0" && v.from === "shared_domain_unverified" && v.to === "compliant_with_caveats"));
+  const aug18 = log.find((e) => e.date === "2026-08-18");
+  assert.deepEqual(aug18.moved, [{ tool: "Bolt.new", from: "stackblitz.com", to: "bolt.new" }]);
+  assert.ok(!aug18.added.includes("Bolt.new") && !aug18.removed.includes("Bolt.new"));
+  const h = readDist("data/index.html").replace(/<[^>]+>/g, "");
+  assert.ok(h.includes("v0: moved to v0.app"));
+  assert.ok(h.includes("v0: Company-wide policy → Trains by default, you can opt out"));
+  assert.ok(h.includes("Bolt.new: moved to bolt.new"));
+});
+
+test("/data/ and llms.txt explain the catalogue vs dataset count, from the data", () => {
+  const j = latestJson();
+  const out = tools.filter((t) => t.compliance_status === "not_ai_tool" || !t.policy_facts);
+  assert.equal(tools.length - out.length, j.tools.length);
+  const line = `The catalogue lists ${tools.length} entries; the dataset has ${j.tools.length} because ${out.map((t) => t.domain).sort().join(", ")}`;
+  const norm = (x) => x.replace(/&quot;|&#34;/g, '"').replace(/&#39;/g, "'");
+  const h = norm(readDist("data/index.html").replace(/<[^>]+>/g, ""));
+  assert.ok(h.includes(line), "page note");
+  assert.ok(h.includes('rated "not an AI tool" and has no data-use facts, so it is excluded by design.'));
+  const l = readDist("llms.txt");
+  const data = l.slice(l.indexOf("## Data"), l.indexOf("\n## ", l.indexOf("## Data") + 5));
+  assert.ok(data.includes(line), "llms.txt Data section note");
+  // Counts in the note come from the data, never typed into the page source.
+  assert.doesNotMatch(readFileSync(join(FRONTEND, "src/pages/data/index.astro"), "utf8"), /\b7[0-9] entries\b/);
 });
