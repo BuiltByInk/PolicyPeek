@@ -441,7 +441,7 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-10-15T16:02:55.792Z",
-    "opt_out_available": null,
+    "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
       "opt_out_method": "'Data use' menu in the 'Terms and Privacy' section of your account",
@@ -654,7 +654,7 @@
     "auto_published": false,
     "shared_domain": false,
     "last_checked_at": "2026-11-09T11:53:00.000Z",
-    "opt_out_available": null,
+    "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
       "opt_out_method": "Switch off the Product Improvement and Training toggle at account.grammarly.com/security/privacy",
