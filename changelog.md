@@ -14,6 +14,13 @@ real record, not an empty log.
 
 
 
+
+## 2026-12-02 — Catalogue consistency checks (PR, report only)
+
+- `scripts/check-catalogue-consistency.mjs` (+ `scripts/lib/catalogue-consistency.mjs`): finds contradictions
+  in tools.json (opt-out listed but availability unclear; training flag vs facts or verdict; definite verdict
+  without a source). Read-only. Also in `predeploy-check.mjs`; `--warn` reports instead of failing, and CI
+  uses it for now. Script tests now run in the pre-deploy check too.
 ## 2026-12-02 — Policy watcher failure email (PR, not deployed)
 
 - Elliot's request: after each nightly cron run, one short plain-text email when
