@@ -5,7 +5,8 @@
 // entry is a real recorded change. Nothing is typed in by hand.
 //
 // One entry per UTC day on which the catalogue changed: tools added or removed,
-// verdict changes, tools whose structured policy facts changed, and the counts
+// tools moved to a new catalogue key (same tool name, new domain, e.g. v0 from
+// vercel.com to v0.app on 2 Dec 2026), verdict changes (including across a move), tools whose structured policy facts changed, and the counts
 // at the end of that day. Days where only wording outside these changed are
 // left out.
 //
@@ -27,19 +28,35 @@ export function diffDay(prev, next) {
   const p = byDomain(prev);
   const n = byDomain(next);
   const name = (t) => t.name ?? t.domain;
-  const added = [...n.values()].filter((t) => !p.has(t.domain)).map(name).sort();
-  const removed = [...p.values()].filter((t) => !n.has(t.domain)).map(name).sort();
+  const key = (t) => String(name(t)).trim().toLowerCase();
+  let addedRows = [...n.values()].filter((t) => !p.has(t.domain));
+  let removedRows = [...p.values()].filter((t) => !n.has(t.domain));
+  // A moved key: exactly one removed row and one added row share a tool name.
+  // Paired on the name alone, and only when the pairing is unambiguous.
+  const moves = [];
+  for (const r of removedRows) {
+    const a = addedRows.filter((t) => key(t) === key(r));
+    if (a.length === 1 && removedRows.filter((x) => key(x) === key(r)).length === 1) moves.push([r, a[0]]);
+  }
+  const movedOld = new Set(moves.map(([r]) => r.domain));
+  const movedNew = new Set(moves.map(([, a]) => a.domain));
+  addedRows = addedRows.filter((t) => !movedNew.has(t.domain));
+  removedRows = removedRows.filter((t) => !movedOld.has(t.domain));
+  const added = addedRows.map(name).sort();
+  const removed = removedRows.map(name).sort();
+  const moved = moves.map(([r, a]) => ({ tool: name(a), from: r.domain, to: a.domain })).sort((x, y) => x.tool.localeCompare(y.tool));
+  const before = new Map(moves.map(([r, a]) => [a.domain, r]));
   const verdict_changes = [];
   let facts_updated = 0;
   for (const [d, t] of n) {
-    const o = p.get(d);
+    const o = p.get(d) ?? before.get(d);
     if (!o) continue;
     if (o.compliance_status !== t.compliance_status) verdict_changes.push({ tool: name(t), from: o.compliance_status, to: t.compliance_status });
     if (o.policy_facts && t.policy_facts && JSON.stringify(o.policy_facts) !== JSON.stringify(t.policy_facts)) facts_updated++;
   }
-  const facts_added = [...n.values()].filter((t) => t.policy_facts && p.has(t.domain) && !p.get(t.domain).policy_facts).length;
+  const facts_added = [...n.values()].filter((t) => { const o = p.get(t.domain) ?? before.get(t.domain); return t.policy_facts && o && !o.policy_facts; }).length;
   verdict_changes.sort((a, b) => a.tool.localeCompare(b.tool));
-  return { added, removed, verdict_changes, facts_added, facts_updated };
+  return { added, removed, moved, verdict_changes, facts_added, facts_updated };
 }
 
 export function counts(rows) {
@@ -70,7 +87,7 @@ export function buildChangelog() {
     if (!Array.isArray(rows)) continue;
     const d = diffDay(prev, rows);
     prev = rows;
-    if (!d.added.length && !d.removed.length && !d.verdict_changes.length && !d.facts_added && !d.facts_updated) continue;
+    if (!d.added.length && !d.removed.length && !d.moved.length && !d.verdict_changes.length && !d.facts_added && !d.facts_updated) continue;
     entries.push({ date, commit: c.sha.slice(0, 7), ...d, counts: counts(rows) });
   }
   return entries.reverse(); // newest first

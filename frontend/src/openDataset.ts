@@ -57,6 +57,24 @@ export const FIELDS: Field[] = [
 
 export type DatasetRow = Record<string, string | number | null>;
 
+/**
+ * Why the catalogue and the dataset counts differ, worked out from the data:
+ * catalogue entries left out of the dataset (rated "not an AI tool", or no
+ * data-use facts). Null when nothing is left out.
+ */
+export function catalogueNote(tools: Tool[] = toolsData as Tool[]): string | null {
+  const out = tools.filter((t) => t.compliance_status === "not_ai_tool" || !t.policy_facts);
+  if (!out.length) return null;
+  const n = tools.length - out.length;
+  const who = out.map((t) => t.domain).sort();
+  const list = who.length === 1 ? who[0] : `${who.slice(0, -1).join(", ")} and ${who.at(-1)}`;
+  const notAi = out.every((t) => t.compliance_status === "not_ai_tool");
+  const why = notAi
+    ? `${who.length === 1 ? "is" : "are"} rated "not an AI tool" and ${who.length === 1 ? "has" : "have"} no data-use facts`
+    : `${who.length === 1 ? "has" : "have"} no data-use facts`;
+  return `The catalogue lists ${tools.length} entries; the dataset has ${n} because ${list} ${why}, so ${who.length === 1 ? "it is" : "they are"} excluded by design.`;
+}
+
 export function datasetRows(tools: Tool[] = toolsData as Tool[]): DatasetRow[] {
   return tools
     .filter((t) => t.compliance_status !== "not_ai_tool" && t.policy_facts)
@@ -135,6 +153,8 @@ export interface ChangelogEntry {
   commit: string;
   added: string[];
   removed: string[];
+  /** Same tool, new catalogue key (domain). */
+  moved: { tool: string; from: string; to: string }[];
   verdict_changes: { tool: string; from: string; to: string }[];
   facts_added: number;
   facts_updated: number;
