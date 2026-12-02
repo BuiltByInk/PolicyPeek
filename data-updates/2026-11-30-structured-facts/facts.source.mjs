@@ -42,6 +42,7 @@ export const SPEC = {
     n: "Policy says EEA, UK and Swiss accounts' Bolt Model Development Content is not used for AI model development; trains_by_default reflects the card's rating.",
   },
   "buffer.com": {},
+  "canva.com": { n: "Added 2 Dec 2026 (PR #93). Unclear: default for personal accounts not stated." },
   "claude.com": {
     t: "We may use your Inputs and Outputs to train and improve Anthropic AI models, unless you opt out through your account settings.",
     m: ["Opt out in account settings", "We may use your Inputs and Outputs to train and improve Anthropic AI models, unless you opt out through your account settings."],
@@ -62,6 +63,7 @@ export const SPEC = {
   "deepseek.com": {
     m: ["Turn off \"Improve the model for everyone\"", "you can opt out by turning off \"Improve the model for everyone\"."],
   },
+  "descript.com": { n: "Added 2 Dec 2026 (PR #93). Unclear: opt-out says improve the service, not training; default not stated." },
   "duckduckgo.com": { t: "your conversations are not used to train chat models by DuckDuckGo or the underlying model providers (for example, Open AI and Anthropic)." },
   "elevenlabs.io": {
     t: "We use your personal information to research, build, train and improve our AI models.",
@@ -96,7 +98,8 @@ export const SPEC = {
   },
   "granola.ai": {
     t: "We only use de-identified data to train AI models, which you can opt-out of within your Granola account settings",
-    m: ["Opt out in Granola account settings", "We only use de-identified data to train AI models, which you can opt-out of within your Granola account settings"],
+    m: ["Opt out in Granola account settings", "You can opt out at any time.", { url: "https://docs.granola.ai/help-center/consent-security-privacy/model-training" }],
+    n: "2 Dec 2026: card cites docs.granola.ai; evidence re-read there. Opt-out link points at Granola's model-training help page, which names the setting.",
   },
   "hancocyber.com": {},
   "heygen.com": {
@@ -116,7 +119,13 @@ export const SPEC = {
     t: "We may use your User Data to train, fine-tune or otherwise adjust the parameters of our artificial intelligence and machine-learning models.",
     m: ["No setting; the vendor says deleting the data or closing the account stops this use", "You can stop this use by deleting the relevant User Data or closing your account"],
   },
-  "jasper.ai": {},
+  "jasper.ai": {
+    t: "Jasper uses Customer Property, including Input and Output, to provide, maintain, and improve the Services, including for the purpose of developing and enhancing Jasper’s artificial intelligence models.",
+    m: ["UK and EU users: object by emailing legal@jasper.ai (no account setting described; no opt-out described for other regions)", "Upon verification, Jasper will cease using your Customer Property for model training and improvement, subject to applicable law.", { url: "https://www.jasper.ai/legal/terms" }],
+    a: ["paid", "For users located in the European Union or United Kingdom, you may have the right to object to the use of your Customer Property for the purpose of improving artificial intelligence models."],
+    u: 0,
+    n: "Rechecked 2 Dec 2026 (PR #92). Opt-out is a UK/EU right to object by email; Creator and Pro terms.",
+  },
   "jetbrains.com": {
     t: "Detailed code-related data can be used for product improvement and training AI models.",
     m: ["Opt out in the product settings", "You may opt out in the product settings."],
@@ -211,6 +220,7 @@ export const SPEC = {
   },
   "stability.ai": {},
   "suno.com": { t: "to train and enhance the models that power our Services" },
+  "synthesia.io": { n: "Added 2 Dec 2026 (PR #93). Unclear: silent on inputs/outputs training." },
   "tabnine.com": {
     t: "Tabnine does not train on your code.",
     z: ["yes", "Tabnine has a *no-train-no-retain* policy."],
@@ -222,7 +232,13 @@ export const SPEC = {
     n: "Rated on the Free plan. Free users can object, but must then delete their account or upgrade, which PolicyPeek does not count as an opt-out.",
   },
   "venice.ai": { t: "Notwithstanding anything to the contrary, Venice.ai agrees that it shall not use, and shall require that third-party large language model providers (“Third-Party LLM Providers”) do not use, any User Content to train any machine learning, deep learning, or statistical learning algorithms, LLMs, neural networks, or models.", u: 0 },
-  "vercel.com": {},
+  "v0.app": {
+    t: "Such content may also be used by Vercel's models and learning systems to improve our AI Products and provide more accurate and relevant recommendations to our users.",
+    m: ["Team Settings (Hobby and trial Pro: opt out; paid Pro: off unless you opt in)", "Users can change their opt out of such use and sharing at any time through their Team Settings or by purchasing the appropriate subscription.", { url: "https://v0.app/policy" }],
+    a: ["free", "If you are (a) on a Hobby plan or a trial Pro plan, and have opted out of Model Training"],
+    b: ["yes", "Paid Pro: not used unless you opt in. Enterprise: never used for Model Training", "For clarity, we do not use or share data from Enterprise plan customers for Model Training."],
+    n: "Re-keyed from vercel.com on 2 Dec 2026 (PR #92): rated from v0's own AI policy on v0.app.",
+  },
   "windsurf.com": {
     // Re-checked 30 Nov 2026 (data-updates/2026-11-30-windsurf-recheck): quotes and URLs as
     // in policy-facts-update.sql, held in web-evidence.json. Rated on the Free plan.

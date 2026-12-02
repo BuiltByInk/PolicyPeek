@@ -20,7 +20,7 @@ For all 13 coding tools in one table, with opt-out steps, plan differences and c
 | [Base44](https://getpolicypeek.com/tools/base44.com/) | **Trains on your data, no opt-out** | Terms licence Customer Data and Generated Output "for the purpose of maintaining, providing and improving the Platform", including to "(5) train Company software tools (e.g. artificial intelligence and machine learning models)"; no training opt-out. | [policy](https://base44.com/terms-of-service) | 2026-10-24 |
 | [GitHub Copilot](https://getpolicypeek.com/tools/github.com/) | **Trains by default, you can opt out** | Rated on Copilot Free, Pro and Pro+: from 24 April 2026 GitHub uses "interaction data—specifically inputs, outputs, code snippets, and associated context ... to train and improve our AI models unless you opt out". Business and Enterprise aren't affected. | [GitHub changelog](https://github.blog/changelog/2026-03-25-updates-to-our-privacy-statement-and-terms-of-service-how-we-use-your-data/) | 2026-10-24 |
 | [Amazon Q Developer](https://getpolicypeek.com/tools/amazon.com/) | **Company-wide policy** | Policy text is shared across multiple company products — not verified as specific to this tool. | [policy](https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/service-improvement.html) | 2026-10-16 |
-| [v0](https://getpolicypeek.com/tools/vercel.com/) | **Company-wide policy** | Company-wide policy, not product-verified — the only available source is Vercel's general Privacy Notice, which was never scoped to v0 specifically and has no v0-specific policy text to verify facts against. | [policy](https://vercel.com/legal/privacy-notice) | 2026-09-01 |
+| [v0](https://getpolicypeek.com/tools/v0.app/) | **Trains by default, you can opt out** | Rated on the Hobby plan, from v0's own AI policy: content may be used to improve its AI products unless you opt out in Team Settings. Paid Pro isn't used unless you opt in; Enterprise is never used. | [policy](https://v0.app/policy) | 2026-12-02 |
 
 ## How do I stop Cursor training on my code?
 
@@ -32,7 +32,7 @@ No. StackBlitz's policy, which Bolt.new links to, says: "We do not use Bolt Mode
 
 ## What about GitHub Copilot, Amazon Q and v0?
 
-Since 24 April 2026 GitHub trains on Copilot Free, Pro and Pro+ interaction data unless you opt out in your GitHub settings under "Privacy"; GitHub says "Copilot Business and Copilot Enterprise users are not affected by this update." PolicyPeek rates it "Trains by default, you can opt out". Amazon Q Developer and v0 only have company-wide policies, so PolicyPeek doesn't give them a product verdict.
+Since 24 April 2026 GitHub trains on Copilot Free, Pro and Pro+ interaction data unless you opt out in your GitHub settings under "Privacy"; GitHub says "Copilot Business and Copilot Enterprise users are not affected by this update." PolicyPeek rates it "Trains by default, you can opt out". Amazon Q Developer only has a company-wide policy, so PolicyPeek doesn't give it a product verdict. v0 now has its own AI policy on v0.app: on the Hobby plan it trains by default and you can opt out in Team Settings.
 
 ## How PolicyPeek decides
 

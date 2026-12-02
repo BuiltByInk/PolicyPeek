@@ -5,16 +5,16 @@
 
 # Held / never-published tool domains that still got crawled (batches HELD list).
 # No live tool page exists — send them to the tools index.
-/tools/descript.com /tools/ 301
-/tools/descript.com/ /tools/ 301
-/tools/synthesia.io /tools/ 301
-/tools/synthesia.io/ /tools/ 301
 /tools/surferseo.com /tools/ 301
 /tools/surferseo.com/ /tools/ 301
 
 # Legacy /reports path never shipped a page; /tools/ is the closest equivalent.
 /reports /tools/ 301
 /reports/ /tools/ 301
+
+# v0 card re-keyed from vercel.com to v0.app (2 Dec 2026): v0's own policy lives on v0.app.
+/tools/vercel.com /tools/v0.app/ 301
+/tools/vercel.com/ /tools/v0.app/ 301
 
 # Common aliases for existing catalog cards (13 Nov 2026).
 # stackblitz.com was an old catalog domain; the live card is bolt.new
