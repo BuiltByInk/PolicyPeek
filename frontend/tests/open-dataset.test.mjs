@@ -3,7 +3,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,7 +56,13 @@ test("JSON: licence, citation, field list and one row per rated tool, values str
     assert.match(r.last_verified_at, /^\d{4}-\d{2}-\d{2}$/);
   }
   assert.ok(!j.tools.some((r) => r.domain === "hancocyber.com"), "not_ai_tool rows are left out");
-  assert.equal(j.date_modified, included.map((t) => t.policy_facts.last_verified_at).sort().at(-1), "modified = latest verification, not the build date");
+  const FIRST = JSON.parse(readFileSync(join(FRONTEND, "data/first-published.json"), "utf8"));
+  const expected = included.flatMap((t) => [t.policy_facts.last_verified_at, FIRST[t.domain] ?? ""]).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().at(-1);
+  assert.equal(j.version, expected, "version = latest verified/first-published date in the data, not the build date");
+  assert.equal(j.date_modified, j.version);
+  assert.equal(j.snapshot_json, `https://getpolicypeek.com/data/policypeek-${j.version}.json`);
+  assert.equal(j.snapshot_csv, `https://getpolicypeek.com/data/policypeek-${j.version}.csv`);
+  assert.match(j.suggested_citation, new RegExp(`version ${j.version}\\. https://getpolicypeek\\.com/data/policypeek-${j.version}\\.csv\\. Licensed under CC BY 4\\.0\\.$`));
 });
 
 test("no vendor quotes in the licensed files (they aren't ours to license)", () => {
@@ -89,9 +95,15 @@ test("/data/ page: downloads, licence, how to cite, every field explained, schem
   assert.ok(ds);
   assert.equal(ds.license, "https://creativecommons.org/licenses/by/4.0/");
   assert.equal(ds.creator.name, "PolicyPeek");
-  assert.deepEqual(ds.distribution.map((d) => [d.encodingFormat, d.contentUrl]), [["application/json", "https://getpolicypeek.com/data/policypeek.json"], ["text/csv", "https://getpolicypeek.com/data/policypeek.csv"]]);
+  assert.deepEqual(ds.distribution.map((d) => [d["@type"], d.encodingFormat, d.contentUrl]), [["DataDownload", "application/json", "https://getpolicypeek.com/data/policypeek.json"], ["DataDownload", "text/csv", "https://getpolicypeek.com/data/policypeek.csv"]]);
   assert.equal(ds.variableMeasured.length, j.fields.length);
   assert.equal(ds.dateModified, j.date_modified);
+  assert.equal(ds.version, j.version);
+  assert.equal(ds["@context"], "https://schema.org");
+  assert.match(ds.datePublished, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(ds.datePublished <= ds.dateModified);
+  for (const k of ["name", "description", "url", "license", "creator", "distribution", "version", "dateModified"]) assert.ok(ds[k], `Dataset.${k}`);
+  assert.equal(ds.citation, j.suggested_citation);
   assert.ok(ds.description.length >= 50 && ds.name && ds.url === "https://getpolicypeek.com/data/");
 });
 
@@ -101,4 +113,122 @@ test("headers: dataset files are readable cross-origin and skip the Pages functi
   assert.match(hdr, /\/data\/policypeek\.csv\n  Content-Type: text\/csv; charset=utf-8\n  Access-Control-Allow-Origin: \*/);
   const routes = JSON.parse(readFileSync(join(FRONTEND, "public/_routes.json"), "utf8"));
   assert.ok(routes.exclude.includes("/data/*.json") && routes.exclude.includes("/data/*.csv"));
+});
+
+// ---- PR A (1 Dec 2026): dictionary, snapshots, stats, changelog, citation ----
+
+const readDist = (p) => readFileSync(join(dist, p), "utf8");
+const latestJson = () => JSON.parse(readDist("data/policypeek.json"));
+
+test("data dictionary: every column with allowed values and meaning, in the JSON, the CSV and on the page", () => {
+  const j = latestJson();
+  const dict = parseCsv(readDist("data/policypeek-data-dictionary.csv"));
+  assert.deepEqual(dict[0], ["field", "allowed_values", "meaning"]);
+  assert.deepEqual(dict.slice(1).map((r) => r[0]), j.fields.map((f) => f.name));
+  for (const [i, f] of j.fields.entries()) {
+    assert.ok(f.allowed && f.description, f.name);
+    assert.equal(dict[i + 1][1], f.codes ? f.codes.join(", ") : f.allowed);
+    assert.equal(dict[i + 1][2], f.description);
+  }
+  // Allowed values listed for coded columns really cover the data.
+  const coded = { trains_by_default: ["yes", "no", "unclear"], zero_data_retention_offered: ["yes", "no", "unclear"], business_plan_differs: ["yes", "no", "unclear"], opt_out_available_on: ["free", "paid", "business", "none", "not_applicable", "unclear"] };
+  for (const [k, vals] of Object.entries(coded)) {
+    const f = j.fields.find((x) => x.name === k);
+    for (const v of vals) assert.ok(f.allowed.includes(v), `${k} lists ${v}`);
+    for (const r of j.tools) assert.ok(vals.includes(r[k]), `${r.domain}.${k}=${r[k]}`);
+  }
+  const vf = j.fields.find((x) => x.name === "verdict");
+  assert.deepEqual([...vf.codes].sort(), Object.keys(j.verdict_codes).sort());
+  for (const r of j.tools) assert.ok(vf.codes.includes(r.verdict), r.domain);
+  const h = readDist("data/index.html");
+  assert.match(h, /href="\/data\/policypeek-data-dictionary.csv"/);
+  for (const f of j.fields) assert.ok(h.includes(f.allowed.replace(/'/g, "&#39;")) || h.includes(f.allowed), `page lists allowed values for ${f.name}`);
+});
+
+test("dated snapshots: this version's files are served, byte-identical to latest, and committed", () => {
+  const j = latestJson();
+  const v = j.version;
+  assert.equal(readDist(`data/policypeek-${v}.json`), readDist("data/policypeek.json"), "snapshot JSON = latest");
+  assert.equal(readDist(`data/policypeek-${v}.csv`), readDist("data/policypeek.csv"), "snapshot CSV = latest");
+  assert.ok(existsSync(join(FRONTEND, `public/data/policypeek-${v}.json`)), "run node scripts/snapshot-dataset.mjs and commit");
+  const h = readDist("data/index.html");
+  assert.match(h, new RegExp(`href="/data/policypeek-${v}\\.json"`));
+  assert.match(h, new RegExp(`href="/data/policypeek-${v}\\.csv"`));
+  // Every committed snapshot is a well-formed, self-consistent dataset and is in the build.
+  const snaps = readdirSync(join(FRONTEND, "public/data")).filter((f) => /^policypeek-\d{4}-\d{2}-\d{2}\.(json|csv)$/.test(f));
+  for (const f of snaps) {
+    assert.ok(existsSync(join(dist, "data", f)), `${f} served`);
+    if (f.endsWith(".json")) {
+      const s = JSON.parse(readFileSync(join(FRONTEND, "public/data", f), "utf8"));
+      assert.equal(`policypeek-${s.version}.json`, f, "file name matches its version");
+      assert.equal(s.record_count, s.tools.length);
+      assert.ok(existsSync(join(FRONTEND, "public/data", f.replace(/\.json$/, ".csv"))), `${f} has a CSV twin`);
+    }
+  }
+  // The "latest" URLs stay put.
+  assert.ok(existsSync(join(dist, "data/policypeek.json")) && existsSync(join(dist, "data/policypeek.csv")));
+  const hdr = readFileSync(join(FRONTEND, "public/_headers"), "utf8");
+  assert.match(hdr, /\/data\/policypeek-\*\n  Access-Control-Allow-Origin: \*/);
+});
+
+test("headline figures match the data and always show their denominator", () => {
+  const j = latestJson();
+  const N = j.tools.length;
+  const n = (k, v) => j.tools.filter((r) => r[k] === v).length;
+  const h = readDist("data/index.html").replace(/<[^>]+>/g, "");
+  const expect = [
+    [n("trains_by_default", "yes"), "tools say they train on your data by default"],
+    [n("trains_by_default", "no"), "say they don't train on your data by default"],
+    [n("trains_by_default", "unclear"), "the policy doesn't say clearly"],
+    [n("opt_out_available_on", "free"), "offer an opt-out on every plan, including free"],
+    [n("opt_out_available_on", "none"), "we found no opt-out"],
+    [n("zero_data_retention_offered", "yes"), "state they offer zero data retention"],
+    [n("business_plan_differs", "yes"), "say business or enterprise plans are treated differently"],
+  ];
+  const norm = (x) => x.replace(/&#39;|&apos;/g, "'");
+  for (const [c, text] of expect) assert.ok(norm(h).includes(`${c} of ${N}`) && norm(h).includes(text), `${c} of ${N} ${text}`);
+  assert.equal(n("trains_by_default", "yes") + n("trains_by_default", "no") + n("trains_by_default", "unclear"), N);
+  for (const [code, lab] of Object.entries(j.verdict_codes)) {
+    const c = j.tools.filter((r) => r.verdict === code).length;
+    if (c) assert.ok(norm(h).includes(`${lab} ${c} of ${N}`), `${lab} ${c} of ${N}`);
+  }
+  // No hard-coded figure in the page source: every count is an expression.
+  const src = readFileSync(join(FRONTEND, "src/pages/data/index.astro"), "utf8");
+  assert.doesNotMatch(src, /\b\d+ of \d+\b/);
+});
+
+test("how to cite: CC BY 4.0 and a suggested citation pinned to the version", () => {
+  const j = latestJson();
+  const h = readDist("data/index.html");
+  assert.match(h, /CC BY 4\.0/);
+  assert.ok(h.includes(j.suggested_citation.replace(/&/g, "&amp;")), "suggested citation shown");
+});
+
+test("dataset changelog: from git history, newest first, latest counts match the data", () => {
+  const log = JSON.parse(readFileSync(join(FRONTEND, "data/dataset-changelog.json"), "utf8"));
+  assert.ok(log.length > 0);
+  const dates = log.map((e) => e.date);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  assert.equal(new Set(dates).size, dates.length, "one entry per day");
+  for (const e of log) {
+    assert.match(e.commit, /^[0-9a-f]{7}$/);
+    assert.ok(e.added.length || e.removed.length || e.verdict_changes.length || e.facts_added || e.facts_updated, `${e.date} has a real change`);
+  }
+  const rated = tools.filter((t) => t.compliance_status !== "not_ai_tool");
+  assert.equal(log[0].counts.rated_tools, rated.length, "latest entry = current catalogue: rerun scripts/build-dataset-changelog.mjs");
+  const byV = {};
+  for (const t of rated) byV[t.compliance_status] = (byV[t.compliance_status] ?? 0) + 1;
+  assert.deepEqual(log[0].counts.by_verdict, Object.fromEntries(Object.entries(byV).sort()));
+  const h = readDist("data/index.html");
+  for (const e of log) assert.match(h, new RegExp(`datetime="${e.date}"`), e.date);
+});
+
+test("llms.txt lists the dataset, this version's snapshots and the citation", () => {
+  const j = latestJson();
+  const l = readDist("llms.txt");
+  assert.match(l, /## Data\n/);
+  assert.ok(l.includes(`https://getpolicypeek.com/data/policypeek-${j.version}.csv`));
+  assert.ok(l.includes(`https://getpolicypeek.com/data/policypeek-data-dictionary.csv`));
+  assert.ok(l.includes(j.suggested_citation));
+  assert.ok(l.includes(`${j.tools.filter((r) => r.trains_by_default === "yes").length} of ${j.tools.length} train on your data by default`));
 });

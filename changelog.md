@@ -13,6 +13,17 @@ real record, not an empty log.
 ---
 
 
+
+## 2026-12-01 — Open dataset: easier to cite (PR, not deployed)
+
+- /data/: data dictionary (table + /data/policypeek-data-dictionary.csv), dated
+  snapshots /data/policypeek-YYYY-MM-DD.json|.csv (latest URLs unchanged), dataset
+  changelog from git history, versioned suggested citation, headline figures
+  computed from the data with denominators.
+- Version = latest verified/first-published date in the data. Snapshots are
+  committed by `scripts/snapshot-dataset.mjs`; changelog by
+  `scripts/build-dataset-changelog.mjs`. Rerun both after any tools.json change.
+- Dataset JSON-LD: version, datePublished, named distributions; llms.txt: Data section.
 ## 2026-11-30 — Policy watcher: noise fix and 5 MB cap (PR, not deployed)
 
 - Normaliser v2: main content first; nav/header/footer, ARIA chrome roles and cookie/consent banners removed depth-aware; human-readable dates, relative times and tracking params neutralised; site-chrome lines dropped; reorder-only changes ignored. Old snapshots re-baselined once (no change rows).

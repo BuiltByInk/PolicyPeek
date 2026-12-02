@@ -43,6 +43,11 @@
   Content-Type: text/csv; charset=utf-8
   Access-Control-Allow-Origin: *
   Content-Disposition: inline; filename="policypeek.csv"
+# Dated snapshots and the data dictionary (/data/policypeek-YYYY-MM-DD.json|.csv,
+# /data/policypeek-data-dictionary.csv).
+# Doesn't match the two "latest" files above, so no header is applied twice.
+/data/policypeek-*
+  Access-Control-Allow-Origin: *
 
 # RFC 8288 discovery links on the homepage (HTML and Markdown)
 /

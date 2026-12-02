@@ -1,0 +1,516 @@
+[
+  {
+    "date": "2026-11-30",
+    "commit": "9762307",
+    "added": [],
+    "removed": [],
+    "verdict_changes": [
+      {
+        "tool": "Windsurf",
+        "from": "compliant_with_caveats",
+        "to": "not_compliant"
+      }
+    ],
+    "facts_added": 70,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 69,
+      "by_verdict": {
+        "compliant": 18,
+        "compliant_with_caveats": 27,
+        "not_compliant": 14,
+        "shared_domain_unverified": 4,
+        "unrated": 6
+      }
+    }
+  },
+  {
+    "date": "2026-11-29",
+    "commit": "bb2646b",
+    "added": [
+      "Miro"
+    ],
+    "removed": [],
+    "verdict_changes": [],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 69,
+      "by_verdict": {
+        "compliant": 18,
+        "compliant_with_caveats": 28,
+        "not_compliant": 13,
+        "shared_domain_unverified": 4,
+        "unrated": 6
+      }
+    }
+  },
+  {
+    "date": "2026-11-18",
+    "commit": "77a067e",
+    "added": [
+      "Freshdesk Freddy",
+      "VEED",
+      "Venice AI"
+    ],
+    "removed": [],
+    "verdict_changes": [],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 68,
+      "by_verdict": {
+        "compliant": 18,
+        "compliant_with_caveats": 27,
+        "not_compliant": 13,
+        "shared_domain_unverified": 4,
+        "unrated": 6
+      }
+    }
+  },
+  {
+    "date": "2026-11-10",
+    "commit": "ea55497",
+    "added": [
+      "Duck.ai (DuckDuckGo AI Chat)",
+      "Zendesk AI"
+    ],
+    "removed": [],
+    "verdict_changes": [
+      {
+        "tool": "Kling AI",
+        "from": "not_compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Mailchimp",
+        "from": "not_compliant",
+        "to": "unrated"
+      },
+      {
+        "tool": "Meshy",
+        "from": "not_compliant",
+        "to": "compliant_with_caveats"
+      }
+    ],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 65,
+      "by_verdict": {
+        "compliant": 17,
+        "compliant_with_caveats": 26,
+        "not_compliant": 12,
+        "shared_domain_unverified": 4,
+        "unrated": 6
+      }
+    }
+  },
+  {
+    "date": "2026-11-09",
+    "commit": "7739d02",
+    "added": [
+      "Intercom Fin",
+      "Monday.com AI"
+    ],
+    "removed": [],
+    "verdict_changes": [],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 63,
+      "by_verdict": {
+        "compliant": 16,
+        "compliant_with_caveats": 23,
+        "not_compliant": 15,
+        "shared_domain_unverified": 4,
+        "unrated": 5
+      }
+    }
+  },
+  {
+    "date": "2026-11-08",
+    "commit": "0853fda",
+    "added": [
+      "Slack AI"
+    ],
+    "removed": [],
+    "verdict_changes": [],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 61,
+      "by_verdict": {
+        "compliant": 15,
+        "compliant_with_caveats": 22,
+        "not_compliant": 15,
+        "shared_domain_unverified": 4,
+        "unrated": 5
+      }
+    }
+  },
+  {
+    "date": "2026-11-05",
+    "commit": "39ad535",
+    "added": [],
+    "removed": [],
+    "verdict_changes": [
+      {
+        "tool": "Midjourney",
+        "from": "unrated",
+        "to": "not_compliant"
+      },
+      {
+        "tool": "Perplexity AI",
+        "from": "not_compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Runway",
+        "from": "unrated",
+        "to": "not_compliant"
+      }
+    ],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 60,
+      "by_verdict": {
+        "compliant": 15,
+        "compliant_with_caveats": 21,
+        "not_compliant": 15,
+        "shared_domain_unverified": 4,
+        "unrated": 5
+      }
+    }
+  },
+  {
+    "date": "2026-11-04",
+    "commit": "d3e9a2b",
+    "added": [
+      "Abacus.AI",
+      "Figma AI"
+    ],
+    "removed": [],
+    "verdict_changes": [],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 60,
+      "by_verdict": {
+        "compliant": 15,
+        "compliant_with_caveats": 20,
+        "not_compliant": 14,
+        "shared_domain_unverified": 4,
+        "unrated": 7
+      }
+    }
+  },
+  {
+    "date": "2026-10-24",
+    "commit": "f24b62f",
+    "added": [
+      "Ahrefs",
+      "Base44",
+      "Buffer",
+      "DeepSeek",
+      "Frase",
+      "HubSpot",
+      "InVideo",
+      "Kimi",
+      "Kling AI",
+      "Lovable",
+      "Mailchimp",
+      "Meshy",
+      "Mistral Vibe (formerly Le Chat)",
+      "Moises",
+      "Photoroom",
+      "Pictory AI",
+      "Pika",
+      "Poe",
+      "Remove.bg",
+      "Semrush",
+      "Suno",
+      "Tabnine",
+      "Writesonic",
+      "Zapier",
+      "n8n",
+      "tl;dv"
+    ],
+    "removed": [],
+    "verdict_changes": [
+      {
+        "tool": "GitHub Copilot",
+        "from": "unrated",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Otter.ai",
+        "from": "not_compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Perplexity AI",
+        "from": "unrated",
+        "to": "not_compliant"
+      }
+    ],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 58,
+      "by_verdict": {
+        "compliant": 14,
+        "compliant_with_caveats": 19,
+        "not_compliant": 14,
+        "shared_domain_unverified": 4,
+        "unrated": 7
+      }
+    }
+  },
+  {
+    "date": "2026-10-15",
+    "commit": "c1a4a0c",
+    "added": [],
+    "removed": [],
+    "verdict_changes": [
+      {
+        "tool": "Claude",
+        "from": "compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Cursor",
+        "from": "compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Granola",
+        "from": "compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "JetBrains AI Assistant",
+        "from": "not_compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Midjourney",
+        "from": "compliant_with_caveats",
+        "to": "unrated"
+      },
+      {
+        "tool": "Perplexity AI",
+        "from": "compliant_with_caveats",
+        "to": "unrated"
+      },
+      {
+        "tool": "Windsurf",
+        "from": "not_compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Zoom AI Companion",
+        "from": "unrated",
+        "to": "compliant"
+      }
+    ],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 32,
+      "by_verdict": {
+        "compliant": 6,
+        "compliant_with_caveats": 10,
+        "not_compliant": 4,
+        "shared_domain_unverified": 4,
+        "unrated": 8
+      }
+    }
+  },
+  {
+    "date": "2026-09-18",
+    "commit": "f0656a4",
+    "added": [
+      "hancocyber.com"
+    ],
+    "removed": [],
+    "verdict_changes": [
+      {
+        "tool": "Ideogram",
+        "from": "compliant",
+        "to": "not_compliant"
+      },
+      {
+        "tool": "JetBrains AI Assistant",
+        "from": "compliant",
+        "to": "not_compliant"
+      },
+      {
+        "tool": "Luma AI (Dream Machine)",
+        "from": "compliant",
+        "to": "not_compliant"
+      }
+    ],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 32,
+      "by_verdict": {
+        "compliant": 8,
+        "compliant_with_caveats": 7,
+        "not_compliant": 6,
+        "shared_domain_unverified": 4,
+        "unrated": 7
+      }
+    }
+  },
+  {
+    "date": "2026-09-13",
+    "commit": "99291ee",
+    "added": [],
+    "removed": [],
+    "verdict_changes": [
+      {
+        "tool": "Bolt.new",
+        "from": "compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "HeyGen",
+        "from": "compliant",
+        "to": "compliant_with_caveats"
+      }
+    ],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 32,
+      "by_verdict": {
+        "compliant": 11,
+        "compliant_with_caveats": 7,
+        "not_compliant": 3,
+        "shared_domain_unverified": 4,
+        "unrated": 7
+      }
+    }
+  },
+  {
+    "date": "2026-09-07",
+    "commit": "66e4fb4",
+    "added": [],
+    "removed": [],
+    "verdict_changes": [
+      {
+        "tool": "ChatGPT",
+        "from": "compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "ElevenLabs",
+        "from": "compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Grammarly",
+        "from": "compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Midjourney",
+        "from": "not_compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Perplexity AI",
+        "from": "compliant",
+        "to": "compliant_with_caveats"
+      }
+    ],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 32,
+      "by_verdict": {
+        "compliant": 13,
+        "compliant_with_caveats": 5,
+        "not_compliant": 3,
+        "shared_domain_unverified": 4,
+        "unrated": 7
+      }
+    }
+  },
+  {
+    "date": "2026-08-18",
+    "commit": "123106f",
+    "added": [
+      "Amazon Q Developer",
+      "Bolt.new",
+      "DeepL",
+      "Windsurf"
+    ],
+    "removed": [
+      "Bolt.new"
+    ],
+    "verdict_changes": [],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 32,
+      "by_verdict": {
+        "compliant": 17,
+        "not_compliant": 4,
+        "shared_domain_unverified": 4,
+        "unrated": 7
+      }
+    }
+  },
+  {
+    "date": "2026-08-17",
+    "commit": "88841ba",
+    "added": [
+      "Bolt.new",
+      "ChatGPT",
+      "Claude",
+      "Copy.ai",
+      "Cursor",
+      "ElevenLabs",
+      "Fireflies.ai",
+      "Gemini",
+      "GitHub Copilot",
+      "Grammarly",
+      "Granola",
+      "HeyGen",
+      "Ideogram",
+      "Jasper",
+      "JetBrains AI Assistant",
+      "Kagi",
+      "Luma AI (Dream Machine)",
+      "Microsoft Copilot",
+      "Midjourney",
+      "Notion AI",
+      "Otter.ai",
+      "Perplexity AI",
+      "Replit AI",
+      "Runway",
+      "Sourcegraph Cody",
+      "Stability AI (DreamStudio)",
+      "You.com",
+      "Zoom AI Companion",
+      "v0"
+    ],
+    "removed": [],
+    "verdict_changes": [],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 29,
+      "by_verdict": {
+        "compliant": 17,
+        "not_compliant": 2,
+        "shared_domain_unverified": 3,
+        "unrated": 7
+      }
+    }
+  }
+]

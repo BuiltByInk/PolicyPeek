@@ -3,6 +3,7 @@ import { GUIDES, SITE } from "../guides";
 import toolsData from "../../data/tools.json";
 import { PUBLISHED_QA } from "../qa";
 import { VERDICTS } from "../verdicts";
+import { datasetRows, datasetVersion, datasetStats, suggestedCitation, snapshotPath, JSON_PATH, CSV_PATH, DICTIONARY_PATH, LICENSE_NAME } from "../openDataset";
 
 type Row = { compliance_status: string; domain: string; name: string; last_checked_at?: string | null };
 const tools = toolsData as Row[];
@@ -33,6 +34,10 @@ export const toolLines = () => [...rated]
     return `- [Does ${t.name} train on your data?](${SITE}/tools/${t.domain}.md): ${label(t.compliance_status)}.${qa ? ` By plan: ${SITE}/questions/${qa.slug}/` : ""}${checked ? ` Checked ${checked}.` : ""}`;
   });
 
+const dsRows = datasetRows();
+const dsVersion = datasetVersion(dsRows);
+const dsStats = datasetStats(dsRows);
+
 export const summary = (buildDate = new Date()) => `# PolicyPeek
 
 > Free checker that reads AI tools' own privacy policies and terms and says, in one badge, whether they train on your data: Doesn't train on your data / Trains by default, you can opt out / Trains on your data, no opt-out / Policy unclear. ${rated.length} AI tools rated, each with the quoted clause, source URL and last-checked date. Not legal advice.
@@ -56,6 +61,13 @@ ${PUBLISHED_QA.map((q) => `- [Does ${tools.find((t) => t.domain === q.domain)?.n
 
 ## Guides
 ${GUIDES.map((g) => `- [${g.title}](${SITE}/guides/${g.slug}.md): ${g.description}`).join("\n")}
+
+## Data
+- [Open dataset](${SITE}/data/): ${dsStats.total} AI tools, ${LICENSE_NAME}, version ${dsVersion}. ${dsStats.trains_by_default.yes} of ${dsStats.total} train on your data by default.
+- [policypeek.json](${SITE}${JSON_PATH}) and [policypeek.csv](${SITE}${CSV_PATH}): latest version
+- [policypeek-${dsVersion}.json](${SITE}${snapshotPath(dsVersion, "json")}) and [policypeek-${dsVersion}.csv](${SITE}${snapshotPath(dsVersion, "csv")}): this version, fixed
+- [Data dictionary](${SITE}${DICTIONARY_PATH}): every column, allowed values and meaning
+- Cite the dataset as: ${suggestedCitation(dsVersion)}
 
 ## Changes
 - [Policy changes](${SITE}/changes/): dated wording changes we found in tools' policies
