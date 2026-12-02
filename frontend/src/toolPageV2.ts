@@ -74,11 +74,12 @@ const REVIEWER = { "@type": "Person", name: REVIEWER_NAME } as const;
 export function jsonLdV2(tool: Tool, _siteUrl: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   const pub = firstPublished(tool);
-  // A card can land on main a day after its last check (Freshdesk: checked 17
-  // Nov, merged 18 Nov). datePublished after dateModified is invalid, so the
-  // date is left out then rather than moved (never a guess).
-  const checkedDay = typeof tool.last_checked_at === "string" && ISO_DAY.test(tool.last_checked_at.slice(0, 10)) ? tool.last_checked_at.slice(0, 10) : null;
-  if (pub && !(checkedDay && pub > checkedDay)) out.datePublished = pub;
+  // datePublished is the day the card went live (first on main), dateModified
+  // is the last policy check. They measure different things, so a card can go
+  // live after its last check (Canva, Descript, Synthesia: checked 1 Dec 2026,
+  // live 2 Dec) and the date is still shown, never moved or dropped. Elliot,
+  // 2 Dec 2026 (this replaced the 18 Nov rule that hid it in that case).
+  if (pub) out.datePublished = pub;
   const based = tool.source_urls.filter(isHttp);
   if (based.length) out.isBasedOn = based.length === 1 ? based[0] : based;
   if (!tool.auto_published) out.reviewedBy = REVIEWER;

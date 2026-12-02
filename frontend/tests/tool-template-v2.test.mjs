@@ -101,10 +101,8 @@ test("last-checked age is filled in the browser from the same date (no stale bui
 test("JSON-LD: datePublished, isBasedOn and the Elliot Inkley reviewer only for human-reviewed cards", () => {
   for (const t of tools) {
     const wp = ldBlocks(page(t)).find((b) => b["@type"] === "WebPage");
-    const checkedDay = typeof t.last_checked_at === "string" ? t.last_checked_at.slice(0, 10) : null;
-    const expectPub = firstPub[t.domain] && !(checkedDay && /^\d{4}-\d{2}-\d{2}$/.test(checkedDay) && firstPub[t.domain] > checkedDay) ? firstPub[t.domain] : undefined;
-    assert.equal(wp.datePublished, expectPub, `${t.domain}: datePublished`);
-    if (wp.datePublished && wp.dateModified) assert.ok(wp.datePublished <= wp.dateModified.slice(0, 10), `${t.domain}: published after modified`);
+    // Every card with a first-published date shows it, whatever its last-check date.
+    assert.equal(wp.datePublished, firstPub[t.domain], `${t.domain}: datePublished`);
     const http = t.source_urls.filter(isHttp);
     assert.deepEqual(wp.isBasedOn, http.length === 0 ? undefined : http.length === 1 ? http[0] : http, `${t.domain}: isBasedOn`);
     if (t.auto_published) assert.equal(wp.reviewedBy, undefined, `${t.domain}: auto-published card claims a reviewer`);
@@ -113,6 +111,26 @@ test("JSON-LD: datePublished, isBasedOn and the Elliot Inkley reviewer only for 
     if (t.auto_published) assert.ok(!html.includes("Checked by Elliot Inkley"), `${t.domain}: auto-published card shows the credit`);
     else assert.ok(html.includes("Checked by Elliot Inkley"), `${t.domain}: credit line missing`);
   }
+});
+
+test("JSON-LD: a card that went live after its last check still shows datePublished (the go-live date)", () => {
+  const after = tools.filter((t) => typeof t.last_checked_at === "string" && firstPub[t.domain] && firstPub[t.domain] > t.last_checked_at.slice(0, 10));
+  assert.ok(after.length > 0, "the data has at least one card published after its last check (e.g. Canva, Descript, Synthesia)");
+  for (const t of after) {
+    const wp = ldBlocks(page(t)).find((b) => b["@type"] === "WebPage");
+    assert.equal(wp.datePublished, firstPub[t.domain], `${t.domain}: datePublished`);
+    assert.equal(wp.dateModified.slice(0, 10), t.last_checked_at.slice(0, 10), `${t.domain}: dateModified stays the check date`);
+    assert.ok(wp.datePublished > wp.dateModified.slice(0, 10), `${t.domain}: published after checked`);
+  }
+  for (const d of ["canva.com", "descript.com", "synthesia.io"]) {
+    const t = tools.find((x) => x.domain === d);
+    const wp = ldBlocks(page(t)).find((b) => b["@type"] === "WebPage");
+    assert.equal(wp.datePublished, "2026-12-02", `${d}: went live 2 Dec`);
+    assert.equal(wp.dateModified.slice(0, 10), "2026-12-01", `${d}: checked 1 Dec`);
+  }
+  // v0 keeps its original go-live date through the vercel.com -> v0.app re-key.
+  const v0 = ldBlocks(page(tools.find((x) => x.domain === "v0.app"))).find((b) => b["@type"] === "WebPage");
+  assert.equal(v0.datePublished, "2026-08-17");
 });
 
 test("FAQ sub-questions only appear where the stored wording answers them", () => {
