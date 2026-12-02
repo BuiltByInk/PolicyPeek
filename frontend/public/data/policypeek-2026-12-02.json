@@ -277,7 +277,7 @@
       "last_verified_at": "2026-09-03"
     },
     {
-      "name": "Cursor",
+      "name": "Grok Build desktop app (formerly Cursor)",
       "domain": "cursor.com",
       "tool_page": "https://getpolicypeek.com/tools/cursor.com/",
       "verdict": "compliant_with_caveats",
