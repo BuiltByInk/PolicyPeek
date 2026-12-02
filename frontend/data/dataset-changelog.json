@@ -5,21 +5,30 @@
     "added": [
       "Canva Magic Studio",
       "Descript",
-      "Synthesia",
-      "v0"
+      "Synthesia"
     ],
-    "removed": [
-      "v0"
+    "removed": [],
+    "moved": [
+      {
+        "tool": "v0",
+        "from": "vercel.com",
+        "to": "v0.app"
+      }
     ],
     "verdict_changes": [
       {
         "tool": "Jasper",
         "from": "unrated",
         "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "v0",
+        "from": "shared_domain_unverified",
+        "to": "compliant_with_caveats"
       }
     ],
     "facts_added": 0,
-    "facts_updated": 2,
+    "facts_updated": 3,
     "counts": {
       "rated_tools": 72,
       "by_verdict": {
@@ -36,6 +45,7 @@
     "commit": "9762307",
     "added": [],
     "removed": [],
+    "moved": [],
     "verdict_changes": [
       {
         "tool": "Windsurf",
@@ -63,6 +73,7 @@
       "Miro"
     ],
     "removed": [],
+    "moved": [],
     "verdict_changes": [],
     "facts_added": 0,
     "facts_updated": 0,
@@ -86,6 +97,7 @@
       "Venice AI"
     ],
     "removed": [],
+    "moved": [],
     "verdict_changes": [],
     "facts_added": 0,
     "facts_updated": 0,
@@ -108,6 +120,7 @@
       "Zendesk AI"
     ],
     "removed": [],
+    "moved": [],
     "verdict_changes": [
       {
         "tool": "Kling AI",
@@ -146,6 +159,7 @@
       "Monday.com AI"
     ],
     "removed": [],
+    "moved": [],
     "verdict_changes": [],
     "facts_added": 0,
     "facts_updated": 0,
@@ -167,6 +181,7 @@
       "Slack AI"
     ],
     "removed": [],
+    "moved": [],
     "verdict_changes": [],
     "facts_added": 0,
     "facts_updated": 0,
@@ -186,6 +201,7 @@
     "commit": "39ad535",
     "added": [],
     "removed": [],
+    "moved": [],
     "verdict_changes": [
       {
         "tool": "Midjourney",
@@ -224,6 +240,7 @@
       "Figma AI"
     ],
     "removed": [],
+    "moved": [],
     "verdict_changes": [],
     "facts_added": 0,
     "facts_updated": 0,
@@ -270,6 +287,7 @@
       "tl;dv"
     ],
     "removed": [],
+    "moved": [],
     "verdict_changes": [
       {
         "tool": "GitHub Copilot",
@@ -305,6 +323,7 @@
     "commit": "c1a4a0c",
     "added": [],
     "removed": [],
+    "moved": [],
     "verdict_changes": [
       {
         "tool": "Claude",
@@ -367,6 +386,7 @@
       "hancocyber.com"
     ],
     "removed": [],
+    "moved": [],
     "verdict_changes": [
       {
         "tool": "Ideogram",
@@ -402,6 +422,7 @@
     "commit": "99291ee",
     "added": [],
     "removed": [],
+    "moved": [],
     "verdict_changes": [
       {
         "tool": "Bolt.new",
@@ -432,6 +453,7 @@
     "commit": "66e4fb4",
     "added": [],
     "removed": [],
+    "moved": [],
     "verdict_changes": [
       {
         "tool": "ChatGPT",
@@ -477,12 +499,16 @@
     "commit": "123106f",
     "added": [
       "Amazon Q Developer",
-      "Bolt.new",
       "DeepL",
       "Windsurf"
     ],
-    "removed": [
-      "Bolt.new"
+    "removed": [],
+    "moved": [
+      {
+        "tool": "Bolt.new",
+        "from": "stackblitz.com",
+        "to": "bolt.new"
+      }
     ],
     "verdict_changes": [],
     "facts_added": 0,
@@ -532,6 +558,7 @@
       "v0"
     ],
     "removed": [],
+    "moved": [],
     "verdict_changes": [],
     "facts_added": 0,
     "facts_updated": 0,

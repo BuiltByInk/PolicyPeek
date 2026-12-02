@@ -3,7 +3,7 @@ import { GUIDES, SITE } from "../guides";
 import toolsData from "../../data/tools.json";
 import { PUBLISHED_QA } from "../qa";
 import { VERDICTS } from "../verdicts";
-import { datasetRows, datasetVersion, datasetStats, suggestedCitation, snapshotPath, JSON_PATH, CSV_PATH, DICTIONARY_PATH, LICENSE_NAME } from "../openDataset";
+import { catalogueNote, datasetRows, datasetVersion, datasetStats, suggestedCitation, snapshotPath, JSON_PATH, CSV_PATH, DICTIONARY_PATH, LICENSE_NAME } from "../openDataset";
 
 type Row = { compliance_status: string; domain: string; name: string; last_checked_at?: string | null };
 const tools = toolsData as Row[];
@@ -67,7 +67,7 @@ ${GUIDES.map((g) => `- [${g.title}](${SITE}/guides/${g.slug}.md): ${g.descriptio
 - [policypeek.json](${SITE}${JSON_PATH}) and [policypeek.csv](${SITE}${CSV_PATH}): latest version
 - [policypeek-${dsVersion}.json](${SITE}${snapshotPath(dsVersion, "json")}) and [policypeek-${dsVersion}.csv](${SITE}${snapshotPath(dsVersion, "csv")}): this version, fixed
 - [Data dictionary](${SITE}${DICTIONARY_PATH}): every column, allowed values and meaning
-- Cite the dataset as: ${suggestedCitation(dsVersion)}
+- Cite the dataset as: ${suggestedCitation(dsVersion)}${catalogueNote() ? `\n- ${catalogueNote()}` : ""}
 
 ## Changes
 - [Policy changes](${SITE}/changes/): dated wording changes we found in tools' policies
