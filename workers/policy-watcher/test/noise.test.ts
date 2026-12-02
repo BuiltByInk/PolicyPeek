@@ -9,7 +9,7 @@ import { makeDb, makeR2 } from "../../test-utils/d1shim";
 import { NORMALISER_VERSION, mainContent, normaliseHtml, normaliseText, removeChrome, sameLinesReordered, sha256Hex, stripTrackingParams } from "../src/normalise";
 import { checkTarget, MAX_BODY_BYTES, type Deps } from "../src/watch";
 
-const MIG = ["0001_watcher.sql", "0002_gate_and_queue.sql", "0003_exact_hosts_idempotency_verdicts.sql"].map((f) => new URL(`../migrations/${f}`, import.meta.url).pathname);
+const MIG = ["0001_watcher.sql", "0002_gate_and_queue.sql", "0003_exact_hosts_idempotency_verdicts.sql", "0005_snapshot_raw_copy.sql"].map((f) => new URL(`../migrations/${f}`, import.meta.url).pathname);
 const SECTIONS = ["We collect account data. We do not sell it.", "We do not use your content to train our models.", "You can opt out in Settings at any time.", "Contact privacy@example.com with questions."]
   .map((t, i) => `<h2>Section ${i + 1}</h2><p>${t} This sentence pads the section so it is long enough to count as real content.</p>`).join("");
 const page = (o: { banner?: string; nav?: string; extra?: string; body?: string; foot?: string } = {}) =>
@@ -102,7 +102,7 @@ describe("watch: noise never becomes a change row", () => {
     serve(page());
     await checkTarget(env, "r1", target, deps);
     // Make the stored snapshot look like the old normaliser's, with different text.
-    const [key, v] = [...env.SNAPSHOTS.store.entries()].find(([k]: [string]) => k.startsWith("snapshots/"))!;
+    const [key, v] = [...env.SNAPSHOTS.store.entries()].find(([k]: [string]) => k.startsWith("snapshots/") && !k.includes("/raw/"))!;
     env.SNAPSHOTS.store.set(key, { body: "old v1 text\nwith nav lines\n" + v.body, meta: { ...v.meta, normaliser: undefined, truncated: "true" } });
     env.raw.prepare("UPDATE snapshots SET sha256 = 'v1hash'").run();
     const r = await checkTarget(env, "r2", target, deps);

@@ -10,6 +10,7 @@ import { anthropicClient, VERDICT_MODEL } from "../src/model";
 const MIG = new URL("../migrations/0001_watcher.sql", import.meta.url).pathname;
 const MIG2 = new URL("../migrations/0002_gate_and_queue.sql", import.meta.url).pathname;
 const MIG3 = new URL("../migrations/0003_exact_hosts_idempotency_verdicts.sql", import.meta.url).pathname;
+const MIG5 = new URL("../migrations/0005_snapshot_raw_copy.sql", import.meta.url).pathname;
 const POLICY = "<html><head><title>x</title><script>var t=Date.now()</script></head><body><nav>Home | Pricing</nav><main><h1>Privacy Policy</h1><p>Last updated 2026-11-10 10:31</p><p>We collect account data.&nbsp; We do not sell it.</p>" + "<p>Section text that is long enough to count as real content for the thin-content check.</p>".repeat(4) + "</main><footer>© 2026 Example</footer></body></html>";
 
 function res(body: string, o: { status?: number; ct?: string; finalUrl?: string } = {}) {
@@ -18,7 +19,7 @@ function res(body: string, o: { status?: number; ct?: string; finalUrl?: string 
 
 let env: any, deps: Deps & { fetch: any; sleep: any };
 beforeEach(() => {
-  const db = makeDb(MIG, MIG2, MIG3);
+  const db = makeDb(MIG, MIG2, MIG3, MIG5);
   env = { DB: db.d1, SNAPSHOTS: makeR2(), raw: db.raw };
   deps = { fetch: vi.fn(), sleep: vi.fn(async () => {}), now: () => new Date("2026-11-11T02:00:00Z") };
 });
@@ -118,23 +119,84 @@ describe("fetch rules (F1, F3, F4, F6, F7)", () => {
     });
     expect((await checkTarget(env, "md2", target, deps)).status).toBe("flagged_redirect");
   });
-  it("first snapshot, unchanged, then changed with a stored diff; only the last 10 kept", async () => {
+  it("first snapshot, unchanged, then changed with a stored diff; no snapshot is ever deleted", async () => {
     let n = 0;
     deps.fetch.mockImplementation(async (url: string) => (url.endsWith("robots.txt") ? res("", { status: 404 }) : res(n++ < 2 ? POLICY : POLICY.replace("do not sell", "may sell"))));
     expect((await checkTarget(env, "r1", target, deps)).status).toBe("ok_first");
+    const first = env.raw.prepare("SELECT r2_key, raw_r2_key FROM snapshots ORDER BY id LIMIT 1").get();
     expect((await checkTarget(env, "r2", target, deps)).status).toBe("ok_unchanged");
     const r3 = await checkTarget(env, "r3", target, deps);
     expect(r3.status).toBe("ok_changed");
     const ch = env.raw.prepare("SELECT * FROM changes").get();
     expect(ch).toMatchObject({ tool_slug: "example.com", lines_added: 1, lines_removed: 1 });
     expect(await (await env.SNAPSHOTS.get(ch.diff_r2_key)).text()).toContain("+We collect account data. We may sell it.");
+    const del = vi.spyOn(env.SNAPSHOTS, "delete");
     for (let i = 0; i < 12; i++) {
       deps.fetch.mockImplementation(async (url: string) => (url.endsWith("robots.txt") ? res("", { status: 404 }) : res(POLICY.replace("account data", `account data v${i}`))));
       deps.now = () => new Date(Date.UTC(2026, 10, 12 + i, 2));
-      await checkTarget(env, `r${i + 4}`, target, deps);
+      expect((await checkTarget(env, `r${i + 4}`, target, deps)).status).toBe("ok_changed");
     }
-    expect(env.raw.prepare("SELECT COUNT(*) n FROM snapshots").get().n).toBe(10);
-    expect([...env.SNAPSHOTS.store.keys()].filter((k: string) => k.startsWith("snapshots/")).length).toBe(10);
+    // 1 first + 1 change + 12 changes = 14 versions, all kept (was capped at 10).
+    expect(env.raw.prepare("SELECT COUNT(*) n FROM snapshots").get().n).toBe(14);
+    expect(env.raw.prepare("SELECT COUNT(*) n FROM changes").get().n).toBe(13);
+    const keys = [...env.SNAPSHOTS.store.keys()].filter((k: string) => k.startsWith("snapshots/"));
+    expect(keys.filter((k: string) => !k.includes("/raw/")).length).toBe(14);
+    expect(keys.filter((k: string) => k.includes("/raw/")).length).toBe(14);
+    expect(del).not.toHaveBeenCalled();
+    // The very first version (cleaned text and raw page) is still there.
+    expect(env.raw.prepare("SELECT COUNT(*) n FROM snapshots WHERE r2_key = ?").get(first.r2_key).n).toBe(1);
+    expect(await env.SNAPSHOTS.get(first.r2_key)).not.toBeNull();
+    expect(await env.SNAPSHOTS.get(first.raw_r2_key)).not.toBeNull();
+    // Every row points at real cleaned and raw objects.
+    for (const row of env.raw.prepare("SELECT r2_key, raw_r2_key FROM snapshots").all()) {
+      expect(env.SNAPSHOTS.store.has(row.r2_key)).toBe(true);
+      expect(env.SNAPSHOTS.store.has(row.raw_r2_key)).toBe(true);
+    }
+  });
+  it("on a change, the raw fetched page is saved unmodified next to the cleaned text and linked from the snapshots row", async () => {
+    const changed = POLICY.replace("do not sell", "may sell");
+    let n = 0;
+    deps.fetch.mockImplementation(async (url: string) => (url.endsWith("robots.txt") ? res("", { status: 404 }) : res(n++ < 1 ? POLICY : changed)));
+    await checkTarget(env, "r1", target, deps);
+    deps.now = () => new Date("2026-11-12T02:00:00.123Z");
+    expect((await checkTarget(env, "r2", target, deps)).status).toBe("ok_changed");
+    const row = env.raw.prepare("SELECT * FROM snapshots ORDER BY id DESC LIMIT 1").get();
+    const urlHash = (await sha256Hex(target.policy_url)).slice(0, 16);
+    const rawSha = await sha256Hex(new TextEncoder().encode(changed));
+    // target id + ISO timestamp + content hash, in the same folder as the cleaned text.
+    expect(row.raw_r2_key).toBe(`snapshots/example.com/${urlHash}/raw/1-2026-11-12T02-00-00-123Z-${rawSha}.html`);
+    expect(row.r2_key.startsWith(`snapshots/example.com/${urlHash}/2026-11-12T02-00-00-123Z-`)).toBe(true);
+    const obj = env.SNAPSHOTS.store.get(row.raw_r2_key);
+    // Byte-for-byte the fetched page: script, nav, footer and the volatile date all still there.
+    expect(Buffer.from(obj.body as Uint8Array).equals(Buffer.from(new TextEncoder().encode(changed)))).toBe(true);
+    expect(await (await env.SNAPSHOTS.get(row.raw_r2_key)).text()).toContain("<script>var t=Date.now()</script>");
+    expect(obj.meta).toMatchObject({ tool_slug: "example.com", target_id: "1", raw_sha256: rawSha, normalised_sha256: row.sha256, policy_url: target.policy_url });
+    // The cleaned text is still what gets diffed.
+    expect(await (await env.SNAPSHOTS.get(row.r2_key)).text()).not.toContain("<script>");
+  });
+  it("no raw copy when the cleaned text is unchanged or only reordered (change detection unchanged)", async () => {
+    const A = "<p>Alpha line that is long enough to keep the page above the thin threshold.</p>";
+    const B = "<p>Beta line that is long enough to keep the page above the thin threshold too.</p>";
+    const page = (x: string, y: string) => `<html><body><main><h1>Privacy</h1>${x}${y}${"<p>Filler sentence so the normalised text is comfortably over two hundred characters.</p>".repeat(3)}</main></body></html>`;
+    const bodies = [page(A, B), page(A, B).replace("<html>", "<html lang=en>"), page(B, A)];
+    let n = 0;
+    deps.fetch.mockImplementation(async (url: string) => (url.endsWith("robots.txt") ? res("", { status: 404 }) : res(bodies[n++])));
+    expect((await checkTarget(env, "r1", target, deps)).status).toBe("ok_first");
+    expect(await checkTarget(env, "r2", target, deps)).toMatchObject({ status: "ok_unchanged" });
+    expect(await checkTarget(env, "r3", target, deps)).toMatchObject({ status: "ok_unchanged", reason: "reordered_lines_only" });
+    expect(env.raw.prepare("SELECT COUNT(*) n FROM snapshots").get().n).toBe(1);
+    expect(env.raw.prepare("SELECT COUNT(*) n FROM changes").get().n).toBe(0);
+    expect([...env.SNAPSHOTS.store.keys()].filter((k: string) => k.includes("/raw/")).length).toBe(1); // the first snapshot's only
+  });
+  it("a changed PDF keeps its raw bytes too", async () => {
+    const pdf = (s: string) => res(`%PDF-1.4 ${s} %%EOF`, { ct: "application/pdf", finalUrl: "https://example.com/privacy" });
+    let n = 0;
+    deps.fetch.mockImplementation(async (url: string) => (url.endsWith("robots.txt") ? res("", { status: 404 }) : pdf(n++ < 1 ? "v1" : "v2")));
+    await checkTarget(env, "r1", target, deps);
+    expect((await checkTarget(env, "r2", target, deps)).status).toBe("ok_changed");
+    const row = env.raw.prepare("SELECT * FROM snapshots ORDER BY id DESC LIMIT 1").get();
+    expect(row.raw_r2_key).toMatch(/\/raw\/1-.*\.pdf$/);
+    expect(await (await env.SNAPSHOTS.get(row.raw_r2_key)).text()).toBe("%PDF-1.4 v2 %%EOF");
   });
   it("runAll: <= 6 hosts in flight, sequential within a host with a 3 s gap", async () => {
     for (let i = 0; i < 9; i++) env.raw.prepare("INSERT INTO watch_targets (tool_slug, policy_url, pinned_host) VALUES (?, ?, ?)").run(`h${i}.example`, `https://h${i}.example/p`, `h${i}.example`);
@@ -318,7 +380,7 @@ describe("verdict step wired after a detected change (follow-up item 4)", () => 
     await evaluatePendingChanges(env, "run-b", [t], null, deps.now());
     expect(env.raw.prepare("SELECT failed_reason FROM elliot_queue").get().failed_reason).toBe("no_model_configured");
 
-    const db = makeDb(MIG, MIG2, MIG3);
+    const db = makeDb(MIG, MIG2, MIG3, MIG5);
     env = { DB: db.d1, SNAPSHOTS: makeR2(), raw: db.raw };
     t = await seedChange(null);
     const m = models("doesnt_train");
@@ -326,7 +388,7 @@ describe("verdict step wired after a detected change (follow-up item 4)", () => 
     expect(env.raw.prepare("SELECT failed_reason FROM elliot_queue").get().failed_reason).toBe("no_card_snapshot");
     expect(m.first).not.toHaveBeenCalled();
 
-    const db2 = makeDb(MIG, MIG2, MIG3);
+    const db2 = makeDb(MIG, MIG2, MIG3, MIG5);
     env = { DB: db2.d1, SNAPSHOTS: makeR2(), raw: db2.raw };
     t = await seedChange();
     for (let i = 0; i < MAX_VERDICT_EVALS_PER_RUN; i++) env.raw.prepare("INSERT INTO verdict_evals (change_id, run_id, created_at, outcome) VALUES (?, 'run-b', 'x', 'proposed')").run(1000 + i);

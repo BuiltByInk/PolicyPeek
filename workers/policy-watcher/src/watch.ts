@@ -1,6 +1,7 @@
 // Policy watcher core (F1-F7). Fetches ONLY D1 watch_targets URLs, https only,
 // honours robots.txt, paces requests per host, accepts html/plain/markdown/pdf only,
-// normalises + hashes, stores the last N snapshots and capped diffs.
+// normalises + hashes, keeps EVERY snapshot (never pruned) plus the raw fetched
+// page for each one, and capped diffs.
 // This file never sends email, never calls an LLM, never writes a verdict or
 // any policypeek-db table. Alerts go only to the run summary / D1 / R2 report.
 // (Verdict calls for a detected change live in evaluatePending.ts/model.ts.)
@@ -21,7 +22,6 @@ export const TIMEOUT_MS = 10_000;
 // truncated page can never produce a change.
 export const MAX_BODY_BYTES = 5_000_000;
 export const MAX_TEXT_BYTES = 500_000;
-export const KEEP_SNAPSHOTS = 10;
 export const ROBOTS_TTL_MS = 24 * 3_600_000;
 // text/markdown (e.g. GitBook/Mintlify docs pages ending .md) is plain text for
 // our purposes: same https/host-pin/robots/size/time limits, normaliseText only.
@@ -188,8 +188,15 @@ export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps:
 
   const ts = now.toISOString().replace(/[:.]/g, "-");
   const key = `snapshots/${t.tool_slug}/${urlHash}/${ts}-${sha.slice(0, 12)}.${kind === "pdf" ? "pdf" : "txt"}`;
+  // The cleaned text changed (or this is the first/re-baseline snapshot): keep
+  // the raw page exactly as fetched (HTML/text/PDF bytes, unmodified) next to it,
+  // so a snapshot can be re-checked later or re-normalised by a future normaliser.
+  // Written before the snapshots row, so a row never points at a missing object.
+  const rawSha = await sha256Hex(res.bytes);
+  const rawKey = rawSnapshotKey(t, urlHash, ts, kind, rawSha);
+  await env.SNAPSHOTS.put(rawKey, res.bytes, { httpMetadata: { contentType: res.contentType }, customMetadata: { tool_slug: t.tool_slug, policy_url: t.policy_url, target_id: String(t.id), final_url: res.finalUrl, content_type: res.contentType.slice(0, 200), raw_sha256: rawSha, normalised_sha256: sha, fetched_at: now.toISOString() } });
   await env.SNAPSHOTS.put(key, kind === "pdf" ? res.bytes : normalised!, { customMetadata: { tool_slug: t.tool_slug, policy_url: t.policy_url, sha256: sha, truncated: "false", normaliser: NORMALISER_VERSION } });
-  await env.DB.prepare("INSERT INTO snapshots (tool_slug, policy_url, url_hash, sha256, content_kind, r2_key, bytes, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(t.tool_slug, t.policy_url, urlHash, sha, kind, key, kind === "pdf" ? res.bytes.byteLength : normalised!.length, now.toISOString()).run();
+  await env.DB.prepare("INSERT INTO snapshots (tool_slug, policy_url, url_hash, sha256, content_kind, r2_key, bytes, fetched_at, raw_r2_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(t.tool_slug, t.policy_url, urlHash, sha, kind, key, kind === "pdf" ? res.bytes.byteLength : normalised!.length, now.toISOString(), rawKey).run();
 
   let status: Status = "ok_first";
   let reason: string | undefined;
@@ -207,13 +214,15 @@ export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps:
     } else reason = "pdf changed (bytes hash only, no text diff)";
     await env.DB.prepare("INSERT INTO changes (run_id, tool_slug, policy_url, detected_at, old_sha256, new_sha256, diff_r2_key, diff_truncated, lines_added, lines_removed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(runId, t.tool_slug, t.policy_url, now.toISOString(), prev.sha256, sha, diffKey, truncated ? 1 : 0, added, removed).run();
   }
-  // Keep only the latest N snapshots per URL.
-  const old = (await env.DB.prepare("SELECT id, r2_key FROM snapshots WHERE url_hash = ? AND tool_slug = ? ORDER BY fetched_at DESC, id DESC LIMIT -1 OFFSET ?").bind(urlHash, t.tool_slug, KEEP_SNAPSHOTS).all<{ id: number; r2_key: string }>()).results;
-  if (old.length) {
-    await env.SNAPSHOTS.delete(old.map((o) => o.r2_key));
-    for (const o of old) await env.DB.prepare("DELETE FROM snapshots WHERE id = ?").bind(o.id).run();
-  }
+  // No pruning: every snapshot (R2 object + snapshots row) is kept, so the full
+  // policy history survives. (Until 2 Dec 2026 only the latest 10 were kept.)
   return record(env, runId, { ...base, status, reason, http_status: res.status, final_host: finalHost, content_kind: kind, sha256: sha }, now);
+}
+
+// Raw page key: target id + ISO timestamp (":" and "." made key-safe, same form
+// as the cleaned snapshot it sits next to) + sha256 of the raw bytes.
+export function rawSnapshotKey(t: Target, urlHash: string, ts: string, kind: "html" | "text" | "pdf", rawSha: string): string {
+  return `snapshots/${t.tool_slug}/${urlHash}/raw/${t.id}-${ts}-${rawSha}.${kind === "pdf" ? "pdf" : kind === "html" ? "html" : "txt"}`;
 }
 
 // One host's targets, strictly sequential, with a gap between requests.

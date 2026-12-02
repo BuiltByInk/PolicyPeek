@@ -18,6 +18,8 @@ Normaliser v3 (1 Dec 2026, noise fix after production run `run-2026-12-01T08-43-
 
 Size limits: 5 MB raw download (was 500 KB; DeepL, Anthropic and docs.devin.ai exceeded it, mostly inline JS), 500 KB of normalised text. A page over either cap fails (`body_over_cap` / `text_over_cap`) and is never snapshotted or diffed, so a half-read page can't produce a change; three failures in a row go to `elliot_queue` as before.
 
+Snapshot history (2 Dec 2026, migration 0005): every snapshot is kept; the old keep-last-10 pruning (which deleted older R2 objects and `snapshots` rows) is gone. Whenever the watcher writes a new snapshot (cleaned text changed, first snapshot, or a re-baseline) it also saves the raw fetched page, HTML/text/PDF bytes unmodified, at `snapshots/<tool_slug>/<url_hash>/raw/<target id>-<ISO timestamp>-<sha256 of raw bytes>.<html|txt|pdf>`, next to the cleaned text, and records that key in `snapshots.raw_r2_key` (NULL on older rows). Unchanged, reorder-only and link-only results save nothing new, as before. R2 storage now grows with every real change. Apply 0005 before deploying this code: the snapshot INSERT names the new column.
+
 Rollbacks live in `rollbacks/`, never `migrations/` (`wrangler d1 migrations apply` runs every .sql in `migrations_dir`). A test enforces this for the watcher and backend.
 
 Local tests: from `workers/`, `npm test` and `npm run typecheck`. Migrations 0001–0002 are applied to both remote DBs. 0003 must be applied before this version runs (see the deploy steps on PR #50).
