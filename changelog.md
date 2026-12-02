@@ -19,9 +19,10 @@ real record, not an empty log.
 - Elliot's request. cursor.com's own banner says "Cursor is now Grok Build". No new domain; the privacy policy
   (updated 11 Oct 2026) and data-use page (3 Sep 2026) are unchanged, so the verdict isn't touched.
 - Name, `<title>` override and a `/tools/` search alias ("cursor", new `frontend/src/searchAliases.ts`). The URL stays
-  /tools/cursor.com/. Guarded D1 and watcher name SQL + rollbacks, not run. The live 2 Dec dataset snapshot is
-  rewritten (name only) in a separate commit for Elliot to keep or drop. The help-page source now seems to redirect
-  off cursor.com: flagged for a manual check, not changed. See `data-updates/2026-12-02-cursor-grok-build-rename/README.md`.
+  /tools/cursor.com/. Guarded D1 and watcher SQL + rollbacks, not run. Watcher: help page (redirects off cursor.com)
+  retired, /data-use kept, cursor.com/privacy added. Published 2 Dec dataset snapshot left as published (immutable);
+  the open-dataset test allows a name-only difference until the next dated snapshot.
+  See `data-updates/2026-12-02-cursor-grok-build-rename/README.md`.
 
 ## 2026-12-02 — Policy watcher failure email (PR, not deployed)
 

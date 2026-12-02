@@ -29,6 +29,56 @@ function parseCsv(s) {
   return rows;
 }
 
+// Published dated snapshots are immutable (Elliot, 2 Dec 2026). A rename doesn't
+// change the version date, so until the next dated snapshot the latest file may
+// differ from this version's snapshot by display name only: same version, same
+// fields, same domains, every other value equal. Rows may move only because a
+// renamed tool sorts elsewhere. Returns the renamed domains.
+function nameOnlyDiff(snapRows, latestRows, nameKey, domainKey) {
+  const byDomain = (rows) => { const m = new Map(rows.map((r) => [r[domainKey], r])); assert.equal(m.size, rows.length, "duplicate domain"); return m; };
+  const s = byDomain(snapRows), l = byDomain(latestRows);
+  assert.deepEqual([...s.keys()].sort(), [...l.keys()].sort(), "same tools in snapshot and latest");
+  const strip = (r) => { const c = Array.isArray(r) ? [...r] : { ...r }; c[nameKey] = null; return c; };
+  const renamed = [];
+  for (const [d, r] of s) {
+    assert.deepEqual(strip(l.get(d)), strip(r), `${d}: only the name may differ`);
+    if (r[nameKey] !== l.get(d)[nameKey]) renamed.push(d);
+  }
+  const order = (rows) => rows.map((r) => r[domainKey]).filter((d) => !renamed.includes(d));
+  assert.deepEqual(order(latestRows), order(snapRows), "row order differs beyond the renamed tools");
+  return renamed;
+}
+function assertSnapshotMatchesLatest(snapJson, latestJson, snapCsv, latestCsv) {
+  if (snapJson === latestJson && snapCsv === latestCsv) return [];
+  const sj = JSON.parse(snapJson), lj = JSON.parse(latestJson);
+  assert.equal(lj.version, sj.version, "same version date");
+  const { tools: st, ...sMeta } = sj; const { tools: lt, ...lMeta } = lj;
+  assert.deepEqual(lMeta, sMeta, "snapshot metadata = latest");
+  const renamedJson = nameOnlyDiff(st, lt, "name", "domain");
+  const sc = parseCsv(snapCsv), lc = parseCsv(latestCsv);
+  assert.deepEqual(lc[0], sc[0], "same CSV header");
+  const ni = sc[0].indexOf("name"), di = sc[0].indexOf("domain");
+  const renamedCsv = nameOnlyDiff(sc.slice(1), lc.slice(1), ni, di);
+  assert.deepEqual(renamedCsv.sort(), renamedJson.slice().sort(), "CSV and JSON renames agree");
+  assert.ok(renamedJson.length > 0, "files differ, but not in any name");
+  return renamedJson;
+}
+
+test("name-only snapshot check: allows a rename, rejects any other difference", () => {
+  const meta = { version: "2026-12-02" };
+  const row = (name, domain, verdict = "compliant") => ({ name, domain, verdict });
+  const snap = JSON.stringify({ ...meta, tools: [row("Alpha", "a.com"), row("Cursor", "cursor.com"), row("Zed", "z.com")] });
+  const csv = (rows) => ["name,domain,verdict", ...rows.map((r) => `${r.name},${r.domain},${r.verdict}`), ""].join("\r\n");
+  const snapCsv = csv(JSON.parse(snap).tools);
+  const renamedRows = [row("Alpha", "a.com"), row("Grok Build", "cursor.com"), row("Zed", "z.com")];
+  assert.deepEqual(assertSnapshotMatchesLatest(snap, JSON.stringify({ ...meta, tools: renamedRows }), snapCsv, csv(renamedRows)), ["cursor.com"]);
+  const verdictChanged = [row("Alpha", "a.com"), row("Grok Build", "cursor.com", "not_compliant"), row("Zed", "z.com")];
+  assert.throws(() => assertSnapshotMatchesLatest(snap, JSON.stringify({ ...meta, tools: verdictChanged }), snapCsv, csv(verdictChanged)));
+  assert.throws(() => assertSnapshotMatchesLatest(snap, JSON.stringify({ version: "2026-12-03", tools: renamedRows }), snapCsv, csv(renamedRows)));
+  const added = [...renamedRows, row("New", "new.com")];
+  assert.throws(() => assertSnapshotMatchesLatest(snap, JSON.stringify({ ...meta, tools: added }), snapCsv, csv(added)));
+});
+
 let dist;
 before(() => {
   dist = mkdtempSync(join(tmpdir(), "pp-data-test-"));
@@ -145,11 +195,13 @@ test("data dictionary: every column with allowed values and meaning, in the JSON
   for (const f of j.fields) assert.ok(h.includes(f.allowed.replace(/'/g, "&#39;")) || h.includes(f.allowed), `page lists allowed values for ${f.name}`);
 });
 
-test("dated snapshots: this version's files are served, byte-identical to latest, and committed", () => {
+test("dated snapshots: this version's files are served, committed and never rewritten, matching latest (or differing by display name only)", () => {
   const j = latestJson();
   const v = j.version;
-  assert.equal(readDist(`data/policypeek-${v}.json`), readDist("data/policypeek.json"), "snapshot JSON = latest");
-  assert.equal(readDist(`data/policypeek-${v}.csv`), readDist("data/policypeek.csv"), "snapshot CSV = latest");
+  // Byte-identical, or (until the next dated snapshot) differing only in display names.
+  assertSnapshotMatchesLatest(readDist(`data/policypeek-${v}.json`), readDist("data/policypeek.json"), readDist(`data/policypeek-${v}.csv`), readDist("data/policypeek.csv"));
+  // The served snapshot is the committed file, never rewritten by the build.
+  assert.equal(readDist(`data/policypeek-${v}.json`), readFileSync(join(FRONTEND, `public/data/policypeek-${v}.json`), "utf8"));
   assert.ok(existsSync(join(FRONTEND, `public/data/policypeek-${v}.json`)), "run node scripts/snapshot-dataset.mjs and commit");
   const h = readDist("data/index.html");
   assert.match(h, new RegExp(`href="/data/policypeek-${v}\\.json"`));

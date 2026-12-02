@@ -11,7 +11,7 @@
 | https://grok.com/news/cursor-is-now-grok-build | The vendor announcement (footer © 2026 SpaceX Super Intelligence LLC). Cursor becomes "the Grok Build desktop app"; the existing Grok Build terminal app (TUI) is its companion. From 7 Dec, `@Build` replaces `@Cursor` in Slack, GitHub and similar. **No new domain is announced**, and nothing says cursor.com will redirect. Product links point to grok.com/product/build. Nothing about privacy, data use or training. |
 | https://cursor.com/privacy (footer link: /en-US/privacy, canonical /privacy) | **Unchanged.** Still Anysphere, Inc., "Last updated October 11, 2026". Still: "We do not use Inputs or Suggestions to train our models, or permit third parties to use them for training, unless:" (security review flags, content you report, content you agreed to). No mention of Grok or a rebrand in the policy text. |
 | https://cursor.com/data-use (card source) | **Unchanged.** "Last updated September 3, 2026". Now carries the "Cursor is now Grok Build" banner. The card's quoted sentences (Privacy Mode on/off, ZDR, non-ZDR models) are still there. |
-| https://cursor.com/help/security-and-privacy/privacy (card source) | **Could not be checked.** The fetch tool reported it now redirects off cursor.com and wouldn't follow it; this sandbox can't reach cursor.com directly. See "Watcher" below. |
+| https://cursor.com/help/security-and-privacy/privacy (card source) | **Redirects off cursor.com** (fetch tool wouldn't follow it; this sandbox can't reach cursor.com directly). No longer watched: see "Watcher" below. |
 
 ## Naming: why "Grok Build desktop app (formerly Cursor)", not plain "Grok Build"
 
@@ -31,33 +31,51 @@ with the Grok chatbot, so shared-domain rules apply). Not done here.
 |---|---|
 | `rename.sql` → policypeek-db | `tools.name` only, guarded on the 9 Nov card. `compliance_status` isn't touched, so no changelog row. |
 | `verify.sql` → policypeek-db | 4 read-only checks, all `ok`. |
-| `watch-targets.sql` → policypeek-watcher | `tool_name` snapshot only. **No policy URL change**: the privacy policy did not move, and both watched URLs are still on cursor.com. |
+| `watch-targets.sql` → policypeek-watcher | `tool_name` snapshot; **adds** https://cursor.com/privacy; **retires** the help page (`active = 0`). /data-use stays. See "Watcher" below. |
 | `frontend/data/tools.json` | Name, and the row moves to its sorted place (C → G). Nothing else changes (checked by script). |
 | `frontend/src/toolOverrides.ts` | `seoTitle` for cursor.com. |
 | `frontend/src/searchAliases.ts` + `pages/tools/index.astro` | New: extra search terms per card (`data-aliases`). cursor.com → "cursor". |
 | `/tools/cursor.com/` | **Unchanged URL, no redirect needed.** The card stays keyed on cursor.com, where its policy still lives. Test pins that no `_redirects` rule moves it. |
 | `build-policy-facts.mjs --write` outputs | Name in the proposed CSV; apply.sql and evidence only re-sorted (same lines, checked). |
-| `frontend/public/data/policypeek-2026-12-02.{json,csv}` | Name only. **Separate commit, Elliot's call:** see below. |
+| `frontend/public/data/policypeek-2026-12-02.{json,csv}` | **Not changed** (byte-identical to main). See "Dataset snapshot" below. |
+| `frontend/tests/open-dataset.test.mjs` | Latest may differ from this version's snapshot by display name only. See below. |
 
-## Decision for Elliot: the 2 Dec dataset snapshot
+## Dataset snapshot (Elliot's ruling, 2 Dec 2026)
 
-The dataset version is the latest date on any row, and a rename doesn't change any date. So the rename changes today's
-data without a new version date, and `snapshot-dataset.mjs` refuses to rewrite `policypeek-2026-12-02.*`, which is
-**already live** on getpolicypeek.com. The open-dataset test needs the snapshot to match, so this PR rewrites it in its
-own commit (the only difference is the cursor.com name).
+Published dated snapshots are immutable. `policypeek-2026-12-02.{json,csv}` is already live and stays byte for byte
+as published. The dataset version is the latest date on any row, and a rename changes no date, so until the next data
+change the latest `/data/policypeek.*` files say "Grok Build desktop app (formerly Cursor)" while the 2 Dec snapshot
+says "Cursor". The rename lands in the next dated snapshot (`node scripts/snapshot-dataset.mjs` after the next data
+change on a later date).
 
-- **Keep the commit:** tests pass now; the live 2 Dec snapshot changes by one name after deploy.
-- **Drop the commit:** the published snapshot stays byte-for-byte; hold this PR until the next data change on a later
-  date, then run `node scripts/snapshot-dataset.mjs` to write a new dated snapshot. Until then the open-dataset test fails.
+The open-dataset test now accepts exactly that. It requires the same version date, identical metadata and CSV header,
+the same set of domains, and every non-name field equal per domain. The only allowed differences are a renamed tool's
+name and the row reordering the new name causes. It also checks that the served snapshot is the committed file. A
+unit test pins that a verdict change, a new version date or an added tool still fail.
 
-## Watcher: the help page
+The first attempt rewrote the snapshot (501fdfc). It's undone by a revert commit, not a force-push (the charter bans
+force-pushes).
 
-`https://cursor.com/help/security-and-privacy/privacy` (the card's first source and its `policy_facts.source_url`)
-appears to redirect off cursor.com now. The watcher pins hosts, so its next run will probably mark that target failed
-(the new failure email will say so). I couldn't see where it redirects, so I haven't guessed a replacement. Next step:
-open it in a browser, and if it lands on a vendor page with the same Privacy Mode wording, swap the target the way the
-Windsurf targets were swapped (2026-11-30-watcher-sources). `/data-use` still carries every training sentence the card
-quotes, so the verdict doesn't depend on the help page.
+## Watcher (Elliot's ruling, 2 Dec 2026)
+
+`cursor.com/help/security-and-privacy/privacy` now redirects off cursor.com, so the watcher stops fetching it.
+https://cursor.com/data-use carries every sentence the card quotes and stays watched. https://cursor.com/privacy is
+**added**: the watcher had never watched it, because targets are seeded from the card's `source_urls`, which list only
+the help page and /data-use. After `watch-targets.sql`:
+
+| Target | active |
+|---|---|
+| https://cursor.com/data-use | 1 (unchanged) |
+| https://cursor.com/privacy | 1 (new; pinned_host cursor.com, no extra_hosts) |
+| https://cursor.com/help/security-and-privacy/privacy | 0 (retired, history kept, same as Windsurf) |
+
+The help page is retired only if /data-use is an active target, so the card is never left unwatched. Not checked with
+the watcher's user agent or robots group from Cloudflare egress; the first watcher run after approval is the real test
+for /privacy.
+
+**Not changed (card side):** the card's `source_urls` and `policy_facts.source_url` still name the help page. Changing
+public sources is a separate card update. Re-seeding the watcher won't bring the help target back: the seeder's upsert
+only refreshes card_status and tool_name, never `active`.
 
 ## Order to run (after Elliot's yes)
 
@@ -71,4 +89,6 @@ Rollbacks: `backend/rollbacks/data-updates/2026-12-02-cursor-grok-build-rename.r
 
 **Tested on scratch SQLite** (backend `schema.sql` + migrations; watcher migrations 0001–0006): apply → verify (4 × ok)
 → second run stops at the guard with nothing changed → rollback restores "Cursor" → rollback again is a no-op →
-re-apply works. No `compliance_changelog` row is written. The watcher SQL: apply, re-run (no-op), rollback.
+re-apply works. No `compliance_changelog` row is written. Watcher SQL (migrations 0001–0006, seeded like
+`seed-watch-targets.ts`): apply gives the table above; re-run is a no-op; rollback restores every row exactly; with no
+/data-use row the help page stays active.
