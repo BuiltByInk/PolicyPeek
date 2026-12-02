@@ -15,12 +15,24 @@ real record, not an empty log.
 
 
 
-## 2026-12-02 — Catalogue consistency checks (PR, report only)
+## 2026-12-02 — Catalogue consistency checks (report only); private challenge log (not applied, not deployed)
+
+Catalogue consistency checks (PR, report only):
 
 - `scripts/check-catalogue-consistency.mjs` (+ `scripts/lib/catalogue-consistency.mjs`): finds contradictions
   in tools.json (opt-out listed but availability unclear; training flag vs facts or verdict; definite verdict
   without a source). Read-only. Also in `predeploy-check.mjs`; `--warn` reports instead of failing, and CI
   uses it for now. Script tests now run in the pre-deploy check too.
+
+Private challenge log (PR, not applied, not deployed):
+
+- New `challenge_log` table (migration file only, not applied) in policypeek-db for questions Elliot puts
+  to vendors and their outcomes (confirmed / corrected / disputed / no_reply). Elliot-only entry: admin
+  JSON endpoints, an admin HTML form (Basic auth with the admin token, no JavaScript, same-origin posts)
+  and an all-or-nothing CSV import. Role addresses only. Never in public files or the dataset.
+- Optional tool-page line behind `SHOW_VENDOR_FEEDBACK` (off), fed only by
+  `scripts/vendor-feedback-from-csv.mjs` (domain → latest confirmed/corrected date).
+
 ## 2026-12-02 — Policy watcher failure email (PR, not deployed)
 
 - Elliot's request: after each nightly cron run, one short plain-text email when

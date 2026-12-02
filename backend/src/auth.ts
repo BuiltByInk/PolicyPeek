@@ -106,6 +106,28 @@ async function timingSafeEqual(a: string, b: string): Promise<boolean> {
   return diff === 0;
 }
 
+/**
+ * Browser access to the admin-only challenge-log form (2 Dec 2026): HTTP Basic
+ * auth whose password is the same ADMIN_TOKEN (username ignored), compared in
+ * constant time. Only the form route accepts this; every other admin route
+ * still needs the X-Admin-Token header.
+ */
+export async function requireAdminBasic(request: Request, env: Env): Promise<boolean> {
+  const h = request.headers.get("Authorization");
+  if (!h || !env.ADMIN_TOKEN) return false;
+  const m = /^Basic ([A-Za-z0-9+/=]+)$/.exec(h.trim());
+  if (!m) return false;
+  let decoded: string;
+  try {
+    decoded = atob(m[1]);
+  } catch {
+    return false;
+  }
+  const i = decoded.indexOf(":");
+  if (i < 0) return false;
+  return timingSafeEqual(decoded.slice(i + 1), env.ADMIN_TOKEN);
+}
+
 export async function requireAdminToken(request: Request, env: Env): Promise<boolean> {
   const provided = request.headers.get("X-Admin-Token");
   if (!provided || !env.ADMIN_TOKEN) return false;
