@@ -30,6 +30,7 @@ export const RECHECK_DOMAINS = [
   "runway.com",
   "sourcegraph.com",
   "stability.ai",
+  "v0.app", // v0's card after the 2 Dec 2026 re-key from vercel.com; same hold as before
   "vercel.com",
   "windsurf.com",
 ] as const;
