@@ -36,7 +36,7 @@ Yes. HubSpot's own help article says the AI training setting is on by default an
 | [Frase](https://getpolicypeek.com/tools/frase.io/) | **Doesn't train on your data** | "Frase does not use Customer Data to develop or train generalized artificial intelligence or machine learning models". | [policy](https://www.frase.io/company/terms) | 2026-10-24 |
 | [Writesonic](https://getpolicypeek.com/tools/writesonic.com/) | **Doesn't train on your data** | "Writesonic does not use Customer Data to train or fine-tune any general-purpose, foundation, or large-language model", which "applies equally to… any Trial or free tier". | [policy](https://writesonic.com/legal/terms) | 2026-10-24 |
 | [Copy.ai](https://getpolicypeek.com/tools/copy.ai/) | **Policy unclear** | We retain different types of Personal Data for different periods, depending on the purposes for processing the information, our legitimate business purposes as well as pursuant to legal requirements. | [policy](https://www.copy.ai/privacy-notice) | 2026-09-03 |
-| [Jasper](https://getpolicypeek.com/tools/jasper.ai/) | **Policy unclear** | For the purpose of the GDPR, the Company is the Data Controller. | [policy](https://www.jasper.ai/legal/privacy) | 2026-09-03 |
+| [Jasper](https://getpolicypeek.com/tools/jasper.ai/) | **Trains by default, you can opt out** | Rated on the Creator and Pro plans. Jasper's terms use your inputs and outputs for "developing and enhancing Jasper’s artificial intelligence models"; UK and EU users can object by emailing legal@jasper.ai. | [policy](https://www.jasper.ai/legal/terms) | 2026-12-02 |
 
 ## Which marketing tools don't train on your data?
 
@@ -48,6 +48,7 @@ An AI model extracts the facts from the company's own policy, then fixed rules p
 
 ## Changes
 
+- 2 December 2026: Jasper re-checked and moved to **Trains by default, you can opt out** (UK and EU users can object by email).
 - 10 November 2026: Mailchimp moved to **Policy unclear**. The published pages do not clearly say whether data is used for training or whether the Data analytics setting would stop it.
 - 4 November 2026: Mailchimp, Copy.ai and Jasper kept on the site with their existing verdicts while PolicyPeek re-checks them.
 - 28 October 2026: Mailchimp terms and help-page text quoted word for word.

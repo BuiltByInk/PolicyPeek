@@ -15,10 +15,6 @@ test("_redirects maps GSC 404s to live pages", () => {
   const want = [
     ["/tools/notion.so", "/tools/notion.com/"],
     ["/tools/notion.so/", "/tools/notion.com/"],
-    ["/tools/descript.com", "/tools/"],
-    ["/tools/descript.com/", "/tools/"],
-    ["/tools/synthesia.io", "/tools/"],
-    ["/tools/synthesia.io/", "/tools/"],
     ["/tools/surferseo.com", "/tools/"],
     ["/tools/surferseo.com/", "/tools/"],
     ["/reports", "/tools/"],
@@ -30,6 +26,8 @@ test("_redirects maps GSC 404s to live pages", () => {
     assert.match(redirects, new RegExp(`^${from.replace(/\./g, "\\.")}\\s+${to.replace(/\./g, "\\.")}\\s+301\\s*$`, "m"), `${from} -> ${to}`);
   }
   assert.doesNotMatch(redirects, /cdn-cgi|email-protection/);
+  // Canva, Descript and Synthesia became live cards on 2 Dec 2026 (PR #93): never redirect a live card away.
+  for (const d of ["descript.com", "synthesia.io", "canva.com"]) assert.doesNotMatch(redirects, new RegExp(`^/tools/${d.replace(/\./g, "\\.")}/?\\s`, "m"), d);
 });
 
 test("_headers: guide .md twins get a Link canonical to the HTML guide", () => {

@@ -26,7 +26,7 @@ export const CATEGORIES: Category[] = [
     name: "AI coding tools",
     title: "AI coding tools: which train on your data?",
     description: "PolicyPeek badges for AI coding tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["github.com", "cursor.com", "sourcegraph.com", "amazon.com", "tabnine.com", "windsurf.com", "replit.com", "jetbrains.com", "bolt.new", "lovable.dev", "vercel.com", "base44.com", "abacus.ai"],
+    domains: ["github.com", "cursor.com", "sourcegraph.com", "amazon.com", "tabnine.com", "windsurf.com", "replit.com", "jetbrains.com", "bolt.new", "lovable.dev", "v0.app", "base44.com", "abacus.ai"],
   },
   {
     slug: "writing",
@@ -40,14 +40,14 @@ export const CATEGORIES: Category[] = [
     name: "AI image tools",
     title: "AI image tools: which train on your data?",
     description: "PolicyPeek badges for AI image tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["midjourney.com", "ideogram.ai", "photoroom.com", "remove.bg", "meshy.ai", "stability.ai", "figma.com"],
+    domains: ["midjourney.com", "ideogram.ai", "photoroom.com", "remove.bg", "meshy.ai", "stability.ai", "figma.com", "canva.com"],
   },
   {
     slug: "video",
     name: "AI video tools",
     title: "AI video tools: which train on your data?",
     description: "PolicyPeek badges for AI video tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["runway.com", "pika.art", "kling.ai", "invideo.io", "lumalabs.ai", "pictory.ai", "heygen.com", "veed.io"],
+    domains: ["runway.com", "pika.art", "kling.ai", "invideo.io", "lumalabs.ai", "pictory.ai", "heygen.com", "veed.io", "descript.com", "synthesia.io"],
   },
   {
     slug: "voice",

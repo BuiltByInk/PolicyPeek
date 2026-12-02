@@ -2,7 +2,7 @@
 
 *Published 1 December 2026 · Sources checked 30 November 2026*
 
-Of the 13 AI coding tools PolicyPeek tracks, two train on your code with no opt-out on the rated plan (Windsurf Free and Base44), five train by default but let you opt out, and three — Tabnine, Sourcegraph Cody and Abacus.AI — say they don't. Replit AI is unclear; Amazon Q Developer and v0 have a company-wide policy.
+Of the 13 AI coding tools PolicyPeek tracks, two train on your code with no opt-out on the rated plan (Windsurf Free and Base44), six train by default but let you opt out, and three — Tabnine, Sourcegraph Cody and Abacus.AI — say they don't. Replit AI is unclear; Amazon Q Developer has a company-wide policy.
 
 ## How we checked
 
@@ -19,14 +19,14 @@ Every verdict comes from the vendor's own published privacy policy and terms, no
 | [JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/) | **Trains by default, you can opt out** | Yes | In the product settings. Recorded for the free Non-commercial licence only | Not stated for other licences | 2026-10-28 |
 | [Lovable](https://getpolicypeek.com/tools/lovable.dev/) | **Trains by default, you can opt out** | Yes | In account settings, on any plan, at no cost | The card says Business and Enterprise content isn't trained on; the structured business-plan field is unclear | 2026-10-24 |
 | [Bolt.new](https://getpolicypeek.com/tools/bolt.new/) | **Trains by default, you can opt out** | Yes, unless you opt out | Opt-out exists; steps not recorded | EEA, UK and Swiss accounts aren't used for AI model development | 2026-10-28 (dataset 2026-09-06) |
+| [v0](https://getpolicypeek.com/tools/v0.app/) | **Trains by default, you can opt out** | Yes (rated on the Hobby plan) | Team Settings, on Hobby and trial Pro | Paid Pro: not used unless you opt in. Enterprise: never used | 2026-12-02 |
 | [Tabnine](https://getpolicypeek.com/tools/tabnine.com/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-10-24 |
 | [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) | **Doesn't train on your data** | No, unless you give permission | Not needed | The recorded notice names Cody Enterprise and Cody Pro teams only | 2026-11-30 |
 | [Abacus.AI](https://getpolicypeek.com/tools/abacus.ai/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-11-04 |
 | [Replit AI](https://getpolicypeek.com/tools/replit.com/) | **Policy unclear** | Unclear | Not stated | Not stated | 2026-09-03 |
 | [Amazon Q Developer](https://getpolicypeek.com/tools/amazon.com/) | **Company-wide policy** | No product verdict | No product verdict | No product verdict | 2026-11-21 |
-| [v0](https://getpolicypeek.com/tools/vercel.com/) | **Company-wide policy** | No product verdict | No product verdict | No product verdict | 2026-10-25 |
 
-Replit AI is rated Policy unclear because its published policy doesn't clearly say whether your code is used for training. Amazon Q Developer and v0 only have company-wide policies that aren't specific to the product, so PolicyPeek gives them no training verdict. "Not stated" means the policy text PolicyPeek holds doesn't say.
+Replit AI is rated Policy unclear because its published policy doesn't clearly say whether your code is used for training. Amazon Q Developer only has a company-wide policy that isn't specific to the product, so PolicyPeek gives it no training verdict. "Not stated" means the policy text PolicyPeek holds doesn't say.
 
 ## No opt-out
 
@@ -68,13 +68,14 @@ On 30 November 2026 PolicyPeek re-rated Windsurf (now Devin Desktop) from "Train
 - **Lovable:** account settings, on any plan.
 - **Bolt.new:** an opt-out exists, but PolicyPeek hasn't recorded the steps. Check the [Bolt.new card](https://getpolicypeek.com/tools/bolt.new/) for the source.
 - **Tabnine, Sourcegraph Cody and Abacus.AI:** nothing to opt out of; they say they don't train on your code.
-- **Replit AI, Amazon Q Developer and v0:** no training verdict, so no opt-out is listed.
+- **v0:** Team Settings, on the Hobby and trial Pro plans. Paid Pro isn't used unless you opt in.
+- **Replit AI and Amazon Q Developer:** no training verdict, so no opt-out is listed.
 
 ## FAQ
 
 ### Which AI coding tools train on your code?
 
-Of the 13 AI coding tools PolicyPeek tracks, Windsurf (Free plan) and Base44 train on your code with no opt-out. Cursor, GitHub Copilot, JetBrains AI Assistant, Lovable and Bolt.new train by default but let you opt out. Tabnine, Sourcegraph Cody and Abacus.AI say they don't. Replit AI's policy is unclear, and Amazon Q Developer and v0 only have company-wide policies.
+Of the 13 AI coding tools PolicyPeek tracks, Windsurf (Free plan) and Base44 train on your code with no opt-out. Cursor, GitHub Copilot, JetBrains AI Assistant, Lovable, Bolt.new and v0 train by default but let you opt out. Tabnine, Sourcegraph Cody and Abacus.AI say they don't. Replit AI's policy is unclear, and Amazon Q Developer only has a company-wide policy.
 
 ### Does Cursor train on my code?
 

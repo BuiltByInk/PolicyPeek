@@ -1,5 +1,5 @@
 {
-  "_about": "Vendor sentences read on the live page (web fetch) and recorded in a reviewed data update, for cards whose quotes do not come from pending_checks.raw_fetch. Each row keeps the URL list, date and origin exactly as stored in policypeek-db tool_policy_facts.evidence. windsurf.com: copied from data-updates/2026-11-30-windsurf-recheck/policy-facts-update.sql (live in D1 since 30 Nov 2026).",
+  "_about": "Vendor sentences read on the live page (web fetch) and recorded in a reviewed data update, for cards whose quotes do not come from pending_checks.raw_fetch. Each row keeps the URL list, date and origin exactly as stored in policypeek-db tool_policy_facts.evidence. windsurf.com: copied from data-updates/2026-11-30-windsurf-recheck/policy-facts-update.sql (live in D1 since 30 Nov 2026). granola.ai (2 Dec 2026): the card moved to docs.granola.ai, so the www.granola.ai/privacy raw text no longer counts; these sentences were read on the two docs pages it now cites (verbatim, fetched in gap-free chunks and rejoined).",
   "rows": [
     {
       "domain": "windsurf.com",
@@ -35,6 +35,32 @@
       "origin": "web-fetch-2026-11-30",
       "sentences": [
         "If you subscribe to a paid Service Tier, you may opt out of this use (“Opt-Out”)."
+      ]
+    },
+    {
+      "domain": "granola.ai",
+      "url": [
+        "https://docs.granola.ai/help-center/policies/privacy-policy"
+      ],
+      "checked": "2026-12-02",
+      "origin": "web-fetch-2026-12-02",
+      "sentences": [
+        "We only use de-identified data to train AI models, which you can opt-out of within your Granola account settings.",
+        "You can opt-out within your Granola account settings.",
+        "We do not allow third parties such as OpenAI or Anthropic to use your Personal Data to train AI models."
+      ]
+    },
+    {
+      "domain": "granola.ai",
+      "url": [
+        "https://docs.granola.ai/help-center/consent-security-privacy/model-training"
+      ],
+      "checked": "2026-12-02",
+      "origin": "web-fetch-2026-12-02",
+      "sentences": [
+        "By default on Basic and Business plans, Granola may use anonymized data to improve our services.",
+        "You can opt out at any time.",
+        "The setting applies across your entire account."
       ]
     }
   ]
