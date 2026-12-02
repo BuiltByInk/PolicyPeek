@@ -3,7 +3,7 @@
 -- QUOTES: taken from a web fetch of https://www.jasper.ai/legal/terms on 1 Dec 2026. Elliot: check each quote
 -- word for word on the live page before approving.
 -- One guarded UPDATE of the jasper.ai row only. A failed GUARD stops the file (wrangler D1 batch).
--- Rollback: backend/rollbacks/2026-12-01-jasper-recheck.rollback.sql
+-- Rollback: backend/rollbacks/data-updates/2026-12-01-jasper-recheck.rollback.sql
 SELECT 'before_snapshot' AS snapshot, * FROM tools WHERE domain='jasper.ai';
 SELECT CASE WHEN (SELECT COUNT(*) FROM tools WHERE domain='jasper.ai' AND compliance_status='unrated' AND trains_on_user_data IS NULL AND opt_out_available IS NULL AND json_array_length(source_urls)=1 AND json_extract(source_urls,'$[0]')='https://www.jasper.ai/legal/privacy' AND last_checked_at='2026-09-03T10:43:26.448Z' AND summary='For the purpose of the GDPR, the Company is the Data Controller.')=1 THEN 'ok: jasper.ai matches the 3 Sep card' ELSE json('GUARD FAILED: jasper.ai is not the expected 3 Sep card') END AS guard_row;
 UPDATE tools SET

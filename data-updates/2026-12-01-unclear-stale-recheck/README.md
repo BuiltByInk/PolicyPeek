@@ -71,5 +71,5 @@ Only one verdict change is proposed (Jasper). v0 needs a decision. Everything el
 
 **v0 decision:** v0 has its own AI policy on its own domain (v0.app), and on the Hobby (free) plan it trains by default with an opt-out. But the card is keyed on vercel.com, which is in `sharedDomains.ts`, so the hard override keeps it Company-wide whatever the facts. Moving it needs the card re-keyed to v0.app. Options: (1) re-key to v0.app and rate it "Trains by default, you can opt out"; (2) leave as is. No SQL until you choose.
 
-**Files:** `jasper-card-update.sql` (guarded), `verify.sql`, rollback `backend/rollbacks/2026-12-01-jasper-recheck.rollback.sql`. Tested apply → verify → rollback on a local SQLite copy of the schema. Nothing run against D1.
+**Files:** `jasper-card-update.sql` (guarded), `verify.sql`, rollback `backend/rollbacks/data-updates/2026-12-01-jasper-recheck.rollback.sql`. Tested apply → verify → rollback on a local SQLite copy of the schema. Nothing run against D1.
 **Check before approving:** the quotes come from a web-fetch summary of the page. Please check them word for word on the live page.
