@@ -1,0 +1,125 @@
+diff --git a/data-updates/2026-11-30-structured-facts/facts.source.mjs b/data-updates/2026-11-30-structured-facts/facts.source.mjs
+index 2184d97..3cd4378 100644
+--- a/data-updates/2026-11-30-structured-facts/facts.source.mjs
++++ b/data-updates/2026-11-30-structured-facts/facts.source.mjs
+@@ -42,6 +42,7 @@ export const SPEC = {
+     n: "Policy says EEA, UK and Swiss accounts' Bolt Model Development Content is not used for AI model development; trains_by_default reflects the card's rating.",
+   },
+   "buffer.com": {},
++  "canva.com": { n: "Added 2 Dec 2026 (PR #93). Unclear: default for personal accounts not stated." },
+   "claude.com": {
+     t: "We may use your Inputs and Outputs to train and improve Anthropic AI models, unless you opt out through your account settings.",
+     m: ["Opt out in account settings", "We may use your Inputs and Outputs to train and improve Anthropic AI models, unless you opt out through your account settings."],
+@@ -62,6 +63,7 @@ export const SPEC = {
+   "deepseek.com": {
+     m: ["Turn off \"Improve the model for everyone\"", "you can opt out by turning off \"Improve the model for everyone\"."],
+   },
++  "descript.com": { n: "Added 2 Dec 2026 (PR #93). Unclear: opt-out says improve the service, not training; default not stated." },
+   "duckduckgo.com": { t: "your conversations are not used to train chat models by DuckDuckGo or the underlying model providers (for example, Open AI and Anthropic)." },
+   "elevenlabs.io": {
+     t: "We use your personal information to research, build, train and improve our AI models.",
+@@ -211,6 +213,7 @@ export const SPEC = {
+   },
+   "stability.ai": {},
+   "suno.com": { t: "to train and enhance the models that power our Services" },
++  "synthesia.io": { n: "Added 2 Dec 2026 (PR #93). Unclear: silent on inputs/outputs training." },
+   "tabnine.com": {
+     t: "Tabnine does not train on your code.",
+     z: ["yes", "Tabnine has a *no-train-no-retain* policy."],
+diff --git a/frontend/public/_redirects b/frontend/public/_redirects
+index 82d9658..f2e5c8a 100644
+--- a/frontend/public/_redirects
++++ b/frontend/public/_redirects
+@@ -5,10 +5,6 @@
+ 
+ # Held / never-published tool domains that still got crawled (batches HELD list).
+ # No live tool page exists — send them to the tools index.
+-/tools/descript.com /tools/ 301
+-/tools/descript.com/ /tools/ 301
+-/tools/synthesia.io /tools/ 301
+-/tools/synthesia.io/ /tools/ 301
+ /tools/surferseo.com /tools/ 301
+ /tools/surferseo.com/ /tools/ 301
+ 
+diff --git a/frontend/src/categories.ts b/frontend/src/categories.ts
+index ee921e8..b53dd0f 100644
+--- a/frontend/src/categories.ts
++++ b/frontend/src/categories.ts
+@@ -40,14 +40,14 @@ export const CATEGORIES: Category[] = [
+     name: "AI image tools",
+     title: "AI image tools: which train on your data?",
+     description: "PolicyPeek badges for AI image tools in the catalog, sourced from each tool's own published policy.",
+-    domains: ["midjourney.com", "ideogram.ai", "photoroom.com", "remove.bg", "meshy.ai", "stability.ai", "figma.com"],
++    domains: ["midjourney.com", "ideogram.ai", "photoroom.com", "remove.bg", "meshy.ai", "stability.ai", "figma.com", "canva.com"],
+   },
+   {
+     slug: "video",
+     name: "AI video tools",
+     title: "AI video tools: which train on your data?",
+     description: "PolicyPeek badges for AI video tools in the catalog, sourced from each tool's own published policy.",
+-    domains: ["runway.com", "pika.art", "kling.ai", "invideo.io", "lumalabs.ai", "pictory.ai", "heygen.com", "veed.io"],
++    domains: ["runway.com", "pika.art", "kling.ai", "invideo.io", "lumalabs.ai", "pictory.ai", "heygen.com", "veed.io", "descript.com", "synthesia.io"],
+   },
+   {
+     slug: "voice",
+diff --git a/frontend/tests/gsc-indexing.test.mjs b/frontend/tests/gsc-indexing.test.mjs
+index 43c579d..7168ab0 100644
+--- a/frontend/tests/gsc-indexing.test.mjs
++++ b/frontend/tests/gsc-indexing.test.mjs
+@@ -15,10 +15,6 @@ test("_redirects maps GSC 404s to live pages", () => {
+   const want = [
+     ["/tools/notion.so", "/tools/notion.com/"],
+     ["/tools/notion.so/", "/tools/notion.com/"],
+-    ["/tools/descript.com", "/tools/"],
+-    ["/tools/descript.com/", "/tools/"],
+-    ["/tools/synthesia.io", "/tools/"],
+-    ["/tools/synthesia.io/", "/tools/"],
+     ["/tools/surferseo.com", "/tools/"],
+     ["/tools/surferseo.com/", "/tools/"],
+     ["/reports", "/tools/"],
+@@ -30,6 +26,8 @@ test("_redirects maps GSC 404s to live pages", () => {
+     assert.match(redirects, new RegExp(`^${from.replace(/\./g, "\\.")}\\s+${to.replace(/\./g, "\\.")}\\s+301\\s*$`, "m"), `${from} -> ${to}`);
+   }
+   assert.doesNotMatch(redirects, /cdn-cgi|email-protection/);
++  // Canva, Descript and Synthesia became live cards on 2 Dec 2026 (PR #93): never redirect a live card away.
++  for (const d of ["descript.com", "synthesia.io", "canva.com"]) assert.doesNotMatch(redirects, new RegExp(`^/tools/${d.replace(/\./g, "\\.")}/?\\s`, "m"), d);
+ });
+ 
+ test("_headers: guide .md twins get a Link canonical to the HTML guide", () => {
+diff --git a/frontend/tests/seo-followup-2026-11-17.test.mjs b/frontend/tests/seo-followup-2026-11-17.test.mjs
+index f569cff..1b12a5d 100644
+--- a/frontend/tests/seo-followup-2026-11-17.test.mjs
++++ b/frontend/tests/seo-followup-2026-11-17.test.mjs
+@@ -40,8 +40,8 @@ test("guide Markdown present-tense catalog counts use build-time tokens, not a s
+     );
+     assert.deepEqual(current, [], `${f} still says "61 tools" after substitution`);
+   }
+-  assert.equal(COUNT_TOKENS.TOOL_COUNT, "70");
+-  assert.equal(COUNT_TOKENS.RATED_COUNT, "69");
++  assert.equal(COUNT_TOKENS.TOOL_COUNT, "73");
++  assert.equal(COUNT_TOKENS.RATED_COUNT, "72");
+ });
+ 
+ test("homepage keeps the don't-train guide and adds Marketing's four anchors", () => {
+diff --git a/frontend/tests/seo-tracking-2026-11-17.test.mjs b/frontend/tests/seo-tracking-2026-11-17.test.mjs
+index 07d7e4b..85aac19 100644
+--- a/frontend/tests/seo-tracking-2026-11-17.test.mjs
++++ b/frontend/tests/seo-tracking-2026-11-17.test.mjs
+@@ -43,13 +43,13 @@ test("the nine tool pages that had no guide links now have at least one", () =>
+   assert.deepEqual(missing, []);
+ });
+ 
+-test("free-checker source tokens are known catalog keys, and current counts are 70/69", () => {
++test("free-checker source tokens are known catalog keys, and current counts are 73/72", () => {
+   const md = read("src/guides/free-ai-privacy-policy-checker.md");
+   const keys = [...md.matchAll(/\{\{([A-Za-z0-9_]+)\}\}/g)].map((m) => m[1]);
+   assert.ok(keys.length >= 5, "expected count tokens in the free-checker guide");
+   for (const k of keys) assert.ok(k in COUNT_TOKENS, k);
+-  assert.equal(COUNT_TOKENS.TOOL_COUNT, "70");
+-  assert.equal(COUNT_TOKENS.RATED_COUNT, "69");
+-  assert.match(applyCounts(md), /covers 70 tools/);
++  assert.equal(COUNT_TOKENS.TOOL_COUNT, "73");
++  assert.equal(COUNT_TOKENS.RATED_COUNT, "72");
++  assert.match(applyCounts(md), /covers 73 tools/);
+   assert.doesNotMatch(applyCounts(md), /\{\{/);
+ });

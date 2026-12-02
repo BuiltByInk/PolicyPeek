@@ -1,6 +1,6 @@
 # New tools, batch 1 (1 Dec 2026)
 
-Status: **part 1 SQL ready (3 cards, held). The other 7 are still in the batch, waiting on policy text or a desktop retry.** No apply.sql, rollback or watcher
+Status: **part 1 approved by Elliot on 2 Dec 2026, ready to apply (not applied). The other 7 are still in the batch, waiting on policy text or a desktop retry.** No apply.sql, rollback or watcher
 targets until each vendor's own pages have been read (one fetch at a time, with
 Elliot's approval). Nothing applied to D1.
 
@@ -56,3 +56,16 @@ Each card's note says what the policy leaves out:
 
 All three cards: `trains_on_user_data` and `opt_out_available` NULL, `manual_override=1`, `auto_published=0`. Tested apply → second apply (no-op) → verify → rollback (foreign keys on), and watcher add → rollback, on local SQLite copies of both schemas.
 **Check before approving:** check each quote word for word on the live page.
+
+### 2 Dec 2026 update: facts and the after-apply patch
+
+- **Facts rows** now come straight from the facts builder (`scripts/build-policy-facts.mjs`). For a "Policy unclear" card it forces every fact to unclear, with empty evidence, so the regenerated `tools.json` matches exactly. What each policy leaves out is stated in the card summary, plus a note in `facts.source.mjs`.
+- **Held redirects:** `_redirects` still sends `/tools/descript.com/` and `/tools/synthesia.io/` to `/tools/` (old held list). The patch removes those lines and adds a test that a live card is never redirected away.
+
+### Run order (Elliot)
+1. policypeek-db: `apply.sql`, then `verify.sql`. Every line should print ok.
+2. policypeek-watcher: `watch-targets.sql`.
+3. Regenerate `frontend/data/tools.json` from D1. In the same PR: `git apply data-updates/2026-12-01-new-tools-batch1/after-apply-frontend.patch`, then `node scripts/build-policy-facts.mjs --write`, `node scripts/first-published.mjs`, `node scripts/build-dataset-changelog.mjs`, `node scripts/snapshot-dataset.mjs` (after PR #91).
+4. One deploy. The patch also adds Canva to the image category and Descript and Synthesia to video, and moves the pinned catalogue counts to 73/72.
+
+**Tested:** full frontend suite 167/167 on a simulated regen with this patch applied. This patch and PR #92's patch apply cleanly together, in either order.
