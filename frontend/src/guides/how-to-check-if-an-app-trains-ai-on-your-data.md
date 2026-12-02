@@ -27,6 +27,8 @@ Real wording from policies PolicyPeek checked:
 | "will not use your Customer Content … to train or fine-tune" | [Pictory terms](https://pictory.ai/terms-of-service) | Doesn't train |
 | "anonymized or aggregated" | [Pika terms](https://pika.art/terms-of-service) | Still training, just on de-identified data |
 
+To see how this reads on a real tool page, compare [Does DeepSeek train on your data?](https://getpolicypeek.com/tools/deepseek.com/) (trains by default, with a setting to opt out) with [Does Runway train on your data?](https://getpolicypeek.com/tools/runway.com/) (trains, no opt-out found). For a policy that says no, see [Does Notion AI train on your data?](https://getpolicypeek.com/tools/notion.com/).
+
 ## What counts as a real opt-out?
 
 A setting or process that stops your content being used for **training**. Watch for look-alikes:
@@ -37,7 +39,7 @@ A setting or process that stops your content being used for **training**. Watch 
 
 ## Does the plan you're on change the answer?
 
-Often, yes. Claude's consumer plans train unless you opt out, while commercial plans don't by default. DeepL's free tier trains with no opt-out found, but DeepL says Pro texts aren't used. JetBrains, Lovable, Meshy and Zapier also treat paid, business or enterprise plans differently. ([Claude](https://getpolicypeek.com/tools/claude.com/), [DeepL](https://getpolicypeek.com/tools/deepl.com/), [All tools](https://getpolicypeek.com/tools/))
+Often, yes. Claude's consumer plans train unless you opt out, while commercial plans don't by default. DeepL's free tier trains with no opt-out found, but DeepL says Pro texts aren't used. JetBrains, Lovable, Meshy and Zapier also treat paid, business or enterprise plans differently; for example, [Does Zapier train on your data?](https://getpolicypeek.com/tools/zapier.com/) shows Enterprise customers are opted out automatically. ([Claude](https://getpolicypeek.com/tools/claude.com/), [DeepL](https://getpolicypeek.com/tools/deepl.com/), [All tools](https://getpolicypeek.com/tools/))
 
 ## The quick way: use a free checker
 
