@@ -1,6 +1,6 @@
 # New tools, batch 1 (1 Dec 2026)
 
-Status: **approved list, not researched yet.** No apply.sql, rollback or watcher
+Status: **part 1 SQL ready (3 cards, held). The other 7 are still in the batch, waiting on policy text or a desktop retry.** No apply.sql, rollback or watcher
 targets until each vendor's own pages have been read (one fetch at a time, with
 Elliot's approval). Nothing applied to D1.
 
@@ -39,3 +39,20 @@ No SQL yet. All three readable tools come out "Policy unclear", and 7 of the 10 
 | Synthesia | Policy unclear | Privacy policy (effective 1 Oct 2026) doesn't say whether customer inputs/outputs train models; Avatar biometric data is used to fine-tune the user's own avatar. Terms page wouldn't load. | https://www.synthesia.io/legal/privacy-policy |
 
 Not readable here (site refused the fetch, robots, or JavaScript-only page): Grok (x.ai), Meta AI (meta.ai), Character.AI, QuillBot, Gamma, Adobe Firefly, Leonardo.Ai.
+
+## Part 1: Canva, Descript, Synthesia as "Policy unclear" (Elliot, 2 Dec 2026)
+
+HELD: nothing applied to any D1. Run order once Elliot says yes:
+1. `apply.sql` (policypeek-db) → `verify.sql` (every line prints ok)
+2. `watch-targets.sql` (policypeek-watcher only)
+3. Regenerate `frontend/data/tools.json`, then `scripts/first-published.mjs`, `scripts/build-dataset-changelog.mjs` and `scripts/snapshot-dataset.mjs` (once PR #91 is merged).
+
+Rollbacks: `backend/rollbacks/data-updates/2026-12-01-new-tools-batch1.rollback.sql` (removes the 3 cards, their facts rows, and the changelog rows their insert wrote) and `workers/policy-watcher/rollbacks/2026-12-01-new-tools-batch1-watch-targets.rollback.sql`.
+
+Each card's note says what the policy leaves out:
+- **Canva:** whether personal accounts are opted in or out by default isn't stated.
+- **Descript:** the opt-out covers Projects "used to improve the Descript Service", not training, and the default isn't stated.
+- **Synthesia:** silent on whether inputs and outputs train its models.
+
+All three cards: `trains_on_user_data` and `opt_out_available` NULL, `manual_override=1`, `auto_published=0`. Tested apply → second apply (no-op) → verify → rollback (foreign keys on), and watcher add → rollback, on local SQLite copies of both schemas.
+**Check before approving:** check each quote word for word on the live page.
