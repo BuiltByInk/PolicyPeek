@@ -56,12 +56,12 @@ test("/changes/ is empty, has RSS, and does not invent entries", () => {
   assert.doesNotMatch(rss, /<item>/);
 });
 
-test("tool pages: 3–5 related links, a category hub link, canonical with no www and a trailing slash, WebPage dateModified, question-form title", () => {
+test("tool pages: similar-tool links, a category hub link, canonical with no www and a trailing slash, WebPage dateModified, question-form title", () => {
   for (const t of tools.filter((x) => x.compliance_status !== "not_ai_tool")) {
     const h = read(`tools/${t.domain}/index.html`);
     const title = decode(h.match(/<title>([^<]*)<\/title>/)[1]);
-    // A short answer may follow the "?" (answer-first titles, 29 Nov 2026).
-    assert.match(title, /Does .+\?( [^·?]+)? · PolicyPeek$/);
+    // Answer-first titles (6 Dec 2026); the suffix may be dropped to fit 60.
+    assert.match(title, /^Does .+\? (Yes, opt out|Yes, no opt-out|No|Unclear)( · PolicyPeek)?$/);
     assert.doesNotMatch(title, /\(checked /);
     assert.ok(title.length <= 60, `${t.domain}: ${title.length} ${title}`);
     const esc = t.domain.replace(/\./g, "\\.");
@@ -69,7 +69,7 @@ test("tool pages: 3–5 related links, a category hub link, canonical with no ww
     assert.doesNotMatch(h, /www\.getpolicypeek/);
     const rel = h.match(/class="related"[\s\S]*?<\/section>/)[0];
     const links = rel.match(/href="\/tools\/[^"]+\/"/g) || [];
-    assert.ok(links.length >= 3 && links.length <= 5, `${t.domain}: ${links.length}`);
+    assert.ok(links.length >= 1 && links.length <= 4, `${t.domain}: ${links.length}`);
     assert.match(rel, /href="\/categories\/[a-z0-9-]+\//);
     if (t.last_checked_at) {
       assert.match(h, new RegExp(`"dateModified":"${new Date(t.last_checked_at).toISOString()}"`));

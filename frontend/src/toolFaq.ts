@@ -6,6 +6,7 @@ import { VERDICTS } from "./verdicts";
 import { genericFaq } from "./toolAnswer";
 import { overrideFor } from "./toolOverrides";
 import { subQuestionFaq } from "./toolPageV2";
+import { toolSeoTitle } from "./toolSeo";
 
 export interface Faq { q: string; a: string }
 
@@ -43,7 +44,7 @@ export function toolFaq(tool: Tool, all: Tool[]): Faq[] {
   const rated = all.filter((t) => t.compliance_status !== "not_ai_tool");
   const same = rated.filter((t) => t.compliance_status === tool.compliance_status).length;
   const v = VERDICTS.find((x) => x.status === tool.compliance_status);
-  if (v) out.push({ q: `How does ${n} compare with other AI tools?`, a: `${same} of the ${rated.length} AI tools PolicyPeek lists share ${n}'s badge, "${v.label}". See the related tools below or browse all tools.` });
+  if (v) out.push({ q: `How does ${n} compare with other AI tools?`, a: `${same} of the ${rated.length} AI tools PolicyPeek lists share ${n}'s badge, "${v.label}". See the similar tools below or browse all tools.` });
   // Steward-approved per-tool answers (toolOverrides.ts) replace the generated
   // answer to the same question, or are added after the opt-out question.
   for (const o of overrideFor(tool.domain)?.faq ?? []) {
@@ -74,24 +75,9 @@ export function checkedMonthYear(tool: Tool): string | null {
   return d.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
 }
 
-/**
- * Tool page <title> without the layout suffix. Marketing should sign off this
- * pattern (SEO report, 17 Nov 2026): "Does {name} train on your data?" when
- * the document title including " · PolicyPeek" is 60 characters or fewer.
- * "(checked Mon YYYY)" is kept out of <title> — the page already shows the
- * date next to the answer. If the official name is too long, use the form
- * before a parenthetical, then the shorter toolTitle() fallbacks.
- */
-export function cardTitle(tool: Tool, suffixLen = TITLE_SUFFIX.length, max = 60): string {
-  if (tool.compliance_status === "not_ai_tool") return `${tool.name}: not an AI tool`;
-  const override = overrideFor(tool.domain)?.seoTitle;
-  if (override && override.length <= max - suffixLen) return override;
-  const budget = max - suffixLen;
-  const short = tool.name.includes(" (") ? tool.name.slice(0, tool.name.indexOf(" (")) : tool.name;
-  for (const n of [tool.name, short]) {
-    const question = `Does ${n} train on your data?`;
-    if (question.length <= budget) return question;
-  }
-  return toolTitle(short, budget);
+/** Tool page <title> without the layout suffix. Since 6 Dec 2026 the title is
+ *  answer-first and generated from the card (toolSeo.ts); when it only fits in
+ *  60 characters without " · PolicyPeek", this returns the full title. */
+export function cardTitle(tool: Tool): string {
+  return toolSeoTitle(tool).base;
 }
-

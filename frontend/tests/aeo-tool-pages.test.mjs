@@ -110,37 +110,69 @@ test("plan table on tool pages only where /questions/ per-plan data exists (the 
   }
 });
 
-test("tool titles ask the question (optionally with a short answer), stay at or under 60 characters, and omit the checked-month", () => {
+test("tool titles ask the question with a short verdict from the card, stay at or under 60 characters, and omit the checked-month", () => {
+  // CTR pass (6 Dec 2026): "Does {Tool} train on your data? {Short verdict} · PolicyPeek";
+  // " · PolicyPeek" is dropped only when the title wouldn't fit in 60 characters.
+  const SHORT = { compliant_with_caveats: "Yes, opt out", not_compliant: "Yes, no opt-out", compliant: "No", unrated: "Unclear", shared_domain_unverified: "Unclear" };
   for (const t of tools) {
     const title = decode(read(`tools/${t.domain}/index.html`).match(/<title>([^<]*)<\/title>/)[1]);
-    assert.ok(title.endsWith(" · PolicyPeek"), t.domain);
     assert.ok(title.length <= 60, `${t.domain}: ${title.length} ${title}`);
     assert.doesNotMatch(title, /\(checked /, t.domain);
     if (t.compliance_status === "not_ai_tool") {
-      assert.match(title, /not an AI tool/, t.domain);
+      assert.equal(title, `${t.name}: not an AI tool · PolicyPeek`, t.domain);
     } else {
-      // A short answer may follow the "?" (answer-first titles, 29 Nov 2026).
-      assert.match(title, /Does .+\?( [^·?]+)? · PolicyPeek$/, t.domain);
+      const v = SHORT[t.compliance_status].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      assert.match(title, new RegExp(`^Does .+ train on your data\\? ${v}( · PolicyPeek)?$`), `${t.domain}: ${title}`);
+      if (!title.endsWith(" · PolicyPeek")) assert.ok(`${title} · PolicyPeek`.length > 60, `${t.domain} dropped the suffix without needing to`);
     }
   }
 });
 
-test("answer-first title and meta overrides render on the six tool pages", () => {
+test("tool meta descriptions: verdict sentence, opt-out if known, checked date, 120-155 characters", () => {
+  const LEAD = { compliant: /^No\. /, compliant_with_caveats: /^Yes[.,] /, not_compliant: /^Yes\. /, unrated: /^Unclear\. /, shared_domain_unverified: /^Unclear\. / };
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  for (const t of tools.filter((x) => x.compliance_status !== "not_ai_tool")) {
+    const d = decode(read(`tools/${t.domain}/index.html`).match(/<meta name="description" content="([^"]*)"/)[1]);
+    assert.match(d, LEAD[t.compliance_status], `${t.domain}: ${d}`);
+    const c = new Date(t.last_checked_at);
+    assert.ok(d.endsWith(` Checked ${c.getUTCDate()} ${MON[c.getUTCMonth()]} ${c.getUTCFullYear()}.`), `${t.domain}: ${d}`);
+    assert.ok(d.length >= 120 && d.length <= 155, `${t.domain}: ${d.length} ${d}`);
+    assert.doesNotMatch(d, /\b(best|amazing|ultimate|shocking|guaranteed|quietly|caught)\b/i, t.domain);
+    // The opt-out sentence only appears when the card has a method, and only for "opt out" tools.
+    if (/Opt out[: ]/.test(d.replace(/but you can opt out/, ""))) {
+      assert.equal(t.compliance_status, "compliant_with_caveats", t.domain);
+      assert.ok(t.policy_facts?.opt_out_method, t.domain);
+    }
+  }
+});
+
+test("titles and descriptions for the six pages in the CTR PR", () => {
   const expect = {
-    "heygen.com": ["Does HeyGen train on your data? Yes, opt out", /^Yes, by default\. HeyGen /],
-    "perplexity.ai": ["Does Perplexity AI train on your data? Yes", /^Yes, by default on Free, Pro and Max\./],
-    "intercom.com": ["Does Intercom Fin train on your data? Yes", /^Yes, by default\. Fin trains /],
-    "deepseek.com": ["Does DeepSeek train on your data? Yes, opt out", /^Yes, by default\. DeepSeek /],
-    "notion.com": ["Does Notion AI train on your data? No", /^No\. By default, neither Notion /],
-    "openai.com": ["Does ChatGPT train on your data? Yes, opt out", /^Yes, by default on Free, Plus and Pro\. Opt out in Data controls\. Business, Enterprise, Edu and API are not trained on by default\. Checked 28 Oct 2026\./],
+    "heygen.com": ["Does HeyGen train on your data? Yes, opt out · PolicyPeek", "Yes, by default. HeyGen's published policy says it may train on your data. Opt out: Request by contacting HeyGen (no account setting). Checked 28 Oct 2026."],
+    "notion.com": ["Does Notion AI train on your data? No · PolicyPeek", "No. Notion AI's published policy says it doesn't train on your data by default. There is nothing to opt out of. Checked 28 Oct 2026."],
+    "deepseek.com": ["Does DeepSeek train on your data? Yes, opt out · PolicyPeek", "Yes, by default. DeepSeek's published policy says it trains on your data. Opt out: Turn off \"Improve the model for everyone\". Checked 24 Oct 2026."],
+    "amazon.com": ["Does Amazon Q Developer train on your data? Unclear", /^Unclear\. The only policy we found covers the whole company, not Amazon Q Developer itself\..* Checked 21 Nov 2026\.$/],
+    "runway.com": ["Does Runway train on your data? Yes, no opt-out · PolicyPeek", /^Yes\. Runway's published policy says it may train on your data, and we found no way to opt out\..* Checked 4 Nov 2026\.$/],
+    "kimi.com": ["Does Kimi train on your data? Yes, opt out · PolicyPeek", /^Yes, by default\. Kimi's .*Opt out: Email support@moonshot\.cn.* Checked 9 Nov 2026\.$/],
   };
   for (const [domain, [title, meta]] of Object.entries(expect)) {
     const h = read(`tools/${domain}/index.html`);
-    assert.equal(decode(h.match(/<title>([^<]*)<\/title>/)[1]), `${title} · PolicyPeek`, domain);
+    assert.equal(decode(h.match(/<title>([^<]*)<\/title>/)[1]), title, domain);
     const d = decode(h.match(/<meta name="description" content="([^"]*)"/)[1]);
-    assert.match(d, meta, domain);
-    assert.ok(d.length >= 140 && d.length <= 155, `${domain}: ${d.length}`);
-    assert.match(d, /Checked \d{1,2} \w+ 2026\.$/, domain);
+    if (typeof meta === "string") assert.equal(d, meta, domain); else assert.match(d, meta, domain);
+  }
+});
+
+test("og:, twitter: and JSON-LD copies match the title and description", () => {
+  for (const t of tools) {
+    const h = read(`tools/${t.domain}/index.html`);
+    const title = decode(h.match(/<title>([^<]*)<\/title>/)[1]);
+    const d = decode(h.match(/<meta name="description" content="([^"]*)"/)[1]);
+    for (const k of ['property="og:title"', 'name="twitter:title"']) assert.equal(decode(h.match(new RegExp(`<meta ${k} content="([^"]*)"`))[1]), title, `${t.domain} ${k}`);
+    for (const k of ['property="og:description"', 'name="twitter:description"']) assert.equal(decode(h.match(new RegExp(`<meta ${k} content="([^"]*)"`))[1]), d, `${t.domain} ${k}`);
+    const page = ldBlocks(h).find((b) => b["@type"] === "WebPage");
+    assert.equal(page.name, title, t.domain);
+    assert.equal(page.description, d, t.domain);
   }
 });
 
