@@ -8,11 +8,11 @@ import { VERDICTS, reasonFor, safeHttpUrl } from "../../verdicts";
 import toolsData from "../../../data/tools.json";
 import { guidesForDomain } from "../../guides";
 import { toolSummary } from "../../toolSummary";
-import { toolFaq, cardTitle, clamp } from "../../toolFaq";
-import { overrideFor } from "../../toolOverrides";
+import { toolFaq } from "../../toolFaq";
+import { toolSeoTitle, toolMetaDescription, similarTools } from "../../toolSeo";
 import { qaForDomain, NOT_STATED } from "../../qa";
 import { answerLine, asOfText, checkedDate, primarySource, quoteParts, optOut, ICO_AI_GUIDANCE } from "../../toolAnswer";
-import { categoryFor, relatedTools } from "../../categories";
+import { categoryFor } from "../../categories";
 import { toolPath, toolUrl as cardUrl, toolRouteParam } from "../../toolPaths.mjs";
 import { planTable, optOutSteps, policyUpdated, jsonLdV2, REVIEWER_NAME } from "../../toolPageV2";
 import { factRows, fmtDay, safeUrl, type FactEvidenceMap } from "../../policyFacts";
@@ -119,26 +119,22 @@ const sources = tool.source_urls
 // the SEO follow-up wording (toolTitle, <= 60 chars). Both keep self-canonicals
 // and link to each other.
 const qa = qaForDomain(tool.domain);
-const pageTitle = cardTitle(tool);
-// Meta description (SEO pass, 2026-09-18): a fixed template -- the question
-// people search, then the verdict in plain words -- rather than the raw
-// policy quote in tool.summary, which got cut off mid-sentence in results and
-// was sometimes unrelated to the question (hancocyber.com's was a cookie
-// line). The summary itself still shows on the page, next to the badge. The
-// sourcing tail is dropped when it would push the line past ~160 characters,
-// where search engines start truncating.
-// Steward-approved per-tool meta (toolOverrides.ts) wins when present.
-const metaOverride = overrideFor(tool.domain)?.metaDescription;
-const pageDescription = metaOverride && !isNotAi ? metaOverride : isNotAi
-  ? `PolicyPeek's data-training check doesn't apply to ${tool.name}: the policy we found shows no sign it's an AI product.`
-  : clamp(plainAnswer, 160);
+// CTR pass (6 Dec 2026): answer-first <title> and meta description, both
+// generated from this card only (toolSeo.ts). Title: "Does {Tool} train on
+// your data? {Short verdict} · PolicyPeek", dropping the suffix if it won't fit
+// in 60 characters. Description: verdict sentence, opt-out method if the card
+// has a short one, "Checked {d Mon yyyy}." The same two strings feed <title>,
+// og:/twitter: tags, JSON-LD and the Markdown twin, so they can't drift.
+const seoTitle = toolSeoTitle(tool);
+const pageTitle = seoTitle.full;
+const pageDescription = toolMetaDescription(tool);
 
 const siteUrl = Astro.site!.href;
 
-// Related tools (crawlable links): same verdict first, then others, never this
-// tool and never not-an-AI-tool pages (they're noindex).
+// "Similar tools" (6 Dec 2026): 3–4 crawlable links to other live tools in the
+// same category, never this tool and never not-an-AI-tool pages (noindex).
 const allTools = toolsData as Tool[];
-const related = relatedTools(tool, allTools, 5);
+const similar = similarTools(tool, allTools, 4);
 const category = categoryFor(tool.domain);
 const guides = guidesForDomain(tool.domain);
 const faq = toolFaq(tool, allTools);
@@ -177,7 +173,7 @@ const jsonLd = [
 ];
 const vendorFeedback = vendorFeedbackFor(tool.domain);
 ---
-<Layout title={pageTitle} description={pageDescription} noindex={isNotAi} jsonLd={jsonLd}>
+<Layout title={seoTitle.base} titleSuffix={seoTitle.suffix} description={pageDescription} noindex={isNotAi} jsonLd={jsonLd}>
   <a class="back" href="/tools/">← All tools</a>
 
   <header class="detail-head">
@@ -397,14 +393,18 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
     </section>
   )}
 
-  {related.length > 0 && (
-    <section class="related" aria-labelledby="rel-h">
-      <h2 id="rel-h">Related tools</h2>
-      <ul>
-        {related.map((t) => (
-          <li><a href={toolPath(t.domain)}>Does {t.name} train on my data?</a></li>
-        ))}
-      </ul>
+  {(similar.length > 0 || category) && (
+    <section class="related" aria-labelledby={similar.length > 0 ? "rel-h" : undefined} aria-label={similar.length > 0 ? undefined : "More tools"}>
+      {similar.length > 0 && (
+        <>
+          <h2 id="rel-h">Similar tools</h2>
+          <ul>
+            {similar.map((t) => (
+              <li><a href={toolPath(t.domain)}>Does {t.name} train on your data?</a></li>
+            ))}
+          </ul>
+        </>
+      )}
       {category && <p class="hub"><a href={`/categories/${category.slug}/`}>{category.title}</a></p>}
       <p><a href="/tools/">Browse all tools</a></p>
     </section>

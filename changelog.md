@@ -15,6 +15,29 @@ real record, not an empty log.
 
 
 
+## 2026-12-06 — Tool page titles, meta descriptions and "Similar tools" generated from card data (PR, not deployed)
+
+Search Console (28 days): 1,908 impressions, 12 clicks, avg position 17.4, ~90% on /tools/<domain>/. Elliot's request.
+
+- `frontend/src/toolSeo.ts`: every tool page title is now "Does {Tool} train on your data? {Short verdict} · PolicyPeek".
+  Short verdict is read off `compliance_status` only (caveats → "Yes, opt out", not_compliant → "Yes, no opt-out",
+  compliant → "No", unrated/company-wide → "Unclear"). " · PolicyPeek" is dropped before the question is shortened
+  when 60 characters won't fit.
+- Meta description: verdict sentence (same fixed wording as the answer line, "may" kept), the card's
+  `policy_facts.opt_out_method` if under 12 words, "Checked {d Mon yyyy}." 120–155 characters; "Source: {host}." is
+  added only to reach 120. No opt-out method → that sentence is left out, never guessed. Tools with a steward
+  `answer` override (Claude, Slack) don't get "by default" in the description.
+- `toolOverrides.ts`: the hand-written seoTitle/metaDescription entries (heygen, perplexity, deepseek, notion, openai,
+  intercom) are retired; `seoName` replaces cursor.com's title override ("Grok Build (Cursor)").
+- "Related tools" block replaced by "Similar tools": 3–4 links to other live tools in the same category (fewer for
+  automation and voice, which are smaller), anchor "Does {Tool} train on your data?". Category hub and "Browse all
+  tools" links kept.
+- `Layout.astro`: one `docTitle` for <title>, og:title and twitter:title; new `titleSuffix` prop. JSON-LD WebPage
+  name now equals the rendered <title>.
+- `integrations/tool-seo-check.mjs`: after build, warns (never fails) if a tool title/description lacks a verdict or
+  checked date, is out of length range, or if og/twitter/JSON-LD/Markdown-twin copies differ.
+- No change to URLs, canonicals, robots.txt, sitemap structure, /.well-known/, D1 data, verdicts or badges.
+
 ## 2026-12-02 — Catalogue consistency checks (report only); private challenge log (not applied, not deployed); Cursor card renamed "Grok Build desktop app (formerly Cursor)" (PR, not deployed)
 
 Catalogue consistency checks (PR, report only):

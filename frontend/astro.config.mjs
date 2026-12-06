@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import csp from "./integrations/csp.mjs";
 import pageMarkdown from "./integrations/page-markdown.mjs";
 import productRedirects from "./integrations/product-redirects.mjs";
+import toolSeoCheck from "./integrations/tool-seo-check.mjs";
 import { toolUrl } from "./src/toolPaths.mjs";
 import { applyCounts } from "./integrations/catalog-counts.mjs";
 import { readFileSync } from "node:fs";
@@ -78,7 +79,7 @@ export default defineConfig({
   site: SITE,
   trailingSlash: "always",
   vite: { plugins: [catalogCountsPlugin()] },
-  integrations: [pageMarkdown(), productRedirects(), csp(), sitemap({
+  integrations: [pageMarkdown(), productRedirects(), csp(), toolSeoCheck(), sitemap({
       filter: (page) => !noindexUrls.has(page),
       serialize: (item) => ({ ...item, lastmod: lastmodFor(item.url) }),
     })],

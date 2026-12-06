@@ -12,9 +12,14 @@ export interface Props {
   markdownAlt?: string;
   /** Feed autodiscovery links (rel="alternate"), e.g. /changes/'s RSS and Atom feeds. */
   feeds?: { type: "application/rss+xml" | "application/atom+xml"; href: string; title: string }[];
+  /** Append " · PolicyPeek" to the title (default). Tool pages turn it off when
+   *  the answer-first title only fits in 60 characters without it. */
+  titleSuffix?: boolean;
 }
 
-const { title, description, noindex = false, ogImage = "/og-image.png", jsonLd, markdownAlt, feeds = [] } = Astro.props;
+const { title, description, noindex = false, ogImage = "/og-image.png", jsonLd, markdownAlt, feeds = [], titleSuffix = true } = Astro.props;
+// One string for <title>, og:title and twitter:title, so they can never differ.
+const docTitle = titleSuffix ? `${title} · PolicyPeek` : title;
 const siteOrigin = "https://getpolicypeek.com";
 const pathWithSlash = (() => {
   const raw = Astro.url.pathname || "/";
@@ -46,7 +51,7 @@ const jsonLdString = jsonLd
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · PolicyPeek</title>
+    <title>{docTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
     {markdownAlt && <link rel="alternate" type="text/markdown" href={new URL(markdownAlt, Astro.site)} />}
@@ -55,7 +60,7 @@ const jsonLdString = jsonLd
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PolicyPeek" />
-    <meta property="og:title" content={`${title} · PolicyPeek`} />
+    <meta property="og:title" content={docTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={ogImageURL} />
@@ -64,7 +69,7 @@ const jsonLdString = jsonLd
     <meta property="og:image:alt" content="PolicyPeek: Does it train on your data? Plain-English verdicts on AI tools, sourced from each tool's own privacy policy." />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={`${title} · PolicyPeek`} />
+    <meta name="twitter:title" content={docTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
 

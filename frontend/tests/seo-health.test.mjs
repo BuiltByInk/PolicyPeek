@@ -14,6 +14,9 @@ const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8")
 let dist;
 const read = (p) => readFileSync(join(dist, p), "utf8");
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+// domain -> category slug, from src/categories.ts (the "Similar tools" source).
+const CAT = JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
+  `const m = await import(${JSON.stringify(join(FRONTEND, "src/categories.ts"))}); const o = {}; for (const c of m.CATEGORIES) for (const d of c.domains) o[d] = c.slug; console.log(JSON.stringify(o));`], { encoding: "utf8" }));
 const guideSlugs = () => readdirSync(join(FRONTEND, "src/guides")).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
 
 before(() => {
@@ -34,7 +37,7 @@ test("tool pages: H1 is 'Does <name> train on your data?' (not-an-AI-tool keeps 
   }
 });
 
-test("tool pages: unique summary from the tool's own data, and 3-5 related tool links", () => {
+test("tool pages: unique summary from the tool's own data, and 3-4 similar tool links from the same category", () => {
   const seen = new Map();
   for (const t of tools) {
     const h = read(`tools/${t.domain}/index.html`);
@@ -48,8 +51,17 @@ test("tool pages: unique summary from the tool's own data, and 3-5 related tool 
     seen.set(s, t.domain);
     const rel = h.match(/class="related"[\s\S]*?<\/section>/)[0];
     const links = (rel.match(/href="\/tools\/[^"]+\/"/g) || []);
-    assert.ok(links.length >= 3 && links.length <= 5, `${t.domain}: ${links.length} related links`);
+    // 3–4 same-category links, fewer only when the category itself is smaller.
+    const peers = tools.filter((x) => x.domain !== t.domain && x.compliance_status !== "not_ai_tool" && CAT[x.domain] && CAT[x.domain] === CAT[t.domain]).length;
+    assert.equal(links.length, Math.min(4, peers), `${t.domain}: ${links.length} similar links (${peers} peers)`);
+    assert.equal(new Set(links).size, links.length, `${t.domain} has duplicate links`);
     assert.ok(!links.includes(`href="/tools/${t.domain}/"`), `${t.domain} links itself`);
+    for (const l of links) {
+      const d = l.slice('href="/tools/'.length, -2);
+      assert.equal(CAT[d], CAT[t.domain], `${t.domain} links ${d} from another category`);
+      assert.ok(tools.some((x) => x.domain === d), `${t.domain} links ${d}, which has no page`);
+      assert.match(rel, new RegExp(`href="/tools/${d.replace(/\./g, "\\.")}/"[^>]*>Does .+? train on your data\\?</a>`), `${t.domain} anchor for ${d}`);
+    }
   }
   // Priority pages from the health check. (Descript was also named, but it has
   // no page: it isn't in data/tools.json.)
