@@ -1,0 +1,77 @@
+{
+  "_note": "Comparison pages (/compare/<slug>/). Editorial text ONLY: every name, badge, quote, source URL and date on the page comes from tools.json and the open-dataset rows at build time (src/comparisons.ts). Keep intros free of verdicts, dates or anything that can go stale. `names` optionally shortens a catalog name for the H1, title, description and prose; `tableNames` optionally sets the comparison-table column heading (default: the full catalog name). Order = order on /compare/ and in llms.txt.",
+  "comparisons": [
+    {
+      "slug": "github-copilot-vs-tabnine",
+      "a": "github.com",
+      "b": "tabnine.com",
+      "published": "2026-12-10",
+      "intro": "Copilot and Tabnine both sit inside your editor and see the code you are working on, including any client code or secrets in the repository. If your team writes code for clients, whether that code can end up in a vendor's training data is the first question to settle before you roll either one out."
+    },
+    {
+      "slug": "windsurf-vs-cursor",
+      "a": "windsurf.com",
+      "b": "cursor.com",
+      "names": { "cursor.com": "Cursor" },
+      "tableNames": { "cursor.com": "Cursor (Grok Build)" },
+      "published": "2026-12-10",
+      "intro": "Windsurf and Cursor are AI-first code editors, so they read whole codebases rather than single files. Both have been renamed recently (Windsurf to Devin Desktop, Cursor to the Grok Build desktop app), which makes it easy to miss that the policy behind the product may have changed too."
+    },
+    {
+      "slug": "otter-vs-fireflies",
+      "a": "otter.ai",
+      "b": "fireflies.ai",
+      "published": "2026-12-10",
+      "intro": "Meeting note-takers record everything said on a call, including what clients, candidates and customers tell you. That makes them one of the riskiest places for personal data to leak into AI training, and the guests on the call never get to choose."
+    },
+    {
+      "slug": "notion-ai-vs-microsoft-copilot",
+      "a": "notion.com",
+      "b": "microsoft.com",
+      "published": "2026-12-10",
+      "intro": "Notion AI and Microsoft Copilot both work across your team's documents, notes and wikis, which is where internal plans and client details tend to live. Workspace AI is only as private as the policy behind it, so it is worth checking what each vendor actually publishes."
+    },
+    {
+      "slug": "chatgpt-vs-perplexity",
+      "a": "openai.com",
+      "b": "perplexity.ai",
+      "published": "2026-12-10",
+      "intro": "ChatGPT and Perplexity are the two tools staff most often reach for to research, summarise and draft. Both have separate personal and business plans, so the answer can change with the plan you are on: see the by-plan breakdowns linked from each tool's page."
+    },
+    {
+      "slug": "chatgpt-vs-gemini",
+      "a": "openai.com",
+      "b": "google.com",
+      "published": "2026-12-10",
+      "intro": "ChatGPT and Gemini are the general-purpose AI assistants most people already have open in a browser tab. Gemini is built into Google accounts, so staff may be using it without anyone deciding to roll it out."
+    },
+    {
+      "slug": "claude-vs-deepseek",
+      "a": "claude.com",
+      "b": "deepseek.com",
+      "published": "2026-12-10",
+      "intro": "Claude and DeepSeek are both widely used general AI chat tools, and privacy is one of the first things teams ask about when choosing between them. This page sticks to one question: what each company's own policy says about training on your chats."
+    },
+    {
+      "slug": "ahrefs-vs-semrush",
+      "a": "ahrefs.com",
+      "b": "semrush.com",
+      "published": "2026-12-10",
+      "intro": "Ahrefs and Semrush now both offer AI writing and research features on top of their SEO data. Agencies paste client briefs, keyword plans and draft copy into these tools every day, so it matters what happens to that content afterwards."
+    },
+    {
+      "slug": "hubspot-vs-mailchimp",
+      "a": "hubspot.com",
+      "b": "mailchimp.com",
+      "published": "2026-12-10",
+      "intro": "HubSpot and Mailchimp hold your customer lists, emails and campaign data, which is exactly the personal data UK GDPR cares most about. Both have added AI features that work on that data, so the training question is about your customers, not just you."
+    },
+    {
+      "slug": "zapier-vs-n8n",
+      "a": "zapier.com",
+      "b": "n8n.io",
+      "published": "2026-12-10",
+      "intro": "Zapier and n8n move data between your other apps, so whatever flows through an automation (form entries, CRM records, emails) passes through them. With AI steps now built into both, it is worth knowing which vendor may learn from that data."
+    }
+  ]
+}

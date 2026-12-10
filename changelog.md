@@ -12,8 +12,39 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-10: Comparison pages, /compare/ (10 pairs; PR, not deployed)
 
+Elliot's request. Ten "Tool A vs. Tool B: Which Trains on Your Data?" pages, all built from existing data:
 
+- `frontend/data/comparisons.json`: editorial text only (slug, the two domains, published date, a 2-3
+  sentence intro, optional shorter display name, used for Cursor). No verdicts, dates or quotes.
+- `frontend/src/comparisons.ts`: every fact comes from the open-dataset rows (`datasetRows()`, the same rows
+  as `/data/policypeek.json`), tools.json (name, last-checked date, stored wording) and
+  `policy-facts-evidence.json` (word-for-word quotes with their URLs; preferred over summary pieces). "More
+  private by default" is a fixed ranking of the two badges: doesn't train > opt-out > no opt-out; unclear
+  and company-wide can't be placed, so only "doesn't train" beats them. Company-wide cards never show a
+  quote (their summary is our placeholder). The build fails if a pair's domain isn't a rated dataset tool or
+  a verdict summary falls outside 40-60 words.
+- Pages: `/compare/` index, `/compare/<slug>/` (H1, verdict summary with both check dates, side-by-side
+  table, verbatim blockquotes, bottom line for UK/EU teams, visible FAQ + FAQPage/Article/Breadcrumb
+  JSON-LD), and a hand-built `/compare/<slug>.md` twin.
+- Tool pages get a "Compare <tool>" section for every comparison featuring them. `llms.txt` has a
+  `## Comparisons` section (badges and check dates per line); `llms-full.txt` includes each comparison.
+  Sitemap `<lastmod>` = later of the published date and both tools' last-checked dates. Footer and
+  `/guides/` link to `/compare/`.
+- Windsurf vs Cursor uses plain "Cursor" in the H1, title, description and prose; "Cursor (Grok Build)"
+  appears only as the table heading (`names` / `tableNames` in comparisons.json). Slug unchanged.
+- Fireflies evidence (not a card change): the `trains_by_default` quote was the Zero Data Retention
+  clause, which on a comparison page read as if Fireflies trains. Re-read fireflies.ai/privacy-policy on
+  10 Dec 2026 and switched the quote to the policy's direct sentence, "We do not use personal information
+  for AI model training and we contractually prohibit our vendors from using this information for their
+  own model training." Done through the checked source (new web-evidence.json row, origin
+  web-fetch-2026-12-10; facts.source.mjs), regenerated with `scripts/build-policy-facts.mjs --write`. Only
+  the Fireflies evidence entry, proposed-policy-facts.csv and apply.sql (one line each) changed; tools.json,
+  the badge and every fact value are unchanged. D1 not touched; apply.sql not run.
+- Tests: `frontend/tests/comparisons.test.mjs` (12 tests: quotes verbatim against the data, no blockquote
+  opening mid-sentence ("..." + lower case, or a list marker like "(3)"), Cursor naming, dates, FAQ
+  visible, links, llms, sitemap). No broken internal links in a full crawl of the build.
 
 ## 2026-12-02 — Catalogue consistency checks (report only); private challenge log (not applied, not deployed); Cursor card renamed "Grok Build desktop app (formerly Cursor)" (PR, not deployed)
 

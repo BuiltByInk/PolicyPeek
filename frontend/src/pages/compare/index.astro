@@ -1,0 +1,37 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Badge from "../../components/Badge.astro";
+import { COMPARISONS, SITE } from "../../comparisons";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "AI tool comparisons: which trains on your data?",
+  url: `${SITE}/compare/`,
+  description: "Side-by-side PolicyPeek badges, policy quotes and check dates for pairs of AI tools.",
+  hasPart: COMPARISONS.map((c) => ({ "@type": "Article", headline: c.h1, url: `${SITE}/compare/${c.slug}/` })),
+};
+---
+<Layout title="Compare AI Tools: Which Trains on Your Data?" description="Head-to-head AI training comparisons: ChatGPT vs Gemini, Copilot vs Tabnine, Otter vs Fireflies and more. Badges, exact policy quotes and check dates." jsonLd={jsonLd}>
+  <a class="back" href="/tools/">← All tools</a>
+  <h1>AI tool comparisons</h1>
+  <p>Two tools side by side: the PolicyPeek badge for each, the exact clause from each company's own policy, and the date we last checked. Everything comes from the same data as the tool pages.</p>
+  <ul class="pairs">
+    {COMPARISONS.map((c) => (
+      <li>
+        <a href={`/compare/${c.slug}/`}>{c.a.name} vs {c.b.name}</a>
+        <span class="badges"><Badge status={c.a.status} /> <span class="vs">vs</span> <Badge status={c.b.status} /></span>
+      </li>
+    ))}
+  </ul>
+  <p>See also: <a href="/guides/chatgpt-vs-claude-training/">ChatGPT vs Claude: which uses your chats for training?</a></p>
+  <p class="for-agents">For AI tools and scrapers: each comparison has a plain Markdown copy at <code>/compare/&lt;slug&gt;.md</code>, listed in <a href="/llms.txt">/llms.txt</a>.</p>
+</Layout>
+<style>
+  .back { display: inline-block; margin-bottom: 1rem; }
+  .pairs { list-style: none; padding: 0; }
+  .pairs li { margin: 0.9rem 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-items: center; }
+  .pairs a { font-weight: 600; }
+  .vs { color: var(--muted); font-size: 0.85rem; }
+  .for-agents { color: var(--muted); font-size: 0.9rem; }
+</style>
