@@ -43,7 +43,7 @@ Often, yes. Claude's consumer plans train unless you opt out, while commercial p
 
 ## The quick way: use a free checker
 
-[PolicyPeek](https://getpolicypeek.com/) has already rated {{TOOL_COUNT}} tools (as of 17 November 2026) and gives each one a plain badge with the quoted source line. If a tool isn't listed, you can ask PolicyPeek to check it.
+[PolicyPeek](https://getpolicypeek.com/) has already rated {{RATED_COUNT}} AI tools (as of {{LATEST_CHECKED}}) and gives each one a plain badge with the quoted source line. If a tool isn't listed, you can ask PolicyPeek to check it.
 
 ## How PolicyPeek decides
 

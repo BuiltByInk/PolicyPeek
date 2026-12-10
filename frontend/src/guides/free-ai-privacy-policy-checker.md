@@ -1,12 +1,12 @@
 # Free AI Privacy Policy Checker: Does This Tool Train on My Data?
 
-[PolicyPeek](https://getpolicypeek.com/) is a free AI privacy policy checker. It reads each tool's own published policy and gives one of four plain badges: Doesn't train on your data, Trains by default (you can opt out), Trains on your data (no opt-out), or Policy unclear, with the quoted line and source link. As of 17 November 2026 it covers {{TOOL_COUNT}} tools.
+[PolicyPeek](https://getpolicypeek.com/) is a free AI privacy policy checker. It reads each tool's own published policy and gives one of four plain badges: Doesn't train on your data, Trains by default (you can opt out), Trains on your data (no opt-out), or Policy unclear, with the quoted line and source link. As of {{LATEST_CHECKED}} it rates {{RATED_COUNT}} AI tools.
 
-*Last checked: 17 November 2026. Verdicts come from each company's own published policy, read by [PolicyPeek](https://getpolicypeek.com/). Not legal advice.*
+*Last checked: {{LATEST_CHECKED}}. Verdicts come from each company's own published policy, read by [PolicyPeek](https://getpolicypeek.com/). Not legal advice.*
 
 ## What does the checker tell you?
 
-| Badge | Meaning | Tools on 17 November 2026 |
+| Badge | Meaning | Tools on {{LATEST_CHECKED}} |
 |---|---|---|
 | Doesn't train on your data | The policy says your data isn't used for training, or only if you opt in | {{COUNT_compliant}} |
 | Trains by default, you can opt out | Training happens unless you switch it off | {{COUNT_compliant_with_caveats}} |

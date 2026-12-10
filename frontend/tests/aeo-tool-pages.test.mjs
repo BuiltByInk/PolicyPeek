@@ -34,7 +34,7 @@ before(() => {
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 
-test("answer line: fixed wording per status, then 'As of <last checked>' and the official source link", () => {
+test("answer line: fixed wording per status, then 'Last checked: <date>' and the official source link", () => {
   const seen = new Set();
   for (const t of tools) {
     const h = read(`tools/${t.domain}/index.html`);
@@ -48,7 +48,7 @@ test("answer line: fixed wording per status, then 'As of <last checked>' and the
     assert.doesNotMatch(a, /\bcompliant\b/i, t.domain);
     if (t.last_checked_at) {
       const d = new Date(t.last_checked_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-      assert.ok(a.includes(`As of ${d}.`), `${t.domain}: as-of date`);
+      assert.ok(a.includes(`Last checked: ${d}.`), `${t.domain}: last-checked date`);
     }
     const src = t.source_urls.find((u) => /^https?:/.test(u));
     if (src) assert.ok(m[1].includes(`href="${new URL(src).href}"`), `${t.domain}: source link in the answer line`);
@@ -91,7 +91,7 @@ test("quotes shown in the new sections are cut verbatim from the catalog summary
   for (const t of tools) {
     if (t.compliance_status === "not_ai_tool" || !t.summary) continue;
     const h = read(`tools/${t.domain}/index.html`);
-    for (const m of h.matchAll(/<section class="aeo"[\s\S]*?<\/section>/g)) {
+    for (const m of h.matchAll(/<section class="aeo"[\s\S]*?<\/section>|<figure class="clause"[\s\S]*?<\/figure>/g)) {
       for (const bq of m[0].matchAll(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/g)) {
         for (const p of bq[1].matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) assert.ok(t.summary.includes(decode(p[1])), `${t.domain}: "${decode(p[1]).slice(0, 60)}"`);
       }
@@ -106,7 +106,7 @@ test("plan table on tool pages only where /questions/ per-plan data exists (the 
   for (const t of tools) {
     const h = read(`tools/${t.domain}/index.html`);
     if (QA_DOMAINS.has(t.domain)) assert.match(h, /<table class="plans"/, t.domain);
-    else assert.doesNotMatch(h, /<table/, t.domain);
+    else assert.doesNotMatch(h, /<table class="plans"/, t.domain);
   }
 });
 
@@ -203,7 +203,7 @@ test("indexnow-ping --dry-run: payload shape, first run = all sitemap URLs, chan
 // Slack AI wording (9 Nov 2026, steward-approved; see toolOverrides.ts and
 // data-updates/2026-11-09-slack-wording/).
 const SLACK_ANSWER = "Yes, by default, for recommendation features only. Slack says it analyses your messages, content and files to train its non-generative recommendation models (like emoji and channel suggestions) unless a workspace owner opts out. It says it doesn't train generative AI or LLMs on your data unless you opt in.";
-const SLACK_Q = "Can I stop Slack AI training on my data?";
+const SLACK_Q = "How do I opt out of Slack AI training?";
 const SLACK_A = "Yes, but only a workspace owner can. They email feedback@slack.com to opt the workspace out of Slack's global recommendation models. Generative AI training only happens if your organisation opts in.";
 const SLACK_NEW_QUOTES = [
   ["slack-privacy-principles.txt", "Slack aggregates and disassociates Customer Data such that Slack's use of Customer Data to update the Services will never identify any of our customers or individuals as the source of any of these improvements to any third party, other than to Slack's affiliates or sub-processors."],
@@ -248,7 +248,7 @@ test("Slack AI: the four existing quotes are kept, the two new ones match the sa
 // VEED override wording (18 Nov 2026, steward-approved; see toolOverrides.ts
 // and data-updates/2026-11-18-veed/). Held for Elliot.
 const VEED_ANSWER = "Yes, on the Free plan. VEED's terms let it use content uploaded on a Free subscription to train its AI models. A Free user can only stop this by deleting their account or moving to a paid plan. VEED says this licence doesn't apply to its paid plans (Basic, Pro and Business) or to enterprise customers.";
-const VEED_Q1 = "Can I stop VEED training on my data?";
+const VEED_Q1 = "How do I opt out of VEED AI training?";
 const VEED_A1 = "Not while you stay on the Free plan. VEED's privacy notice lets Free users formally object, but says that after objecting you can't keep using the Free tier and must either delete your account or upgrade to a paid plan. PolicyPeek doesn't count leaving the plan as an opt-out, so the Free plan is rated 'no opt-out'. VEED also says it may keep information derived from your content after deletion if it has been de-identified, anonymised or aggregated.";
 const VEED_Q2 = "If I upload documents, are they used for training?";
 const VEED_A2 = "On the Free plan, yes. VEED's terms let it use content you upload under a Free subscription to train and develop the AI models behind its apps. Its privacy notice says this doesn't include content uploaded through VEED's mobile apps, and its terms say it doesn't apply to paid plans or enterprise customers. We found nothing else in VEED's policies about training on paid-plan uploads.";

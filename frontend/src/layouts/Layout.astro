@@ -1,4 +1,5 @@
 ---
+import { organizationLd, websiteLd } from "../siteEntity";
 export interface Props {
   title: string;
   description: string;
@@ -36,6 +37,12 @@ const path = Astro.url.pathname;
 // safe inside a <script> block: a "</script>" in a string would end the block
 // early. Escaping "<" (and the two JS line separators) as \uXXXX keeps the
 // JSON identical for parsers but can never close the tag.
+// Site-wide Organization + WebSite on every page, so each page names the same
+// entity (src/siteEntity.ts). Same escaping as the page's own JSON-LD.
+const escLd = (v: unknown) => JSON.stringify(v)
+  .replace(/</g, "\\u003c")
+  .replace(new RegExp("[\\u2028\\u2029]", "g"), (c) => "\\u" + c.charCodeAt(0).toString(16));
+const siteLdString = escLd([organizationLd, websiteLd]);
 const jsonLdString = jsonLd
   ? JSON.stringify(jsonLd)
       .replace(/</g, "\\u003c")
@@ -320,6 +327,7 @@ const jsonLdString = jsonLd
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="application/ld+json" set:html={siteLdString} />
     {jsonLdString && <script type="application/ld+json" set:html={jsonLdString} />}
   </head>
   <body>
