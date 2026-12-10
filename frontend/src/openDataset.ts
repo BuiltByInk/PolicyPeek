@@ -6,6 +6,7 @@
 // not ours to license. Each row carries the vendor URL and the date
 // PolicyPeek checked it instead; the quotes are on the tool page.
 import toolsData from "../data/tools.json";
+import { orgRef } from "./siteEntity";
 import firstPublished from "../data/first-published.json";
 import changelogData from "../data/dataset-changelog.json";
 import type { Tool } from "./types";
@@ -212,8 +213,8 @@ export function datasetJsonLd(rows: DatasetRow[]) {
     url: `${SITE}/data/`,
     license: LICENSE_URL,
     isAccessibleForFree: true,
-    creator: { "@type": "Organization", name: "PolicyPeek", url: SITE },
-    publisher: { "@type": "Organization", name: "PolicyPeek", url: SITE },
+    creator: orgRef,
+    publisher: orgRef,
     version,
     dateModified: version,
     datePublished: "2026-11-30",

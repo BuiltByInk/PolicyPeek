@@ -11,7 +11,7 @@ import { toolSummary } from "../../toolSummary";
 import { toolFaq, cardTitle, clamp } from "../../toolFaq";
 import { overrideFor } from "../../toolOverrides";
 import { qaForDomain, NOT_STATED } from "../../qa";
-import { answerLine, asOfText, checkedDate, primarySource, quoteParts, optOut, ICO_AI_GUIDANCE } from "../../toolAnswer";
+import { answerLine, asOfText, blufMiddle, blufText, checkedDate, primarySource, quoteParts, optOut, ICO_AI_GUIDANCE } from "../../toolAnswer";
 import { categoryFor, relatedTools } from "../../categories";
 import { toolPath, toolUrl as cardUrl, toolRouteParam } from "../../toolPaths.mjs";
 import { planTable, optOutSteps, policyUpdated, jsonLdV2, REVIEWER_NAME } from "../../toolPageV2";
@@ -84,6 +84,12 @@ const lastCheckedText = lastCheckedValid
 // deliverables/badge-wording.md); "<Tool>'s policy says" only with a stored quote.
 const plainAnswer: string = answerLine(tool);
 const asOf = asOfText(tool);
+// Answer-first template (10 Dec 2026): H1 question, then a 40-60 word BLUF
+// (verdict, plan nuance, opt-out route, "Last checked"), then a compact summary
+// table, then the verbatim clause, then "Cite this verdict". blufText() is the
+// same words as the visible paragraph and is reused in the FAQPage JSON-LD.
+const blufMid = blufMiddle(tool);
+const bluf = blufText(tool);
 const asOfDate = checkedDate(tool);
 const primary = primarySource(tool);
 const parts = quoteParts(tool);
@@ -94,6 +100,18 @@ const opt = optOut(tool);
 const plans = isNotAi ? null : planTable(tool);
 const steps = opt ? optOutSteps(tool) : [];
 const policyDate = isNotAi ? null : policyUpdated(tool);
+const pfacts = tool.policy_facts ?? null;
+const trainsDefault = isNotAi ? "Not applicable"
+  : tool.compliance_status === "shared_domain_unverified" ? "Not verified for this product"
+  : pfacts?.trains_by_default === "yes" ? "Yes" : pfacts?.trains_by_default === "no" ? "No"
+  : tool.compliance_status === "compliant_with_caveats" || tool.compliance_status === "not_compliant" ? "Yes"
+  : tool.compliance_status === "compliant" ? "No" : "Unclear from the policy";
+const optOutAvail = isNotAi ? "Not applicable"
+  : tool.compliance_status === "compliant" ? "Not needed (doesn't train by default)"
+  : tool.compliance_status === "compliant_with_caveats" ? (pfacts?.opt_out_available_on === "paid" ? "Yes, on paid plans" : pfacts?.opt_out_available_on === "free" ? "Yes, on every plan including free" : "Yes")
+  : tool.compliance_status === "not_compliant" ? (pfacts?.opt_out_available_on === "paid" ? "Not on the rated plan (paid plans only)" : "No opt-out found")
+  : "Unclear from the policy";
+const citeText = lastCheckedValid ? `PolicyPeek, ${tool.name} card, checked ${lastCheckedText} — ${cardUrl(tool.domain)}` : `PolicyPeek, ${tool.name} card — ${cardUrl(tool.domain)}`;
 const trainsText = tool.compliance_status === "shared_domain_unverified" ? "Not verified for this product (company-wide policy)"
   : tool.trains_on_user_data === null ? "Unclear from the policy" : tool.trains_on_user_data ? "Yes, according to the policy" : "No, according to the policy";
 const gdprText = tool.gdpr_mentioned === true ? `${tool.name}'s published policy mentions GDPR.`
@@ -165,13 +183,13 @@ const jsonLd = [
     ...jsonLdV2(tool, siteUrl),
     publisher: { "@type": "Organization", name: "PolicyPeek", url: siteUrl },
     about: { "@type": "SoftwareApplication", name: tool.name, url: `https://${tool.domain}/`, applicationCategory: "BusinessApplication" },
-    ...(!isNotAi && plainAnswer ? { mainEntity: { "@type": "Question", name: h1, acceptedAnswer: { "@type": "Answer", text: asOf ? `${plainAnswer} ${asOf}` : plainAnswer } } } : {}),
+    ...(!isNotAi && plainAnswer ? { mainEntity: { "@type": "Question", name: h1, acceptedAnswer: { "@type": "Answer", text: bluf } } } : {}),
   },
   ...(!isNotAi && plainAnswer && !qa
     ? [{
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        mainEntity: [{ "@type": "Question", name: h1, acceptedAnswer: { "@type": "Answer", text: asOf ? `${plainAnswer} ${asOf}` : plainAnswer } }, ...faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))],
+        mainEntity: [{ "@type": "Question", name: h1, acceptedAnswer: { "@type": "Answer", text: bluf } }, ...faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))],
       }]
     : []),
 ];
@@ -183,7 +201,27 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
   <header class="detail-head">
     <h1>{h1}</h1>
     {tool.name.toLowerCase() !== tool.domain.toLowerCase() && <p class="domain">{tool.domain}</p>}
-    <p class="answer">{plainAnswer}{asOf && <> <span class="asof">{asOfDate && `As of ${asOfDate}.`}{asOfDate && primary && " "}{primary && <>Source: <a href={primary.href} rel="nofollow noopener noreferrer">{primary.host}</a>.</>}</span></>}</p>
+    <p class="answer">{plainAnswer}{blufMid.length > 0 && ` ${blufMid.join(" ")}`}{asOf && <> <span class="asof">{asOfDate && <>Last checked: <time datetime={lastCheckedDate!.toISOString().slice(0, 10)}>{asOfDate}</time>.</>}{asOfDate && primary && " "}{primary && <>Source: <a href={primary.href} rel="nofollow noopener noreferrer">{primary.host}</a>.</>}</span></>}</p>
+    <div class="tablewrap">
+      <table class="verdict-summary">
+        <caption class="sr-only">{tool.name} verdict summary</caption>
+        <tbody>
+          <tr><th scope="row">Verdict</th><td>{verdictLabel}</td></tr>
+          <tr><th scope="row">Trains by default?</th><td>{trainsDefault}</td></tr>
+          <tr><th scope="row">Opt-out available?</th><td>{optOutAvail}</td></tr>
+          <tr><th scope="row">Source policy</th><td>{primary ? <a href={primary.href} rel="nofollow noopener noreferrer">{primary.host}</a> : "Not recorded"}</td></tr>
+          <tr><th scope="row">Last checked</th><td>{lastCheckedValid ? <time datetime={lastCheckedDate!.toISOString().slice(0, 10)}>{lastCheckedText}</time> : lastCheckedText}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    {!isNotAi && trainingQuote.length > 0 && (
+      <figure class="clause" id="top-clause">
+        <figcaption class="qk">What {tool.name}'s policy says, word for word{primary && <> (<a href={primary.href} rel="nofollow noopener noreferrer">{primary.host}</a>)</>}:</figcaption>
+        <blockquote cite={primary?.href}>{trainingQuote.map((p) => <p>{p}</p>)}</blockquote>
+        {primary && <p class="clause-src">Read the full clause in <a href={primary.href} rel="nofollow noopener noreferrer">{tool.name}'s published policy</a>.</p>}
+      </figure>
+    )}
+    <p class="cite-row no-print"><button type="button" class="cite" data-cite={citeText}>Cite this verdict</button> <span class="cite-msg" role="status" aria-live="polite"></span></p>
     {summary && <p class="tool-summary">{summary}</p>}
     {qa && <p class="qa-link"><a href={`/questions/${qa.slug}/`}>Full answer: does {tool.name} train on your data? Plans, retention and how to opt out</a></p>}
   </header>
@@ -196,12 +234,7 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
         <div><dt>Used to train models</dt><dd>{trainsText}</dd></div>
         <div><dt>Used to provide the feature</dt><dd>Not rated by PolicyPeek; see the source</dd></div>
       </dl>
-      {trainingQuote.length > 0 && (
-        <>
-          <p class="qk">What {tool.name}'s policy says{primary && <> (<a href={primary.href} rel="nofollow noopener noreferrer">{primary.host}</a>)</>}:</p>
-          <blockquote cite={tool.source_urls.length === 1 ? primary?.href : undefined}>{trainingQuote.map((p) => <p>{p}</p>)}</blockquote>
-        </>
-      )}
+      {trainingQuote.length > 0 && <p class="qk">The policy's own words are quoted <a href="#top-clause">at the top of this page</a>.</p>}
       {plans && (
         <>
           <h3 id="plans-h">By plan</h3>
@@ -430,6 +463,19 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
       const days = Math.floor((Date.now() - t) / 86_400_000);
       if (days >= 0) el.textContent = days === 0 ? " (today)" : ` (${days} day${days === 1 ? "" : "s"} ago)`;
     }
+    // "Cite this verdict": copies the citation line built at build time.
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("button.cite")) {
+      const msg = btn.parentElement?.querySelector(".cite-msg");
+      btn.addEventListener("click", async () => {
+        const text = btn.dataset.cite || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          if (msg) msg.textContent = "Citation copied.";
+        } catch {
+          if (msg) msg.textContent = text;
+        }
+      });
+    }
     for (const btn of document.querySelectorAll<HTMLButtonElement>("button.share")) {
       const msg = btn.parentElement?.querySelector(".share-msg");
       btn.addEventListener("click", async () => {
@@ -466,7 +512,25 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
   }
   .tool-summary { margin: 0.7rem 0 0; max-width: 46rem; line-height: 1.55; overflow-wrap: anywhere; }
   .qa-link { margin: 0.6rem 0 0; font-weight: 600; }
-  .answer { margin: 0.8rem 0 0; font-size: 1.15rem; font-weight: 600; max-width: 40em; }
+  .answer { margin: 0.8rem 0 0; font-size: 1.08rem; line-height: 1.55; max-width: 44em; }
+  /* Answer-first summary table, verbatim clause and cite button (10 Dec 2026). */
+  .detail-head .tablewrap { overflow-x: auto; max-width: 46rem; margin: 1rem 0 0; }
+  table.verdict-summary { border-collapse: collapse; width: 100%; font-size: 0.95rem; border: 3px solid var(--line); }
+  table.verdict-summary th, table.verdict-summary td { padding: 0.45rem 0.7rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+  table.verdict-summary th { width: 13rem; font-family: var(--font-head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.85rem; }
+  table.verdict-summary tr:first-child td { font-weight: 700; }
+  @media (max-width: 480px) { table.verdict-summary th { width: 42%; } }
+  .clause { margin: 1rem 0 0; max-width: 46rem; }
+  .clause .qk { font-weight: 600; }
+  .clause blockquote { margin: 0.5rem 0; padding: 0.2rem 0 0.2rem 1rem; border-left: 4px solid var(--line); overflow-wrap: anywhere; }
+  .clause blockquote p { margin: 0.4rem 0; }
+  .clause-src { font-size: 0.9rem; margin: 0.3rem 0 0; }
+  .cite-row { margin: 0.9rem 0 0; }
+  .cite {
+    font: inherit; font-family: var(--font-head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 0.45rem 0.9rem; border: 3px solid var(--line); border-radius: 0; cursor: pointer; background: var(--bg); color: var(--fg);
+  }
+  .cite-msg { font-size: 0.9rem; color: var(--muted); overflow-wrap: anywhere; }
   .asof { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
   .aeo { max-width: 46rem; margin: 0 0 1.5rem; }
   .aeo blockquote { margin: 0.5rem 0; padding: 0.2rem 0 0.2rem 1rem; border-left: 4px solid var(--line); overflow-wrap: anywhere; }

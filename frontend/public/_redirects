@@ -62,3 +62,9 @@
 
 # Astro emits sitemap-index.xml; keep /sitemap.xml working for submissions.
 /sitemap.xml /sitemap-index.xml 301
+
+# Duplicate coding guide retired 10 Dec 2026 (keyword cannibalisation): its best
+# content was merged into the canonical coding guide.
+/guides/do-ai-coding-assistants-train-on-your-code /guides/which-ai-coding-tools-train-on-your-code/ 301
+/guides/do-ai-coding-assistants-train-on-your-code/ /guides/which-ai-coding-tools-train-on-your-code/ 301
+/guides/do-ai-coding-assistants-train-on-your-code.md /guides/which-ai-coding-tools-train-on-your-code.md 301

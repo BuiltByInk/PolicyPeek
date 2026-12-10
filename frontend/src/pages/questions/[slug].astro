@@ -36,7 +36,7 @@ const optOutStatus = tool.compliance_status === "compliant"
   : caveats ? "Yes, there is an AI-training opt-out" : "No AI-training opt-out found";
 
 const faq = [
-  { q: `Does ${tool.name} train on my data?`, a: `${answer} Policy text: "${tool.summary}"` },
+  { q: `Does ${tool.name} train on your data?`, a: `${answer} Policy text: "${tool.summary}"` },
   { q: `Does ${tool.name} use my data for AI?`, a: q.dataUsed.map((d) => `"${d.text}"`).join(" ") || NOT_STATED },
   { q: `How do I opt out of ${tool.name} AI training?`, a: q.optOutSteps.length ? `${optOutStatus}. ` + q.optOutSteps.map((s, i) => `Step ${i + 1}: "${s.text}"`).join(" ") : `${optOutStatus}. ${tool.compliance_status === "compliant" ? `${tool.name}'s policy says it doesn't train on your data by default.` : ""}`.trim() },
   { q: `Is ${tool.name} GDPR compliant?`, a: `PolicyPeek doesn't certify GDPR compliance. ${q.gdpr.length ? "What the policy says: " + q.gdpr.map((g) => `"${g.text}"`).join(" ") : `GDPR: ${NOT_STATED.toLowerCase()} (in the source we checked).`}` },

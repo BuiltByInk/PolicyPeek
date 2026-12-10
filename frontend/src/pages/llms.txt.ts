@@ -3,6 +3,7 @@ import { GUIDES, SITE } from "../guides";
 import toolsData from "../../data/tools.json";
 import { PUBLISHED_QA } from "../qa";
 import { VERDICTS } from "../verdicts";
+import { tokensFrom, breakdownPhrase, excludedPhrase } from "../../integrations/catalog-counts-core.mjs";
 import { catalogueNote, datasetRows, datasetVersion, datasetStats, suggestedCitation, snapshotPath, JSON_PATH, CSV_PATH, DICTIONARY_PATH, LICENSE_NAME } from "../openDataset";
 
 type Row = { compliance_status: string; domain: string; name: string; last_checked_at?: string | null };
@@ -38,13 +39,27 @@ const dsRows = datasetRows();
 const dsVersion = datasetVersion(dsRows);
 const dsStats = datasetStats(dsRows);
 
-export const summary = (buildDate = new Date()) => `# PolicyPeek
+// Every figure and date below comes from tools.json (via tokensFrom) or the
+// open dataset built from it. "Last updated" is the dataset version: the newest
+// check/verification date in the data, not the build date, so a rebuild with
+// no data change doesn't move it.
+const TOKENS = tokensFrom(tools);
+// The dataset's trains_by_default split comes from each tool's structured facts.
+// When it matches the badge counts, say it in the badge terms used above, so
+// the two sections read as the same numbers; if they ever diverge, give the
+// dataset's own split rather than a sum that doesn't add up.
+const tbd = Number(TOKENS.TRAINS_BY_DEFAULT_COUNT);
+const dataSplit = dsStats.trains_by_default.yes === tbd
+  ? `${tbd} of ${dsStats.total} train on your data by default (${count("compliant_with_caveats")} with an opt-out, ${count("not_compliant")} with no opt-out).`
+  : `${dsStats.trains_by_default.yes} of ${dsStats.total} train on your data by default, ${dsStats.trains_by_default.no} don't, ${dsStats.trains_by_default.unclear} unclear (from each tool's structured policy facts).`;
+
+export const summary = () => `# PolicyPeek
 
 > Free checker that reads AI tools' own privacy policies and terms and says, in one badge, whether they train on your data: Doesn't train on your data / Trains by default, you can opt out / Trains on your data, no opt-out / Policy unclear. ${rated.length} AI tools rated, each with the quoted clause, source URL and last-checked date. Not legal advice.
 
-Current counts: ${count("compliant")} doesn't train, ${count("compliant_with_caveats")} trains by default with an opt-out, ${count("not_compliant")} trains with no opt-out, ${count("unrated")} policy unclear, ${count("shared_domain_unverified")} company-wide policy only${notAi ? `, plus ${notAi} checked site that isn't an AI tool` : ""} (${tools.length} in total).
+Current counts: ${breakdownPhrase(TOKENS)}${notAi ? ` ${excludedPhrase(tools)}` : ""}
 
-Last updated: ${buildDate.toISOString().slice(0, 10)}
+Last updated: ${dsVersion}
 How to cite: "PolicyPeek, {tool} card, checked {date}", with a link to the tool's page on getpolicypeek.com.
 
 ## Core
@@ -63,7 +78,7 @@ ${PUBLISHED_QA.map((q) => `- [Does ${tools.find((t) => t.domain === q.domain)?.n
 ${GUIDES.map((g) => `- [${g.title}](${SITE}/guides/${g.slug}.md): ${g.description}`).join("\n")}
 
 ## Data
-- [Open dataset](${SITE}/data/): ${dsStats.total} AI tools, ${LICENSE_NAME}, version ${dsVersion}. ${dsStats.trains_by_default.yes} of ${dsStats.total} train on your data by default.
+- [Open dataset](${SITE}/data/): ${dsStats.total} AI tools, ${LICENSE_NAME}, version ${dsVersion}. Same ${dsStats.total} rated AI tools as above. ${dataSplit}
 - [policypeek.json](${SITE}${JSON_PATH}) and [policypeek.csv](${SITE}${CSV_PATH}): latest version
 - [policypeek-${dsVersion}.json](${SITE}${snapshotPath(dsVersion, "json")}) and [policypeek-${dsVersion}.csv](${SITE}${snapshotPath(dsVersion, "csv")}): this version, fixed
 - [Data dictionary](${SITE}${DICTIONARY_PATH}): every column, allowed values and meaning

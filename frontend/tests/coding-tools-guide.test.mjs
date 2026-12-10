@@ -2,7 +2,7 @@
 // title, exact answer paragraph, headline counts against tools.json (these
 // fail if a coding tool's verdict changes, so the answer can't go stale
 // silently), table rows vs catalog, .md + .csv twins, JSON-LD, llms.txt,
-// sitemap and the cross-link from the older coding-assistants guide.
+// sitemap, and the 301 from the retired coding-assistants guide (merged 10 Dec 2026).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -138,7 +138,7 @@ test("JSON-LD: Article (1 Dec 2026) and FAQPage matching the visible FAQ", () =>
   const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1])].flat());
   const article = ld.find((x) => x["@type"] === "Article");
   assert.equal(article.datePublished, "2026-12-01");
-  assert.equal(article.dateModified, "2026-12-02");
+  assert.equal(article.dateModified, "2026-12-10");
   assert.equal(article.mainEntityOfPage, URL_);
   const faq = ld.find((x) => x["@type"] === "FAQPage");
   assert.deepEqual(faq.mainEntity.map((q) => q.name), [
@@ -146,6 +146,10 @@ test("JSON-LD: Article (1 Dec 2026) and FAQPage matching the visible FAQ", () =>
     "Does Cursor train on my code?",
     "Does GitHub Copilot train on my code?",
     "Does Windsurf train on my code?",
+    "Does Tabnine train on my code?",
+    "Does Base44 train on my app data?",
+    "Does Lovable train on my projects?",
+    "Does Bolt.new train on UK users' code?",
     "Which AI coding tools don't train on your code?",
     "How do I stop an AI coding tool training on my code?",
   ]);
@@ -153,18 +157,21 @@ test("JSON-LD: Article (1 Dec 2026) and FAQPage matching the visible FAQ", () =>
 
 test("guides index, sitemap, llms.txt and the dataset's JSON-LD", () => {
   assert.ok(read("guides/index.html").includes(`href="/guides/${SLUG}/"`));
-  assert.ok(read("sitemap-0.xml").includes(`<loc>${URL_}</loc><lastmod>2026-12-02T00:00:00.000Z</lastmod>`));
+  assert.ok(read("sitemap-0.xml").includes(`<loc>${URL_}</loc><lastmod>2026-12-10T00:00:00.000Z</lastmod>`));
   assert.match(read("llms.txt"), new RegExp(`- \\[Which AI coding tools train on your code\\?\\]\\(https://getpolicypeek\\.com/guides/${SLUG}\\.md\\): `));
   const data = read("data/index.html");
   assert.match(data, /"@type":"Dataset"/);
 });
 
-test("older coding-assistants guide cross-links the new page near the top", () => {
-  const src = readFileSync(join(FRONTEND, "src/guides/do-ai-coding-assistants-train-on-your-code.md"), "utf8");
-  const firstH2 = src.indexOf("\n## ");
-  const link = src.indexOf(`(https://getpolicypeek.com/guides/${SLUG}/)`);
-  assert.ok(link > 0 && link < firstH2, "link before the first section");
-  assert.ok(read("guides/do-ai-coding-assistants-train-on-your-code/index.html").includes(`href="https://getpolicypeek.com/guides/${SLUG}/"`));
+test("retired coding-assistants guide: gone from the build, 301 to this guide, no links left", () => {
+  const OLD = "do-ai-coding-assistants-train-on-your-code";
+  assert.ok(!existsSync(join(FRONTEND, `src/guides/${OLD}.md`)));
+  assert.ok(!existsSync(join(dir, `guides/${OLD}/index.html`)));
+  const r = readFileSync(join(FRONTEND, "public/_redirects"), "utf8");
+  assert.match(r, new RegExp(`^/guides/${OLD}/ /guides/${SLUG}/ 301$`, "m"));
+  assert.match(r, new RegExp(`^/guides/${OLD} /guides/${SLUG}/ 301$`, "m"));
+  assert.match(r, new RegExp(`^/guides/${OLD}\\.md /guides/${SLUG}\\.md 301$`, "m"));
+  for (const p of ["llms.txt", "llms-full.txt", "sitemap-0.xml", "guides/index.html", `guides/${SLUG}/index.html`]) assert.ok(!read(p).includes(OLD), p);
 });
 
 test("no InkLLM or business CTAs", () => {

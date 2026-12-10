@@ -1,6 +1,8 @@
 ---
 import { tokensFrom } from "../../integrations/catalog-counts-core.mjs";
 import Layout from "../layouts/Layout.astro";
+// Organization + WebSite JSON-LD come from Layout.astro on every page (src/siteEntity.ts).
+import { ORG_ID, WEBSITE_ID } from "../siteEntity";
 import SubmitTool from "../components/SubmitTool.astro";
 import Badge from "../components/Badge.astro";
 import type { Tool } from "../types";
@@ -31,19 +33,16 @@ const ratedCount = Number(tokensFrom(tools).RATED_COUNT);
 <Layout
   title="Does it train on your data?"
   description="PolicyPeek checks AI tools' own privacy policies and tells you, in one line, whether they train on your data — sourced from the policy itself, not a guess."
-  jsonLd={[{
+  jsonLd={{
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "PolicyPeek",
-    url: Astro.site!.href,
-    logo: new URL("/apple-touch-icon.png", Astro.site!).href,
-  }, {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "PolicyPeek",
-    url: Astro.site!.href,
-    description: "Plain-English verdicts on whether AI tools train on your data, sourced from each tool's own privacy policy.",
-  }]}
+    "@type": "WebPage",
+    "@id": "https://getpolicypeek.com/#webpage",
+    url: "https://getpolicypeek.com/",
+    name: "Does it train on your data? · PolicyPeek",
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": ORG_ID },
+    inLanguage: "en-GB",
+  }}
 >
   <section class="hero">
     <div class="hero-main">
@@ -66,7 +65,7 @@ const ratedCount = Number(tokensFrom(tools).RATED_COUNT);
         {picks.map((t) => <li><a href={toolPath(t.domain)}>{t.name}</a></li>)}
       </ul>
     )}
-    <p class="alt"><a href="/tools/">Browse all {tools.length} tool{tools.length === 1 ? "" : "s"}</a> · <a href="#submit">Don't see yours? Ask us to check it</a></p>
+    <p class="alt"><a href="/tools/">Browse all {ratedCount} rated AI tool{ratedCount === 1 ? "" : "s"}</a> · <a href="#submit">Don't see yours? Ask us to check it</a></p>
     </div>
     {sample && sampleVerdict && (
       <aside class="sample" aria-label={`Example verdict: ${sample.name}`}>

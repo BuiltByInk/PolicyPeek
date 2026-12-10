@@ -30,7 +30,7 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
 >
   <h1>Tools</h1>
   <p class="sub">
-    {tools.length} tool{tools.length === 1 ? "" : "s"} checked against their own privacy policies.{" "}
+    {totalPhrase(tokensFrom(tools))}, each checked against its own privacy policy.{" "}
     <a href="#submit">Not listed? Check a new one ↓</a>
   </p>
 

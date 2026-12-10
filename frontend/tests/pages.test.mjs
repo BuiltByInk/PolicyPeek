@@ -109,7 +109,7 @@ test("homepage is the checker, with no business products, waitlist or InkLLM", (
 test("guides and tool pages do not sell a pack or name InkLLM", () => {
   for (const p of [
     "guides/does-mailchimp-use-your-data-for-ai-training/index.html",
-    "guides/do-ai-coding-assistants-train-on-your-code/index.html",
+    "guides/which-ai-coding-tools-train-on-your-code/index.html",
     "guides/do-uk-small-businesses-need-an-ai-policy/index.html",
     "tools/openai.com/index.html",
     "about/index.html",
