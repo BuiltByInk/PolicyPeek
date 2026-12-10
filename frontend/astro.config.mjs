@@ -69,9 +69,21 @@ for (const block of categorySrc.split("{").slice(1)) {
 }
 const latestCat = [...categoryLastmod.values()].sort().at(-1);
 if (latestCat) categoryLastmod.set(`${SITE}/categories/`, latestCat);
+// Comparison pages (/compare/<slug>/): the later of the page's published date
+// and the two tools' last_checked_at, the same date the page shows as
+// "Last updated" (src/comparisons.ts). /compare/ takes the latest of them.
+const comparisons = JSON.parse(readFileSync(new URL("./data/comparisons.json", import.meta.url), "utf8")).comparisons;
+const compareLastmod = new Map();
+for (const c of comparisons) {
+  const dates = [c.a, c.b].map((d) => tools.find((t) => t.domain === d)?.last_checked_at).filter(Boolean).map((d) => new Date(d).toISOString().slice(0, 10));
+  const latest = [c.published, ...dates].sort().at(-1);
+  compareLastmod.set(`${SITE}/compare/${c.slug}/`, new Date(`${latest}T00:00:00Z`).toISOString());
+}
+const latestCompare = [...compareLastmod.values()].sort().at(-1);
+if (latestCompare) compareLastmod.set(`${SITE}/compare/`, latestCompare);
 // /changes/ stays at the build date until a real change record is published.
 const buildDate = new Date().toISOString();
-const lastmodFor = (url) => toolLastmod.get(url) ?? guideLastmod.get(url) ?? categoryLastmod.get(url) ?? buildDate;
+const lastmodFor = (url) => toolLastmod.get(url) ?? guideLastmod.get(url) ?? categoryLastmod.get(url) ?? compareLastmod.get(url) ?? buildDate;
 
 export default defineConfig({
   output: "static",

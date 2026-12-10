@@ -7,6 +7,7 @@ import type { Tool } from "../../types";
 import { VERDICTS, reasonFor, safeHttpUrl } from "../../verdicts";
 import toolsData from "../../../data/tools.json";
 import { guidesForDomain } from "../../guides";
+import { comparisonsForDomain, otherSide } from "../../comparisons";
 import { toolSummary } from "../../toolSummary";
 import { toolFaq, cardTitle, clamp } from "../../toolFaq";
 import { overrideFor } from "../../toolOverrides";
@@ -141,6 +142,9 @@ const allTools = toolsData as Tool[];
 const related = relatedTools(tool, allTools, 5);
 const category = categoryFor(tool.domain);
 const guides = guidesForDomain(tool.domain);
+// Head-to-head pages featuring this tool (src/comparisons.ts). Not shown on
+// not-an-AI-tool pages (none can be in a comparison: the build would fail).
+const comparisons = comparisonsForDomain(tool.domain);
 const faq = toolFaq(tool, allTools);
 const breadcrumbs = {
   "@context": "https://schema.org",
@@ -388,6 +392,15 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
     </section>
   )}
 
+  {comparisons.length > 0 && (
+    <section class="compare-for" aria-labelledby="cmp-h">
+      <h2 id="cmp-h">Compare {tool.name}</h2>
+      <ul>
+        {comparisons.map((c) => { const o = otherSide(c, tool.domain); return <li><a href={`/compare/${c.slug}/`}>{c.a.name} vs {c.b.name}: which trains on your data?</a> <span class="cmp-other">({o.name}: {o.label})</span></li>; })}
+      </ul>
+    </section>
+  )}
+
   {guides.length > 0 && (
     <section class="guides-for" aria-labelledby="guides-h">
       <h2 id="guides-h">Guides that cover {tool.name}</h2>
@@ -454,7 +467,9 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
 <style>
   .related ul { list-style: none; padding: 0; margin: 0.5rem 0; }
   .related li { margin: 0.35rem 0; }
-  .guides-for ul { list-style: none; padding: 0; margin: 0.5rem 0; }
+  .guides-for ul, .compare-for ul { list-style: none; padding: 0; margin: 0.5rem 0; }
+  .compare-for li { margin: 0.35rem 0; }
+  .cmp-other { color: var(--muted); font-size: 0.9rem; }
   .guides-for li { margin: 0.35rem 0; }
   .back { display: inline-block; color: var(--muted); font-size: 0.9rem; padding: 0.3rem 0; }
   .detail-head { margin: 0.75rem 0 1.25rem; }

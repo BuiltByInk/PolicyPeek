@@ -1,0 +1,148 @@
+---
+// Comparison page. Every fact comes from src/comparisons.ts, which reads the
+// open-dataset rows, tools.json and the evidence file at build time; this
+// template only lays it out. The visible FAQ and the FAQPage JSON-LD use the
+// same strings, so they can't drift.
+import Layout from "../../layouts/Layout.astro";
+import Badge from "../../components/Badge.astro";
+import { COMPARISONS, SITE, compareUrl, type Comparison, type Side } from "../../comparisons";
+
+export function getStaticPaths() {
+  return COMPARISONS.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+
+const { c } = Astro.props as { c: Comparison };
+const { a, b } = c;
+const url = compareUrl(c);
+const org = { "@type": "Organization", name: "PolicyPeek", url: SITE };
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: c.h1,
+    description: c.description,
+    datePublished: c.published,
+    dateModified: c.modified,
+    inLanguage: "en-GB",
+    mainEntityOfPage: url,
+    author: org,
+    publisher: org,
+    about: [a, b].map((s) => ({ "@type": "SoftwareApplication", name: s.catalogName, url: s.toolUrl })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: c.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "PolicyPeek", item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: "Compare", item: `${SITE}/compare/` },
+      { "@type": "ListItem", position: 3, name: `${a.name} vs ${b.name}`, item: url },
+    ],
+  },
+];
+const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const others = COMPARISONS.filter((x) => x.slug !== c.slug);
+const sides: Side[] = [a, b];
+---
+<Layout title={c.seoTitle} description={c.description} jsonLd={jsonLd} markdownAlt={`/compare/${c.slug}.md`}>
+  <a class="back" href="/compare/">← All comparisons</a>
+  <article class="cmp">
+    <h1>{c.h1}</h1>
+    <p class="bluf" data-bluf>{c.bluf}</p>
+    <p class="intro">{c.intro}</p>
+
+    <h2 id="glance-h">{a.name} vs {b.name} at a glance</h2>
+    <div class="tablewrap">
+      <table aria-labelledby="glance-h">
+        <thead>
+          <tr><th scope="col"><span class="sr">Question</span></th>{sides.map((s) => <th scope="col"><a href={s.toolPath}>{s.tableName}</a></th>)}</tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Verdict</th>{sides.map((s) => <td><Badge status={s.status} /></td>)}</tr>
+          <tr><th scope="row">Trains on your data by default?</th>{sides.map((s) => <td>{s.trainsByDefault}</td>)}</tr>
+          <tr><th scope="row">Opt-out available?</th>{sides.map((s) => <td>{s.optOut}</td>)}</tr>
+          <tr><th scope="row">How to opt out</th>{sides.map((s) => <td>{s.optOutHow ?? (s.status === "compliant" ? "Not needed" : "Not stated")}</td>)}</tr>
+          <tr><th scope="row">Source policy</th>{sides.map((s) => <td>{s.source ? <a href={s.source.href} rel="nofollow noopener noreferrer">{s.source.host}</a> : "Not recorded"}</td>)}</tr>
+          <tr><th scope="row">Last checked</th>{sides.map((s) => <td>{s.checkedIso ? <time datetime={s.checkedIso}>{s.checked}</time> : "Not recorded"}</td>)}</tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>What each policy says</h2>
+    <div class="quotes">
+      {sides.map((s) => (
+        <section class="q" aria-label={`${s.name} policy wording`}>
+          <h3>{s.name}</h3>
+          {s.trainingQuotes.length === 0 && s.optOutQuotes.length === 0 && (
+            <p class="none">
+              {s.status === "shared_domain_unverified"
+                ? "No product-specific clause to quote: the only policy we found covers the whole company."
+                : "No clause to quote."}
+              {s.source && <> Read the source: <a href={s.source.href} rel="nofollow noopener noreferrer">{s.source.host}</a>.</>}
+            </p>
+          )}
+          {[...s.trainingQuotes, ...s.optOutQuotes].map((q) => (
+            <blockquote cite={q.url}>
+              <p>{q.text}</p>
+              <footer>Source: <a href={q.url} rel="nofollow noopener noreferrer">{q.host}</a></footer>
+            </blockquote>
+          ))}
+          <p class="card-link">PolicyPeek badge: <strong>{s.label}</strong>. <a href={s.toolPath}>Full {s.name} card</a>{s.qaPath && <> · <a href={s.qaPath}>By plan</a></>}</p>
+        </section>
+      ))}
+    </div>
+
+    <h2>Bottom line for teams and UK &amp; EU businesses</h2>
+    <ul class="bottom">
+      {c.bottomLine.map((l) => <li>{l}</li>)}
+    </ul>
+
+    <h2 id="faq-h">FAQ</h2>
+    {c.faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+
+    <p class="updated">Verdicts come from each company's own published policy, read by PolicyPeek: an AI model extracts the facts, then fixed rules decide the badge (<a href="/methodology/">methodology</a>). Not legal advice. Last updated <time datetime={c.modified}>{fmt(c.modified)}</time>. Plain-text version for AI tools: <a href={`/compare/${c.slug}.md`} type="text/markdown">{c.slug}.md</a>.</p>
+  </article>
+  <section class="more" aria-labelledby="more-h">
+    <h2 id="more-h">More comparisons</h2>
+    <ul>
+      {others.map((x) => <li><a href={`/compare/${x.slug}/`}>{x.a.name} vs {x.b.name}</a></li>)}
+    </ul>
+    <p><a href="/">Check any AI tool for free</a> · <a href="/tools/">Browse all tools</a> · <a href="/guides/">Guides</a></p>
+  </section>
+</Layout>
+
+<style>
+  .back { display: inline-block; color: var(--muted); font-size: 0.9rem; padding: 0.3rem 0; margin-top: 1rem; }
+  .cmp { max-width: 50rem; }
+  .cmp h1 { font-size: clamp(1.9rem, 5.5vw, 2.8rem); line-height: 1.05; overflow-wrap: anywhere; }
+  .bluf { font-size: 1.12rem; font-weight: 600; max-width: 42em; }
+  .intro { max-width: 44em; }
+  .tablewrap { overflow-x: auto; margin: 0.75rem 0 1.5rem; }
+  /* Fixed layout: the two tool columns always get equal width, so a short
+     value (e.g. "Not needed") can't squeeze the other column on a phone. */
+  .cmp table { border-collapse: collapse; width: 100%; font-size: 0.92rem; table-layout: fixed; }
+  .cmp th, .cmp td { border: 1px solid var(--line-soft); padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; overflow-wrap: break-word; hyphens: auto; }
+  .cmp thead th { border-bottom: 2px solid var(--line); background: var(--panel); }
+  .cmp thead th:first-child, .cmp tbody th { width: 28%; }
+  @media (max-width: 560px) {
+    .cmp table { font-size: 0.82rem; }
+    .cmp th, .cmp td { padding: 0.4rem 0.35rem; }
+    .cmp thead th:first-child, .cmp tbody th { width: 24%; }
+    .cmp td :global(.badge) { font-size: 0.7rem; letter-spacing: 0.02em; }
+  }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem 1.5rem; }
+  .q h3 { margin: 0.25rem 0 0.4rem; font-size: 1.3rem; }
+  .q blockquote { margin: 0.5rem 0; padding: 0.4rem 1rem; border-left: 4px solid var(--id); background: var(--panel); overflow-wrap: anywhere; }
+  .q blockquote p { margin: 0.3rem 0; }
+  .q blockquote footer { font-size: 0.85rem; color: var(--muted); }
+  .none, .card-link { font-size: 0.95rem; }
+  .bottom li { margin: 0.4rem 0; }
+  .updated { color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line-soft); padding-top: 0.75rem; margin-top: 2rem; }
+  .more ul { list-style: none; padding: 0; margin: 0.5rem 0; }
+  .more li { margin: 0.35rem 0; }
+</style>

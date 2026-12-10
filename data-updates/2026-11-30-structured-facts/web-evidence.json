@@ -62,6 +62,17 @@
         "You can opt out at any time.",
         "The setting applies across your entire account."
       ]
+    },
+    {
+      "domain": "fireflies.ai",
+      "url": [
+        "https://fireflies.ai/privacy-policy"
+      ],
+      "checked": "2026-12-10",
+      "origin": "web-fetch-2026-12-10",
+      "sentences": [
+        "We do not use personal information for AI model training and we contractually prohibit our vendors from using this information for their own model training."
+      ]
     }
   ]
 }
