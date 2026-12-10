@@ -37,7 +37,8 @@ test("totalPhrase matches llms.txt wording and numbers", () => {
   const phrase = totalPhrase(tokensFrom(tools));
   assert.equal(phrase, `${rated} AI tools rated, plus ${notAi} checked site${notAi === 1 ? " that isn't an AI tool" : "s that aren't AI tools"} (${total} in total)`);
   assert.ok(llms.includes(`${rated} AI tools rated`));
-  assert.ok(llms.includes(`(${total} in total)`));
+  // llms.txt v3 (10 Dec 2026): the excluded non-AI site and the total are stated explicitly.
+  assert.ok(llms.includes(`(${total} entries total)`));
   assert.equal(totalPhrase({ RATED_COUNT: "5", COUNT_not_ai_tool: "0", TOOL_COUNT: "5" }), "5 AI tools rated");
 });
 

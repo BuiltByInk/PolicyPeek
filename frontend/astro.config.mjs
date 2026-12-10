@@ -4,7 +4,7 @@ import csp from "./integrations/csp.mjs";
 import pageMarkdown from "./integrations/page-markdown.mjs";
 import productRedirects from "./integrations/product-redirects.mjs";
 import { toolUrl } from "./src/toolPaths.mjs";
-import { applyCounts } from "./integrations/catalog-counts.mjs";
+import { applyCounts, applyCountsToModule, COUNT_TOKENS } from "./integrations/catalog-counts.mjs";
 import { readFileSync } from "node:fs";
 
 // Replace {{TOOL_COUNT}} etc. in guide Markdown before Astro compiles it,
@@ -17,7 +17,12 @@ function catalogCountsPlugin() {
       const path = id.split("?")[0];
       if (!path.endsWith(".md") || !path.includes("/src/guides/")) return null;
       if (!code.includes("{{")) return null;
-      return { code: applyCounts(code), map: null };
+      // `?raw` imports arrive as `export default "<JSON string>"`; tokens can
+      // hold newlines (the {{TABLE_*}} tables), so substitute inside the
+      // decoded string and re-encode it rather than splicing raw text in.
+      const raw = code.match(/^export default ("(?:[^"\\]|\\.)*");?\s*$/s);
+      if (raw) return { code: `export default ${JSON.stringify(applyCounts(JSON.parse(raw[1])))};`, map: null };
+      return { code: applyCountsToModule(code), map: null };
     },
   };
 }
@@ -50,7 +55,11 @@ const defaultModified = guidesSrc.match(/\.map\(\(m\) => \(\{[^}]*modified: "(\d
 const guideLastmod = new Map();
 for (const m of guidesSrc.matchAll(/\{ slug: "([a-z0-9-]+)"([^\n]*)\}/g)) {
   const own = m[2].match(/modified: "(\d{4}-\d{2}-\d{2})"/)?.[1];
-  const d = own ?? defaultModified;
+  // dataStatus guides move forward with the catalogue (same rule as src/guides.ts).
+  const status = m[2].match(/dataStatus: "([a-z_]+)"/)?.[1];
+  const live = status ? (status === "all" ? COUNT_TOKENS.LATEST_CHECKED_ISO : COUNT_TOKENS[`LATEST_CHECKED_ISO_${status}`]) : "";
+  const base = own ?? defaultModified;
+  const d = live && base && live > base ? live : base;
   if (d) guideLastmod.set(`${SITE}/guides/${m[1]}/`, new Date(`${d}T00:00:00Z`).toISOString());
 }
 // /guides/ itself changes whenever a guide does.

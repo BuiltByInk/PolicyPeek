@@ -44,10 +44,30 @@ test("## Tools lists every rated tool once, with its badge label and a working .
 
 test("counts add up: header = rated AI tools (same figure as tool pages), breakdown sums to the total", () => {
   assert.match(llms, new RegExp(`\\. ${rated.length} AI tools rated, `));
+  // llms.txt v3 (10 Dec 2026): "72 AI tools rated (43 train by default: 29 with
+  // opt-out, 14 with no opt-out; 18 don't train; 8 policy unclear; 3 company-wide
+  // policy). 1 additional checked site (…) is excluded … (73 entries total)."
   const counts = llms.match(/^Current counts: (.*)$/m)[1];
-  const nums = [...counts.replace(/\(\d+ in total\)/, "").matchAll(/(\d+) /g)].map((m) => Number(m[1]));
-  assert.equal(nums.reduce((a, b) => a + b, 0), tools.length);
-  assert.match(counts, new RegExp(`\\(${tools.length} in total\\)`));
+  const n = (s) => tools.filter((t) => t.compliance_status === s).length;
+  const cm = counts.match(/^(\d+) AI tools rated \((\d+) train by default: (\d+) with opt-out, (\d+) with no opt-out; (\d+) don't train; (\d+) policy unclear; (\d+) company-wide policy\)\./);
+  assert.ok(cm, counts);
+  const [ratedN, tbd, opt, noOpt, no, unclear, shared] = cm.slice(1).map(Number);
+  assert.equal(ratedN, rated.length);
+  assert.equal(tbd, opt + noOpt, "train-by-default = opt-out + no opt-out");
+  assert.equal(ratedN, tbd + no + unclear + shared, "the parts sum to the rated count");
+  assert.deepEqual([opt, noOpt, no, unclear, shared], [n("compliant_with_caveats"), n("not_compliant"), n("compliant"), n("unrated"), n("shared_domain_unverified")]);
+  const excluded = tools.filter((t) => t.compliance_status === "not_ai_tool");
+  if (excluded.length) {
+    assert.ok(counts.includes(`(${excluded.map((t) => t.domain).sort().join(", ")})`), "excluded site named");
+    assert.match(counts, new RegExp(`\\(${tools.length} entries total\\)\\.$`));
+    assert.equal(ratedN + excluded.length, tools.length);
+  }
+  // Last updated = dataset version (newest data date), not the build date.
+  const data = JSON.parse(readFileSync(join(dist, "data/policypeek.json"), "utf8"));
+  assert.match(llms, new RegExp(`^Last updated: ${data.version}$`, "m"));
+  // ## Data repeats the same split in the same terms.
+  const dataSec = llms.split("\n## Data\n")[1].split("\n## ")[0];
+  assert.ok(dataSec.includes(`${tbd} of ${ratedN} train on your data by default (${opt} with an opt-out, ${noOpt} with no opt-out)`), dataSec);
   const page = readFileSync(join(dist, `tools/${rated[0].domain}/index.html`), "utf8");
   const m = page.match(/of the (\d+) AI tools PolicyPeek lists/);
   if (m) assert.equal(Number(m[1]), rated.length, "tool pages and llms.txt use the same rated count");

@@ -62,11 +62,11 @@ test("free-checker guide HTML and Markdown use live tools.json counts, not stale
   const llms = read("llms.txt");
   for (const doc of [html, md]) {
     assert.doesNotMatch(doc, /\{\{[A-Za-z0-9_]+\}\}/);
-    assert.match(doc, new RegExp(`covers ${COUNT_TOKENS.TOOL_COUNT} tools`));
+    assert.match(doc, new RegExp(`rates ${COUNT_TOKENS.RATED_COUNT} AI tools`));
     assert.match(doc, new RegExp(`plain verdict for ${COUNT_TOKENS.RATED_COUNT} AI tools`));
     assert.doesNotMatch(doc, /covers 61 tools|for 61 AI tools/);
   }
-  assert.match(llms, new RegExp(`${COUNT_TOKENS.TOOL_COUNT} tools checked`));
+  assert.match(llms, new RegExp(`\\(${COUNT_TOKENS.TOOL_COUNT} entries total\\)`));
 });
 
 test("guide content: no unlabelled Mailchimp inference, no www links", () => {

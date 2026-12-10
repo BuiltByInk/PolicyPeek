@@ -50,8 +50,16 @@ export function toolFaq(tool: Tool, all: Tool[]): Faq[] {
     const i = out.findIndex((f) => f.q === o.q);
     if (i >= 0) out[i] = { ...o }; else out.splice(1, 0, { ...o });
   }
-  return out;
+  // AEO (10 Dec 2026): the opt-out question uses the searched wording, "How do
+  // I opt out of <Tool> AI training?". Steward-approved answers keep their text;
+  // only the question is renamed, after overrides have matched on the old wording.
+  const oldQ = `Can I stop ${n} training on my data?`;
+  const newQ = optOutQuestion(n);
+  return out.map((f) => (f.q === oldQ ? { ...f, q: newQ } : f));
 }
+
+/** "How do I opt out of Notion AI training?" (no doubled "AI"). */
+export const optOutQuestion = (name: string) => `How do I opt out of ${/\bAI$/.test(name) ? name : `${name} AI`} training?`;
 
 // Clamp text to max characters at a word boundary (meta descriptions).
 export function clamp(s: string, max: number): string {

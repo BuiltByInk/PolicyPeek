@@ -84,7 +84,7 @@ test("JSON-LD: FAQPage with the 4 questions and dateModified, Article published 
     const faq = ld.find((x) => x["@type"] === "FAQPage");
     assert.ok(faq?.dateModified, q.slug);
     const names = faq.mainEntity.map((e) => e.name);
-    for (const n of [`Does ${t.name} train on my data?`, `Does ${t.name} use my data for AI?`, `How do I opt out of ${t.name} AI training?`, `Is ${t.name} GDPR compliant?`]) assert.ok(names.includes(n), n);
+    for (const n of [`Does ${t.name} train on your data?`, `Does ${t.name} use my data for AI?`, `How do I opt out of ${t.name} AI training?`, `Is ${t.name} GDPR compliant?`]) assert.ok(names.includes(n), n);
     const art = ld.find((x) => x["@type"] === "Article");
     assert.equal(art?.publisher?.name, "PolicyPeek");
     assert.ok(art.dateModified, q.slug);
