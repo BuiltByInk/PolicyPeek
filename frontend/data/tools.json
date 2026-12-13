@@ -709,7 +709,7 @@
     "trains_on_user_data": true,
     "gdpr_mentioned": null,
     "source_urls": [
-      "https://cursor.com/help/security-and-privacy/privacy",
+      "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
       "https://cursor.com/data-use"
     ],
     "verified": true,
@@ -719,16 +719,16 @@
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
-      "opt_out_method": "Turn Privacy Mode on in Cursor Settings > General",
-      "opt_out_url": null,
+      "opt_out_method": "Grok Build Settings (Cmd+Shift+J / Ctrl+Shift+J) > General > toggle Privacy Mode on",
+      "opt_out_url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
       "opt_out_available_on": "unclear",
       "retention_period": null,
       "retention_days": null,
       "zero_data_retention_offered": "yes",
       "business_plan_differs": "unclear",
       "business_plan_note": null,
-      "source_url": "https://cursor.com/help/security-and-privacy/privacy",
-      "last_verified_at": "2026-11-09"
+      "source_url": "https://cursor.com/data-use",
+      "last_verified_at": "2026-12-13"
     }
   },
   {

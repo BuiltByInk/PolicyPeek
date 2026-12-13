@@ -12,6 +12,24 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-13: Cursor card sources; Windsurf wording in the coding guides (PR #109, not deployed)
+
+- **Cursor sources (badge unchanged).** The card's first source, cursor.com/help/security-and-privacy/privacy, 302s to
+  docs.grok.com/build/agents-window/help/security-and-privacy/privacy. The card now cites that page and cursor.com/data-use.
+  Both were read live on 13 Dec, recorded as dated `web-evidence.json` rows (origin web-fetch-2026-12-13) and regenerated
+  with `scripts/build-policy-facts.mjs --write`.
+  - Changed: every Cursor quote now points at the page it is on; `opt_out_method` now names Grok Build Settings;
+    `last_verified_at` is 2026-12-13.
+  - Unchanged: verdict, trains-by-default and opt-out availability.
+  - The dataset moves to version 2026-12-13 (new snapshot written by `scripts/snapshot-dataset.mjs`).
+  - Guarded D1 SQL, verify and rollback are in `data-updates/2026-12-13-cursor-sources/`. Held, not run.
+  - Needs Elliot: on today's wording the evidence supports "Policy unclear", unless a current page confirms Privacy Mode
+    is off by default for individuals. The README has the detail.
+- **Windsurf wording in the coding guides.** "Disable training" is now "turn off Allow training", to match the card
+  (`which-ai-coding-tools-train-on-your-code`, four places). The older `do-ai-coding-assistants-train-on-your-code` guide
+  quoted the vendor's old sentence, so it now quotes the live one (12 Dec). The guide's `modified` date is 2026-12-13.
+  The D1 card summary is not changed; the proposed text is in the PR for Elliot to approve.
+
 ## 2026-12-10: Comparison pages, /compare/ (9 pairs; PR #109, not deployed)
 
 Elliot's request. Nine "Tool A vs. Tool B: Which Trains on Your Data?" pages, all built from existing data

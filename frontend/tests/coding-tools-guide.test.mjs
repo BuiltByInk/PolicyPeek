@@ -138,7 +138,7 @@ test("JSON-LD: Article (1 Dec 2026) and FAQPage matching the visible FAQ", () =>
   const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1])].flat());
   const article = ld.find((x) => x["@type"] === "Article");
   assert.equal(article.datePublished, "2026-12-01");
-  assert.equal(article.dateModified, "2026-12-02");
+  assert.equal(article.dateModified, "2026-12-13"); // Windsurf opt-out wording, 13 Dec 2026
   assert.equal(article.mainEntityOfPage, URL_);
   const faq = ld.find((x) => x["@type"] === "FAQPage");
   assert.deepEqual(faq.mainEntity.map((q) => q.name), [
@@ -153,7 +153,7 @@ test("JSON-LD: Article (1 Dec 2026) and FAQPage matching the visible FAQ", () =>
 
 test("guides index, sitemap, llms.txt and the dataset's JSON-LD", () => {
   assert.ok(read("guides/index.html").includes(`href="/guides/${SLUG}/"`));
-  assert.ok(read("sitemap-0.xml").includes(`<loc>${URL_}</loc><lastmod>2026-12-02T00:00:00.000Z</lastmod>`));
+  assert.ok(read("sitemap-0.xml").includes(`<loc>${URL_}</loc><lastmod>2026-12-13T00:00:00.000Z</lastmod>`));
   assert.match(read("llms.txt"), new RegExp(`- \\[Which AI coding tools train on your code\\?\\]\\(https://getpolicypeek\\.com/guides/${SLUG}\\.md\\): `));
   const data = read("data/index.html");
   assert.match(data, /"@type":"Dataset"/);

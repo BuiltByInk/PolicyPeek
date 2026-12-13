@@ -51,10 +51,12 @@ export const SPEC = {
   },
   "copy.ai": {},
   "cursor.com": {
-    t: "If you choose to turn off Privacy Mode: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.",
-    m: ["Turn Privacy Mode on in Cursor Settings > General", "To opt out of training: open Cursor Settings (Mac: Cmd+Shift+J; Windows/Linux: Ctrl+Shift+J), click General in the sidebar, then toggle Privacy Mode on."],
+    // 13 Dec 2026: sources moved to docs.grok.com (the old cursor.com help page 302s there) + cursor.com/data-use,
+    // both re-read live (web-evidence.json, web-fetch-2026-12-13). Verdict unchanged; see the PR #109 "Needs Elliot" note.
+    t: "If you choose to turn off “Privacy Mode”: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.",
+    m: ["Grok Build Settings (Cmd+Shift+J / Ctrl+Shift+J) > General > toggle Privacy Mode on", "Toggle Privacy Mode on"],
     z: ["yes", "Cursor maintains zero data retention (ZDR) agreements with all providers, and AI model providers will not store or train on your data."],
-    n: "The ZDR statement is made for Privacy Mode.",
+    n: "The ZDR statement is made for Privacy Mode. Neither live page states Privacy Mode's default for individual Free/Pro users (teams and Enterprise: on by default).",
   },
   "deepl.com": {
     t: "We process the content you upload and their translations or improvements for a limited period of time to train and improve our neural networks and algorithms.",
