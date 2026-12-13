@@ -28,4 +28,4 @@ curl -sI "https://www.getpolicypeek.com/tools/?q=cursor"
 
 Each should show `HTTP/2 301` and `location: https://getpolicypeek.com/<same path>`.
 
-For the last one, the `location` should be exactly `https://getpolicypeek.com/tools/?q=cursor`. The rule is set to keep the query string. Not yet checked live: Claude's workspace can't reach getpolicypeek.com. Because the target is built from the full URI (which already includes `?q=cursor`) and "preserve query string" is also on, check that the query isn't doubled (`?q=cursor?q=cursor` or `?q=cursor&q=cursor`). If it is, turn off "Preserve query string" on that rule.
+For the last one, the `location` should be exactly `https://getpolicypeek.com/tools/?q=cursor`. Confirmed by Elliot on 12 Dec 2026: the Cloudflare rule is live, returns 301 and keeps the query string. No redirect is added in code.
