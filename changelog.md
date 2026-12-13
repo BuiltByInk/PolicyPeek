@@ -12,6 +12,20 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-13: Tool page descriptions follow-up on the CTR pass (PR #108, not deployed)
+
+- Rebased onto `main` after #109 and #110. Only `frontend/src/pages/tools/[...card].astro` conflicted (imports). The page
+  keeps #110's answer-first body, #109's "Compare <tool>" section, and #108's toolSeo title/description and Similar tools.
+- New `descVerdict` override (`src/toolOverrides.ts`): a steward-approved verdict sentence for the meta description only.
+  The generated opt-out sentence, source and "Checked d Mon yyyy." date are still appended, so the date can't go stale.
+  Used for four cards whose page answer is narrower than the badge:
+  - Slack: recommendation models only.
+  - VEED: the Free plan.
+  - Windsurf: the Free plan, with a paid-plan opt-out.
+  - Perplexity: keeps "past training data cannot be deleted".
+- New test `tests/tool-seo-desc-verdict.test.mjs`. `aeo-tool-pages.test.mjs` now accepts "Yes, " (plan-limited) as well
+  as "Yes. " for no-opt-out cards, as the build-time check already did.
+
 ## 2026-12-13: Gemini opt-out drift, 10 Dec re-check was wrong (PR #109, not deployed, D1 fix held)
 
 - The 10 Dec automatic re-check (pending_checks #227) set Gemini's D1 `opt_out_available` 1 -> 0 and `last_checked_at` to

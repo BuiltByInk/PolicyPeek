@@ -129,7 +129,7 @@ test("tool titles ask the question with a short verdict from the card, stay at o
 });
 
 test("tool meta descriptions: verdict sentence, opt-out if known, checked date, 120-155 characters", () => {
-  const LEAD = { compliant: /^No\. /, compliant_with_caveats: /^Yes[.,] /, not_compliant: /^Yes\. /, unrated: /^Unclear\. /, shared_domain_unverified: /^Unclear\. / };
+  const LEAD = { compliant: /^No\. /, compliant_with_caveats: /^Yes[.,] /, not_compliant: /^Yes[.,] /, unrated: /^Unclear\. /, shared_domain_unverified: /^Unclear\. / };
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   for (const t of tools.filter((x) => x.compliance_status !== "not_ai_tool")) {
     const d = decode(read(`tools/${t.domain}/index.html`).match(/<meta name="description" content="([^"]*)"/)[1]);

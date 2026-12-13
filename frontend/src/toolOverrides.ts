@@ -14,6 +14,13 @@ export interface ToolOverride {
    *  checked date are always generated from the card (toolSeo.ts), so they can't
    *  drift from the live badge. Replaces seoTitle/metaDescription, 6 Dec 2026. */
   seoName?: string;
+  /** Replaces only the verdict sentence of the tool page meta description, for a
+   *  card whose page answer is narrower than its badge (a plan or feature limit).
+   *  Must start with the same verdict word as the title ("Yes," / "No." /
+   *  "Unclear.") and restate only the card's own quotes; steward-approved. The
+   *  generated opt-out sentence, source and "Checked d Mon yyyy." date are still
+   *  added by toolSeo.ts, so the date can't go stale (13 Dec 2026). */
+  descVerdict?: string;
   /** Replaces the fixed answer line under the H1 (and the H1's FAQPage answer). */
   answer?: string;
   /** Replaces the generated FAQ with the same question, or is added if new. */
@@ -33,10 +40,20 @@ export interface ToolOverride {
 }
 
 export const TOOL_OVERRIDES: Record<string, ToolOverride> = {
+  // descVerdict entries, 13 Dec 2026 (Elliot's request on PR #108). Each restates the card summary:
+  // Perplexity: "Previously collected training data cannot be deleted or removed."
+  // Windsurf: rated on the Free plan; "If you're on a paid plan, you can opt out at any time by turning off Allow training ...".
+  "perplexity.ai": {
+    descVerdict: "Yes, by default. Perplexity AI's policy says it may train on your data unless you opt out, and past training data cannot be deleted.",
+  },
+  "windsurf.com": {
+    descVerdict: "Yes, on the Free plan, with no opt-out there. Windsurf's terms say it may train on your data; paid plans can turn off Allow training.",
+  },
   // Steward-approved wording, 9 Nov 2026. Backed by the privacy-principles
   // quotes in the catalog row (predictive models on by default, owner opt-out
   // via feedback@slack.com, generative training only with opt-in).
   "slack.com": {
+    descVerdict: "Yes, for recommendation models only. Slack trains them on your data unless a workspace owner opts out; generative AI needs opt-in.",
     answer: "Yes, by default, for recommendation features only. Slack says it analyses your messages, content and files to train its non-generative recommendation models (like emoji and channel suggestions) unless a workspace owner opts out. It says it doesn't train generative AI or LLMs on your data unless you opt in.",
     faq: [
       { q: "Can I stop Slack AI training on my data?", a: "Yes, but only a workspace owner can. They email feedback@slack.com to opt the workspace out of Slack's global recommendation models. Generative AI training only happens if your organisation opts in." },
@@ -87,6 +104,7 @@ export const TOOL_OVERRIDES: Record<string, ToolOverride> = {
   // field exists on ToolOverride; DeepL's "Rated on DeepL's free tier" comes from
   // its tools.json summary, not an override).
   "veed.io": {
+    descVerdict: "Yes, on the Free plan. VEED's terms let it train its AI on content uploaded on Free; only deleting your account or upgrading stops it.",
     answer: "Yes, on the Free plan. VEED's terms let it use content uploaded on a Free subscription to train its AI models. A Free user can only stop this by deleting their account or moving to a paid plan. VEED says this licence doesn't apply to its paid plans (Basic, Pro and Business) or to enterprise customers.",
     faq: [
       { q: "Can I stop VEED training on my data?", a: "Not while you stay on the Free plan. VEED's privacy notice lets Free users formally object, but says that after objecting you can't keep using the Free tier and must either delete your account or upgrade to a paid plan. PolicyPeek doesn't count leaving the plan as an opt-out, so the Free plan is rated 'no opt-out'. VEED also says it may keep information derived from your content after deletion if it has been de-identified, anonymised or aggregated." },

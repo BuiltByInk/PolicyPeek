@@ -167,8 +167,11 @@ export function toolMetaDescription(tool: Tool): string {
   const descName = overrideFor(tool.domain)?.seoName ?? short(tool.name);
   const names = [...new Set([descName, short(descName)])];
 
+  // A steward-approved verdict sentence (toolOverrides.ts `descVerdict`) replaces
+  // the generated one for cards whose page answer is narrower than the badge.
+  const fixedVerdict = overrideFor(tool.domain)?.descVerdict;
   const build = (name: string, published: boolean, opt: string | null, withSource: boolean) => [
-    verdictSentence(tool, name, !opt, published),
+    fixedVerdict ?? verdictSentence(tool, name, !opt, published),
     opt,
     withSource && host ? `Source: ${host}.` : null,
     checked,
