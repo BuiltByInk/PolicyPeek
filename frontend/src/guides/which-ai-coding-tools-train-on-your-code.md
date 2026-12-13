@@ -36,7 +36,7 @@ Replit AI is rated Policy unclear because its published policy doesn't clearly s
 
 ## Trains by default but you can opt out
 
-**Cursor** says that if you turn off Privacy Mode, it may use your code data "to improve our AI features and train our models". Privacy Mode is on by default for teams, and admins can enforce it. Cursor's pages don't say what the default is for free or individual users, so check the setting yourself. ([Cursor](https://getpolicypeek.com/tools/cursor.com/))
+**Cursor** says that if you turn off Privacy Mode, it may use your code data "to improve our AI features and train our models". Privacy Mode is on by default for teams, and admins can enforce it. Cursor's pages don't say what the default is for free or individual users, so check the setting yourself. Cursor's [privacy policy](https://cursor.com/privacy) adds: "We do not use Inputs or Suggestions to train our models, or permit third parties to use them for training, unless:", and the [data-use page](https://cursor.com/data-use) is where it describes the Privacy Mode exception. ([Cursor](https://getpolicypeek.com/tools/cursor.com/))
 
 **GitHub Copilot** is rated on Copilot Free, Pro and Pro+. Since 24 April 2026 GitHub uses interaction data from those plans to train its models unless you opt out in your settings under "Privacy". GitHub says Copilot Business and Copilot Enterprise users aren't affected. ([GitHub Copilot](https://getpolicypeek.com/tools/github.com/))
 
@@ -48,13 +48,15 @@ Replit AI is rated Policy unclear because its published policy doesn't clearly s
 
 ## Doesn't train on your code
 
-**Tabnine** says: "Tabnine does not train on your code." ([Tabnine](https://getpolicypeek.com/tools/tabnine.com/))
+**Tabnine** says it has a "no-train-no-retain" policy, and: "Tabnine does not train on your code." ([Tabnine](https://getpolicypeek.com/tools/tabnine.com/))
 
 **Sourcegraph Cody**: "No, Cody does not train on your code unless you provide permission." The notice PolicyPeek recorded names Cody Enterprise and Cody Pro teams, so this verdict doesn't cover other plans. ([Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/))
 
 **Abacus.AI** is listed in PolicyPeek's coding category. Its privacy policy says it doesn't use customer-provided content, including prompts, uploads or API data, to train any generalised or proprietary AI or ML models. ([Abacus.AI](https://getpolicypeek.com/tools/abacus.ai/))
 
 ## What changed recently
+
+On 10 December 2026 PolicyPeek merged its older guide, "Do AI coding assistants train on your code?", into this page, so there is one up-to-date answer. The old address now redirects here.
 
 On 30 November 2026 PolicyPeek re-rated Windsurf (now Devin Desktop) from "Trains by default, you can opt out" to "Trains on your data, no opt-out". The card is rated on the Free plan, and Cognition's current terms and security page only offer the training opt-out on paid plans. The details are on the [Windsurf card](https://getpolicypeek.com/tools/windsurf.com/).
 
@@ -89,6 +91,22 @@ On Copilot Free, Pro and Pro+, yes by default since 24 April 2026, unless you op
 
 On the Free plan, yes, with no opt-out. Windsurf is now called Devin Desktop. Paid plans can opt out in Settings > General > Data controls & privacy, and Cognition says Enterprise customers aren't trained on without their express prior written consent.
 
+### Does Tabnine train on my code?
+
+No. Tabnine says it has a "no-train-no-retain" policy and that it does not train on your code.
+
+### Does Base44 train on my app data?
+
+Yes. Base44's terms licence your Customer Data and Generated Output to, among other things, train its AI and machine learning tools. PolicyPeek found no opt-out.
+
+### Does Lovable train on my projects?
+
+By default, yes, but Lovable says you can opt out in account settings on any plan at no cost. PolicyPeek's Lovable card says Business and Enterprise content isn't trained on.
+
+### Does Bolt.new train on UK users' code?
+
+No. StackBlitz's policy, which Bolt.new links to, says it doesn't use Bolt content from accounts it determines to be in the EEA, the UK or Switzerland for AI model development. Elsewhere, Bolt content may be used to train AI models unless you opt out.
+
 ### Which AI coding tools don't train on your code?
 
 Tabnine, Sourcegraph Cody and Abacus.AI say they don't. For Sourcegraph Cody, the notice PolicyPeek recorded covers Cody Enterprise and Cody Pro teams.
@@ -105,6 +123,5 @@ The data on this page comes from PolicyPeek's [open dataset](https://getpolicype
 - [Open dataset](https://getpolicypeek.com/data/)
 - [Policy changes](https://getpolicypeek.com/changes/)
 - [All AI coding tools](https://getpolicypeek.com/categories/coding/)
-- [Do AI coding assistants train on your code?](https://getpolicypeek.com/guides/do-ai-coding-assistants-train-on-your-code/)
 
 *Published 1 December 2026 · Sources checked 30 November 2026*

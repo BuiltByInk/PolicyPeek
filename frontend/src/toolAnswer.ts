@@ -79,11 +79,69 @@ export function primarySource(tool: Tool): { href: string; host: string } | null
   return null;
 }
 
-/** "As of 28 October 2026. Source: notion.com." -- the same plain text is used
- *  on the page and in JSON-LD, so the two can't drift. */
+/** "Last checked: 28 October 2026. Source: notion.com." -- the same plain text
+ *  is used on the page and in JSON-LD, so the two can't drift. */
 export function asOfText(tool: Tool): string {
   const d = checkedDate(tool), s = primarySource(tool);
-  return [d ? `As of ${d}.` : "", s ? `Source: ${s.host}.` : ""].filter(Boolean).join(" ");
+  return [d ? `Last checked: ${d}.` : "", s ? `Source: ${s.host}.` : ""].filter(Boolean).join(" ");
+}
+
+// ---- BLUF paragraph (AEO template, 10 Dec 2026) ----
+// One 40-60 word paragraph under the H1: the fixed verdict line, then plan
+// nuance and opt-out route from the tool's structured policy_facts (reviewed
+// catalog data, never generated), then "Last checked" and the source. Every
+// sentence comes from the catalog row; a sentence is dropped, never invented,
+// to stay inside the word range.
+const words = (s: string) => s.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
+const end = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
+const NONE = /^(none( found)?|not applicable\b.*|n\/a)$/i;
+
+/** Plan nuance (Free vs Paid/Enterprise) from policy_facts, or null. */
+export function planSentence(tool: Tool): string | null {
+  const pf = tool.policy_facts;
+  if (!pf || tool.compliance_status === "not_ai_tool") return null;
+  const note = pf.business_plan_note?.trim();
+  if (note) return end(`Plan differences: ${note}`);
+  if (pf.business_plan_differs === "yes") return "The policy treats business or enterprise plans differently; check your plan.";
+  if (pf.business_plan_differs === "no") return "The policy gives the same answer for free and paid plans.";
+  return "The policy we hold doesn't say whether paid or enterprise plans are treated differently.";
+}
+
+/** How to opt out (or why there's nothing to do), from policy_facts, or null. */
+export function optOutSentence(tool: Tool): string | null {
+  const method = tool.policy_facts?.opt_out_method?.trim();
+  switch (tool.compliance_status) {
+    case "compliant_with_caveats":
+      return method && !NONE.test(method) ? end(`To opt out: ${method}`) : "The opt-out steps aren't recorded; check the source.";
+    case "not_compliant":
+      return tool.policy_facts?.opt_out_available_on === "paid" ? "Only paid plans can opt out; this verdict is for the free plan." : null;
+    case "compliant": return "There is nothing to opt out of.";
+    case "unrated":
+    case "shared_domain_unverified": return "Read the source policy before you share sensitive data.";
+    default: return null;
+  }
+}
+
+const FILLER = "PolicyPeek reads the tool's own published policy. Not legal advice.";
+
+/** The BLUF sentences between the answer line and "Last checked", sized so the
+ *  whole paragraph (answer + these + asOfText) is 40-60 words where the data allows. */
+export function blufMiddle(tool: Tool): string[] {
+  if (tool.compliance_status === "not_ai_tool") return [];
+  const head = answerLine(tool), tail = asOfText(tool);
+  const optional = [planSentence(tool), optOutSentence(tool)].filter((x): x is string => Boolean(x));
+  const total = (mid: string[]) => words([head, ...mid, tail].join(" "));
+  let mid = [...optional];
+  // Too long: drop the plan sentence first, then the opt-out sentence.
+  while (mid.length && total(mid) > 60) mid = mid.length === 2 ? [mid[1]] : [];
+  // Too short: try the opt-out sentence alone if it was dropped, then the filler.
+  if (total(mid) < 40 && total([...mid, FILLER]) <= 60) mid = [...mid, FILLER];
+  return mid;
+}
+
+/** Full BLUF text, exactly as it reads on the page (and in FAQPage JSON-LD). */
+export function blufText(tool: Tool): string {
+  return [answerLine(tool), ...blufMiddle(tool), asOfText(tool)].filter(Boolean).join(" ");
 }
 
 /** Top-level straight-quoted strings in `s`, keeping any quotes nested inside
