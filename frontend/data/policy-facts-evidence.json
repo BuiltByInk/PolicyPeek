@@ -241,12 +241,12 @@
   },
   "fireflies.ai": {
     "trains_by_default": {
-      "quote": "We also impose a Zero Data Retention policy for meeting content, which includes audio, video, transcripts, and summaries of the meeting, and Fireflies Talk data. This means that your meeting content and Fireflies Talk data is not: (1) stored by any third-party vendor after processing; (2) accessed by any third-party vendor once the service is completed; or (3) used for training internal or external AI models.",
+      "quote": "We do not use personal information for AI model training and we contractually prohibit our vendors from using this information for their own model training.",
       "url": [
         "https://fireflies.ai/privacy-policy"
       ],
-      "checked": "2026-11-08",
-      "origin": "catalog-summary-quote"
+      "checked": "2026-12-10",
+      "origin": "web-fetch-2026-12-10"
     },
     "retention_period": {
       "quote": "If you close your account, we will delete personal information related to your account within 30 days.",
@@ -372,31 +372,28 @@
   },
   "cursor.com": {
     "trains_by_default": {
-      "quote": "If you choose to turn off Privacy Mode: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.",
+      "quote": "If you choose to turn off \u201cPrivacy Mode\u201d: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.",
       "url": [
-        "https://cursor.com/help/security-and-privacy/privacy",
         "https://cursor.com/data-use"
       ],
-      "checked": "2026-11-09",
-      "origin": "catalog-summary-quote"
+      "checked": "2026-12-13",
+      "origin": "web-fetch-2026-12-13"
     },
     "opt_out_method": {
-      "quote": "To opt out of training: open Cursor Settings (Mac: Cmd+Shift+J; Windows/Linux: Ctrl+Shift+J), click General in the sidebar, then toggle Privacy Mode on.",
+      "quote": "Toggle Privacy Mode on",
       "url": [
-        "https://cursor.com/help/security-and-privacy/privacy",
-        "https://cursor.com/data-use"
+        "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy"
       ],
-      "checked": "2026-11-09",
-      "origin": "catalog-summary-quote"
+      "checked": "2026-12-13",
+      "origin": "web-fetch-2026-12-13"
     },
     "zero_data_retention_offered": {
       "quote": "Cursor maintains zero data retention (ZDR) agreements with all providers, and AI model providers will not store or train on your data.",
       "url": [
-        "https://cursor.com/help/security-and-privacy/privacy",
         "https://cursor.com/data-use"
       ],
-      "checked": "2026-11-09",
-      "origin": "catalog-summary-quote"
+      "checked": "2026-12-13",
+      "origin": "web-fetch-2026-12-13"
     }
   },
   "hancocyber.com": {},
@@ -1211,43 +1208,42 @@
     "trains_by_default": {
       "quote": "Cognition may use Customer Data for model training purposes and to improve and enhance the Services.",
       "url": [
-        "https://cognition.com/legal/platform-terms-of-service",
-        "https://docs.devin.ai/admin/security"
+        "https://cognition.com/legal/platform-terms-of-service"
       ],
-      "checked": "2026-11-30",
-      "origin": "web-fetch-2026-11-30"
+      "checked": "2026-12-12",
+      "origin": "web-fetch-2026-12-12"
     },
     "opt_out_method": {
-      "quote": "If you\u2019re on a paid plan, you can opt out at any time by turning on Disable training under Data controls & privacy in Settings > General",
+      "quote": "If you\u2019re on a paid plan, you can opt out at any time by turning off Allow training under Data controls & privacy in Settings > General.",
       "url": [
         "https://docs.devin.ai/admin/security"
       ],
-      "checked": "2026-11-30",
-      "origin": "web-fetch-2026-11-30"
+      "checked": "2026-12-12",
+      "origin": "web-fetch-2026-12-12"
     },
     "opt_out_available_on": {
       "quote": "If you subscribe to a paid Service Tier, you may opt out of this use (\u201cOpt-Out\u201d).",
       "url": [
         "https://cognition.com/legal/platform-terms-of-service"
       ],
-      "checked": "2026-11-30",
-      "origin": "web-fetch-2026-11-30"
+      "checked": "2026-12-12",
+      "origin": "web-fetch-2026-12-12"
     },
     "zero_data_retention_offered": {
       "quote": "After you opt out, your data will not be used for training and Zero Data Retention will be enabled with our model providers.",
       "url": [
         "https://docs.devin.ai/admin/security"
       ],
-      "checked": "2026-11-30",
-      "origin": "web-fetch-2026-11-30"
+      "checked": "2026-12-12",
+      "origin": "web-fetch-2026-12-12"
     },
     "business_plan_differs": {
       "quote": "If you are an Enterprise customer, we will never train on your data without your express prior written consent.",
       "url": [
         "https://docs.devin.ai/admin/security"
       ],
-      "checked": "2026-11-30",
-      "origin": "web-fetch-2026-11-30"
+      "checked": "2026-12-12",
+      "origin": "web-fetch-2026-12-12"
     }
   },
   "writesonic.com": {

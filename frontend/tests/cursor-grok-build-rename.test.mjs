@@ -14,14 +14,15 @@ const NAME = "Grok Build desktop app (formerly Cursor)";
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
 const card = tools.find((t) => t.domain === "cursor.com");
 
-test("catalog: renamed, same domain, verdict and sources unchanged", () => {
+test("catalog: renamed, same domain, verdict unchanged; sources moved 13 Dec 2026", () => {
   assert.equal(card.name, NAME);
   assert.equal(tools.filter((t) => t.name === "Cursor").length, 0);
   assert.equal(card.compliance_status, "compliant_with_caveats");
   assert.equal(card.trains_on_user_data, true);
   assert.equal(card.opt_out_available, true);
   assert.equal(card.last_checked_at, "2026-11-09T11:53:00.000Z");
-  assert.deepEqual(card.source_urls, ["https://cursor.com/help/security-and-privacy/privacy", "https://cursor.com/data-use"]);
+  // 13 Dec 2026: the cursor.com help page 302s to Grok Build docs, so the card cites that page (data-updates/2026-12-13-cursor-sources).
+  assert.deepEqual(card.source_urls, ["https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy", "https://cursor.com/data-use"]);
 });
 
 test("catalog stays in the generator's name order", () => {

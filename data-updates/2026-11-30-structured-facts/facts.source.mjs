@@ -51,10 +51,12 @@ export const SPEC = {
   },
   "copy.ai": {},
   "cursor.com": {
-    t: "If you choose to turn off Privacy Mode: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.",
-    m: ["Turn Privacy Mode on in Cursor Settings > General", "To opt out of training: open Cursor Settings (Mac: Cmd+Shift+J; Windows/Linux: Ctrl+Shift+J), click General in the sidebar, then toggle Privacy Mode on."],
+    // 13 Dec 2026: sources moved to docs.grok.com (the old cursor.com help page 302s there) + cursor.com/data-use,
+    // both re-read live (web-evidence.json, web-fetch-2026-12-13). Verdict unchanged; see the PR #109 "Needs Elliot" note.
+    t: "If you choose to turn off “Privacy Mode”: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.",
+    m: ["Grok Build Settings (Cmd+Shift+J / Ctrl+Shift+J) > General > toggle Privacy Mode on", "Toggle Privacy Mode on"],
     z: ["yes", "Cursor maintains zero data retention (ZDR) agreements with all providers, and AI model providers will not store or train on your data."],
-    n: "The ZDR statement is made for Privacy Mode.",
+    n: "The ZDR statement is made for Privacy Mode. Neither live page states Privacy Mode's default for individual Free/Pro users (teams and Enterprise: on by default).",
   },
   "deepl.com": {
     t: "We process the content you upload and their translations or improvements for a limited period of time to train and improve our neural networks and algorithms.",
@@ -76,7 +78,10 @@ export const SPEC = {
     u: 0,
   },
   "fireflies.ai": {
-    t: "We also impose a Zero Data Retention policy for meeting content, which includes audio, video, transcripts, and summaries of the meeting, and Fireflies Talk data. This means that your meeting content and Fireflies Talk data is not: (1) stored by any third-party vendor after processing; (2) accessed by any third-party vendor once the service is completed; or (3) used for training internal or external AI models.",
+    // 10 Dec 2026: training quote moved from the Zero Data Retention clause (which,
+    // cut down, read as if Fireflies trains) to the policy's direct statement,
+    // re-read on the live page (web-evidence.json, web-fetch-2026-12-10).
+    t: "We do not use personal information for AI model training and we contractually prohibit our vendors from using this information for their own model training.",
     r: ["Account personal information deleted within 30 days of account closure", 30, "If you close your account, we will delete personal information related to your account within 30 days."],
     z: ["yes", "We also impose a Zero Data Retention policy for meeting content, which includes audio, video, transcripts, and summaries of the meeting, and Fireflies Talk data."],
   },
@@ -243,7 +248,8 @@ export const SPEC = {
     // Re-checked 30 Nov 2026 (data-updates/2026-11-30-windsurf-recheck): quotes and URLs as
     // in policy-facts-update.sql, held in web-evidence.json. Rated on the Free plan.
     t: "Cognition may use Customer Data for model training purposes and to improve and enhance the Services.",
-    m: ["Settings > General > Data controls & privacy > Disable training (paid plans only; Teams: admin only)", "If you’re on a paid plan, you can opt out at any time by turning on Disable training under Data controls & privacy in Settings > General", { url: null }],
+    // 12 Dec 2026: the setting is now "Allow training" (turn it off); live page re-read, web-evidence.json web-fetch-2026-12-12.
+    m: ["Settings > General > Data controls & privacy > turn off Allow training (paid plans only; Teams: admin only)", "If you’re on a paid plan, you can opt out at any time by turning off Allow training under Data controls & privacy in Settings > General.", { url: null }],
     a: ["paid", "If you subscribe to a paid Service Tier, you may opt out of this use (“Opt-Out”)."],
     z: ["yes", "After you opt out, your data will not be used for training and Zero Data Retention will be enabled with our model providers."],
     b: ["yes", "Enterprise: never trained on without express prior written consent", "If you are an Enterprise customer, we will never train on your data without your express prior written consent."],

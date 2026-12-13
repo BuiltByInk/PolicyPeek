@@ -12,8 +12,89 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-13: Gemini opt-out drift, 10 Dec re-check was wrong (PR #109, not deployed, D1 fix held)
 
+- The 10 Dec automatic re-check (pending_checks #227) set Gemini's D1 `opt_out_available` 1 -> 0 and `last_checked_at` to
+  2026-12-10. The live Gemini Apps Privacy Hub (last updated 2 Dec 2026, read 13 Dec) still has the opt-out: "If History
+  is off and you don't submit feedback, Google also does not use your future chats to train generative AI models." The
+  re-check's own extracted clauses contain the same opt-out, so the extraction was wrong.
+- Guarded D1 fix restoring `opt_out_available = 1` (apply, verify, rollback): `data-updates/2026-12-13-gemini-opt-out-restore/`.
+  Held, not run.
+- Repo: `opt_out_available` stays true. `last_checked_at` synced to 2026-12-10T04:01:05.726Z (the re-check did run), in
+  tools.json and the tools.generated.json mirror. `last_verified_at` follows it. Dated fetch row in web-evidence.json.
+  The unpublished 2026-12-13 dataset snapshot (this branch only, never on main) was regenerated; only the Gemini row
+  changed. The badge stays "Company-wide policy".
+- D1 vs repo: Gemini was the only drift across all 73 cards (SELECT-only read, 13 Dec).
 
+## 2026-12-13: Cursor card sources; Windsurf wording in the coding guides (PR #109, not deployed)
+
+- **Cursor sources (badge unchanged).** The card's first source, cursor.com/help/security-and-privacy/privacy, 302s to
+  docs.grok.com/build/agents-window/help/security-and-privacy/privacy. The card now cites that page and cursor.com/data-use.
+  Both were read live on 13 Dec, recorded as dated `web-evidence.json` rows (origin web-fetch-2026-12-13) and regenerated
+  with `scripts/build-policy-facts.mjs --write`.
+  - Changed: every Cursor quote now points at the page it is on; `opt_out_method` now names Grok Build Settings;
+    `last_verified_at` is 2026-12-13.
+  - Unchanged: verdict, trains-by-default and opt-out availability.
+  - The dataset moves to version 2026-12-13 (new snapshot written by `scripts/snapshot-dataset.mjs`).
+  - Guarded D1 SQL, verify and rollback are in `data-updates/2026-12-13-cursor-sources/`. Held, not run.
+  - Needs Elliot: on today's wording the evidence supports "Policy unclear", unless a current page confirms Privacy Mode
+    is off by default for individuals. The README has the detail.
+- **Windsurf wording in the coding guides.** "Disable training" is now "turn off Allow training", to match the card
+  (`which-ai-coding-tools-train-on-your-code`, four places). The older `do-ai-coding-assistants-train-on-your-code` guide
+  quoted the vendor's old sentence, so it now quotes the live one (12 Dec). The guide's `modified` date is 2026-12-13.
+  The D1 card summary is not changed; the proposed text is in the PR for Elliot to approve.
+
+## 2026-12-10: Comparison pages, /compare/ (9 pairs; PR #109, not deployed)
+
+Elliot's request. Nine "Tool A vs. Tool B: Which Trains on Your Data?" pages, all built from existing data
+(windsurf-vs-cursor was taken out on 12 Dec while the Cursor card is reviewed):
+
+- `frontend/data/comparisons.json`: editorial text only (slug, the two domains, published date, a 2-3
+  sentence intro, optional shorter display name). No verdicts, dates or quotes.
+- `frontend/src/comparisons.ts`: every fact comes from the open-dataset rows (`datasetRows()`, the same rows
+  as `/data/policypeek.json`), tools.json (name, last-checked date, stored wording) and
+  `policy-facts-evidence.json` (word-for-word quotes with their URLs; preferred over summary pieces). "More
+  private by default" is a fixed ranking of the two badges: doesn't train > opt-out > no opt-out; unclear
+  and company-wide can't be placed, so only "doesn't train" beats them. Company-wide cards never show a
+  quote (their summary is our placeholder). The build fails if a pair's domain isn't a rated dataset tool or
+  a verdict summary falls outside 40-60 words.
+- Pages: `/compare/` index, `/compare/<slug>/` (H1, verdict summary with both check dates, side-by-side
+  table, verbatim blockquotes, bottom line for UK/EU teams, visible FAQ + FAQPage/Article/Breadcrumb
+  JSON-LD), and a hand-built `/compare/<slug>.md` twin.
+- Tool pages get a "Compare <tool>" section for every comparison featuring them. `llms.txt` has a
+  `## Comparisons` section (badges and check dates per line); `llms-full.txt` includes each comparison.
+  Sitemap `<lastmod>` = later of the published date and both tools' last-checked dates. Footer and
+  `/guides/` link to `/compare/`.
+- `names` / `tableNames` in comparisons.json let a pair shorten a catalog name in prose and set the table
+  heading. No current pair uses them (the windsurf-vs-cursor page, which did, was removed 12 Dec).
+- Windsurf card wording (12 Dec 2026, not a badge change): Cognition renamed the opt-out setting. Re-read
+  docs.devin.ai/admin/security on 12 Dec: "If you're on a paid plan, you can opt out at any time by turning
+  off Allow training under Data controls & privacy in Settings > General." `opt_out_method` is now
+  "Settings > General > Data controls & privacy > turn off Allow training (paid plans only; Teams: admin
+  only)" (was "... > Disable training ..."). Done through the checked source (web-evidence.json row
+  web-fetch-2026-12-12; facts.source.mjs) and `scripts/build-policy-facts.mjs --write`. Changed: the
+  Windsurf `opt_out_method` and its evidence entry, plus one line each in proposed-policy-facts.csv and
+  apply.sql. All five Windsurf quotes were re-read on the live pages the same day (Cognition Platform
+  Terms 3.3.1, last updated 16 Nov 2026, and docs.devin.ai/admin/security), so `last_verified_at` is now
+  2026-12-12; those rows sit ahead of the 30 Nov rows (kept for history). Because a fact changed, the open
+  dataset moves to version 2026-12-12: new snapshot `public/data/policypeek-2026-12-12.json` / `.csv`
+  written by `scripts/snapshot-dataset.mjs` (older snapshots untouched). Its only row change is Windsurf's
+  `opt_out_method` and date (plus Cursor's catalog name, already allowed as a name-only difference).
+  `data/dataset-changelog.json` is built from D1 history, so it gets this entry once D1 has the change.
+  Badge, trains-by-default and opt-out availability unchanged. Not changed: the card summary
+  (it comes from D1) and the two coding guides still say "Disable training"; those need a D1 card update
+  and a guide edit. D1 not touched; apply.sql not run.
+- Fireflies evidence (not a card change): the `trains_by_default` quote was the Zero Data Retention
+  clause, which on a comparison page read as if Fireflies trains. Re-read fireflies.ai/privacy-policy on
+  10 Dec 2026 and switched the quote to the policy's direct sentence, "We do not use personal information
+  for AI model training and we contractually prohibit our vendors from using this information for their
+  own model training." Done through the checked source (new web-evidence.json row, origin
+  web-fetch-2026-12-10; facts.source.mjs), regenerated with `scripts/build-policy-facts.mjs --write`. Only
+  the Fireflies evidence entry, proposed-policy-facts.csv and apply.sql (one line each) changed; tools.json,
+  the badge and every fact value are unchanged. D1 not touched; apply.sql not run.
+- Tests: `frontend/tests/comparisons.test.mjs` (11 tests: quotes verbatim against the data, no blockquote
+  opening mid-sentence ("..." + lower case, or a list marker like "(3)"), dates, FAQ
+  visible, links, llms, sitemap). No broken internal links in a full crawl of the build.
 
 ## 2026-12-02 — Catalogue consistency checks (report only); private challenge log (not applied, not deployed); Cursor card renamed "Grok Build desktop app (formerly Cursor)" (PR, not deployed)
 

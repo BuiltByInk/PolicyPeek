@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { GUIDES, SITE } from "../guides";
+import { COMPARISONS } from "../comparisons";
 import toolsData from "../../data/tools.json";
 import { PUBLISHED_QA } from "../qa";
 import { VERDICTS } from "../verdicts";
@@ -58,6 +59,10 @@ ${toolLines().join("\n")}
 ## Questions
 - [All questions](${SITE}/questions/): dated answers per tool, by plan, with quoted sources
 ${PUBLISHED_QA.map((q) => `- [Does ${tools.find((t) => t.domain === q.domain)?.name ?? q.domain} train on your data?](${SITE}/questions/${q.slug}/)`).join("\n")}
+
+## Comparisons
+- [All comparisons](${SITE}/compare/): two tools side by side, with badges, quoted clauses and check dates
+${COMPARISONS.map((c) => `- [${c.a.name} vs ${c.b.name}: which trains on your data?](${SITE}/compare/${c.slug}.md): ${c.oneLine}`).join("\n")}
 
 ## Guides
 ${GUIDES.map((g) => `- [${g.title}](${SITE}/guides/${g.slug}.md): ${g.description}`).join("\n")}

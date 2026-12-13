@@ -12,7 +12,7 @@ Every verdict comes from the vendor's own published privacy policy and terms, no
 
 | Tool | Verdict | Trains by default? | Opt-out (and where) | Plans that differ | Last checked |
 |---|---|---|---|---|---|
-| [Windsurf (now Devin Desktop)](https://getpolicypeek.com/tools/windsurf.com/) | **Trains on your data, no opt-out** | Yes (rated on the Free plan) | None on the Free plan. Paid plans: Settings > General > Data controls & privacy > Disable training (on Teams, admin only) | Paid plans can opt out. Enterprise: never trained on without express prior written consent | 2026-11-30 |
+| [Windsurf (now Devin Desktop)](https://getpolicypeek.com/tools/windsurf.com/) | **Trains on your data, no opt-out** | Yes (rated on the Free plan) | None on the Free plan. Paid plans: Settings > General > Data controls & privacy > turn off Allow training (on Teams, admin only) | Paid plans can opt out. Enterprise: never trained on without express prior written consent | 2026-11-30 |
 | [Base44](https://getpolicypeek.com/tools/base44.com/) | **Trains on your data, no opt-out** | Yes | None found | Not stated | 2026-10-24 |
 | [Cursor](https://getpolicypeek.com/tools/cursor.com/) | **Trains by default, you can opt out** | Yes, if Privacy Mode is off | Turn Privacy Mode on in Cursor Settings > General | Teams: Privacy Mode is on by default. The default for free and individual users isn't stated | 2026-11-09 |
 | [GitHub Copilot](https://getpolicypeek.com/tools/github.com/) | **Trains by default, you can opt out** | Yes (rated on Free, Pro and Pro+) | Opt out in your GitHub settings under "Privacy" | Copilot Business and Enterprise aren't affected | 2026-10-24 |
@@ -30,7 +30,7 @@ Replit AI is rated Policy unclear because its published policy doesn't clearly s
 
 ## No opt-out
 
-**Windsurf (now Devin Desktop)** is rated on its Free plan. Cognition's security page says: "By default, we may use your data for model training purposes to improve and enhance the Services." Only paid plans can opt out, by turning on Disable training under Data controls & privacy in Settings > General; on the Teams plan only an administrator can. For Enterprise, Cognition says it will "never train on your data without your express prior written consent". ([Windsurf](https://getpolicypeek.com/tools/windsurf.com/))
+**Windsurf (now Devin Desktop)** is rated on its Free plan. Cognition's security page says: "By default, we may use your data for model training purposes to improve and enhance the Services." Only paid plans can opt out, by turning off Allow training under Data controls & privacy in Settings > General; on the Teams plan only an administrator can. For Enterprise, Cognition says it will "never train on your data without your express prior written consent". ([Windsurf](https://getpolicypeek.com/tools/windsurf.com/))
 
 **Base44**'s terms licence your Customer Data and Generated Output to, among other things, "(5) train Company software tools (e.g. artificial intelligence and machine learning models)". PolicyPeek found no training opt-out. ([Base44](https://getpolicypeek.com/tools/base44.com/))
 
@@ -60,7 +60,7 @@ On 30 November 2026 PolicyPeek re-rated Windsurf (now Devin Desktop) from "Train
 
 ## How to opt out
 
-- **Windsurf (Devin Desktop):** paid plans only. Settings > General > Data controls & privacy > Disable training. On Teams, an administrator does this. No opt-out on Free.
+- **Windsurf (Devin Desktop):** paid plans only. Settings > General > Data controls & privacy > turn off Allow training. On Teams, an administrator does this. No opt-out on Free.
 - **Base44:** no opt-out found.
 - **Cursor:** Cursor Settings > General > Privacy Mode on.
 - **GitHub Copilot:** your GitHub settings, under "Privacy".
@@ -95,7 +95,7 @@ Tabnine, Sourcegraph Cody and Abacus.AI say they don't. For Sourcegraph Cody, th
 
 ### How do I stop an AI coding tool training on my code?
 
-Use the tool's own setting: Privacy Mode in Cursor, the "Privacy" section of your GitHub settings for Copilot, the product settings in JetBrains (free Non-commercial licence), account settings in Lovable, and Disable training in Windsurf's settings on paid plans. Windsurf Free and Base44 have no opt-out.
+Use the tool's own setting: Privacy Mode in Cursor, the "Privacy" section of your GitHub settings for Copilot, the product settings in JetBrains (free Non-commercial licence), account settings in Lovable, and, for Windsurf on paid plans, turn off Allow training in settings. Windsurf Free and Base44 have no opt-out.
 
 ## How to cite
 
