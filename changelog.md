@@ -12,6 +12,20 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-13: Tool page descriptions follow-up on the CTR pass (PR #108, not deployed)
+
+- Rebased onto `main` after #109 and #110. Only `frontend/src/pages/tools/[...card].astro` conflicted (imports). The page
+  keeps #110's answer-first body, #109's "Compare <tool>" section, and #108's toolSeo title/description and Similar tools.
+- New `descVerdict` override (`src/toolOverrides.ts`): a steward-approved verdict sentence for the meta description only.
+  The generated opt-out sentence, source and "Checked d Mon yyyy." date are still appended, so the date can't go stale.
+  Used for four cards whose page answer is narrower than the badge:
+  - Slack: recommendation models only.
+  - VEED: the Free plan.
+  - Windsurf: the Free plan, with a paid-plan opt-out.
+  - Perplexity: keeps "past training data cannot be deleted".
+- New test `tests/tool-seo-desc-verdict.test.mjs`. `aeo-tool-pages.test.mjs` now accepts "Yes, " (plan-limited) as well
+  as "Yes. " for no-opt-out cards, as the build-time check already did.
+
 ## 2026-12-13: Gemini opt-out drift, 10 Dec re-check was wrong (PR #109, not deployed, D1 fix held)
 
 - The 10 Dec automatic re-check (pending_checks #227) set Gemini's D1 `opt_out_available` 1 -> 0 and `last_checked_at` to
@@ -105,6 +119,29 @@ Elliot's request. Nine "Tool A vs. Tool B: Which Trains on Your Data?" pages, al
 - **JSON-LD.** `src/siteEntity.ts`: Organization + WebSite (with `@id`, `alternateName` "PolicyPeek: AI Privacy Policy Checker", disambiguating description; `sameAs` empty until Elliot confirms official profiles) emitted by `Layout.astro` on every page. Homepage keeps a WebPage linked by `@id`. Dataset JSON-LD now references the same organisation. Tool FAQ question renamed "How do I opt out of <Tool> AI training?"; /questions/ FAQ uses "Does <Tool> train on your data?". Tools with a /questions/ page still carry no FAQPage of their own (that page carries it; deliberate, avoids two FAQPages for one query).
 - **Tool page template.** H1 question → 40-60 word BLUF (verdict, plan difference, opt-out route, `Last checked: <date>`, source; built only from the catalogue row and `policy_facts`; VEED's steward-approved answer alone is 56 words so its BLUF is 63; the test allows VEED by slug and no other tool) → `table.verdict-summary` (Verdict, Trains by default?, Opt-out available?, Source policy, Last checked) → verbatim clause in a `<blockquote>` with the policy link → "Cite this verdict" button copying `PolicyPeek, <Tool> card, checked <date>, https://getpolicypeek.com/tools/<slug>/`. The FAQPage answer for the H1 question is the BLUF word for word.
 - Tests: new `tests/seo-aeo-2026-12-10.test.mjs`; existing tests updated where the intended wording changed ("Last checked:" instead of "As of", llms.txt counts line, coding-guide FAQ list and dates, retired-guide redirect).
+
+## 2026-12-06 — Tool page titles, meta descriptions and "Similar tools" generated from card data (PR, not deployed)
+
+Search Console (28 days): 1,908 impressions, 12 clicks, avg position 17.4, ~90% on /tools/<domain>/. Elliot's request.
+
+- `frontend/src/toolSeo.ts`: every tool page title is now "Does {Tool} train on your data? {Short verdict} · PolicyPeek".
+  Short verdict is read off `compliance_status` only (caveats → "Yes, opt out", not_compliant → "Yes, no opt-out",
+  compliant → "No", unrated/company-wide → "Unclear"). " · PolicyPeek" is dropped before the question is shortened
+  when 60 characters won't fit.
+- Meta description: verdict sentence (same fixed wording as the answer line, "may" kept), the card's
+  `policy_facts.opt_out_method` if under 12 words, "Checked {d Mon yyyy}." 120–155 characters; "Source: {host}." is
+  added only to reach 120. No opt-out method → that sentence is left out, never guessed. Tools with a steward
+  `answer` override (Claude, Slack) don't get "by default" in the description.
+- `toolOverrides.ts`: the hand-written seoTitle/metaDescription entries (heygen, perplexity, deepseek, notion, openai,
+  intercom) are retired; `seoName` replaces cursor.com's title override ("Grok Build (Cursor)").
+- "Related tools" block replaced by "Similar tools": 3–4 links to other live tools in the same category (fewer for
+  automation and voice, which are smaller), anchor "Does {Tool} train on your data?". Category hub and "Browse all
+  tools" links kept.
+- `Layout.astro`: one `docTitle` for <title>, og:title and twitter:title; new `titleSuffix` prop. JSON-LD WebPage
+  name now equals the rendered <title>.
+- `integrations/tool-seo-check.mjs`: after build, warns (never fails) if a tool title/description lacks a verdict or
+  checked date, is out of length range, or if og/twitter/JSON-LD/Markdown-twin copies differ.
+- No change to URLs, canonicals, robots.txt, sitemap structure, /.well-known/, D1 data, verdicts or badges.
 
 ## 2026-12-02 — Catalogue consistency checks (report only); private challenge log (not applied, not deployed); Cursor card renamed "Grok Build desktop app (formerly Cursor)" (PR, not deployed)
 

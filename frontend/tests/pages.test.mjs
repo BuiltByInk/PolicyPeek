@@ -78,10 +78,11 @@ test("SEO: tool page title/description from the verdict, related links, every to
     assert.ok(list.includes(`href="/tools/${t.domain}/"`), `/tools/ links ${t.domain}`);
   }
   const h = read(plain, "tools/claude.com/index.html");
-  assert.match(h, /<title>Does Claude train on your data\? · PolicyPeek<\/title>/);
-  assert.match(h, /name="description" content="Anthropic(&#39;|')s Privacy Policy says it may use your Inputs and Outputs/);
+  assert.match(h, /<title>Does Claude train on your data\? Yes, opt out · PolicyPeek<\/title>/);
+  // Generated meta (6 Dec 2026). No "by default": Claude's steward answer line says the policy doesn't state one.
+  assert.match(h, /name="description" content="Yes\. Claude(&#39;|')s published policy says it may train on your data\. Opt out in account settings\./);
   assert.match(h, /unless you opt out through your account settings/);
-  assert.match(h, /id="rel-h"[^>]*>Related tools</);
+  assert.match(h, /id="rel-h"[^>]*>Similar tools</);
   assert.ok((h.match(/class="related"[\s\S]*?<\/section>/)[0].match(/href="\/tools\/[^"]+\/"/g) || []).length >= 3);
   assert.doesNotMatch(h, /href="\/tools\/claude\.com\/"[^>]*>Does Claude/);
   assert.match(h, /<link rel="canonical" href="https:\/\/getpolicypeek\.com\/tools\/claude\.com\/">/);
