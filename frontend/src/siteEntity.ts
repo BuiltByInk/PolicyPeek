@@ -8,7 +8,7 @@ export const ORG_ID = `${SITE}/#organization`;
 export const WEBSITE_ID = `${SITE}/#website`;
 
 export const ORG_NAME = "PolicyPeek";
-export const ORG_ALT_NAME = "PolicyPeek — AI Privacy Policy Checker";
+export const ORG_ALT_NAME = "PolicyPeek: AI Privacy Policy Checker";
 export const ORG_DESCRIPTION =
   "PolicyPeek is a free AI privacy policy checker at getpolicypeek.com. It reads AI tools' own privacy policies and terms and says whether each tool trains on your data, with the quoted clause, source link and date checked. Not affiliated with policypeek.com.";
 

@@ -67,7 +67,7 @@ test("every page: Organization + WebSite JSON-LD with the disambiguating name, a
     const site = blocks.find((b) => b["@type"] === "WebSite");
     assert.ok(org && site, p);
     assert.equal(org.name, "PolicyPeek");
-    assert.equal(org.alternateName, "PolicyPeek — AI Privacy Policy Checker");
+    assert.equal(org.alternateName, "PolicyPeek: AI Privacy Policy Checker");
     assert.equal(org.url, "https://getpolicypeek.com");
     assert.match(org.description, /AI privacy policy checker/);
     assert.match(h, /<link rel="canonical" href="https:\/\/getpolicypeek\.com\//, p);
@@ -111,7 +111,7 @@ test("tool pages: H1, 40-60 word BLUF with Last checked, summary table, verbatim
       }
     }
     const cite = head.match(/<button type="button" class="cite" data-cite="([^"]+)"/)?.[1];
-    assert.equal(decode(cite ?? ""), `PolicyPeek, ${t.name} card, checked ${d} — https://getpolicypeek.com/tools/${t.domain}/`, t.domain);
+    assert.equal(decode(cite ?? ""), `PolicyPeek, ${t.name} card, checked ${d}, https://getpolicypeek.com/tools/${t.domain}/`, t.domain);
   }
 });
 
