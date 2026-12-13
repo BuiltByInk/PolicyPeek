@@ -9,15 +9,6 @@
       "intro": "Copilot and Tabnine both sit inside your editor and see the code you are working on, including any client code or secrets in the repository. If your team writes code for clients, whether that code can end up in a vendor's training data is the first question to settle before you roll either one out."
     },
     {
-      "slug": "windsurf-vs-cursor",
-      "a": "windsurf.com",
-      "b": "cursor.com",
-      "names": { "cursor.com": "Cursor" },
-      "tableNames": { "cursor.com": "Cursor (Grok Build)" },
-      "published": "2026-12-10",
-      "intro": "Windsurf and Cursor are AI-first code editors, so they read whole codebases rather than single files. Both have been renamed recently (Windsurf to Devin Desktop, Cursor to the Grok Build desktop app), which makes it easy to miss that the policy behind the product may have changed too."
-    },
-    {
       "slug": "otter-vs-fireflies",
       "a": "otter.ai",
       "b": "fireflies.ai",

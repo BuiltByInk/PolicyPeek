@@ -33,9 +33,11 @@ before(() => {
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 
-test("config: 10 pairs, unique slugs, every domain is a rated tool with policy facts, intros carry no verdict words", () => {
-  assert.equal(comparisons.length, 10);
-  assert.equal(new Set(comparisons.map((c) => c.slug)).size, 10);
+test("config: 9 pairs, unique slugs, every domain is a rated tool with policy facts, intros carry no verdict words", () => {
+  assert.equal(comparisons.length, 9);
+  assert.equal(new Set(comparisons.map((c) => c.slug)).size, 9);
+  // windsurf-vs-cursor was taken out of the first release (12 Dec 2026) while the Cursor card is reviewed.
+  assert.ok(!comparisons.some((c) => c.slug === "windsurf-vs-cursor"));
   for (const c of comparisons) {
     for (const d of [c.a, c.b]) {
       const t = tool(d);
@@ -62,19 +64,6 @@ test("each page: one H1 in the required form, a 40-60 word verdict with both che
     assert.ok(title.length <= 60, `${c.slug}: title ${title.length} chars`);
     assert.doesNotMatch(text(h.match(/<main[\s\S]*<\/main>/)[0]), /\bcompliant\b/i, c.slug);
   }
-});
-
-test("windsurf-vs-cursor: plain Cursor in H1, title and description; Cursor (Grok Build) only in the table", () => {
-  const c = comparisons.find((x) => x.slug === "windsurf-vs-cursor");
-  assert.ok(c);
-  const h = read("compare/windsurf-vs-cursor/index.html");
-  assert.equal(decode(h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]), "Windsurf vs. Cursor: Which Trains on Your Data?");
-  assert.match(decode(h.match(/<title>([^<]*)<\/title>/)[1]), /^Windsurf vs Cursor: /);
-  assert.match(decode(h.match(/<meta name="description" content="([^"]*)"/)[1]), /^Windsurf vs Cursor /);
-  const main = h.match(/<main[\s\S]*<\/main>/)[0];
-  const table = main.match(/<table[\s\S]*?<\/table>/)[0];
-  assert.ok(text(table).includes("Cursor (Grok Build)"));
-  assert.ok(!text(main.replace(table, "")).includes("Cursor (Grok Build)"), "Cursor (Grok Build) appears outside the table");
 });
 
 test("table: badge, training, opt-out, source link and last-checked come from the data", () => {
@@ -211,5 +200,6 @@ test("no broken internal links on comparison pages, the index, or tool pages tha
   for (const c of comparisons) {
     for (const [, url] of read(`compare/${c.slug}.md`).matchAll(/\]\((https:\/\/getpolicypeek\.com[^)]*)\)/g)) assert.ok(exists(url.replace("https://getpolicypeek.com", "")), `${c.slug}.md: ${url}`);
   }
-  assert.ok(readdirSync(join(dist, "compare")).length >= 21);
+  assert.ok(readdirSync(join(dist, "compare")).length >= 19);
+  assert.ok(!existsSync(join(dist, "compare/windsurf-vs-cursor")) && !existsSync(join(dist, "compare/windsurf-vs-cursor.md")));
 });

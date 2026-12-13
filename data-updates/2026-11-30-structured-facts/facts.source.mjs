@@ -246,7 +246,8 @@ export const SPEC = {
     // Re-checked 30 Nov 2026 (data-updates/2026-11-30-windsurf-recheck): quotes and URLs as
     // in policy-facts-update.sql, held in web-evidence.json. Rated on the Free plan.
     t: "Cognition may use Customer Data for model training purposes and to improve and enhance the Services.",
-    m: ["Settings > General > Data controls & privacy > Disable training (paid plans only; Teams: admin only)", "If you’re on a paid plan, you can opt out at any time by turning on Disable training under Data controls & privacy in Settings > General", { url: null }],
+    // 12 Dec 2026: the setting is now "Allow training" (turn it off); live page re-read, web-evidence.json web-fetch-2026-12-12.
+    m: ["Settings > General > Data controls & privacy > turn off Allow training (paid plans only; Teams: admin only)", "If you’re on a paid plan, you can opt out at any time by turning off Allow training under Data controls & privacy in Settings > General.", { url: null }],
     a: ["paid", "If you subscribe to a paid Service Tier, you may opt out of this use (“Opt-Out”)."],
     z: ["yes", "After you opt out, your data will not be used for training and Zero Data Retention will be enabled with our model providers."],
     b: ["yes", "Enterprise: never trained on without express prior written consent", "If you are an Enterprise customer, we will never train on your data without your express prior written consent."],

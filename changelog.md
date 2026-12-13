@@ -12,12 +12,13 @@ real record, not an empty log.
 
 ---
 
-## 2026-12-10: Comparison pages, /compare/ (10 pairs; PR, not deployed)
+## 2026-12-10: Comparison pages, /compare/ (9 pairs; PR #109, not deployed)
 
-Elliot's request. Ten "Tool A vs. Tool B: Which Trains on Your Data?" pages, all built from existing data:
+Elliot's request. Nine "Tool A vs. Tool B: Which Trains on Your Data?" pages, all built from existing data
+(windsurf-vs-cursor was taken out on 12 Dec while the Cursor card is reviewed):
 
 - `frontend/data/comparisons.json`: editorial text only (slug, the two domains, published date, a 2-3
-  sentence intro, optional shorter display name, used for Cursor). No verdicts, dates or quotes.
+  sentence intro, optional shorter display name). No verdicts, dates or quotes.
 - `frontend/src/comparisons.ts`: every fact comes from the open-dataset rows (`datasetRows()`, the same rows
   as `/data/policypeek.json`), tools.json (name, last-checked date, stored wording) and
   `policy-facts-evidence.json` (word-for-word quotes with their URLs; preferred over summary pieces). "More
@@ -32,8 +33,25 @@ Elliot's request. Ten "Tool A vs. Tool B: Which Trains on Your Data?" pages, all
   `## Comparisons` section (badges and check dates per line); `llms-full.txt` includes each comparison.
   Sitemap `<lastmod>` = later of the published date and both tools' last-checked dates. Footer and
   `/guides/` link to `/compare/`.
-- Windsurf vs Cursor uses plain "Cursor" in the H1, title, description and prose; "Cursor (Grok Build)"
-  appears only as the table heading (`names` / `tableNames` in comparisons.json). Slug unchanged.
+- `names` / `tableNames` in comparisons.json let a pair shorten a catalog name in prose and set the table
+  heading. No current pair uses them (the windsurf-vs-cursor page, which did, was removed 12 Dec).
+- Windsurf card wording (12 Dec 2026, not a badge change): Cognition renamed the opt-out setting. Re-read
+  docs.devin.ai/admin/security on 12 Dec: "If you're on a paid plan, you can opt out at any time by turning
+  off Allow training under Data controls & privacy in Settings > General." `opt_out_method` is now
+  "Settings > General > Data controls & privacy > turn off Allow training (paid plans only; Teams: admin
+  only)" (was "... > Disable training ..."). Done through the checked source (web-evidence.json row
+  web-fetch-2026-12-12; facts.source.mjs) and `scripts/build-policy-facts.mjs --write`. Changed: the
+  Windsurf `opt_out_method` and its evidence entry, plus one line each in proposed-policy-facts.csv and
+  apply.sql. All five Windsurf quotes were re-read on the live pages the same day (Cognition Platform
+  Terms 3.3.1, last updated 16 Nov 2026, and docs.devin.ai/admin/security), so `last_verified_at` is now
+  2026-12-12; those rows sit ahead of the 30 Nov rows (kept for history). Because a fact changed, the open
+  dataset moves to version 2026-12-12: new snapshot `public/data/policypeek-2026-12-12.json` / `.csv`
+  written by `scripts/snapshot-dataset.mjs` (older snapshots untouched). Its only row change is Windsurf's
+  `opt_out_method` and date (plus Cursor's catalog name, already allowed as a name-only difference).
+  `data/dataset-changelog.json` is built from D1 history, so it gets this entry once D1 has the change.
+  Badge, trains-by-default and opt-out availability unchanged. Not changed: the card summary
+  (it comes from D1) and the two coding guides still say "Disable training"; those need a D1 card update
+  and a guide edit. D1 not touched; apply.sql not run.
 - Fireflies evidence (not a card change): the `trains_by_default` quote was the Zero Data Retention
   clause, which on a comparison page read as if Fireflies trains. Re-read fireflies.ai/privacy-policy on
   10 Dec 2026 and switched the quote to the policy's direct sentence, "We do not use personal information
@@ -42,8 +60,8 @@ Elliot's request. Ten "Tool A vs. Tool B: Which Trains on Your Data?" pages, all
   web-fetch-2026-12-10; facts.source.mjs), regenerated with `scripts/build-policy-facts.mjs --write`. Only
   the Fireflies evidence entry, proposed-policy-facts.csv and apply.sql (one line each) changed; tools.json,
   the badge and every fact value are unchanged. D1 not touched; apply.sql not run.
-- Tests: `frontend/tests/comparisons.test.mjs` (12 tests: quotes verbatim against the data, no blockquote
-  opening mid-sentence ("..." + lower case, or a list marker like "(3)"), Cursor naming, dates, FAQ
+- Tests: `frontend/tests/comparisons.test.mjs` (11 tests: quotes verbatim against the data, no blockquote
+  opening mid-sentence ("..." + lower case, or a list marker like "(3)"), dates, FAQ
   visible, links, llms, sitemap). No broken internal links in a full crawl of the build.
 
 ## 2026-12-02 — Catalogue consistency checks (report only); private challenge log (not applied, not deployed); Cursor card renamed "Grok Build desktop app (formerly Cursor)" (PR, not deployed)

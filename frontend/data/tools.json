@@ -2058,7 +2058,7 @@
     "opt_out_available": false,
     "policy_facts": {
       "trains_by_default": "yes",
-      "opt_out_method": "Settings > General > Data controls & privacy > Disable training (paid plans only; Teams: admin only)",
+      "opt_out_method": "Settings > General > Data controls & privacy > turn off Allow training (paid plans only; Teams: admin only)",
       "opt_out_url": null,
       "opt_out_available_on": "paid",
       "retention_period": null,
@@ -2067,7 +2067,7 @@
       "business_plan_differs": "yes",
       "business_plan_note": "Enterprise: never trained on without express prior written consent",
       "source_url": "https://docs.devin.ai/admin/security",
-      "last_verified_at": "2026-11-30"
+      "last_verified_at": "2026-12-12"
     }
   },
   {
