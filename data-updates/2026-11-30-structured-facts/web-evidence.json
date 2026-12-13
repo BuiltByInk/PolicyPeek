@@ -1,5 +1,5 @@
 {
-  "_about": "Vendor sentences read on the live page (web fetch) and recorded in a reviewed data update, for cards whose quotes do not come from pending_checks.raw_fetch. Each row keeps the URL list, date and origin exactly as stored in policypeek-db tool_policy_facts.evidence. windsurf.com: copied from data-updates/2026-11-30-windsurf-recheck/policy-facts-update.sql (live in D1 since 30 Nov 2026). granola.ai (2 Dec 2026): the card moved to docs.granola.ai, so the www.granola.ai/privacy raw text no longer counts; these sentences were read on the two docs pages it now cites (verbatim, fetched in gap-free chunks and rejoined). fireflies.ai (10 Dec 2026): the policy's direct training sentence, read on fireflies.ai/privacy-policy. windsurf.com (12 Dec 2026): all five quotes re-read on the live pages (the opt-out setting is now \"Allow training\"); these rows come first so they are matched before the 30 Nov rows, which are kept for history. Not yet in D1. cursor.com (13 Dec 2026): card sources moved to docs.grok.com (where the old cursor.com help page redirects) and cursor.com/data-use; both read live that day. The Grok page lists the opt-out as steps, so the opt-out quote is the step itself (\"Toggle Privacy Mode on\").",
+  "_about": "Vendor sentences read on the live page (web fetch) and recorded in a reviewed data update, for cards whose quotes do not come from pending_checks.raw_fetch. Each row keeps the URL list, date and origin exactly as stored in policypeek-db tool_policy_facts.evidence. windsurf.com: copied from data-updates/2026-11-30-windsurf-recheck/policy-facts-update.sql (live in D1 since 30 Nov 2026). granola.ai (2 Dec 2026): the card moved to docs.granola.ai, so the www.granola.ai/privacy raw text no longer counts; these sentences were read on the two docs pages it now cites (verbatim, fetched in gap-free chunks and rejoined). fireflies.ai (10 Dec 2026): the policy's direct training sentence, read on fireflies.ai/privacy-policy. windsurf.com (12 Dec 2026): all five quotes re-read on the live pages (the opt-out setting is now \"Allow training\"); these rows come first so they are matched before the 30 Nov rows, which are kept for history. Not yet in D1. cursor.com (13 Dec 2026): card sources moved to docs.grok.com (where the old cursor.com help page redirects) and cursor.com/data-use; both read live that day. The Grok page lists the opt-out as steps, so the opt-out quote is the step itself (\"Toggle Privacy Mode on\"). google.com (13 Dec 2026): Gemini Apps Privacy Hub (last updated 2 Dec 2026) read live; recorded for the D1 opt_out_available fix in data-updates/2026-12-13-gemini-opt-out-restore/. The card stays company-wide (shared domain), so these rows don't set facts.",
   "rows": [
     {
       "domain": "windsurf.com",
@@ -129,6 +129,18 @@
         "With Privacy Mode enabled, your code is never used for training.",
         "For teams, Privacy Mode is enabled by default for all team members.",
         "Privacy Mode is on by default for Enterprise teams."
+      ]
+    },
+    {
+      "domain": "google.com",
+      "url": [
+        "https://support.google.com/gemini/answer/13594961"
+      ],
+      "checked": "2026-12-13",
+      "origin": "web-fetch-2026-12-13",
+      "sentences": [
+        "Google uses the content of your chats to train generative AI models.",
+        "If History is off and you don’t submit feedback, Google also does not use your future chats to train generative AI models."
       ]
     }
   ]

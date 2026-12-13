@@ -12,6 +12,20 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-13: Gemini opt-out drift, 10 Dec re-check was wrong (PR #109, not deployed, D1 fix held)
+
+- The 10 Dec automatic re-check (pending_checks #227) set Gemini's D1 `opt_out_available` 1 -> 0 and `last_checked_at` to
+  2026-12-10. The live Gemini Apps Privacy Hub (last updated 2 Dec 2026, read 13 Dec) still has the opt-out: "If History
+  is off and you don't submit feedback, Google also does not use your future chats to train generative AI models." The
+  re-check's own extracted clauses contain the same opt-out, so the extraction was wrong.
+- Guarded D1 fix restoring `opt_out_available = 1` (apply, verify, rollback): `data-updates/2026-12-13-gemini-opt-out-restore/`.
+  Held, not run.
+- Repo: `opt_out_available` stays true. `last_checked_at` synced to 2026-12-10T04:01:05.726Z (the re-check did run), in
+  tools.json and the tools.generated.json mirror. `last_verified_at` follows it. Dated fetch row in web-evidence.json.
+  The unpublished 2026-12-13 dataset snapshot (this branch only, never on main) was regenerated; only the Gemini row
+  changed. The badge stays "Company-wide policy".
+- D1 vs repo: Gemini was the only drift across all 73 cards (SELECT-only read, 13 Dec).
+
 ## 2026-12-13: Cursor card sources; Windsurf wording in the coding guides (PR #109, not deployed)
 
 - **Cursor sources (badge unchanged).** The card's first source, cursor.com/help/security-and-privacy/privacy, 302s to
