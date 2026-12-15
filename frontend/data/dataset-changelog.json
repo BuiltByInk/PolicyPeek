@@ -1,7 +1,53 @@
 [
   {
+    "date": "2026-12-15",
+    "commit": "2c7e75a",
+    "added": [],
+    "removed": [],
+    "moved": [],
+    "verdict_changes": [
+      {
+        "tool": "Grok Build desktop app (formerly Cursor)",
+        "from": "compliant_with_caveats",
+        "to": "unrated"
+      }
+    ],
+    "facts_added": 0,
+    "facts_updated": 1,
+    "counts": {
+      "rated_tools": 72,
+      "by_verdict": {
+        "compliant": 18,
+        "compliant_with_caveats": 28,
+        "not_compliant": 14,
+        "shared_domain_unverified": 3,
+        "unrated": 9
+      }
+    }
+  },
+  {
+    "date": "2026-12-13",
+    "commit": "c8a7237",
+    "added": [],
+    "removed": [],
+    "moved": [],
+    "verdict_changes": [],
+    "facts_added": 0,
+    "facts_updated": 3,
+    "counts": {
+      "rated_tools": 72,
+      "by_verdict": {
+        "compliant": 18,
+        "compliant_with_caveats": 29,
+        "not_compliant": 14,
+        "shared_domain_unverified": 3,
+        "unrated": 8
+      }
+    }
+  },
+  {
     "date": "2026-12-02",
-    "commit": "43c8ba9",
+    "commit": "47f2d85",
     "added": [
       "Canva Magic Studio",
       "Descript",
