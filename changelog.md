@@ -12,6 +12,39 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-15: Cursor card is now "Policy unclear" (Elliot's decision 13 Dec; not deployed, D1 update held)
+
+- **Why:** Cursor's current pages (docs.grok.com Grok Build privacy page, last updated 9 Dec 2026, and cursor.com/data-use,
+  last updated 3 Sep 2026; re-read 13 and 15 Dec) say:
+  - Privacy Mode stops training.
+  - Cursor may train with Privacy Mode off.
+  - Privacy Mode is on by default for teams and Enterprise.
+
+  Neither page says how Privacy Mode starts for individual Free/Pro users, so "Trains by default, you can opt out" can't be
+  sourced. The badge is now `unrated` and `trains_on_user_data` is null. `opt_out_available` stays true (Privacy Mode).
+- **D1:** guarded `apply.sql`, `verify.sql` and `rollback.sql` in `data-updates/2026-12-13-cursor-policy-unclear/`. Held, not run.
+  - It covers the tools row and the `tool_policy_facts` row. The changelog trigger writes the status row.
+  - It supersedes `rename.sql` and `sources.sql` for the tools row.
+  - Optional `windsurf-summary.sql` holds the pending PR #109 Windsurf summary line.
+- **Card:**
+  - The summary now names Grok Build Settings and the two current pages, and adds a dated "re-read 13 December 2026" line.
+  - The facts row is all-unclear, per the existing rule for unrated cards. The facts verify counts are now 42/18/13.
+  - `tools.generated.json` mirrors D1 after the update, including the Windsurf line.
+- **Page:**
+  - `toolOverrides.ts` has Cursor's answer line ("We can't tell. ..."), a meta description verdict and the opt-out FAQ.
+  - The generic unrated text would have said the opt-out is unclear. An unrated card with `opt_out_available: true` now
+    shows "Opt-out available? Yes" (`[...card].astro`, `toolSummary.ts`). Only Cursor is affected.
+  - `toolSeo.ts`: for a card with a steward `seoName`, the site suffix is dropped before the bracket is cut. The title is
+    "Does Grok Build (Cursor) train on your data? Unclear", not "Does Grok Build train…", which is the terminal tool's name.
+- **Guides:**
+  - `which-ai-coding-tools-train-on-your-code`: answer counts are now five opt-out and two unclear; the table row, a new
+    Cursor section, "What changed", "How to opt out" and the FAQ are updated. `modified` is 2026-12-15.
+  - Cursor is removed from the "train by default, opt out" lists in `ai-tools-that-dont-train-on-your-data-uk` and
+    `does-chatgpt-train-on-your-data`.
+- **Dataset:**
+  - Version 2026-12-15, with a new snapshot. The 13 Dec snapshot is live and untouched.
+  - `dataset-changelog.json` was regenerated.
+
 ## 2026-12-13: Tool page descriptions follow-up on the CTR pass (PR #108, not deployed)
 
 - Rebased onto `main` after #109 and #110. Only `frontend/src/pages/tools/[...card].astro` conflicted (imports). The page

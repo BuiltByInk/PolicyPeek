@@ -1,5 +1,8 @@
 # 13 Dec 2026: Cursor card sources moved to the page the old help URL redirects to
 
+> **Superseded for the tools row (15 Dec 2026):** `data-updates/2026-12-13-cursor-policy-unclear/apply.sql` sets these sources
+> together with the Policy unclear change. Don't run `sources.sql` after it.
+
 **Elliot's request, 13 Dec 2026. PR #109 only.** Nothing here has been run against `policypeek-db` (local or remote).
 The badge and verdict are unchanged.
 

@@ -1,5 +1,8 @@
 # 2 Dec 2026: Cursor → "Grok Build desktop app (formerly Cursor)"
 
+> **Superseded for policypeek-db (15 Dec 2026):** `data-updates/2026-12-13-cursor-policy-unclear/apply.sql` sets the name
+> together with the Policy unclear change. Don't run `rename.sql` after it. `watch-targets.sql` (policypeek-watcher) still applies.
+
 **Elliot's request, 2 Dec 2026. Draft PR only.** Nothing here has been merged, deployed, or run against
 `policypeek-db` or the watcher D1 (local or remote).
 
