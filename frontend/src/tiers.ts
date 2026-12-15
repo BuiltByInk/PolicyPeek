@@ -15,7 +15,7 @@ import { safeHttpUrl } from "./verdicts";
 type Status = Tool["compliance_status"];
 
 export interface TierRow { plans: string; status: Status; quote: string | null; scope_quote: string | null; url: string }
-export interface Tier { tier: "consumer" | "business" | "all"; status: Status; plans: string; varies: boolean; rows: TierRow[] }
+export interface Tier { tier: "consumer" | "business" | "all"; status: Status; plans: string /* plan groups joined with "; ", names may hold commas */; varies: boolean; rows: TierRow[] }
 export interface TierCard {
   domain: string;
   tier_relation: "same_policy" | "same_verdict" | "different" | "business_only" | "personal_only";

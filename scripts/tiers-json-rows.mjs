@@ -29,6 +29,10 @@ export function rowToTierCard(r) {
       .sort((a, b) => RANK[a.status] - RANK[b.status] || (a.plans < b.plans ? -1 : 1));
     if (!rows.length) fail(`no approved rows behind the ${key} verdict`);
     if (rows[0].status !== STATUS[verdict]) fail(`${key} rows say ${rows[0].status}, the view says ${verdict}`);
+    // Plan groups are joined with "; " because their names can contain commas
+    // ("Hobby, trial Pro"). Anything else means D1 has an older view.
+    const joined = rows.map((x) => x.plans).join("; ");
+    if (plans !== joined) fail(`${key} plans are "${plans}", expected "${joined}"`);
     return { tier: key, status: STATUS[verdict], plans, varies: Boolean(varies), rows };
   };
   let tiers = [tier("consumer", r.consumer_verdict, r.consumer_plans, r.consumer_varies), tier("business", r.business_verdict, r.business_plans, r.business_varies)].filter(Boolean);

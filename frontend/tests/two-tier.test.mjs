@@ -3,7 +3,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +42,18 @@ test("flag off: no tier markup anywhere", () => {
   for (const t of tools) assert.doesNotMatch(read("off", `tools/${t.domain}/index.html`), /class="evidence"|Verdict: Personal/, t.domain);
 });
 
+test("flag off: none of the tier CSS ships, so stylesheet names and the CSP match a build without this feature", () => {
+  const shipped = (site) => [...readdirSync(join(tmp, site, "_astro")).filter((f) => f.endsWith(".css")).map((f) => read(site, `_astro/${f}`)), read(site, "tools/index.html"), read(site, "tools/openai.com/index.html")].join("\n");
+  const tierCss = /\.tier-k|\.tiers\b|>\s*\.proof|section\.evidence|tr\.tier/;
+  assert.match(shipped("preview"), tierCss, "the check itself works: the styles are there when the flag is on");
+  assert.doesNotMatch(shipped("off"), tierCss);
+  // Page and component <style> blocks are bundled even when the flag is off.
+  for (const f of ["src/pages/tools/index.astro", "src/pages/tools/[...card].astro"]) {
+    const css = [...readFileSync(join(FRONTEND, f), "utf8").matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
+    assert.doesNotMatch(css, tierCss, `${f}: tier styles belong in src/two-tier.css`);
+  }
+});
+
 test("tools without approved tiers keep today's card and page exactly", () => {
   const split = new Set(fixture.map((c) => c.domain));
   for (const t of tools) {
@@ -73,6 +85,18 @@ test("split page: a verdict block per tier with its own quote, and the evidence 
   assert.doesNotMatch(ev, /Verified snapshot/);
 });
 
+test("plan groups are separated by semicolons, because v0's plan names contain commas", () => {
+  const v0 = fixture.find((c) => c.domain === "v0.app");
+  assert.deepEqual(v0.tiers[0].rows.map((r) => r.plans), ["Hobby, trial Pro", "paid Pro"]);
+  assert.equal(v0.tiers[0].plans, "Hobby, trial Pro; paid Pro");
+  const heads = (d) => [...main(read("preview", `tools/${d}/index.html`)).matchAll(/<h3 class="slab tier-k"[^>]*>([\s\S]*?)<\/h3>/g)].map((m) => [...m[1].matchAll(/<span class="k"[^>]*>([^<]*)</g)].map((x) => x[1]));
+  assert.deepEqual(heads("v0.app"), [["Personal", "Hobby, trial Pro; paid Pro"], ["Business and API", "Enterprise"]]);
+  assert.deepEqual(heads("openai.com"), [["Personal", "Free, Plus, Pro"], ["Business and API", "Business, Enterprise, Edu, API"]], "commas inside one group stay as they are");
+  const h = text(main(read("preview", "tools/v0.app/index.html")));
+  assert.match(h, /Hobby, trial Pro: Trains by default, you can opt out\./);
+  assert.match(h, /paid Pro: Doesn't train on your data\./);
+});
+
 test("Verified snapshot appears only when the export says so", () => {
   assert.match(text(row("variant", "openai.com")), /· Verified snapshot/);
   assert.ok(row("variant", "openai.com").includes(`href="${SNAP}"`));
@@ -99,5 +123,9 @@ test("export mapping: rejects an unknown label and rows that contradict the view
   assert.equal(rowToTierCard(r).tiers[0].status, "compliant_with_caveats");
   assert.throws(() => rowToTierCard({ ...r, proof_label: "Verified" }), /proof_label/);
   assert.throws(() => rowToTierCard({ ...r, consumer_verdict: "doesnt_train" }), /the view says/);
+  const two = [["Hobby, trial Pro", "yes", "yes"], ["paid Pro", "no", "not_applicable"]].map(([plans, trains, opt_out]) => ({ tier: "consumer", plans, trains, opt_out, quote: "q", scope_quote: null, url: "https://x.com/p" }));
+  const v0 = { ...r, consumer_varies: 1, plan_rows: JSON.stringify(two) };
+  assert.equal(rowToTierCard({ ...v0, consumer_plans: "Hobby, trial Pro; paid Pro" }).tiers[0].plans, "Hobby, trial Pro; paid Pro");
+  assert.throws(() => rowToTierCard({ ...v0, consumer_plans: "Hobby, trial Pro, paid Pro" }), /expected "Hobby, trial Pro; paid Pro"/, "a view that still joins with commas");
   assert.throws(() => rowToTierCard({ ...r, plan_rows: "[]" }), /no approved rows/);
 });

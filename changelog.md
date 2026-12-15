@@ -24,6 +24,10 @@ real record, not an empty log.
   two-tier D1 migration, which has not been run.
 - **Safety:** the link says "Verified snapshot" only when the view says so. If a headline badge changes after its tiers
   were approved, that tool falls back to today's layout with a build warning.
+- **Flag off is byte-identical to `main`** apart from the build time in the two sitemap files. The tier CSS lives in
+  `src/two-tier.css` and is loaded only when the flag is on; tier styles must not go in a page's `<style>` block.
+- **Plan names:** groups are joined with "; " because a name can contain commas (v0: "Hobby, trial Pro; paid Pro"). The
+  exporter refuses rows from a D1 view that still joins with commas.
 - **Not changed:** category, comparison, home and guide pages still show the headline badge only.
 
 ## 2026-12-15: Cursor card is now "Policy unclear" (Elliot's decision 13 Dec; not deployed, D1 update held)

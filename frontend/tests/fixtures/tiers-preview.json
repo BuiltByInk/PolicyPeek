@@ -42,6 +42,55 @@
     ]
   },
   {
+    "domain": "v0.app",
+    "tier_relation": "different",
+    "verdict_checked_at": "2026-12-02",
+    "proof_label": "Vendor policy",
+    "proof_url": "https://v0.app/policy",
+    "policy_url": "https://v0.app/policy",
+    "policy_sha256_hash": "cd34b6968e481987f8adb20d012eb514ad705689a36acd8fc2f0a735bafbf455",
+    "policy_captured_at": "2026-12-03",
+    "tiers": [
+      {
+        "tier": "consumer",
+        "status": "compliant_with_caveats",
+        "plans": "Hobby, trial Pro; paid Pro",
+        "varies": true,
+        "rows": [
+          {
+            "plans": "Hobby, trial Pro",
+            "status": "compliant_with_caveats",
+            "quote": "If you are (a) on a Hobby plan or a trial Pro plan, and have opted out of Model Training as described in Section 3 of our Terms of Service, or (b) on a paid Pro plan and have not opted in to Model Training as described in Section 3 of our Terms of Service, we will not use or share the content you input and output through our AI products for Model Training, as described in Section 3 of our Terms of Service and our Privacy Policy.",
+            "scope_quote": null,
+            "url": "https://v0.app/policy"
+          },
+          {
+            "plans": "paid Pro",
+            "status": "compliant",
+            "quote": "If you are (a) on a Hobby plan or a trial Pro plan, and have opted out of Model Training as described in Section 3 of our Terms of Service, or (b) on a paid Pro plan and have not opted in to Model Training as described in Section 3 of our Terms of Service, we will not use or share the content you input and output through our AI products for Model Training, as described in Section 3 of our Terms of Service and our Privacy Policy.",
+            "scope_quote": null,
+            "url": "https://v0.app/policy"
+          }
+        ]
+      },
+      {
+        "tier": "business",
+        "status": "compliant",
+        "plans": "Enterprise",
+        "varies": false,
+        "rows": [
+          {
+            "plans": "Enterprise",
+            "status": "compliant",
+            "quote": "For clarity, we do not use or share data from Enterprise plan customers for Model Training.",
+            "scope_quote": null,
+            "url": "https://v0.app/policy"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "domain": "writesonic.com",
     "tier_relation": "same_policy",
     "verdict_checked_at": "2026-10-24",

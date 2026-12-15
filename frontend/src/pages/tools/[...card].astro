@@ -581,13 +581,6 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
   table.verdict-summary th { width: 13rem; font-family: var(--font-head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.85rem; }
   table.verdict-summary tr:first-child td { font-weight: 700; }
   @media (max-width: 480px) { table.verdict-summary th { width: 42%; } }
-  /* Two-tier pages only (src/tiers.ts): same table, same type, no new styles. */
-  table.verdict-summary tr.tier td { font-weight: 700; }
-  table.verdict-summary .hash { font-family: var(--font-mono); overflow-wrap: anywhere; }
-  .evidence { margin: 2rem 0; }
-  .evidence .tablewrap { overflow-x: auto; max-width: 46rem; }
-  .label .tier-k { margin: 0; border-bottom: 1px solid var(--line-soft); }
-  .why-t + .why-t { margin-top: 0.6rem; }
   .clause { margin: 1rem 0 0; max-width: 46rem; }
   .clause .qk { font-weight: 600; }
   .clause blockquote { margin: 0.5rem 0; padding: 0.2rem 0 0.2rem 1rem; border-left: 4px solid var(--line); overflow-wrap: anywhere; }

@@ -40,7 +40,12 @@ function twoTierPlugin() {
   return {
     name: "two-tier-data",
     resolveId: (id) => (id === "virtual:tiers" ? "\0virtual:tiers" : null),
-    load: (id) => (id === "\0virtual:tiers" ? `export default ${TWO_TIER_UI === "off" ? "[]" : JSON.stringify(JSON.parse(readFileSync(file, "utf8")))};` : null),
+    load: (id) => {
+      if (id !== "\0virtual:tiers") return null;
+      // Off: no data and no stylesheet, so the build is the same as without this feature.
+      if (TWO_TIER_UI === "off") return "export default [];";
+      return `import "/src/two-tier.css";\nexport default ${JSON.stringify(JSON.parse(readFileSync(file, "utf8")))};`;
+    },
   };
 }
 const twoTierGuard = {
