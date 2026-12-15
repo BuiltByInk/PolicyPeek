@@ -2,11 +2,14 @@
 import { tokensFrom, totalPhrase } from "../../../integrations/catalog-counts-core.mjs";
 import Layout from "../../layouts/Layout.astro";
 import Badge from "../../components/Badge.astro";
+import TierBadges from "../../components/TierBadges.astro";
 import SubmitTool from "../../components/SubmitTool.astro";
 import type { Tool } from "../../types";
 import { VERDICTS, VERDICT_SLUG, reasonFor } from "../../verdicts";
 import toolsData from "../../../data/tools.json";
 import { toolPath, toolUrl } from "../../toolPaths.mjs";
+import { tiersFor } from "../../tiers";
+import { fmtDay } from "../../policyFacts";
 import { searchAliasesFor } from "../../searchAliases";
 
 const tools = (toolsData as Tool[]).slice().sort((a, b) => a.name.localeCompare(b.name));
@@ -69,6 +72,7 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
   <ul class="register" id="register">
     {tools.map((tool) => {
       const reason = reasonFor(tool);
+      const tiers = tiersFor(tool); // null = today's card, unchanged
       const loud = tool.compliance_status === "not_compliant" || tool.compliance_status === "unrated" || tool.compliance_status === "shared_domain_unverified";
       return (
         <li
@@ -83,11 +87,12 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
             <a class="tool-name" href={toolPath(tool.domain)}>{tool.name}</a>
             {tool.name.toLowerCase() !== tool.domain.toLowerCase() && <span class="dom">{tool.domain}</span>}
           </div>
-          <div class="verdict"><Badge status={tool.compliance_status} /></div>
+          <div class="verdict">{tiers ? <TierBadges card={tiers} /> : <Badge status={tool.compliance_status} />}</div>
           {/* Amber and red reasons are never clipped (charter: the reason a tool is flagged is always visible); the quieter statuses clamp to keep rows even. */}
           <p class:list={["reason", { loud, shared: tool.compliance_status === "shared_domain_unverified" }]}>
             {reason ?? "No summary available for this tool yet."}
           </p>
+          {tiers && <p class="proof">Verdict checked <time datetime={tiers.verdict_checked_at}>{fmtDay(tiers.verdict_checked_at)}</time> · <a href={tiers.proof_url} rel="nofollow noopener noreferrer">{tiers.proof_label}<span class="sr-only"> for {tool.name}</span></a></p>}
         </li>
       );
     })}
@@ -216,7 +221,13 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
      full-contrast text colour and never clipped. */
   .reason.loud { color: var(--fg); }
   .reason.shared { color: var(--amber-fg); }
+  /* Two-tier rows only. The link sits above the row's stretched name link. */
+  .proof { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
+  .proof a { position: relative; z-index: 1; white-space: nowrap; }
   @media (min-width: 760px) {
+    .row:has(> .proof) { grid-template-rows: auto 1fr; }
+    .row:has(> .proof) > .who, .row:has(> .proof) > .verdict { grid-row: 1 / span 2; }
+    .row > .proof { grid-column: 3; }
     .row { grid-template-columns: minmax(10rem, 14rem) 12rem 1fr; align-items: start; }
   }
 

@@ -18,6 +18,7 @@ import { toolPath, toolUrl as cardUrl, toolRouteParam } from "../../toolPaths.mj
 import { planTable, optOutSteps, policyUpdated, jsonLdV2, REVIEWER_NAME } from "../../toolPageV2";
 import { factRows, fmtDay, safeUrl, type FactEvidenceMap } from "../../policyFacts";
 import factEvidence from "../../../data/policy-facts-evidence.json";
+import { tiersFor, reasonBeyondTiers, TIER_LABEL } from "../../tiers";
 import { vendorFeedbackFor, vendorFeedbackText } from "../../vendorFeedback";
 
 export async function getStaticPaths() {
@@ -41,7 +42,15 @@ const vclass: Record<Tool["compliance_status"], string> = {
   shared_domain_unverified: "shared",
   not_ai_tool: "gray",
 };
-const v = vclass[tool.compliance_status];
+// Two-tier verdicts (src/tiers.ts). null = today's page, unchanged. Otherwise
+// the same verdict block is repeated once per tier.
+const tiers = tiersFor(tool);
+const blocks = tiers
+  ? tiers.tiers.map((t) => ({ status: t.status, tier: t }))
+  : [{ status: tool.compliance_status, tier: null }];
+// The facts about one plan's default describe the rated (personal) plan, so say
+// so when business plans differ.
+const ratedPlan = tiers?.tier_relation === "different" ? " (personal plans)" : "";
 // Structured policy facts (Phase 1, 30 Nov 2026). Not shown for not_ai_tool
 // pages: the training questions don't apply there.
 const pf = tool.compliance_status !== "not_ai_tool" && tool.policy_facts ? tool.policy_facts : null;
@@ -50,17 +59,17 @@ const pfRows = pf ? factRows(pf, ((factEvidence as Record<string, FactEvidenceMa
 // One-line reason next to the verdict. Amber/red never render blank (see
 // reasonFor in verdicts.ts): before this, an unrated tool with an empty
 // summary (Zoom AI Companion) showed a badge and no reason at all.
-const reason = reasonFor(tool);
+const reason = tiers ? reasonBeyondTiers(reasonFor(tool), tiers) : reasonFor(tool);
 // Published policy changes for this tool (Phase 2, 30 Nov 2026). Hidden until
 // there is at least one approved record.
 const history = changesForDomain(tool.domain);
-const meaning = VERDICTS.find((v) => v.status === tool.compliance_status)?.meaning ?? "";
 const isNotAi = tool.compliance_status === "not_ai_tool";
 // The "what this means" line only adds something when the reason above it is
 // the tool's own policy wording; for fixed fallback reasons it would repeat them.
 // Unrated already says "We don't know." in its own block.
 const showMeaning = !isNotAi && tool.compliance_status !== "unrated" && Boolean(tool.summary && tool.summary.trim());
-const verdictLabel = VERDICTS.find((x) => x.status === tool.compliance_status)?.label ?? tool.compliance_status;
+const labelOf = (s: Tool["compliance_status"]) => VERDICTS.find((x) => x.status === s)?.label ?? s;
+const verdictLabel = labelOf(tool.compliance_status);
 
 // A non-AI site has nothing to say about "training on your data", so the
 // fact rows say "Not applicable" rather than "Unclear from policy" (which
@@ -208,9 +217,9 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
       <table class="verdict-summary">
         <caption class="sr-only">{tool.name} verdict summary</caption>
         <tbody>
-          <tr><th scope="row">Verdict</th><td>{verdictLabel}</td></tr>
-          <tr><th scope="row">Trains by default?</th><td>{trainsDefault}</td></tr>
-          <tr><th scope="row">Opt-out available?</th><td>{optOutAvail}</td></tr>
+          {tiers ? tiers.tiers.map((t) => <tr class="tier"><th scope="row">Verdict: {TIER_LABEL[t.tier]}</th><td>{labelOf(t.status)}</td></tr>) : <tr><th scope="row">Verdict</th><td>{verdictLabel}</td></tr>}
+          <tr><th scope="row">Trains by default?</th><td>{trainsDefault}{ratedPlan}</td></tr>
+          <tr><th scope="row">Opt-out available?</th><td>{optOutAvail}{ratedPlan}</td></tr>
           <tr><th scope="row">Source policy</th><td>{primary ? <a href={primary.href} rel="nofollow noopener noreferrer">{primary.host}</a> : "Not recorded"}</td></tr>
           <tr><th scope="row">Last checked</th><td>{lastCheckedValid ? <time datetime={lastCheckedDate!.toISOString().slice(0, 10)}>{lastCheckedText}</time> : lastCheckedText}</td></tr>
         </tbody>
@@ -233,7 +242,7 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
       <h2 id="train-h">Does {tool.name} train on my data?</h2>
       <p>Two different things often get mixed up. <strong>Used to train models</strong> means your content helps build or improve the AI itself, so it can shape what the model produces later. <strong>Used to provide the feature</strong> means your content is processed to give you the answer, summary or suggestion you asked for, which any AI feature has to do. PolicyPeek's badge is about the first one only.</p>
       <dl class="tp">
-        <div><dt>Used to train models</dt><dd>{trainsText}</dd></div>
+        <div><dt>Used to train models</dt><dd>{trainsText}{ratedPlan}</dd></div>
         <div><dt>Used to provide the feature</dt><dd>Not rated by PolicyPeek; see the source</dd></div>
       </dl>
       {trainingQuote.length > 0 && <p class="qk">The policy's own words are quoted <a href="#top-clause">at the top of this page</a>.</p>}
@@ -300,24 +309,37 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
     </div>
 
     {/* The verdict is the loudest thing on the label (as Calories are on a nutrition label). */}
-    <div class={`verdict v-${v}`}>
-      {tool.compliance_status === "unrated" ? (
+    {blocks.map(({ status, tier }) => (
+      <>
+    {tier && <h3 class="slab tier-k"><span class="k">{TIER_LABEL[tier.tier]}</span><span class="k">{tier.tier !== "all" && tier.plans}</span></h3>}
+    <div class={`verdict v-${vclass[status]}`}>
+      {status === "unrated" ? (
         <div class="plate">
-          <p class="v-word"><span class="sr-only">Verdict: </span>{verdictLabel}</p>
+          <p class="v-word"><span class="sr-only">Verdict: </span>{labelOf(status)}</p>
           <p class="v-sub">We don't know.</p>
         </div>
       ) : (
         <>
-          <p class="v-word"><span class="sr-only">Verdict: </span>{verdictLabel}</p>
+          <p class="v-word"><span class="sr-only">Verdict: </span>{labelOf(status)}</p>
           <span class="rule" aria-hidden="true"></span>
         </>
       )}
-      {showMeaning && <p class="v-meaning">{meaning}</p>}
+      {(tier ? status !== "unrated" : showMeaning) && <p class="v-meaning">{VERDICTS.find((x) => x.status === status)?.meaning ?? ""}</p>}
     </div>
+    {tier?.rows.some((r) => r.quote || tier.varies) && (
+      <div class="why">
+        <p class="why-k">{tier.varies ? "Varies by plan" : "Why"}</p>
+        {tier.rows.map((r) => (
+          <p class="why-t">{tier.varies && <strong>{r.plans}: {labelOf(r.status)}. </strong>}{r.quote && <>"{r.quote}"</>}{r.scope_quote && <> "{r.scope_quote}"</>}{safeHttpUrl(r.url) && <> <a class="src" href={safeHttpUrl(r.url)!} rel="nofollow noopener noreferrer">source</a></>}</p>
+        ))}
+      </div>
+    )}
+      </>
+    ))}
 
     {reason && (
       <div class="why">
-        <p class="why-k">Why</p>
+        <p class="why-k">{tiers ? "Also recorded" : "Why"}</p>
         <p class="why-t">{reason}</p>
       </div>
     )}
@@ -325,7 +347,7 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
     <dl class="facts">
       <div>
         <dt>Trains on user data</dt>
-        <dd>{yesNo(tool.trains_on_user_data)}</dd>
+        <dd>{yesNo(tool.trains_on_user_data)}{ratedPlan}</dd>
       </div>
       <div>
         <dt>Data retention</dt>
@@ -367,6 +389,28 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
     </dl>
   </section>
 
+  {tiers && (
+    <section class="evidence" aria-labelledby="ev-h">
+      <h2 id="ev-h">Evidence</h2>
+      <div class="tablewrap">
+        <table class="verdict-summary">
+          <caption class="sr-only">Evidence for the {tool.name} verdict</caption>
+          <tbody>
+            <tr><th scope="row">Verdict checked</th><td><time datetime={tiers.verdict_checked_at}>{fmtDay(tiers.verdict_checked_at)}</time></td></tr>
+            <tr><th scope="row">Vendor policy</th><td><a href={tiers.policy_url} rel="nofollow noopener noreferrer">{new URL(tiers.policy_url).host}</a></td></tr>
+            {tiers.proof_label === "Verified snapshot" && <tr><th scope="row">Verified snapshot</th><td><a href={tiers.proof_url} rel="nofollow noopener noreferrer">web.archive.org</a></td></tr>}
+            {tiers.policy_sha256_hash && tiers.policy_captured_at && (
+              <>
+                <tr><th scope="row">Policy text saved</th><td><time datetime={tiers.policy_captured_at}>{fmtDay(tiers.policy_captured_at)}</time></td></tr>
+                <tr><th scope="row">SHA-256</th><td class="hash">{tiers.policy_sha256_hash}</td></tr>
+              </>
+            )}
+          </tbody>
+        </table>
+      </div>
+      {tiers.policy_sha256_hash && <p class="pf-foot">The SHA-256 is a fingerprint of the policy text PolicyPeek saved, with menus and formatting removed. Hashing the live page gives a different value.</p>}
+    </section>
+  )}
 
   {pf && (
     <section class="pf" aria-labelledby="pf-h" data-policy-facts>
@@ -537,6 +581,13 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
   table.verdict-summary th { width: 13rem; font-family: var(--font-head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.85rem; }
   table.verdict-summary tr:first-child td { font-weight: 700; }
   @media (max-width: 480px) { table.verdict-summary th { width: 42%; } }
+  /* Two-tier pages only (src/tiers.ts): same table, same type, no new styles. */
+  table.verdict-summary tr.tier td { font-weight: 700; }
+  table.verdict-summary .hash { font-family: var(--font-mono); overflow-wrap: anywhere; }
+  .evidence { margin: 2rem 0; }
+  .evidence .tablewrap { overflow-x: auto; max-width: 46rem; }
+  .label .tier-k { margin: 0; border-bottom: 1px solid var(--line-soft); }
+  .why-t + .why-t { margin-top: 0.6rem; }
   .clause { margin: 1rem 0 0; max-width: 46rem; }
   .clause .qk { font-weight: 600; }
   .clause blockquote { margin: 0.5rem 0; padding: 0.2rem 0 0.2rem 1rem; border-left: 4px solid var(--line); overflow-wrap: anywhere; }

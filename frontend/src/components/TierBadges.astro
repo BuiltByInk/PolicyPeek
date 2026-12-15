@@ -1,0 +1,33 @@
+---
+// Today's badge, repeated once per tier with a small label above it. The badge
+// itself is Badge.astro, unchanged. The label uses the same style as the
+// "Search" / "Sort" labels on /tools/.
+import Badge from "./Badge.astro";
+import { TIER_LABEL, type TierCard } from "../tiers";
+interface Props { card: TierCard }
+const { card } = Astro.props;
+---
+<dl class="tiers" data-tiers={card.tier_relation}>
+  {card.tiers.map((t) => (
+    <div>
+      <dt>{TIER_LABEL[t.tier]}</dt>
+      <dd><Badge status={t.status} />{t.varies && <span class="varies">Varies by plan</span>}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .tiers { margin: 0; display: grid; gap: 0.6rem; }
+  dt {
+    margin: 0 0 0.3rem;
+    font-family: var(--font-head);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  dd { margin: 0; }
+  .varies { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
+</style>

@@ -12,6 +12,20 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-15: Two-tier cards and tool pages, behind a flag (Elliot's request; off, not deployed)
+
+- **What:** a tool with every applicable tier approved shows one badge per tier ("Personal", "Business and API", or one
+  "Every plan") on `/tools/`, and one verdict block per tier plus an Evidence table on its page. Other tools are unchanged.
+- **Styles:** reuses `Badge.astro`, the `.verdict`, `.why` and `.slab` blocks and `table.verdict-summary`. No new colours,
+  badge styles or font sizes.
+- **Flag:** `TWO_TIER_UI` at build time. Unset = off, and every page's markup is the same as before. `on` reads
+  `frontend/data/tiers.json` (empty for now). `preview` uses unapproved sample tiers and refuses to build into `frontend/dist`.
+- **Data:** `scripts/generate-tiers-json.mjs` (read-only SELECT on `v_card_ui`) writes `tiers.generated.json`. Needs the
+  two-tier D1 migration, which has not been run.
+- **Safety:** the link says "Verified snapshot" only when the view says so. If a headline badge changes after its tiers
+  were approved, that tool falls back to today's layout with a build warning.
+- **Not changed:** category, comparison, home and guide pages still show the headline badge only.
+
 ## 2026-12-15: Cursor card is now "Policy unclear" (Elliot's decision 13 Dec; not deployed, D1 update held)
 
 - **Why:** Cursor's current pages (docs.grok.com Grok Build privacy page, last updated 9 Dec 2026, and cursor.com/data-use,
