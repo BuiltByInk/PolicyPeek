@@ -77,6 +77,14 @@ export function toolSeoTitle(tool: Tool, max = TITLE_MAX): SeoTitle {
   }
   const names = [...new Set([seoName(tool), short(seoName(tool))])];
   const candidates: SeoTitle[] = [];
+  // A steward-approved seoName (e.g. "Grok Build (Cursor)") is the name people
+  // search for, so drop the site suffix before cutting its bracket (15 Dec 2026:
+  // otherwise Cursor's "Unclear" title became "Does Grok Build train…", the
+  // terminal tool's name, which this card doesn't rate).
+  if (overrideFor(tool.domain)?.seoName) {
+    const base = `Does ${seoName(tool)} train on your data? ${v}`;
+    candidates.push({ base, full: base + SITE_SUFFIX, suffix: true }, { base, full: base, suffix: false });
+  }
   for (const n of names) {
     const base = `Does ${n} train on your data? ${v}`;
     candidates.push({ base, full: base + SITE_SUFFIX, suffix: true });

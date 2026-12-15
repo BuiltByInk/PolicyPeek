@@ -370,32 +370,7 @@
       "origin": "web-fetch-2026-12-02"
     }
   },
-  "cursor.com": {
-    "trains_by_default": {
-      "quote": "If you choose to turn off \u201cPrivacy Mode\u201d: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.",
-      "url": [
-        "https://cursor.com/data-use"
-      ],
-      "checked": "2026-12-13",
-      "origin": "web-fetch-2026-12-13"
-    },
-    "opt_out_method": {
-      "quote": "Toggle Privacy Mode on",
-      "url": [
-        "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy"
-      ],
-      "checked": "2026-12-13",
-      "origin": "web-fetch-2026-12-13"
-    },
-    "zero_data_retention_offered": {
-      "quote": "Cursor maintains zero data retention (ZDR) agreements with all providers, and AI model providers will not store or train on your data.",
-      "url": [
-        "https://cursor.com/data-use"
-      ],
-      "checked": "2026-12-13",
-      "origin": "web-fetch-2026-12-13"
-    }
-  },
+  "cursor.com": {},
   "hancocyber.com": {},
   "heygen.com": {
     "trains_by_default": {

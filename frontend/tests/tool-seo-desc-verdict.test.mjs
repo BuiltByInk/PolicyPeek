@@ -35,8 +35,8 @@ before(() => {
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 const page = (d) => readToolPage(readFileSync(join(dist, `tools/${d}/index.html`), "utf8"));
 
-test("the four expected descVerdict overrides exist, and no others", () => {
-  assert.deepEqual([...overrides.keys()].sort(), ["perplexity.ai", "slack.com", "veed.io", "windsurf.com"]);
+test("the five expected descVerdict overrides exist, and no others", () => {
+  assert.deepEqual([...overrides.keys()].sort(), ["cursor.com", "perplexity.ai", "slack.com", "veed.io", "windsurf.com"]);
 });
 
 test("each override is used as written, then the generated Checked date; length 120-155; no em dashes", () => {
@@ -55,9 +55,12 @@ test("the overrides keep the page answer's limits", () => {
   assert.match(page("veed.io").description, /^Yes, on the Free plan\./);
   assert.match(page("windsurf.com").description, /^Yes, on the Free plan, with no opt-out there\..*paid plans can turn off Allow training/);
   assert.match(page("perplexity.ai").description, /past training data cannot be deleted/);
+  // Cursor (15 Dec 2026, Policy unclear): the training-with-Privacy-Mode-off point and the unstated individual default.
+  assert.match(page("cursor.com").description, /^Unclear\. Cursor may train on your code when Privacy Mode is off, but its pages don't say if it starts on for individual users\./);
 });
 
 test("Cursor uses its seoName; Gemini keeps the generated company-wide wording", () => {
-  assert.match(page("cursor.com").title, /^Does Grok Build \(Cursor\) train on your data\? Yes, opt out/);
+  // 15 Dec 2026: Policy unclear. The seoName keeps its "(Cursor)" (the suffix is dropped first).
+  assert.equal(page("cursor.com").title, "Does Grok Build (Cursor) train on your data? Unclear");
   assert.match(page("google.com").description, /^Unclear\. The only policy we found covers the whole company, not Gemini itself\./);
 });

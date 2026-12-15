@@ -132,8 +132,19 @@ export const TOOL_OVERRIDES: Record<string, ToolOverride> = {
   // says "Cursor is now Grok Build"; the vendor announcement calls the editor
   // "the Grok Build desktop app". Name only, so the title still carries the name
   // people search for; the verdict is generated from the card (toolSeo.ts).
+  // 13 Dec 2026 (Elliot): badge -> "Policy unclear". Both live pages say Privacy
+  // Mode stops training and that Cursor may train with it off, and that it is on
+  // by default for teams and Enterprise; neither says how it starts for individual
+  // Free/Pro users. The generic unrated wording ("doesn't clearly say whether it
+  // trains", "can't say whether an opt-out exists") would be wrong here, so the
+  // answer, description and opt-out FAQ restate only those points.
   "cursor.com": {
     seoName: "Grok Build (Cursor)",
+    descVerdict: "Unclear. Cursor may train on your code when Privacy Mode is off, but its pages don't say if it starts on for individual users.",
+    answer: "We can't tell. Cursor's own pages say Privacy Mode stops training and that it may train on your code when Privacy Mode is off. Privacy Mode is on by default for teams and Enterprise, but neither page says whether it starts on or off for individual Free and Pro users.",
+    faq: [
+      { q: "Can I stop Grok Build desktop app (formerly Cursor) training on my data?", a: "Yes. Turn Privacy Mode on: open Grok Build Settings (Cmd+Shift+J / Ctrl+Shift+J), click General in the sidebar, then toggle Privacy Mode on. Cursor's pages say your code is never used for training with Privacy Mode on. Teams and Enterprise have it on by default, and their admins can enforce it. Individual Free and Pro users should check the setting, because neither page says how it starts for them." },
+    ],
   },
 };
 
