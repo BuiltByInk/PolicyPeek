@@ -1,5 +1,5 @@
 {
-  "_about": "Vendor sentences read on the live page (web fetch) and recorded in a reviewed data update, for cards whose quotes do not come from pending_checks.raw_fetch. Each row keeps the URL list, date and origin exactly as stored in policypeek-db tool_policy_facts.evidence. windsurf.com: copied from data-updates/2026-11-30-windsurf-recheck/policy-facts-update.sql (live in D1 since 30 Nov 2026). granola.ai (2 Dec 2026): the card moved to docs.granola.ai, so the www.granola.ai/privacy raw text no longer counts; these sentences were read on the two docs pages it now cites (verbatim, fetched in gap-free chunks and rejoined). fireflies.ai (10 Dec 2026): the policy's direct training sentence, read on fireflies.ai/privacy-policy. windsurf.com (12 Dec 2026): all five quotes re-read on the live pages (the opt-out setting is now \"Allow training\"); these rows come first so they are matched before the 30 Nov rows, which are kept for history. Not yet in D1. cursor.com (13 Dec 2026): card sources moved to docs.grok.com (where the old cursor.com help page redirects) and cursor.com/data-use; both read live that day. The Grok page lists the opt-out as steps, so the opt-out quote is the step itself (\"Toggle Privacy Mode on\"). google.com (13 Dec 2026): Gemini Apps Privacy Hub (last updated 2 Dec 2026) read live; recorded for the D1 opt_out_available fix in data-updates/2026-12-13-gemini-opt-out-restore/. The card stays company-wide (shared domain), so these rows don't set facts.",
+  "_about": "Vendor sentences read on the live page (web fetch) and recorded in a reviewed data update, for cards whose quotes do not come from pending_checks.raw_fetch. Each row keeps the URL list, date and origin exactly as stored in policypeek-db tool_policy_facts.evidence. windsurf.com: copied from data-updates/2026-11-30-windsurf-recheck/policy-facts-update.sql (live in D1 since 30 Nov 2026). granola.ai (2 Dec 2026): the card moved to docs.granola.ai, so the www.granola.ai/privacy raw text no longer counts; these sentences were read on the two docs pages it now cites (verbatim, fetched in gap-free chunks and rejoined). fireflies.ai (10 Dec 2026): the policy's direct training sentence, read on fireflies.ai/privacy-policy. windsurf.com (12 Dec 2026): all five quotes re-read on the live pages (the opt-out setting is now \"Allow training\"); these rows come first so they are matched before the 30 Nov rows, which are kept for history. Not yet in D1. cursor.com (13 Dec 2026): card sources moved to docs.grok.com (where the old cursor.com help page redirects) and cursor.com/data-use; both read live that day. The Grok page lists the opt-out as steps, so the opt-out quote is the step itself (\"Toggle Privacy Mode on\"). google.com (13 Dec 2026): Gemini Apps Privacy Hub (last updated 2 Dec 2026) read live; recorded for the D1 opt_out_available fix in data-updates/2026-12-13-gemini-opt-out-restore/. The card stays company-wide (shared domain), so these rows don't set facts. cursor.com (15 Dec 2026): both card pages re-read for the Policy unclear change (data-updates/2026-12-13-cursor-policy-unclear); same wording as 13 Dec.",
   "rows": [
     {
       "domain": "windsurf.com",
@@ -141,6 +141,37 @@
       "sentences": [
         "Google uses the content of your chats to train generative AI models.",
         "If History is off and you don’t submit feedback, Google also does not use your future chats to train generative AI models."
+      ]
+    },
+    {
+      "domain": "cursor.com",
+      "url": [
+        "https://cursor.com/data-use"
+      ],
+      "checked": "2026-12-15",
+      "origin": "web-fetch-2026-12-15",
+      "sentences": [
+        "If you choose to turn off “Privacy Mode”: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.",
+        "Cursor maintains zero data retention (ZDR) agreements with all providers, and AI model providers will not store or train on your data.",
+        "Non-ZDR models will be designated as such or require an admin to opt-in to enable the model for your workspace."
+      ]
+    },
+    {
+      "domain": "cursor.com",
+      "url": [
+        "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy"
+      ],
+      "checked": "2026-12-15",
+      "origin": "web-fetch-2026-12-15",
+      "sentences": [
+        "Privacy Mode ensures your code is never used for training by Grok Build or other AI model providers.",
+        "Open Grok Build Settings with Cmd+Shift+J / Ctrl+Shift+J",
+        "Click General in the sidebar",
+        "Toggle Privacy Mode on",
+        "With Privacy Mode enabled, your code is never used for training.",
+        "For teams, Privacy Mode is enabled by default for all team members.",
+        "Privacy Mode is on by default for Enterprise teams.",
+        "Teams and Enterprise admins can enforce it organization-wide so members cannot disable it."
       ]
     }
   ]

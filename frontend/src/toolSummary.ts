@@ -22,7 +22,9 @@ export function toolSummary(tool: Tool): string | null {
     unrated: `Its published policy doesn't clearly say whether your data is used for training, or whether you can opt out.`,
     shared_domain_unverified: `The only policy we found covers the whole company, so we can't say whether ${tool.name} itself trains on your data or offers an opt-out.`,
   };
-  if (optOut[tool.compliance_status]) parts.push(optOut[tool.compliance_status]);
+  // Unrated with a reviewed opt-out (Cursor, 15 Dec 2026): the default is unclear, the opt-out isn't.
+  if (tool.compliance_status === "unrated" && tool.opt_out_available === true) parts.push(`Its published policy doesn't clearly say whether your data is used for training by default, but describes a way to opt out.`);
+  else if (optOut[tool.compliance_status]) parts.push(optOut[tool.compliance_status]);
 
   const quote = tool.summary && tool.summary.trim() ? sentence(tool.summary).replace(/\s+/g, " ") : null;
   if (quote) parts.push(`What we recorded from the policy: ${/[.!?"”)]$/.test(quote) ? quote : quote + "."}`);

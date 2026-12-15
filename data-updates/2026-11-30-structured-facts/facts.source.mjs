@@ -52,11 +52,13 @@ export const SPEC = {
   "copy.ai": {},
   "cursor.com": {
     // 13 Dec 2026: sources moved to docs.grok.com (the old cursor.com help page 302s there) + cursor.com/data-use,
-    // both re-read live (web-evidence.json, web-fetch-2026-12-13). Verdict unchanged; see the PR #109 "Needs Elliot" note.
-    t: "If you choose to turn off “Privacy Mode”: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.",
-    m: ["Grok Build Settings (Cmd+Shift+J / Ctrl+Shift+J) > General > toggle Privacy Mode on", "Toggle Privacy Mode on"],
-    z: ["yes", "Cursor maintains zero data retention (ZDR) agreements with all providers, and AI model providers will not store or train on your data."],
-    n: "The ZDR statement is made for Privacy Mode. Neither live page states Privacy Mode's default for individual Free/Pro users (teams and Enterprise: on by default).",
+    // both re-read live (web-evidence.json, web-fetch-2026-12-13; again 15 Dec, web-fetch-2026-12-15, same wording).
+    // 13 Dec 2026, Elliot's decision: badge -> Policy unclear (unrated). Unrated cards carry no facts beyond a note
+    // (all four "unclear"); the opt-out stays on the card (tools.opt_out_available = 1) and in its summary.
+    // The quotes the old spec used are still in web-evidence.json if the default for individuals is ever published:
+    //   t: "If you choose to turn off “Privacy Mode”: we may use and store codebase data, ... and train our models."
+    //   m: Grok Build Settings > General > "Toggle Privacy Mode on"; z: the ZDR sentence on cursor.com/data-use.
+    n: "Policy unclear: neither live page states Privacy Mode's default for individual Free/Pro users (teams and Enterprise: on by default). Privacy Mode is the training opt-out (Grok Build Settings > General).",
   },
   "deepl.com": {
     t: "We process the content you upload and their translations or improvements for a limited period of time to train and improve our neural networks and algorithms.",

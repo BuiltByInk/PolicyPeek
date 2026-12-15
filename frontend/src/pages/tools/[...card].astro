@@ -111,6 +111,8 @@ const optOutAvail = isNotAi ? "Not applicable"
   : tool.compliance_status === "compliant" ? "Not needed (doesn't train by default)"
   : tool.compliance_status === "compliant_with_caveats" ? (pfacts?.opt_out_available_on === "paid" ? "Yes, on paid plans" : pfacts?.opt_out_available_on === "free" ? "Yes, on every plan including free" : "Yes")
   : tool.compliance_status === "not_compliant" ? (pfacts?.opt_out_available_on === "paid" ? "Not on the rated plan (paid plans only)" : "No opt-out found")
+  // Unrated but with a reviewed opt-out (Cursor, 15 Dec 2026: the default is unclear, the opt-out isn't).
+  : tool.compliance_status === "unrated" && tool.opt_out_available === true ? "Yes"
   : "Unclear from the policy";
 const citeText = lastCheckedValid ? `PolicyPeek, ${tool.name} card, checked ${lastCheckedText}, ${cardUrl(tool.domain)}` : `PolicyPeek, ${tool.name} card, ${cardUrl(tool.domain)}`;
 const trainsText = tool.compliance_status === "shared_domain_unverified" ? "Not verified for this product (company-wide policy)"
