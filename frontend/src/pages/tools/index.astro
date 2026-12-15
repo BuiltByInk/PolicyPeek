@@ -7,6 +7,8 @@ import type { Tool } from "../../types";
 import { VERDICTS, VERDICT_SLUG, reasonFor } from "../../verdicts";
 import toolsData from "../../../data/tools.json";
 import { toolPath, toolUrl } from "../../toolPaths.mjs";
+import { tiersFor, TIER_LABEL } from "../../tiers";
+import { fmtDay } from "../../policyFacts";
 import { searchAliasesFor } from "../../searchAliases";
 
 const tools = (toolsData as Tool[]).slice().sort((a, b) => a.name.localeCompare(b.name));
@@ -69,6 +71,7 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
   <ul class="register" id="register">
     {tools.map((tool) => {
       const reason = reasonFor(tool);
+      const tiers = tiersFor(tool); // null = today's card, unchanged
       const loud = tool.compliance_status === "not_compliant" || tool.compliance_status === "unrated" || tool.compliance_status === "shared_domain_unverified";
       return (
         <li
@@ -83,11 +86,21 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
             <a class="tool-name" href={toolPath(tool.domain)}>{tool.name}</a>
             {tool.name.toLowerCase() !== tool.domain.toLowerCase() && <span class="dom">{tool.domain}</span>}
           </div>
-          <div class="verdict"><Badge status={tool.compliance_status} /></div>
+          <div class="verdict">{tiers ? (
+            <dl class="tiers" data-tiers={tiers.tier_relation}>
+              {tiers.tiers.map((t) => (
+                <div>
+                  <dt>{TIER_LABEL[t.tier]}</dt>
+                  <dd><Badge status={t.status} />{t.varies && <span class="varies">Varies by plan</span>}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : <Badge status={tool.compliance_status} />}</div>
           {/* Amber and red reasons are never clipped (charter: the reason a tool is flagged is always visible); the quieter statuses clamp to keep rows even. */}
           <p class:list={["reason", { loud, shared: tool.compliance_status === "shared_domain_unverified" }]}>
             {reason ?? "No summary available for this tool yet."}
           </p>
+          {tiers && <p class="proof">Verdict checked <time datetime={tiers.verdict_checked_at}>{fmtDay(tiers.verdict_checked_at)}</time> · <a href={tiers.proof_url} rel="nofollow noopener noreferrer">{tiers.proof_label}<span class="sr-only"> for {tool.name}</span></a></p>}
         </li>
       );
     })}
