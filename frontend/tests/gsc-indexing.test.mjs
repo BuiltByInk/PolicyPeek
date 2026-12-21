@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const redirects = readFileSync(join(FRONTEND, "public/_redirects"), "utf8");
-const headers = readFileSync(join(FRONTEND, "public/_headers"), "utf8");
+const headers = readFileSync(join(FRONTEND, "public/_headers"), "utf8").replace(/\r\n/g, "\n");
 
 test("_redirects maps GSC 404s to live pages", () => {
   const want = [

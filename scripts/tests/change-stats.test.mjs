@@ -64,7 +64,7 @@ test("B/C: moves INTO trains-by-default only, deduped, per month and quarter", (
 test("committed sample output reproduces from its saved inputs", () => {
   const dir = join(REPO, "research/change-stats/2026-11-30-sample");
   const out = execFileSync(process.execPath, [join(REPO, "scripts/change-stats.mjs"), "--from", dir], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-  const saved = readFileSync(join(dir, "sample-output.md"), "utf8").replace(/^<!--[\s\S]*?-->\n/, "");
+  const saved = readFileSync(join(dir, "sample-output.md"), "utf8").replace(/\r\n/g, "\n").replace(/^<!--[\s\S]*?-->\n/, "");
   const strip = (s) => s.replace(/^# PolicyPeek change stats \(\d{4}-\d{2}-\d{2}\)$/m, "").trim();
   assert.equal(strip(out), strip(saved));
 });

@@ -7,6 +7,7 @@ import { mkdtempSync, readFileSync, rmSync, existsSync, readdirSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
@@ -49,7 +50,7 @@ function nameOnlyDiff(snapRows, latestRows, nameKey, domainKey) {
   return renamed;
 }
 function assertSnapshotMatchesLatest(snapJson, latestJson, snapCsv, latestCsv) {
-  if (snapJson === latestJson && snapCsv === latestCsv) return [];
+  if (snapJson.replace(/\r\n/g, "\n") === latestJson.replace(/\r\n/g, "\n") && snapCsv.replace(/\r\n/g, "\n") === latestCsv.replace(/\r\n/g, "\n")) return [];
   const sj = JSON.parse(snapJson), lj = JSON.parse(latestJson);
   assert.equal(lj.version, sj.version, "same version date");
   const { tools: st, ...sMeta } = sj; const { tools: lt, ...lMeta } = lj;
@@ -83,7 +84,7 @@ let dist;
 before(() => {
   dist = mkdtempSync(join(tmpdir(), "pp-data-test-"));
   const env = { ...process.env }; delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dist, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 
@@ -158,7 +159,7 @@ test("/data/ page: downloads, licence, how to cite, every field explained, schem
 });
 
 test("headers: dataset files are readable cross-origin and skip the Pages function", () => {
-  const hdr = readFileSync(join(FRONTEND, "public/_headers"), "utf8");
+  const hdr = readFileSync(join(FRONTEND, "public/_headers"), "utf8").replace(/\r\n/g, "\n");
   assert.match(hdr, /\/data\/policypeek\.json\n  Content-Type: application\/json; charset=utf-8\n  Access-Control-Allow-Origin: \*/);
   assert.match(hdr, /\/data\/policypeek\.csv\n  Content-Type: text\/csv; charset=utf-8\n  Access-Control-Allow-Origin: \*/);
   const routes = JSON.parse(readFileSync(join(FRONTEND, "public/_routes.json"), "utf8"));
@@ -219,7 +220,7 @@ test("dated snapshots: this version's files are served, committed and never rewr
   }
   // The "latest" URLs stay put.
   assert.ok(existsSync(join(dist, "data/policypeek.json")) && existsSync(join(dist, "data/policypeek.csv")));
-  const hdr = readFileSync(join(FRONTEND, "public/_headers"), "utf8");
+  const hdr = readFileSync(join(FRONTEND, "public/_headers"), "utf8").replace(/\r\n/g, "\n");
   assert.match(hdr, /\/data\/policypeek-\*\n  Access-Control-Allow-Origin: \*/);
 });
 

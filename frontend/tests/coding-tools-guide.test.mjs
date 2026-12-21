@@ -10,11 +10,12 @@ import { mkdtempSync, readFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const SLUG = "which-ai-coding-tools-train-on-your-code";
 const URL_ = `https://getpolicypeek.com/guides/${SLUG}/`;
-const SRC = readFileSync(join(FRONTEND, `src/guides/${SLUG}.md`), "utf8");
+const SRC = readFileSync(join(FRONTEND, `src/guides/${SLUG}.md`), "utf8").replace(/\r\n/g, "\n");
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
 const DATELINE = "Published 1 December 2026 · Sources checked 30 November 2026";
 const ANSWER =
@@ -40,7 +41,7 @@ before(() => {
   dir = mkdtempSync(join(tmpdir(), "pp-coding-guide-"));
   const env = { ...process.env };
   delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dir], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dir, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dir && rmSync(dir, { recursive: true, force: true }));
 
@@ -118,7 +119,7 @@ test("Windsurf shows 'Trains on your data, no opt-out' in the HTML table", () =>
 });
 
 test("Markdown and CSV copies are served", () => {
-  const md = read(`guides/${SLUG}.md`);
+  const md = read(`guides/${SLUG}.md`).replace(/\r\n/g, "\n");
   assert.ok(md.startsWith("# Which AI coding tools train on your code?\n"));
   assert.ok(md.includes(ANSWER));
   assert.ok(existsSync(join(dir, `guides/${SLUG}.csv`)));

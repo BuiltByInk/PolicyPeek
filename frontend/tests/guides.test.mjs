@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyCounts, COUNT_TOKENS } from "../integrations/catalog-counts.mjs";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(FRONTEND, "src/guides");
@@ -19,7 +20,7 @@ before(() => {
   dir = mkdtempSync(join(tmpdir(), "pp-guides-test-"));
   const env = { ...process.env };
   delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dir], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dir, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dir && rmSync(dir, { recursive: true, force: true }));
 

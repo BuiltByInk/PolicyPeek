@@ -5,16 +5,16 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 let out;
 
 before(() => {
   out = mkdtempSync(join(tmpdir(), "pp-stack-pricing-"));
-  execFileSync("npx", ["astro", "build", "--outDir", out], {
+  runAstroBuild(out, {
     cwd: FRONTEND,
     env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" },
-    shell: process.platform === "win32",
     stdio: "pipe",
   });
 });

@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { toolPath, toolUrl, toolMdPath, toolRouteParam, productRedirects, validateProducts, loadProducts } from "../src/toolPaths.mjs";
+import { runAstroBuild, toFileUrl } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const REPO = join(FRONTEND, "..");
@@ -22,7 +23,7 @@ const FIXTURE = { [MOVED]: { parent: "example.com", slug: "le-chat" } };
 const build = (extraEnv = {}) => {
   const dist = mkdtempSync(join(tmpdir(), "pp-d4-test-"));
   const env = { ...process.env, ...extraEnv }; delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dist, { cwd: FRONTEND, env, stdio: "pipe" });
   return dist;
 };
 let plain, moved;
@@ -89,7 +90,7 @@ test("/v1/lookup needs no change: a product host is tried before its apex", () =
   const hook = `export async function resolve(s, c, n) { try { return await n(s, c); } catch (e) { if (s.startsWith(".") && !/\\.\\w+$/.test(s)) return n(s + ".ts", c); throw e; } }`;
   const out = JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
     `import { register } from "node:module"; register(${JSON.stringify("data:text/javascript," + encodeURIComponent(hook))});
-     const m = await import(${JSON.stringify(join(REPO, "backend/src/lookup.ts"))});
+     const m = await import(${JSON.stringify(toFileUrl(join(REPO, "backend/src/lookup.ts")))});
      console.log(JSON.stringify([m.suffixCandidates("notebooklm.google.com"), m.suffixCandidates("photos.google.com")]));`], { encoding: "utf8" }));
   assert.deepEqual(out, [["notebooklm.google.com", "google.com"], ["photos.google.com", "google.com"]]);
 });
