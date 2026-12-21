@@ -530,5 +530,347 @@
     "dpa": "https://superhuman.com/legal/dpa",
     "security_trust_page": null,
     "notes": "AI email client -- new category for the catalog (AI email assistant). Confirmed via direct fetch: explicit statement that Superhuman uses collected information to train its AI models, paired with a genuine self-serve opt-out via account-settings 'training control(s)' -- one of the cleanest opt-out mechanisms found across all three batches. If used under an organization's management, an org's own contract/DPA governs instead of this consumer privacy policy (same org-vs-individual carve-out pattern as several other tools in this catalog). Search also surfaced joinsuperhuman.io as a possibly-related domain; not confirmed as affiliated and not used as a source here."
+  },
+  "atlassian": {
+    "name": "Atlassian (Jira & Confluence AI)",
+    "vendor": "Atlassian Pty Ltd / Atlassian US, Inc.",
+    "privacy_policy": "https://www.atlassian.com/legal/privacy-policy",
+    "terms_of_service": "https://www.atlassian.com/legal/atlassian-customer-agreement",
+    "dpa": "https://www.atlassian.com/legal/data-processing-addendum",
+    "security_trust_page": "https://www.atlassian.com/trust",
+    "notes": "Verified via direct fetch (2026-12-21). SHARED DOMAIN / SUITE: single Atlassian Privacy Policy covers Jira, Confluence, Loom, and other Atlassian Cloud products; enterprise vs. free/individual AI data controls are governed by the Atlassian Customer Agreement and DPA."
+  },
+  "salesforce": {
+    "name": "Salesforce Einstein / Agentforce",
+    "vendor": "Salesforce, Inc.",
+    "privacy_policy": "https://www.salesforce.com/company/legal/privacy/",
+    "terms_of_service": "https://www.salesforce.com/company/legal/sfdc-website-terms-of-service/",
+    "dpa": "https://www.salesforce.com/en-us/wp-content/uploads/sites/4/documents/legal/Agreements/data-processing-addendum.pdf",
+    "security_trust_page": "https://trust.salesforce.com/",
+    "notes": "Verified via direct fetch (2026-12-21); candidate /company/privacy/full_privacy/ redirects to /company/legal/privacy/. General Salesforce Privacy Statement covers website/corporate data; enterprise customer data processed by Einstein/Agentforce is governed by the Main Services Agreement and DPA."
+  },
+  "asana": {
+    "name": "Asana AI",
+    "vendor": "Asana, Inc.",
+    "privacy_policy": "https://asana.com/terms/privacy-statement",
+    "terms_of_service": "https://asana.com/terms/terms-of-service",
+    "dpa": null,
+    "security_trust_page": "https://asana.com/trust",
+    "notes": "Verified via direct fetch (2026-12-21). Candidate URL asana.com/terms/ai-terms returned 404; substituted canonical Asana Privacy Statement at asana.com/terms/privacy-statement, which explicitly addresses Asana AI and machine learning features."
+  },
+  "clickup": {
+    "name": "ClickUp Brain",
+    "vendor": "Mango Technologies, Inc. (ClickUp)",
+    "privacy_policy": "https://clickup.com/terms/privacy",
+    "terms_of_service": "https://clickup.com/terms",
+    "dpa": "https://clickup.com/terms/dpa",
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). General ClickUp Privacy Policy; ClickUp Brain AI-specific data-use terms may be further detailed in ClickUp's AI/enterprise terms."
+  },
+  "linear": {
+    "name": "Linear",
+    "vendor": "Linear Orbit, Inc.",
+    "privacy_policy": "https://linear.app/privacy",
+    "terms_of_service": "https://linear.app/terms",
+    "dpa": "https://linear.app/dpa",
+    "security_trust_page": "https://linear.app/security",
+    "notes": "Verified via direct fetch (2026-12-21). General privacy policy, ToS, DPA, and security page all verified live."
+  },
+  "airtable": {
+    "name": "Airtable AI",
+    "vendor": "Formagrid, Inc. (Airtable)",
+    "privacy_policy": "https://www.airtable.com/company/privacy",
+    "terms_of_service": "https://www.airtable.com/company/tos",
+    "dpa": null,
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). General Airtable Privacy Policy; enterprise customer data and Airtable AI terms may be further scoped in separate enterprise/AI terms."
+  },
+  "coda": {
+    "name": "Coda AI",
+    "vendor": "Superhuman / Grammarly (formerly Coda Project, Inc.)",
+    "privacy_policy": "https://superhuman.com/legal/privacy-policy",
+    "terms_of_service": "https://superhuman.com/legal/terms",
+    "dpa": null,
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). SHARED DOMAIN / REBRAND: coda.io now announces 'Coda is now Superhuman Docs' and coda.io/trust/privacy-policy + coda.io/privacy both 404 (redirecting to docs.superhuman.com/privacy). Governed by the unified Superhuman Privacy Policy (shared with superhuman entry), which discloses AI model training with self-serve account-settings training controls and org-managed enterprise carve-outs."
+  },
+  "loom": {
+    "name": "Loom AI",
+    "vendor": "Atlassian (Loom, Inc.)",
+    "privacy_policy": "https://www.atlassian.com/legal/privacy-policy",
+    "terms_of_service": "https://www.atlassian.com/legal/atlassian-customer-agreement",
+    "dpa": "https://www.atlassian.com/legal/data-processing-addendum",
+    "security_trust_page": "https://www.atlassian.com/trust",
+    "notes": "Verified via direct fetch (2026-12-21). SHARED DOMAIN: Loom was acquired by Atlassian and is governed by Atlassian's unified Privacy Policy (shared with atlassian entry), Customer Agreement, and DPA."
+  },
+  "dropbox": {
+    "name": "Dropbox Dash / AI",
+    "vendor": "Dropbox, Inc.",
+    "privacy_policy": "https://www.dropbox.com/privacy",
+    "terms_of_service": "https://www.dropbox.com/terms",
+    "dpa": null,
+    "security_trust_page": "https://www.dropbox.com/features/security",
+    "notes": "Verified via direct fetch (2026-12-21). Privacy policy covers Dropbox services including Dash and links to Dropbox's FAQ for details on AI/ML processing; individual vs. team/enterprise workspaces have distinct admin controls."
+  },
+  "docusign": {
+    "name": "DocuSign AI",
+    "vendor": "DocuSign, Inc.",
+    "privacy_policy": "https://www.docusign.com/privacy",
+    "terms_of_service": null,
+    "dpa": null,
+    "security_trust_page": "https://www.docusign.com/trust",
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Notice explicitly includes Google Workspace API non-training restrictions; enterprise customer data and DocuSign IAM/AI features are additionally governed by customer agreements."
+  },
+  "calendly": {
+    "name": "Calendly",
+    "vendor": "Calendly LLC",
+    "privacy_policy": "https://calendly.com/legal/privacy-notice",
+    "terms_of_service": null,
+    "dpa": "https://calendly.com/legal/data-processing-addendum",
+    "security_trust_page": "https://calendly.com/security",
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Notice, DPA, and security page all verified live."
+  },
+  "typeform": {
+    "name": "Typeform AI",
+    "vendor": "Typeform S.L.",
+    "privacy_policy": "https://www.typeform.com/legal/privacy-policy",
+    "terms_of_service": null,
+    "dpa": "https://www.typeform.com/legal/data-processing-agreement",
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). Candidate admin.typeform.com/to/dwk6gt redirected to the typeform.com/legal hub; resolved directly to canonical Privacy Policy at typeform.com/legal/privacy-policy."
+  },
+  "webflow": {
+    "name": "Webflow AI",
+    "vendor": "Webflow, Inc.",
+    "privacy_policy": "https://webflow.com/legal/privacy",
+    "terms_of_service": "https://webflow.com/legal/terms",
+    "dpa": "https://webflow.com/legal/dpa",
+    "security_trust_page": "https://webflow.com/security",
+    "notes": "Verified via direct fetch (2026-12-21). Global Privacy Policy, Terms of Service, DPA, and security page all verified live."
+  },
+  "framer": {
+    "name": "Framer AI",
+    "vendor": "Framer B.V.",
+    "privacy_policy": "https://www.framer.com/legal/privacy-statement",
+    "terms_of_service": "https://www.framer.com/legal/terms-of-service",
+    "dpa": "https://www.framer.com/legal/data-processing-addendum",
+    "security_trust_page": "https://www.framer.com/legal/security",
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Statement includes a dedicated section ('How do we use automated systems and artificial intelligence?')."
+  },
+  "helpscout": {
+    "name": "Help Scout AI",
+    "vendor": "Help Scout PBC",
+    "privacy_policy": "https://www.helpscout.com/company/legal/privacy/",
+    "terms_of_service": "https://www.helpscout.com/company/legal/terms-of-service/",
+    "dpa": "https://www.helpscout.com/company/legal/dpa/",
+    "security_trust_page": "https://www.helpscout.com/company/legal/security/",
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy, ToS, DPA, and security page all verified live."
+  },
+  "pipedrive": {
+    "name": "Pipedrive AI",
+    "vendor": "Pipedrive OÜ",
+    "privacy_policy": "https://www.pipedrive.com/en/privacy",
+    "terms_of_service": "https://www.pipedrive.com/en/terms-of-service",
+    "dpa": "https://www.pipedrive.com/en/privacy/dpa",
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Notice includes Section 4.8 ('How We Use AI and ML')."
+  },
+  "gong": {
+    "name": "Gong",
+    "vendor": "Gong.io Inc.",
+    "privacy_policy": "https://www.gong.io/legal/privacy-policy",
+    "terms_of_service": null,
+    "dpa": "https://www.gong.io/legal/data-processing-addendum",
+    "security_trust_page": "https://www.gong.io/platform/trust",
+    "notes": "Verified via direct fetch (2026-12-21); candidate gong.io/privacy-policy/ redirects to gong.io/legal/privacy-policy. Customer/enterprise call recording data is governed by customer agreements and DPA."
+  },
+  "clay": {
+    "name": "Clay",
+    "vendor": "Clay Labs, Inc.",
+    "privacy_policy": "https://www.clay.com/privacy",
+    "terms_of_service": "https://www.clay.com/legal/terms-of-service",
+    "dpa": null,
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). Candidate clay.com/legal/privacy-policy returned 404 (and privacy.clay.com/policies is a JS-only shell); canonical static Privacy Policy verified at clay.com/privacy."
+  },
+  "apollo": {
+    "name": "Apollo.io",
+    "vendor": "Apollo.io (ZenLeads, Inc.)",
+    "privacy_policy": "https://www.apollo.io/privacy-policy",
+    "terms_of_service": "https://www.apollo.io/terms",
+    "dpa": "https://www.apollo.io/dpa",
+    "security_trust_page": "https://trust.apollo.io/",
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy includes Section 3.1 ('Artificial Intelligence (AI), Machine Learning (ML), and the MCP Server')."
+  },
+  "retool": {
+    "name": "Retool AI",
+    "vendor": "Retool, Inc.",
+    "privacy_policy": "https://docs.retool.com/legal/privacy-policy",
+    "terms_of_service": "https://docs.retool.com/legal/customer-terms-of-service",
+    "dpa": "https://docs.retool.com/legal/dpa",
+    "security_trust_page": "https://docs.retool.com/legal/security",
+    "notes": "Verified via direct fetch (2026-12-21). Candidate retool.com/privacy-policy returned 404; retool.com/privacy redirects to canonical docs.retool.com/legal/privacy-policy."
+  },
+  "supabase": {
+    "name": "Supabase",
+    "vendor": "Supabase, Inc.",
+    "privacy_policy": "https://supabase.com/privacy",
+    "terms_of_service": "https://supabase.com/terms",
+    "dpa": "https://supabase.com/legal/customer-resources/data-processing-addendum",
+    "security_trust_page": "https://supabase.com/security",
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy, ToS, DPA, and security page all verified live."
+  },
+  "datadog": {
+    "name": "Datadog Bits AI",
+    "vendor": "Datadog, Inc.",
+    "privacy_policy": "https://www.datadoghq.com/legal/privacy/",
+    "terms_of_service": null,
+    "dpa": null,
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). General Datadog Privacy Policy; enterprise telemetry and Bits AI customer data are governed by customer subscription agreements."
+  },
+  "sentry": {
+    "name": "Sentry Autofix",
+    "vendor": "Functional Software, Inc. (Sentry)",
+    "privacy_policy": "https://sentry.io/privacy/",
+    "terms_of_service": "https://sentry.io/terms/",
+    "dpa": "https://sentry.io/legal/dpa/",
+    "security_trust_page": "https://sentry.io/trust/",
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy, ToS, DPA, and trust center all verified live."
+  },
+  "augmentcode": {
+    "name": "Augment Code",
+    "vendor": "Augment Computing, Inc.",
+    "privacy_policy": "https://www.augmentcode.com/legal/privacy-policy",
+    "terms_of_service": "https://www.augmentcode.com/legal/community-terms-of-service",
+    "dpa": null,
+    "security_trust_page": "https://trust.augmentcode.com/",
+    "notes": "Verified via direct fetch (2026-12-21). Candidate augmentcode.com/privacy returned 404; canonical Privacy Policy verified at augmentcode.com/legal/privacy-policy. Separate Community, Professional, and Enterprise Terms of Service exist (tier split)."
+  },
+  "grain": {
+    "name": "Grain",
+    "vendor": "Grain Intelligence, Inc.",
+    "privacy_policy": "https://grain.com/privacy-policy",
+    "terms_of_service": null,
+    "dpa": null,
+    "security_trust_page": "https://grain.com/security",
+    "notes": "Verified via direct fetch (2026-12-21). Candidate grain.com/privacy was a short summary page; substituted full Recording & Transcription Services Privacy Policy at grain.com/privacy-policy."
+  },
+  "read-ai": {
+    "name": "Read AI",
+    "vendor": "Read AI, Inc.",
+    "privacy_policy": "https://www.read.ai/privacy-policy",
+    "terms_of_service": null,
+    "dpa": null,
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy explicitly discusses AI/ML model training and personalized AI models, including Google Workspace API data clauses."
+  },
+  "raycast": {
+    "name": "Raycast AI",
+    "vendor": "Raycast Technologies Ltd",
+    "privacy_policy": "https://www.raycast.com/privacy",
+    "terms_of_service": "https://www.raycast.com/terms-of-service",
+    "dpa": "https://www.raycast.com/dpa",
+    "security_trust_page": "https://trust.raycast.com/",
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy, ToS, DPA, and trust center all verified live."
+  },
+  "glean": {
+    "name": "Glean",
+    "vendor": "Glean Technologies, Inc.",
+    "privacy_policy": "https://www.glean.com/privacy",
+    "terms_of_service": null,
+    "dpa": null,
+    "security_trust_page": "https://www.glean.com/platform/security",
+    "notes": "Verified via direct fetch (2026-12-21); candidate glean.com/privacy-policy redirects to glean.com/privacy. Enterprise customer data is governed by separate customer agreements."
+  },
+  "dust": {
+    "name": "Dust",
+    "vendor": "Dust.tt SAS",
+    "privacy_policy": "https://dust.tt/home/platform-privacy",
+    "terms_of_service": null,
+    "dpa": null,
+    "security_trust_page": "https://dust.tt/home/security",
+    "notes": "Verified via direct fetch (2026-12-21); candidate dust.tt/privacy redirects to dust.tt/home/platform-privacy (Platform Privacy Policy, distinct from Website Privacy Policy)."
+  },
+  "writer": {
+    "name": "Writer",
+    "vendor": "Writer, Inc.",
+    "privacy_policy": "https://writer.com/legal/privacy/",
+    "terms_of_service": "https://writer.com/legal/terms-of-use/",
+    "dpa": null,
+    "security_trust_page": "https://writer.com/trust/",
+    "notes": "Verified via direct fetch (2026-12-21). Candidate writer.com/legal/privacy-policy/ returned 404; canonical Privacy Policy verified at writer.com/legal/privacy/."
+  },
+  "harvey": {
+    "name": "Harvey",
+    "vendor": "Counsel AI Corporation (Harvey)",
+    "privacy_policy": "https://www.harvey.ai/legal/privacy-policy",
+    "terms_of_service": null,
+    "dpa": null,
+    "security_trust_page": "https://www.harvey.ai/security",
+    "notes": "Verified via direct fetch (2026-12-21). General Privacy Policy; enterprise legal-customer data is governed by separate customer agreements."
+  },
+  "spellbook": {
+    "name": "Spellbook",
+    "vendor": "Rally Legal Inc. (Spellbook)",
+    "privacy_policy": "https://www.spellbook.legal/privacy-policy",
+    "terms_of_service": "https://spellbook.com/legal/terms-of-service",
+    "dpa": null,
+    "security_trust_page": "https://spellbook.com/security",
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy hosted on spellbook.legal while linked ToS and security pages redirect to spellbook.com; explicitly states email data is not used to train generalized AI/ML models."
+  },
+  "cohere": {
+    "name": "Cohere",
+    "vendor": "Cohere Inc.",
+    "privacy_policy": "https://cohere.com/privacy",
+    "terms_of_service": "https://cohere.com/terms-of-use",
+    "dpa": null,
+    "security_trust_page": "https://cohere.com/security",
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy references a separate Model Training Privacy Notice; API/production vs. trial/playground usage have distinct data-use postures."
+  },
+  "groq": {
+    "name": "Groq",
+    "vendor": "Groq, Inc.",
+    "privacy_policy": "https://groq.com/privacy-policy",
+    "terms_of_service": null,
+    "dpa": "https://console.groq.com/docs/legal/customer-data-processing-addendum",
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy and Customer DPA (on console.groq.com) both verified live."
+  },
+  "openrouter": {
+    "name": "OpenRouter",
+    "vendor": "OpenRouter, Inc.",
+    "privacy_policy": "https://openrouter.ai/privacy",
+    "terms_of_service": "https://openrouter.ai/terms",
+    "dpa": null,
+    "security_trust_page": "https://trust.openrouter.ai/",
+    "notes": "Verified via direct fetch (2026-12-21). API router/aggregator: Privacy Policy explicitly notes OpenRouter does not control downstream LLM providers' model-training handling of Inputs/Outputs (provider-dependent)."
+  },
+  "together-ai": {
+    "name": "Together AI",
+    "vendor": "Together Computer, Inc.",
+    "privacy_policy": "https://www.together.ai/privacy",
+    "terms_of_service": "https://www.together.ai/terms-of-service",
+    "dpa": null,
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy and Terms of Service both verified live."
+  },
+  "huggingface": {
+    "name": "Hugging Face",
+    "vendor": "Hugging Face, Inc.",
+    "privacy_policy": "https://huggingface.co/privacy",
+    "terms_of_service": "https://huggingface.co/terms-of-service",
+    "dpa": null,
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy and Terms of Service both verified live; public Hub repositories/Spaces vs. private Enterprise/Inference endpoints have distinct privacy postures."
+  },
+  "consensus": {
+    "name": "Consensus",
+    "vendor": "Consensus NLP, Inc.",
+    "privacy_policy": "https://consensus.app/home/privacy-policy/",
+    "terms_of_service": "https://consensus.app/home/terms-of-service/",
+    "dpa": null,
+    "security_trust_page": null,
+    "notes": "Verified via direct fetch (2026-12-21). Privacy Policy and Terms of Service both verified live."
   }
 }
