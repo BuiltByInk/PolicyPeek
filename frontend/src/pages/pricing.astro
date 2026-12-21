@@ -1,0 +1,339 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: "PolicyPeek Monitoring Plans & Pricing",
+  url: "https://getpolicypeek.com/pricing/",
+  description: "AI stack policy-change monitoring, monthly all-clear attestations, archived policy snapshots, and audit-ready evidence packs.",
+};
+---
+<Layout
+  title="Monitoring plans & pricing"
+  description="Continuous AI & SaaS privacy-policy monitoring, instant change alerts with clause diffs, monthly all-clear records, and audit-ready evidence packs."
+  jsonLd={jsonLd}
+>
+  <p class="eyebrow">AI Stack Watchlist · Change Alerts · Audit Trail</p>
+  <h1>Never get caught by a silent AI policy change</h1>
+  <p class="lead">
+    The public catalog stays free forever. Upgrade when your IT, security, privacy, or legal team needs continuous monitoring across your exact AI stack, instant alerts when training terms shift, and dated evidence for audits.
+  </p>
+
+  <div class="stack-banner" data-stack-banner hidden>
+    <p data-stack-banner-text></p>
+    <a href="/stack/">Edit your stack →</a>
+  </div>
+
+  <div class="billing-toggle" role="group" aria-label="Billing interval">
+    <button type="button" class="toggle-btn active" data-interval="monthly" aria-pressed="true">Monthly</button>
+    <button type="button" class="toggle-btn" data-interval="annual" aria-pressed="false">Annual (save 20%)</button>
+  </div>
+
+  <section class="tiers" aria-label="Plans">
+    <article class="tier">
+      <p class="tier-k">Public catalog</p>
+      <h2>Free</h2>
+      <p class="price"><span class="amount">$0</span> <span class="per">forever</span></p>
+      <p class="tier-desc">For checking individual tools and citing public data-use verdicts.</p>
+      <ul>
+        <li>Unlimited lookups across the public catalog</li>
+        <li>Instant <a href="/stack/">AI stack risk summary</a></li>
+        <li>Public <a href="/changes/">policy change log</a> (RSS/Atom)</li>
+        <li>Open CC BY 4.0 dataset (<a href="/data/">CSV &amp; JSON</a>)</li>
+        <li>Submit new tools for review</li>
+      </ul>
+      <a class="tier-btn secondary" href="/stack/">Check your stack free</a>
+    </article>
+
+    <article class="tier featured" data-tier="starter">
+      <p class="tier-k">Most popular · SMB teams</p>
+      <h2>Starter</h2>
+      <p class="price">
+        <span class="amount" data-price-monthly="$29" data-price-annual="$23">$29</span>
+        <span class="per" data-per-monthly="/ month" data-per-annual="/ month (billed $278/yr)">/ month</span>
+      </p>
+      <p class="tier-desc">For IT, ops, security, and privacy leads monitoring one company's AI stack.</p>
+      <ul>
+        <li><strong>Up to 15 monitored tools</strong> in your watchlist</li>
+        <li>Nightly checks via PolicyPeek's policy watcher</li>
+        <li>Instant <strong>Email &amp; Slack alerts</strong> with exact clause diffs</li>
+        <li>Monthly <strong>"All-Clear" attestation</strong> email when nothing changes</li>
+        <li>Archived policy snapshots &amp; dated <strong>CSV/PDF audit packs</strong></li>
+        <li>Self-serve Stripe billing &amp; VAT invoices</li>
+      </ul>
+      <button type="button" class="tier-btn primary" data-select-plan="starter">Start Starter monitoring</button>
+    </article>
+
+    <article class="tier" data-tier="pro">
+      <p class="tier-k">Agencies &amp; fractional DPOs</p>
+      <h2>Pro / Agency</h2>
+      <p class="price">
+        <span class="amount" data-price-monthly="$89" data-price-annual="$71">$89</span>
+        <span class="per" data-per-monthly="/ month" data-per-annual="/ month (billed $854/yr)">/ month</span>
+      </p>
+      <p class="tier-desc">For larger stacks, custom enterprise DPAs, and consultancies managing multiple clients.</p>
+      <ul>
+        <li><strong>Up to 75 monitored tools</strong> across watchlists</li>
+        <li>Everything in Starter (Email/Slack alerts, monthly all-clear, audit packs)</li>
+        <li><strong>Custom &amp; private DPA URL</strong> monitoring (not published publicly)</li>
+        <li><strong>Multi-client workspaces</strong> &amp; per-client audit exports</li>
+        <li>Priority rechecks when you need a fresh review fast</li>
+      </ul>
+      <button type="button" class="tier-btn primary" data-select-plan="pro">Start Pro monitoring</button>
+    </article>
+  </section>
+
+  <section class="checkout-panel" id="activate" data-checkout-panel hidden aria-live="polite">
+    <h2 data-cp-title>Activate your watchlist</h2>
+    <p data-cp-desc>
+      Self-serve Stripe Checkout is being finalised for this release. Reserve your plan now at founding pricing and we'll activate monitoring on your selected stack directly:
+    </p>
+    <div class="cp-summary">
+      <p><strong>Selected plan:</strong> <span data-cp-plan></span></p>
+      <p><strong>Tools in your stack:</strong> <span data-cp-tools></span></p>
+    </div>
+    <p class="cp-actions">
+      <a class="tier-btn primary" href="#" data-cp-mailto>Email to activate now →</a>
+      <button type="button" class="tier-btn secondary" data-cp-copy>Copy onboarding summary</button>
+      <span class="cp-msg" role="status" data-cp-msg></span>
+    </p>
+  </section>
+
+  <section class="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions</h2>
+    <dl>
+      <div>
+        <dt>Why pay when the public catalog and /changes/ are free?</dt>
+        <dd>The public catalog is built for quick lookups and open citations. Paid plans filter out the noise to watch <em>your</em> exact stack, push instant Email/Slack alerts with before/after clause diffs, send a monthly "all-clear" record even when nothing changes, and package timestamped snapshots into audit-ready CSV/PDF evidence.</dd>
+      </div>
+      <div>
+        <dt>How do billing, VAT invoices, and cancellation work?</dt>
+        <dd>Subscriptions run through Stripe Checkout with automatic tax/VAT invoicing and a self-serve Customer Portal so you can update payment details, download invoices, or cancel in two clicks.</dd>
+      </div>
+      <div>
+        <dt>Is PolicyPeek legal advice?</dt>
+        <dd>No. PolicyPeek extracts structured facts and verbatim quotes from each vendor's published policy and applies deterministic rules. Your team and counsel remain responsible for legal and regulatory decisions.</dd>
+      </div>
+      <div>
+        <dt>What if a tool we use isn't in the public catalog yet?</dt>
+        <dd>You can submit any public tool through the free checker on <a href="/tools/">/tools/</a>. On the Pro / Agency plan, you can also add private or enterprise DPA URLs directly to your watchlist without publishing them.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <script>
+    import { getStack } from "../lib/stackStore";
+
+    let interval: "monthly" | "annual" = "monthly";
+    const stack = getStack();
+
+    const banner = document.querySelector<HTMLElement>("[data-stack-banner]");
+    const bannerText = document.querySelector<HTMLElement>("[data-stack-banner-text]");
+    if (banner && bannerText && stack.length > 0) {
+      banner.hidden = false;
+      const rec = stack.length <= 15 ? "Starter (up to 15 tools)" : "Pro / Agency (up to 75 tools)";
+      bannerText.textContent = `Your AI stack has ${stack.length} tool${stack.length === 1 ? "" : "s"} selected — ${rec} covers your whole list.`;
+    }
+
+    function applyInterval(next: "monthly" | "annual") {
+      interval = next;
+      for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-interval]")) {
+        const active = btn.dataset.interval === next;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      }
+      for (const el of document.querySelectorAll<HTMLElement>("[data-price-monthly]")) {
+        el.textContent = next === "annual" ? (el.dataset.priceAnnual || "") : (el.dataset.priceMonthly || "");
+      }
+      for (const el of document.querySelectorAll<HTMLElement>("[data-per-monthly]")) {
+        el.textContent = next === "annual" ? (el.dataset.perAnnual || "") : (el.dataset.perMonthly || "");
+      }
+    }
+
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-interval]")) {
+      btn.addEventListener("click", () => {
+        applyInterval(btn.dataset.interval === "annual" ? "annual" : "monthly");
+      });
+    }
+
+    const panel = document.querySelector<HTMLElement>("[data-checkout-panel]");
+    const cpPlan = document.querySelector<HTMLElement>("[data-cp-plan]");
+    const cpTools = document.querySelector<HTMLElement>("[data-cp-tools]");
+    const cpMailto = document.querySelector<HTMLAnchorElement>("[data-cp-mailto]");
+    const cpCopy = document.querySelector<HTMLButtonElement>("[data-cp-copy]");
+    const cpMsg = document.querySelector<HTMLElement>("[data-cp-msg]");
+    let currentSummary = "";
+
+    function openActivate(plan: "starter" | "pro") {
+      const label = plan === "pro"
+        ? `Pro / Agency (${interval === "annual" ? "$71/mo billed annually" : "$89/mo"})`
+        : `Starter (${interval === "annual" ? "$23/mo billed annually" : "$29/mo"})`;
+      const toolsText = stack.length > 0 ? stack.join(", ") : "None selected yet (will add after onboarding)";
+      currentSummary = `PolicyPeek Monitoring Request\nPlan: ${label}\nStack (${stack.length}): ${toolsText}`;
+
+      if (cpPlan) cpPlan.textContent = label;
+      if (cpTools) cpTools.textContent = toolsText;
+      if (cpMailto) {
+        const subject = encodeURIComponent(`Activate PolicyPeek ${plan === "pro" ? "Pro" : "Starter"} monitoring`);
+        const body = encodeURIComponent(currentSummary);
+        cpMailto.href = `mailto:privacy@mail.getpolicypeek.com?subject=${subject}&body=${body}`;
+      }
+      if (panel) {
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-select-plan]")) {
+      btn.addEventListener("click", () => {
+        openActivate(btn.dataset.selectPlan === "pro" ? "pro" : "starter");
+      });
+    }
+
+    cpCopy?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentSummary);
+        if (cpMsg) cpMsg.textContent = "Copied.";
+      } catch {
+        if (cpMsg) cpMsg.textContent = "Copy failed — use the email button.";
+      }
+    });
+
+    const urlPlan = new URLSearchParams(location.search).get("plan");
+    if (urlPlan === "starter" || urlPlan === "pro") {
+      openActivate(urlPlan);
+    }
+  </script>
+</Layout>
+
+<style>
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 0.4rem;
+  }
+  .lead { max-width: 62ch; margin-bottom: 1.5rem; }
+  .stack-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--line);
+    border-left: 6px solid var(--id);
+    background: var(--panel);
+    margin-bottom: 1.5rem;
+  }
+  .stack-banner p { margin: 0; font-weight: 700; }
+  .billing-toggle {
+    display: inline-flex;
+    border: 2px solid var(--line);
+    margin-bottom: 1.5rem;
+  }
+  .toggle-btn {
+    appearance: none;
+    cursor: pointer;
+    border: 0;
+    background: var(--bg);
+    color: var(--fg);
+    padding: 0.5rem 0.95rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .toggle-btn.active {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 780px) {
+    .tiers { grid-template-columns: 1fr; }
+  }
+  .tier {
+    display: flex;
+    flex-direction: column;
+    border: 2px solid var(--line);
+    padding: 1.25rem;
+    background: var(--bg);
+  }
+  .tier.featured {
+    border-width: 3px;
+    background: var(--panel);
+  }
+  .tier-k {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 0.25rem;
+  }
+  .tier h2 { margin: 0 0 0.5rem; }
+  .price { margin: 0 0 0.75rem; }
+  .amount {
+    font-family: var(--font-mono);
+    font-size: 2rem;
+    font-weight: 700;
+  }
+  .per { font-size: 0.85rem; color: var(--muted); }
+  .tier-desc { font-size: 0.92rem; color: var(--muted); margin: 0 0 1rem; }
+  .tier ul {
+    padding-left: 1.15rem;
+    margin: 0 0 1.25rem;
+    flex: 1 1 auto;
+    font-size: 0.92rem;
+  }
+  .tier li { margin-bottom: 0.45rem; }
+  .tier-btn {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 0.6rem 0.95rem;
+    border: 2px solid var(--fg);
+  }
+  .tier-btn.primary { background: var(--fg); color: var(--bg); }
+  .tier-btn.primary:hover { background: var(--bg); color: var(--fg); }
+  .tier-btn.secondary { background: var(--bg); color: var(--fg); }
+  .tier-btn.secondary:hover { background: var(--fg); color: var(--bg); }
+  .checkout-panel {
+    border: 3px solid var(--line);
+    border-left-width: 8px;
+    border-left-color: var(--id);
+    background: var(--panel);
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .checkout-panel h2 { margin-top: 0; }
+  .cp-summary {
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  .cp-summary p { margin: 0.25rem 0; }
+  .cp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .cp-msg { font-size: 0.85rem; color: var(--muted); }
+  .faq dl { margin: 0; }
+  .faq dt { font-weight: 700; margin-top: 1.1rem; }
+  .faq dd { margin: 0.3rem 0 0; color: var(--muted); max-width: 66ch; }
+</style>

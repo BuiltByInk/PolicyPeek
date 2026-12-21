@@ -3,6 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import PolicyChangeEntry from "../../components/PolicyChangeEntry.astro";
 import { changesForDomain } from "../../policyChanges";
 import Badge from "../../components/Badge.astro";
+import WatchButton from "../../components/WatchButton.astro";
 import type { Tool } from "../../types";
 import { VERDICTS, reasonFor, safeHttpUrl } from "../../verdicts";
 import toolsData from "../../../data/tools.json";
@@ -258,6 +259,7 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
       </figure>
     )}
     <p class="cite-row no-print"><button type="button" class="cite" data-cite={citeText}>Cite this verdict</button> <span class="cite-msg" role="status" aria-live="polite"></span></p>
+    {!isNotAi && <WatchButton domain={tool.domain} toolName={tool.name} />}
     {summary && <p class="tool-summary">{summary}</p>}
     {qa && <p class="qa-link"><a href={`/questions/${qa.slug}/`}>Full answer: does {tool.name} train on your data? Plans, retention and how to opt out</a></p>}
   </header>

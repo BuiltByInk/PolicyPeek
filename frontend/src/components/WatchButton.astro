@@ -1,0 +1,100 @@
+---
+export interface Props {
+  domain: string;
+  toolName: string;
+}
+const { domain, toolName } = Astro.props;
+---
+<div class="watch-cta no-print" data-watch-wrap>
+  <button
+    type="button"
+    class="watch-btn"
+    data-watch-domain={domain}
+    data-watch-name={toolName}
+    aria-pressed="false"
+  >
+    + Monitor {toolName} for policy changes
+  </button>
+  <a class="watch-stack-link" href="/stack/" data-watch-stack-link hidden>View your AI stack →</a>
+  <span class="watch-msg sr-only" role="status" aria-live="polite" data-watch-msg></span>
+</div>
+
+<script>
+  import { hasInStack, toggleInStack, getStack, STACK_EVENT } from "../lib/stackStore";
+
+  function syncButtons() {
+    const count = getStack().length;
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-watch-domain]")) {
+      const domain = btn.dataset.watchDomain || "";
+      const name = btn.dataset.watchName || domain;
+      const inStack = hasInStack(domain);
+      btn.setAttribute("aria-pressed", inStack ? "true" : "false");
+      btn.classList.toggle("active", inStack);
+      btn.textContent = inStack ? `✓ In your AI stack (${name})` : `+ Monitor ${name} for policy changes`;
+      const link = btn.closest("[data-watch-wrap]")?.querySelector<HTMLAnchorElement>("[data-watch-stack-link]");
+      if (link) {
+        link.hidden = count === 0;
+        link.textContent = `View your AI stack (${count}) →`;
+      }
+    }
+  }
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-watch-domain]")) {
+    if (btn.dataset.watchBound) continue;
+    btn.dataset.watchBound = "1";
+    btn.addEventListener("click", () => {
+      const domain = btn.dataset.watchDomain || "";
+      const name = btn.dataset.watchName || domain;
+      const { added } = toggleInStack(domain);
+      const msg = btn.closest("[data-watch-wrap]")?.querySelector<HTMLElement>("[data-watch-msg]");
+      if (msg) {
+        msg.textContent = added
+          ? `${name} added to your AI stack.`
+          : `${name} removed from your AI stack.`;
+      }
+      syncButtons();
+    });
+  }
+
+  window.addEventListener(STACK_EVENT, syncButtons);
+  syncButtons();
+</script>
+
+<style>
+  .watch-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.9rem 0 0;
+  }
+  .watch-btn {
+    appearance: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 0.5rem 0.9rem;
+    border: 2px solid var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .watch-btn:hover {
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .watch-btn.active {
+    background: var(--green-bg);
+    color: var(--green-fg);
+    border-color: var(--green-fg);
+  }
+  .watch-btn.active:hover {
+    background: var(--panel);
+    color: var(--fg);
+    border-color: var(--fg);
+  }
+  .watch-stack-link {
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+</style>

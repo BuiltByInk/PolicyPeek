@@ -112,29 +112,14 @@ later. See `.claude/agents/manager.md`.
 
 ---
 
-## Business Model & ICP (decided 2026-08-15)
+## Business Model & ICP (updated 2026-12-21)
 
-- **ICP: individual/casual checker, not org/vendor due-diligence.** Zero
-  users yet — this is a bottom-up bet, not data-driven. Org usage can
-  emerge later from individual adoption; don't architect for it now (no
-  seat management, no team accounts, no vendor-risk report formats).
-- **Free tier: unlimited badge lookups against the public catalog.**
-  Checking a NEW site (`POST /v1/check`) is the growth loop — every check
-  is a potential catalog contribution via the existing submission →
-  extraction → auto-publish-or-human-review → publish pipeline (see
-  `backend/src/autoPublish.ts`). **Do not gate the check itself behind
-  premium** — that throttles catalog growth. (True in code: `/v1/check` resolves
-  tier like `/v1/lookup` does, so a missing or invalid key just means
-  "free, rate-limited" — one check per client per day plus a global daily
-  ceiling, `backend/src/rateLimit.ts` — never a paywall. The older
-  `requireApiKey` gate no longer exists.) The growth loop
-  now has a real front door on the website itself (`SubmitTool.astro` on
-  `/tools`), not just the API/extension — see `DECISIONS_NEEDED.md`'s
-  2026-08-17 night entry for the `PUBLIC_API_BASE_URL` wiring it still
-  needs before a real deploy.
-- **Premium: depth, not access** — sourced clause detail, change
-  monitoring, exportable reports. Possibly: instant personal-use result
-  vs. waiting for the reviewed-and-published public entry.
+- **ICP: SMB IT, Security, Privacy/DPO, and Ops leads (plus fractional DPOs and agencies)** who approve and audit AI & AI-enabled SaaS tools on an ongoing basis and need consistent, recurring compliance monitoring. Individual/casual visitors remain valuable top-of-funnel SEO/AEO traffic, not the primary paid target.
+- **Free tier (SEO/AEO & Citation Engine):** Unlimited badge lookups against the public catalog (expanding from 73 to 300–500 AI + AI-enabled workplace SaaS tools), `/compare/`, `/guides/`, `/data/` (CC BY 4.0 dataset), `/changes/`, and the interactive `/stack` instant risk checker. Checking a NEW site (`POST /v1/check`) remains the catalog growth loop — **do not gate the check itself behind premium** (`backend/src/rateLimit.ts` handles free-tier rate limits).
+- **Paid tier (AI Stack Watchlist & Change Alerts + Audit Trail):**
+  - **Starter (~$29/mo, 20% off annual):** Up to 15 monitored tools, instant Email/Slack policy-change alerts (powered by `policypeek-policy-watcher`), monthly "All-Clear" compliance attestations, archived R2 policy snapshots/diffs, and downloadable audit-ready CSV/PDF evidence packs.
+  - **Pro / Agency (~$79–99/mo, 20% off annual):** Up to 75 monitored tools, custom/DPA URL monitoring, and multi-client workspaces/exports.
+  - **Billing & Auth Stack:** Stripe Checkout + Stripe Tax + Customer Portal; passwordless magic-link auth (sessions in D1); Resend/Postmark for transactional alerts & monthly attestations.
 - **Resolved (2026-08-17): review gate is no longer 100% manual.** Elliot
   approved the three-tier auto-publish design — see `DECISIONS_NEEDED.md`'s
   "three-tier auto-publish is live" entry and `backend/src/autoPublish.ts`.
