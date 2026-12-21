@@ -19,6 +19,9 @@ import { planTable, optOutSteps, policyUpdated, jsonLdV2, REVIEWER_NAME } from "
 import { factRows, fmtDay, safeUrl, type FactEvidenceMap } from "../../policyFacts";
 import factEvidence from "../../../data/policy-facts-evidence.json";
 import { vendorFeedbackFor, vendorFeedbackText } from "../../vendorFeedback";
+import { buildCitationCapsule } from "../../citationCapsule";
+import { CITATION, CSV_PATH, DATASET_NAME, JSON_PATH, LICENSE_URL } from "../../openDataset";
+import { orgRef } from "../../siteEntity";
 
 export async function getStaticPaths() {
   const tools = toolsData as Tool[];
@@ -91,6 +94,7 @@ const asOf = asOfText(tool);
 // same words as the visible paragraph and is reused in the FAQPage JSON-LD.
 const blufMid = blufMiddle(tool);
 const bluf = blufText(tool);
+const capsule = buildCitationCapsule(tool);
 const asOfDate = checkedDate(tool);
 const primary = primarySource(tool);
 const parts = quoteParts(tool);
@@ -172,6 +176,9 @@ const breadcrumbs = {
   ],
 };
 const toolUrl = cardUrl(tool.domain);
+const dateModifiedIso = lastCheckedValid
+  ? lastCheckedDate!.toISOString()
+  : capsule.verifiedIso ?? undefined;
 const jsonLd = [
   breadcrumbs,
   {
@@ -181,17 +188,40 @@ const jsonLd = [
     description: pageDescription,
     url: toolUrl,
     inLanguage: "en-GB",
-    ...(lastCheckedValid ? { dateModified: lastCheckedDate!.toISOString() } : {}),
+    ...(dateModifiedIso ? { dateModified: dateModifiedIso } : {}),
     ...jsonLdV2(tool, siteUrl),
     publisher: { "@type": "Organization", name: "PolicyPeek", url: siteUrl },
     about: { "@type": "SoftwareApplication", name: tool.name, url: `https://${tool.domain}/`, applicationCategory: "BusinessApplication" },
     ...(!isNotAi && plainAnswer ? { mainEntity: { "@type": "Question", name: h1, acceptedAnswer: { "@type": "Answer", text: bluf } } } : {}),
   },
-  ...(!isNotAi && plainAnswer && !qa
+  ...(!isNotAi && plainAnswer
     ? [{
         "@context": "https://schema.org",
         "@type": "FAQPage",
+        ...(dateModifiedIso ? { dateModified: dateModifiedIso } : {}),
         mainEntity: [{ "@type": "Question", name: h1, acceptedAnswer: { "@type": "Answer", text: bluf } }, ...faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))],
+      }]
+    : []),
+  ...(pf
+    ? [{
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        name: `${tool.name} AI Data-Use Policy Facts`,
+        description: capsule.text,
+        url: toolUrl,
+        license: LICENSE_URL,
+        isAccessibleForFree: true,
+        creator: orgRef,
+        publisher: orgRef,
+        dateModified: pf.last_verified_at,
+        inLanguage: "en-GB",
+        creditText: CITATION,
+        isPartOf: { "@type": "Dataset", name: DATASET_NAME, url: `${siteUrl}data/` },
+        variableMeasured: pfRows.map((r) => ({ "@type": "PropertyValue", name: r.key, description: r.label, value: r.value })),
+        distribution: [
+          { "@type": "DataDownload", name: "policypeek.json (latest)", encodingFormat: "application/json", contentUrl: `${siteUrl}${JSON_PATH.slice(1)}` },
+          { "@type": "DataDownload", name: "policypeek.csv (latest)", encodingFormat: "text/csv", contentUrl: `${siteUrl}${CSV_PATH.slice(1)}` },
+        ],
       }]
     : []),
 ];
@@ -203,6 +233,10 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
   <header class="detail-head">
     <h1>{h1}</h1>
     {tool.name.toLowerCase() !== tool.domain.toLowerCase() && <p class="domain">{tool.domain}</p>}
+    <aside class="citation-capsule" aria-labelledby="capsule-h" data-citation-capsule>
+      <p id="capsule-h" class="capsule-k">Citation capsule{capsule.verifiedDate && <> · Verified <time datetime={capsule.verifiedIso!}>{capsule.verifiedDate}</time></>}</p>
+      <p class="capsule-text">{capsule.text}</p>
+    </aside>
     <p class="answer">{plainAnswer}{blufMid.length > 0 && ` ${blufMid.join(" ")}`}{asOf && <> <span class="asof">{asOfDate && <>Last checked: <time datetime={lastCheckedDate!.toISOString().slice(0, 10)}>{asOfDate}</time>.</>}{asOfDate && primary && " "}{primary && <>Source: <a href={primary.href} rel="nofollow noopener noreferrer">{primary.host}</a>.</>}</span></>}</p>
     <div class="tablewrap">
       <table class="verdict-summary">
@@ -529,6 +563,24 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
   }
   .tool-summary { margin: 0.7rem 0 0; max-width: 46rem; line-height: 1.55; overflow-wrap: anywhere; }
   .qa-link { margin: 0.6rem 0 0; font-weight: 600; }
+  .citation-capsule {
+    margin: 0.9rem 0 0;
+    padding: 0.85rem 1rem;
+    max-width: 46rem;
+    border: 2px solid var(--line);
+    border-left: 6px solid var(--line);
+    background: var(--panel);
+  }
+  .capsule-k {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .capsule-text { margin: 0; font-size: 1rem; line-height: 1.55; }
   .answer { margin: 0.8rem 0 0; font-size: 1.08rem; line-height: 1.55; max-width: 44em; }
   /* Answer-first summary table, verbatim clause and cite button (10 Dec 2026). */
   .detail-head .tablewrap { overflow-x: auto; max-width: 46rem; margin: 1rem 0 0; }

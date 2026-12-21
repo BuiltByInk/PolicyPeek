@@ -19,8 +19,10 @@ import { dirname, join } from "node:path";
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const results = [];
 
+const WIN = process.platform === "win32";
+
 function run(name, cmd, args, cwd, { warnOnly = false } = {}) {
-  const r = spawnSync(cmd, args, { cwd, encoding: "utf8", timeout: 300_000 });
+  const r = spawnSync(cmd, args, { cwd, encoding: "utf8", timeout: 300_000, shell: WIN });
   const ok = r.status === 0;
   const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").slice(-3).join(" | ");
   results.push({ name, status: ok ? "PASS" : warnOnly ? "WARN" : "FAIL", detail: ok ? "" : out.slice(0, 200) });
@@ -34,7 +36,7 @@ run("frontend build", "npm", ["run", "build"], join(REPO, "frontend"));
 // frontend waiver for GHSA-fc5q-39xc-vjpf was removed 29 Nov 2026: npm audit no longer
 // reports it (DECISIONS_NEEDED.md row 18).
 for (const dir of ["backend", "frontend"]) {
-  const r = spawnSync("npm", ["audit", ...(dir === "backend" ? ["--omit=dev"] : [])], { cwd: join(REPO, dir), encoding: "utf8", timeout: 120_000 });
+  const r = spawnSync("npm", ["audit", ...(dir === "backend" ? ["--omit=dev"] : [])], { cwd: join(REPO, dir), encoding: "utf8", timeout: 120_000, shell: WIN });
   const text = `${r.stdout ?? ""}${r.stderr ?? ""}`;
   if (r.status === 0) results.push({ name: `npm audit (${dir})`, status: "PASS", detail: "" });
   else if (/ENOTFOUND|ECONNREFUSED|EAI_AGAIN|network|audit endpoint returned an error/i.test(text)) results.push({ name: `npm audit (${dir})`, status: "WARN", detail: "registry unreachable; not checked" });
