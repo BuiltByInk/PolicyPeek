@@ -35,7 +35,6 @@ test("tool pages: exactly one FAQPage, valid JSON-LD, covering every 'Common que
     const faqs = ldBlocks(h).filter((b) => b["@type"] === "FAQPage");
     const sec = h.match(/<section class="tool-faq"[\s\S]*?<\/section>/)?.[0];
     if (!sec) { assert.equal(faqs.length, 0, `${t.domain}: FAQPage without a visible section`); continue; }
-    if (QA_DOMAINS.has(t.domain)) { assert.equal(faqs.length, 0, `${t.domain}: its /questions/ page carries the FAQPage`); continue; }
     assert.equal(faqs.length, 1, t.domain);
     const f = faqs[0];
     assert.equal(f["@context"], "https://schema.org");

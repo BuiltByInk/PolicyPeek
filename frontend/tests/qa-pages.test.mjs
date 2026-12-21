@@ -92,12 +92,12 @@ test("JSON-LD: FAQPage with the 4 questions and dateModified, Article published 
   }
 });
 
-test("/tools/ pages link to their Q&A page, drop the competing FAQPage, keep a distinct title, and keep self-canonicals", () => {
+test("/tools/ pages link to their Q&A page, emit FAQPage JSON-LD, keep a distinct title, and keep self-canonicals", () => {
   for (const q of published) {
     const t = tool(q.domain);
     const h = read(`tools/${t.domain}/index.html`);
     assert.ok(h.includes(`href="/questions/${q.slug}/"`), t.domain);
-    assert.ok(!h.includes('"@type":"FAQPage"'), t.domain);
+    assert.ok(h.includes('"@type":"FAQPage"'), t.domain);
     assert.ok(!/<title>[^<]*training on your data \(/.test(h), t.domain); // tool page keeps its own SEO title, not the Q&A one
     assert.match(h, new RegExp(`<link rel="canonical" href="https://getpolicypeek\\.com/tools/${t.domain.replace(/\./g, "\\.")}/">`));
   }

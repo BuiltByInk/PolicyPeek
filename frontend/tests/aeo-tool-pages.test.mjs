@@ -59,7 +59,7 @@ test("answer line: fixed wording per status, then 'Last checked: <date>' and the
 
 test("the H1 question's FAQPage answer is the visible answer line, word for word", () => {
   for (const t of tools) {
-    if (t.compliance_status === "not_ai_tool" || QA_DOMAINS.has(t.domain)) continue;
+    if (t.compliance_status === "not_ai_tool") continue;
     const h = read(`tools/${t.domain}/index.html`);
     const faqs = ldBlocks(h).filter((b) => b["@type"] === "FAQPage");
     assert.equal(faqs.length, 1, t.domain);
