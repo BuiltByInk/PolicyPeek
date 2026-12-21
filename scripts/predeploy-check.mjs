@@ -22,7 +22,8 @@ const results = [];
 const WIN = process.platform === "win32";
 
 function run(name, cmd, args, cwd, { warnOnly = false } = {}) {
-  const r = spawnSync(cmd, args, { cwd, encoding: "utf8", timeout: 300_000, shell: WIN });
+  const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" };
+  const r = spawnSync(cmd, args, { cwd, env, encoding: "utf8", timeout: 300_000, shell: WIN });
   const ok = r.status === 0;
   const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").slice(-3).join(" | ");
   results.push({ name, status: ok ? "PASS" : warnOnly ? "WARN" : "FAIL", detail: ok ? "" : out.slice(0, 200) });

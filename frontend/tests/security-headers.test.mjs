@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inlineScriptHashes, inlineStyleHashes, buildCsp } from "../integrations/csp.mjs";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const htmlFiles = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? htmlFiles(p) : n.endsWith(".html") ? [p] : []; });
@@ -18,8 +19,8 @@ test("dist/_headers has security headers + complete CSP", () => {
     try {
       const env = { ...process.env, PUBLIC_API_BASE_URL: "https://api.getpolicypeek.com" };
       delete env.PUBLIC_CF_BEACON_TOKEN;
-      execFileSync("npx", ["astro", "build", "--outDir", dir], { cwd: FRONTEND, env, stdio: "pipe" });
-      const h = readFileSync(join(dir, "_headers"), "utf8");
+      runAstroBuild(dir, { cwd: FRONTEND, env, stdio: "pipe" });
+      const h = readFileSync(join(dir, "_headers"), "utf8").replace(/\r\n/g, "\n");
       assert.ok(!h.includes("__CSP__"));
       assert.match(h, /\/\*\n(?:.*\n)*?  Permissions-Policy: [^\n]*payment=\(\)/, "global payment=() kept");
       assert.doesNotMatch(h, /policy-pack|gumroad|stripe/i, "no checkout payment exception");
@@ -54,6 +55,6 @@ test("buildCsp throws on an empty or non-http(s) API base", () => {
 test("the build fails when PUBLIC_API_BASE_URL is invalid", () => {
   const dir = mkdtempSync(join(tmpdir(), "pp-hdr-bad-"));
   try {
-    assert.throws(() => execFileSync("npx", ["astro", "build", "--outDir", dir], { cwd: FRONTEND, env: { ...process.env, PUBLIC_API_BASE_URL: "not a url" }, stdio: "pipe" }));
+    assert.throws(() => runAstroBuild(dir, { cwd: FRONTEND, env: { ...process.env, PUBLIC_API_BASE_URL: "not a url" }, stdio: "pipe" }));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

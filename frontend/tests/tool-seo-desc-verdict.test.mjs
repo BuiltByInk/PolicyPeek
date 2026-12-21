@@ -11,9 +11,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readToolPage, checkToolPage } from "../integrations/tool-seo-check-core.mjs";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
-const src = readFileSync(join(FRONTEND, "src/toolOverrides.ts"), "utf8");
+const src = readFileSync(join(FRONTEND, "src/toolOverrides.ts"), "utf8").replace(/\r\n/g, "\n");
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const checked = (d) => { const x = new Date(tools.find((t) => t.domain === d).last_checked_at); return `Checked ${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]} ${x.getUTCFullYear()}.`; };
@@ -30,7 +31,7 @@ before(() => {
   dist = mkdtempSync(join(tmpdir(), "pp-desc-verdict-"));
   const env = { ...process.env };
   delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dist, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 const page = (d) => readToolPage(readFileSync(join(dist, `tools/${d}/index.html`), "utf8"));

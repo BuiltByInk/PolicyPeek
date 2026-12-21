@@ -8,12 +8,13 @@ import { mkdtempSync, readFileSync, readdirSync, existsSync, rmSync, statSync } 
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 let dir;
 before(() => {
   dir = mkdtempSync(join(tmpdir(), "pp-toollinks-"));
-  execFileSync("npx", ["astro", "build", "--outDir", dir], { cwd: FRONTEND, stdio: "pipe" });
+  runAstroBuild(dir, { cwd: FRONTEND, stdio: "pipe" });
 });
 after(() => rmSync(dir, { recursive: true, force: true }));
 

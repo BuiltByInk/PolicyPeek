@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tokensFrom, totalPhrase } from "../integrations/catalog-counts-core.mjs";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
@@ -20,7 +21,7 @@ let dist, home, toolsIndex, llms;
 before(() => {
   dist = mkdtempSync(join(tmpdir(), "pp-home-count-"));
   const env = { ...process.env }; delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dist, { cwd: FRONTEND, env, stdio: "pipe" });
   home = readFileSync(join(dist, "index.html"), "utf8");
   toolsIndex = readFileSync(join(dist, "tools/index.html"), "utf8");
   llms = readFileSync(join(dist, "llms.txt"), "utf8");
