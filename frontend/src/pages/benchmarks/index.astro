@@ -1,0 +1,408 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import toolsData from "../../../data/tools.json";
+import { computeBenchmarks, buildBenchmarkCitation, BENCHMARKS_URL } from "../../benchmarks";
+import { orgRef, SITE } from "../../siteEntity";
+import { LICENSE_NAME, LICENSE_URL } from "../../openDataset";
+import type { Tool } from "../../types";
+
+const stats = computeBenchmarks(toolsData as Tool[]);
+const citation = buildBenchmarkCitation(stats);
+
+const ukDate = (d: string) =>
+  d
+    ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : "unknown";
+
+const latestDateText = ukDate(stats.latestCheckedDate);
+
+const pageTitle = "State of AI privacy policies — live benchmark data";
+const pageDescription =
+  `Live benchmark of ${stats.totalTools} AI tool privacy policies: ${stats.trainsByDefault.pct}% train by default, ` +
+  `${stats.noOptOut.pct}% have no opt-out, ${stats.doesNotTrain.pct}% do not train. CC BY 4.0.`;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: pageTitle,
+    description: pageDescription,
+    url: BENCHMARKS_URL,
+    mainEntityOfPage: { "@type": "WebPage", "@id": BENCHMARKS_URL },
+    ...(stats.latestCheckedDate ? { dateModified: stats.latestCheckedDate } : {}),
+    author: orgRef,
+    publisher: orgRef,
+    inLanguage: "en-GB",
+    isBasedOn: `${SITE}/data/`,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "PolicyPeek State of AI Privacy Policies Benchmark",
+    description: pageDescription,
+    url: BENCHMARKS_URL,
+    license: LICENSE_URL,
+    creator: orgRef,
+    ...(stats.latestCheckedDate ? { dateModified: stats.latestCheckedDate } : {}),
+    isAccessibleForFree: true,
+    distribution: [
+      {
+        "@type": "DataDownload",
+        encodingFormat: "application/json",
+        contentUrl: `${SITE}/data/policypeek.json`,
+      },
+      {
+        "@type": "DataDownload",
+        encodingFormat: "text/csv",
+        contentUrl: `${SITE}/data/policypeek.csv`,
+      },
+    ],
+  },
+];
+---
+<Layout title={pageTitle} titleSuffix={false} description={pageDescription} jsonLd={jsonLd}>
+  <p class="eyebrow">Live catalog benchmark · Updated from published policies</p>
+  <h1>{pageTitle}</h1>
+  <p class="lead">
+    Every figure on this page is computed directly from PolicyPeek's published catalog of{" "}
+    <strong>{stats.totalTools} AI tools</strong>
+    {stats.latestCheckedDate && (
+      <>
+        {" "}(latest policy check: <time datetime={stats.latestCheckedDate}>{latestDateText}</time>)
+      </>
+    )}
+    . Non-AI sites are excluded. Each underlying verdict links to the vendor's own policy wording.
+  </p>
+
+  <section class="stat-grid" aria-label="Headline benchmark figures">
+    <div class="stat-card">
+      <p class="stat-label">AI tools analyzed</p>
+      <p class="stat-value">{stats.totalTools}</p>
+      <p class="stat-sub">Published AI products in catalog</p>
+    </div>
+    <div class="stat-card stat-card-warn">
+      <p class="stat-label">Train by default</p>
+      <p class="stat-value">{stats.trainsByDefault.pct}%</p>
+      <p class="stat-sub">{stats.trainsByDefault.count} of {stats.totalTools} tools</p>
+    </div>
+    <div class="stat-card stat-card-red">
+      <p class="stat-label">No opt-out found</p>
+      <p class="stat-value">{stats.noOptOut.pct}%</p>
+      <p class="stat-sub">{stats.noOptOut.count} of {stats.totalTools} tools</p>
+    </div>
+    <div class="stat-card stat-card-green">
+      <p class="stat-label">Don't train by default</p>
+      <p class="stat-value">{stats.doesNotTrain.pct}%</p>
+      <p class="stat-sub">{stats.doesNotTrain.count} of {stats.totalTools} tools</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Business plans differ</p>
+      <p class="stat-value">{stats.businessPlanDiffers.pct}%</p>
+      <p class="stat-sub">{stats.businessPlanDiffers.count} of {stats.totalTools} tools</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="findings-heading">
+    <h2 id="findings-heading">Key findings (auto-updated from catalog)</h2>
+    <ul class="findings-list">
+      <li>
+        <strong>{stats.trainsByDefault.pct}% ({stats.trainsByDefault.count} of {stats.totalTools})</strong>{" "}
+        state that user data may be used for AI model training by default.
+      </li>
+      <li>
+        <strong>{stats.noOptOut.pct}% ({stats.noOptOut.count} of {stats.totalTools})</strong>{" "}
+        train on user data with no opt-out found in their published policy.
+      </li>
+      <li>
+        <strong>{stats.optOutAvailable.pct}% ({stats.optOutAvailable.count} of {stats.totalTools})</strong>{" "}
+        train on user data by default, but document a way to opt out.
+      </li>
+      <li>
+        <strong>{stats.doesNotTrain.pct}% ({stats.doesNotTrain.count} of {stats.totalTools})</strong>{" "}
+        state they do not train on your data by default (or only if you opt in).
+      </li>
+      <li>
+        <strong>{stats.unclearOrShared.pct}% ({stats.unclearOrShared.count} of {stats.totalTools})</strong>{" "}
+        have an unclear training policy or only a company-wide policy that does not isolate the product.
+      </li>
+      <li>
+        <strong>{stats.businessPlanDiffers.pct}% ({stats.businessPlanDiffers.count} of {stats.totalTools})</strong>{" "}
+        explicitly state that business or enterprise plans have different data-training terms.
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="categories-heading">
+    <h2 id="categories-heading">Breakdown by category</h2>
+    <p class="section-note">
+      Category totals reflect AI tools assigned to each product category in the catalog. Select any category to inspect individual tools and vendor quotes.
+    </p>
+    <div class="table-wrap">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th scope="col">Category</th>
+            <th scope="col" class="num">AI tools</th>
+            <th scope="col" class="num">Trains by default</th>
+            <th scope="col" class="num">Doesn't train</th>
+          </tr>
+        </thead>
+        <tbody>
+          {stats.categories.map((cat) => (
+            <tr>
+              <th scope="row">
+                <a href={`/categories/${cat.slug}/`}>{cat.label}</a>
+              </th>
+              <td class="num">{cat.total}</td>
+              <td class="num">
+                {cat.trainsByDefaultPct}% <span class="count-muted">({cat.trainsByDefaultCount}/{cat.total})</span>
+              </td>
+              <td class="num">
+                {cat.doesNotTrainPct}% <span class="count-muted">({cat.doesNotTrainCount}/{cat.total})</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cite-panel" aria-labelledby="cite-heading">
+    <h2 id="cite-heading">Cite or download this data</h2>
+    <p class="cite-note">
+      Published under <a href={LICENSE_URL} rel="license">{LICENSE_NAME}</a>. Journalists, researchers, and teams may cite these figures freely with attribution to PolicyPeek.
+    </p>
+
+    <div class="cite-header-row">
+      <label class="cite-label" for="benchmark-citation">Ready-to-paste citation</label>
+      <button type="button" class="copy-btn no-print" data-copy-target="benchmark-citation">
+        Copy citation
+      </button>
+    </div>
+    <textarea id="benchmark-citation" class="citation-field" readonly rows="4">{citation}</textarea>
+    <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+
+    <p class="cite-links">
+      Download the full machine-readable dataset (CSV &amp; JSON, {LICENSE_NAME}) on the{" "}
+      <a href="/data/">open dataset page</a>, or read how verdicts are determined in our{" "}
+      <a href="/methodology/">methodology</a>.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const statusEl = document.querySelector<HTMLElement>("[data-copy-status]");
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-copy-target]")) {
+    const defaultLabel = btn.textContent?.trim() || "Copy citation";
+    btn.addEventListener("click", async () => {
+      const targetId = btn.dataset.copyTarget;
+      if (!targetId) return;
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      const text =
+        target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement
+          ? target.value
+          : (target.textContent ?? "");
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied";
+        if (statusEl) statusEl.textContent = "Citation copied to clipboard.";
+        window.setTimeout(() => {
+          btn.textContent = defaultLabel;
+        }, 1800);
+      } catch {
+        if (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) {
+          target.focus();
+          target.select();
+        }
+        if (statusEl) statusEl.textContent = "Select the citation text to copy.";
+      }
+    });
+  }
+</script>
+
+<style>
+  .eyebrow {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  h1 {
+    margin: 0 0 0.75rem;
+  }
+  .lead {
+    margin: 0 0 1.75rem;
+    max-width: 48rem;
+    font-size: 1.05rem;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.85rem;
+    margin: 0 0 2.25rem;
+  }
+  .stat-card {
+    border: 2px solid var(--line);
+    border-top-width: 5px;
+    background: var(--panel);
+    padding: 0.9rem 1rem;
+  }
+  .stat-card-warn {
+    border-top-color: var(--caveat-fg);
+  }
+  .stat-card-red {
+    border-top-color: var(--red-fg);
+  }
+  .stat-card-green {
+    border-top-color: var(--green-fg);
+  }
+  .stat-label {
+    margin: 0 0 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+  }
+  .stat-value {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--fg);
+  }
+  .stat-sub {
+    margin: 0.35rem 0 0;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .section {
+    margin: 0 0 2.25rem;
+  }
+  .section h2 {
+    margin: 0 0 0.65rem;
+  }
+  .section-note {
+    margin: 0 0 0.9rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .findings-list {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+  .findings-list li {
+    margin-bottom: 0.45rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .bench-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 2px solid var(--line);
+    border-bottom: 2px solid var(--line);
+  }
+  .bench-table th,
+  .bench-table td {
+    padding: 0.55rem 0.65rem;
+    text-align: left;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: top;
+  }
+  .bench-table thead th {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    border-bottom: 2px solid var(--line);
+  }
+  .bench-table tbody th {
+    font-weight: 600;
+  }
+  .bench-table .num {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .count-muted {
+    color: var(--muted);
+    font-size: 0.86em;
+  }
+
+  .cite-panel {
+    border: 2px solid var(--line);
+    background: var(--panel);
+    padding: 1.25rem 1.4rem;
+  }
+  .cite-panel h2 {
+    margin: 0 0 0.45rem;
+  }
+  .cite-note {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .cite-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .cite-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+  }
+  .copy-btn {
+    padding: 0.45rem 0.85rem;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--bg);
+    background: var(--fg);
+    border: 2px solid var(--fg);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .copy-btn:hover,
+  .copy-btn:focus-visible {
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .citation-field {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    resize: vertical;
+  }
+  .cite-links {
+    margin: 1rem 0 0;
+    font-size: 0.95rem;
+  }
+</style>
