@@ -20,7 +20,7 @@ import { factRows, fmtDay, safeUrl, type FactEvidenceMap } from "../../policyFac
 import factEvidence from "../../../data/policy-facts-evidence.json";
 import { vendorFeedbackFor, vendorFeedbackText } from "../../vendorFeedback";
 import { buildCitationCapsule } from "../../citationCapsule";
-import { CITATION, CSV_PATH, DATASET_NAME, JSON_PATH, LICENSE_URL } from "../../openDataset";
+import { CITATION, CSV_PATH, JSON_PATH, LICENSE_URL, parentDatasetRef } from "../../openDataset";
 import { orgRef } from "../../siteEntity";
 
 export async function getStaticPaths() {
@@ -216,7 +216,7 @@ const jsonLd = [
         dateModified: pf.last_verified_at,
         inLanguage: "en-GB",
         creditText: CITATION,
-        isPartOf: { "@type": "Dataset", name: DATASET_NAME, url: `${siteUrl}data/` },
+        isPartOf: parentDatasetRef(siteUrl),
         variableMeasured: pfRows.map((r) => ({ "@type": "PropertyValue", name: r.key, description: r.label, value: r.value })),
         distribution: [
           { "@type": "DataDownload", name: "policypeek.json (latest)", encodingFormat: "application/json", contentUrl: `${siteUrl}${JSON_PATH.slice(1)}` },

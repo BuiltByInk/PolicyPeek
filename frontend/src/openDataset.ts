@@ -18,6 +18,8 @@ export const LICENSE_NAME = "CC BY 4.0";
 export const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 export const CITATION = "Cite PolicyPeek (getpolicypeek.com)";
 export const DATASET_NAME = "PolicyPeek AI tool data-use dataset";
+export const DATASET_DESCRIPTION =
+  "Structured, sourced facts on whether AI tools train on your data, opt-outs, retention, zero data retention and business-plan differences, from each vendor's own published policy.";
 export const JSON_PATH = "/data/policypeek.json";
 export const CSV_PATH = "/data/policypeek.csv";
 export const DICTIONARY_PATH = "/data/policypeek-data-dictionary.csv";
@@ -203,13 +205,30 @@ export function datasetJson(rows: DatasetRow[]) {
   };
 }
 
+/**
+ * Complete schema.org Dataset reference for `isPartOf` on tool and category
+ * pages. Google Search Console validates nested `@type: "Dataset"` objects
+ * independently and flags missing `description`, `license`, and `creator`.
+ */
+export function parentDatasetRef(siteUrl = `${SITE}/`) {
+  return {
+    "@type": "Dataset",
+    name: DATASET_NAME,
+    description: DATASET_DESCRIPTION,
+    url: `${siteUrl}data/`,
+    license: LICENSE_URL,
+    isAccessibleForFree: true,
+    creator: orgRef,
+  };
+}
+
 export function datasetJsonLd(rows: DatasetRow[]) {
   const version = datasetVersion(rows);
   return {
     "@context": "https://schema.org",
     "@type": "Dataset",
     name: DATASET_NAME,
-    description: "Structured, sourced facts on whether AI tools train on your data, opt-outs, retention, zero data retention and business-plan differences, from each vendor's own published policy.",
+    description: DATASET_DESCRIPTION,
     url: `${SITE}/data/`,
     license: LICENSE_URL,
     isAccessibleForFree: true,

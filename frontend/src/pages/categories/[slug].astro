@@ -7,7 +7,7 @@ import toolsData from "../../../data/tools.json";
 import type { Tool } from "../../types";
 import { toolPath, toolUrl } from "../../toolPaths.mjs";
 import { verifiedDateInfo } from "../../citationCapsule";
-import { CITATION, CSV_PATH, DATASET_NAME, JSON_PATH, LICENSE_URL } from "../../openDataset";
+import { CITATION, CSV_PATH, JSON_PATH, LICENSE_URL, parentDatasetRef } from "../../openDataset";
 import { orgRef } from "../../siteEntity";
 
 export async function getStaticPaths() {
@@ -99,7 +99,7 @@ const jsonLd = [
         ...(latestVerifiedIso ? { dateModified: latestVerifiedIso } : {}),
         inLanguage: "en-GB",
         creditText: CITATION,
-        isPartOf: { "@type": "Dataset", name: DATASET_NAME, url: `${siteUrl}data/` },
+        isPartOf: parentDatasetRef(siteUrl),
         distribution: [
           { "@type": "DataDownload", name: "policypeek.json (latest)", encodingFormat: "application/json", contentUrl: `${siteUrl}${JSON_PATH.slice(1)}` },
           { "@type": "DataDownload", name: "policypeek.csv (latest)", encodingFormat: "text/csv", contentUrl: `${siteUrl}${CSV_PATH.slice(1)}` },
