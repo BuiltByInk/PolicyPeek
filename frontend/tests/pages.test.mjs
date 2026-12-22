@@ -79,9 +79,9 @@ test("SEO: tool page title/description from the verdict, related links, every to
     assert.ok(list.includes(`href="/tools/${t.domain}/"`), `/tools/ links ${t.domain}`);
   }
   const h = read(plain, "tools/claude.com/index.html");
-  assert.match(h, /<title>Does Claude train on your data\? Yes, opt out · PolicyPeek<\/title>/);
-  // Generated meta (6 Dec 2026). No "by default": Claude's steward answer line says the policy doesn't state one.
-  assert.match(h, /name="description" content="Yes\. Claude(&#39;|')s published policy says it may train on your data\. Opt out in account settings\./);
+  assert.match(h, /<title>Does Claude train on your data\? Opt-Out &amp; GDPR · PolicyPeek<\/title>/);
+  // CTR-focused meta (22 Dec 2026): opt-out + GDPR + policy quotes hook.
+  assert.match(h, /name="description" content="Find out when Claude trains on your data, how to opt out, and what Claude(&#39;|')s published policy says about GDPR/);
   assert.match(h, /unless you opt out through your account settings/);
   assert.match(h, /id="rel-h"[^>]*>Similar tools</);
   assert.ok((h.match(/class="related"[\s\S]*?<\/section>/)[0].match(/href="\/tools\/[^"]+\/"/g) || []).length >= 3);

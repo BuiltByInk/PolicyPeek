@@ -20,9 +20,9 @@ test("every meta description is 160 characters or fewer", () => {
   const bad = pages.map((p) => [p, unesc(readFileSync(p, "utf8").match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "")]).filter(([, d]) => d.length > 160);
   assert.deepEqual(bad, []);
 });
-test("openai and claude titles ask the question, keep the PolicyPeek suffix, and omit the checked-month", () => {
-  // Answer-first titles generated from the card for every tool (6 Dec 2026).
-  for (const [d, want] of [["openai.com", "Does ChatGPT train on your data? Yes, opt out · PolicyPeek"], ["claude.com", "Does Claude train on your data? Yes, opt out · PolicyPeek"]]) {
+test("openai and claude titles ask the question, include the Opt-Out & GDPR hook, keep the PolicyPeek suffix, and omit the checked-month", () => {
+  // CTR-focused titles generated from the card for every tool (22 Dec 2026).
+  for (const [d, want] of [["openai.com", "Does ChatGPT train on your data? Opt-Out & GDPR · PolicyPeek"], ["claude.com", "Does Claude train on your data? Opt-Out & GDPR · PolicyPeek"]]) {
     const t = unesc(readFileSync(join(dist, "tools", d, "index.html"), "utf8").match(/<title>([^<]*)<\/title>/)[1]);
     assert.equal(t, want);
     assert.ok(t.length <= 60, t);

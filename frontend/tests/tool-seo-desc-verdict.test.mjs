@@ -61,7 +61,7 @@ test("the overrides keep the page answer's limits", () => {
 });
 
 test("Cursor uses its seoName; Gemini keeps the generated company-wide wording", () => {
-  // 15 Dec 2026: Policy unclear. The seoName keeps its "(Cursor)" (the suffix is dropped first).
-  assert.equal(page("cursor.com").title, "Does Grok Build (Cursor) train on your data? Unclear");
-  assert.match(page("google.com").description, /^Unclear\. The only policy we found covers the whole company, not Gemini itself\./);
+  // 22 Dec 2026: CTR title keeps "(Cursor)" with the Policy & GDPR hook (suffix dropped to fit 60).
+  assert.equal(page("cursor.com").title, "Does Grok Build (Cursor) train on your data? Policy & GDPR");
+  assert.match(page("google.com").description, /^See what Gemini's company-wide policy says/);
 });

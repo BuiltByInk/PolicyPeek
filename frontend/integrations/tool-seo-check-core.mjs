@@ -1,10 +1,9 @@
-// Pure checks for tool page titles and descriptions (CTR pass, 6 Dec 2026).
+// Pure checks for tool page titles and descriptions (CTR pass v2, 22 Dec 2026).
 // Used by integrations/tool-seo-check.mjs after `astro build` and by tests.
 // Reports only: it never changes a page and never fails the build.
 
-export const SHORT_VERDICTS = ["Yes, opt out", "Yes, no opt-out", "No", "Unclear"];
+export const TITLE_HOOKS = ["Opt-Out & GDPR", "Policy & GDPR", "Opt-Out", "Policy Check", "AI training & GDPR"];
 const CHECKED_RE = /\bChecked \d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\.$/;
-const VERDICT_START_RE = /^(Yes|No|Unclear)[.,]/;
 
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const meta = (html, attr, name) => {
@@ -45,19 +44,15 @@ export function readMarkdownTwin(md) {
 /** Warnings for one tool page. `twin` is the Markdown twin's front matter, if any. */
 export function checkToolPage(path, page, twin = null) {
   const w = [];
-  if (page.noindex) return w; // not-an-AI-tool pages: no verdict to show
+  if (page.noindex) return w; // not-an-AI-tool pages: no hook to show
   const t = page.title, d = page.description ?? "";
-  const titleVerdict = SHORT_VERDICTS.find((v) => t.includes(`? ${v}`));
-  if (!titleVerdict) w.push(`${path}: title has no verdict: "${t}"`);
+  const hasHook = TITLE_HOOKS.some((h) => t.includes(h));
+  if (!hasHook) w.push(`${path}: title has no CTR hook (Opt-Out/Policy/GDPR): "${t}"`);
   if (t.length > 60) w.push(`${path}: title is ${t.length} characters (over 60)`);
   if (!d) w.push(`${path}: no meta description`);
   else {
-    if (!VERDICT_START_RE.test(d)) w.push(`${path}: description doesn't start with a verdict: "${d}"`);
     if (!CHECKED_RE.test(d)) w.push(`${path}: description has no "Checked d Mon yyyy." date: "${d}"`);
     if (d.length < 120 || d.length > 155) w.push(`${path}: description is ${d.length} characters (target 120–155)`);
-  }
-  if (titleVerdict && d && VERDICT_START_RE.test(d) && titleVerdict.split(",")[0] !== d.match(VERDICT_START_RE)[1]) {
-    w.push(`${path}: title verdict "${titleVerdict}" and description verdict disagree`);
   }
   for (const [k, v] of [["og:title", page.ogTitle], ["twitter:title", page.twitterTitle], ["JSON-LD WebPage name", page.ldName], ["Markdown twin title", twin?.title]]) {
     if (v != null && v !== t) w.push(`${path}: ${k} doesn't match <title>`);

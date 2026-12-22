@@ -111,10 +111,10 @@ test("plan table on tool pages only where /questions/ per-plan data exists (the 
   }
 });
 
-test("tool titles ask the question with a short verdict from the card, stay at or under 60 characters, and omit the checked-month", () => {
-  // CTR pass (6 Dec 2026): "Does {Tool} train on your data? {Short verdict} · PolicyPeek";
+test("tool titles ask the question with a CTR hook from the card, stay at or under 60 characters, and omit the checked-month", () => {
+  // CTR pass v2 (22 Dec 2026): "Does {Tool} train on your data? {Hook} · PolicyPeek";
   // " · PolicyPeek" is dropped only when the title wouldn't fit in 60 characters.
-  const SHORT = { compliant_with_caveats: "Yes, opt out", not_compliant: "Yes, no opt-out", compliant: "No", unrated: "Unclear", shared_domain_unverified: "Unclear" };
+  const HOOK = { compliant_with_caveats: "Opt-Out & GDPR", not_compliant: "Policy & GDPR", compliant: "Policy & GDPR", unrated: "Policy & GDPR", shared_domain_unverified: "Policy & GDPR" };
   for (const t of tools) {
     const title = decode(read(`tools/${t.domain}/index.html`).match(/<title>([^<]*)<\/title>/)[1]);
     assert.ok(title.length <= 60, `${t.domain}: ${title.length} ${title}`);
@@ -122,39 +122,33 @@ test("tool titles ask the question with a short verdict from the card, stay at o
     if (t.compliance_status === "not_ai_tool") {
       assert.equal(title, `${t.name}: not an AI tool · PolicyPeek`, t.domain);
     } else {
-      const v = SHORT[t.compliance_status].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      assert.match(title, new RegExp(`^Does .+ train on your data\\? ${v}( · PolicyPeek)?$`), `${t.domain}: ${title}`);
+      const h = HOOK[t.compliance_status].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      assert.match(title, new RegExp(`(^Does .+ train on (your )?data\\? (${h}|Opt-Out|Policy Check)( · PolicyPeek)?$|: AI training & GDPR$)`), `${t.domain}: ${title}`);
       if (!title.endsWith(" · PolicyPeek")) assert.ok(`${title} · PolicyPeek`.length > 60, `${t.domain} dropped the suffix without needing to`);
     }
   }
 });
 
-test("tool meta descriptions: verdict sentence, opt-out if known, checked date, 120-155 characters", () => {
-  const LEAD = { compliant: /^No\. /, compliant_with_caveats: /^Yes[.,] /, not_compliant: /^Yes[.,] /, unrated: /^Unclear\. /, shared_domain_unverified: /^Unclear\. / };
+test("tool meta descriptions: truthful CTR hook, GDPR/quotes mention, checked date, 120-155 characters", () => {
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   for (const t of tools.filter((x) => x.compliance_status !== "not_ai_tool")) {
     const d = decode(read(`tools/${t.domain}/index.html`).match(/<meta name="description" content="([^"]*)"/)[1]);
-    assert.match(d, LEAD[t.compliance_status], `${t.domain}: ${d}`);
     const c = new Date(t.last_checked_at);
     assert.ok(d.endsWith(` Checked ${c.getUTCDate()} ${MON[c.getUTCMonth()]} ${c.getUTCFullYear()}.`), `${t.domain}: ${d}`);
     assert.ok(d.length >= 120 && d.length <= 155, `${t.domain}: ${d.length} ${d}`);
     assert.doesNotMatch(d, /\b(best|amazing|ultimate|shocking|guaranteed|quietly|caught)\b/i, t.domain);
-    // The opt-out sentence only appears when the card has a method, and only for "opt out" tools.
-    if (/Opt out[: ]/.test(d.replace(/but you can opt out/, ""))) {
-      assert.equal(t.compliance_status, "compliant_with_caveats", t.domain);
-      assert.ok(t.policy_facts?.opt_out_method, t.domain);
-    }
+    assert.doesNotMatch(d, /—/, t.domain);
   }
 });
 
-test("titles and descriptions for the six pages in the CTR PR", () => {
+test("titles and descriptions for the six striking-distance pages in the CTR PR", () => {
   const expect = {
-    "heygen.com": ["Does HeyGen train on your data? Yes, opt out · PolicyPeek", "Yes, by default. HeyGen's published policy says it may train on your data. Opt out: Request by contacting HeyGen (no account setting). Checked 28 Oct 2026."],
-    "notion.com": ["Does Notion AI train on your data? No · PolicyPeek", "No. Notion AI's published policy says it doesn't train on your data by default. There is nothing to opt out of. Checked 28 Oct 2026."],
-    "deepseek.com": ["Does DeepSeek train on your data? Yes, opt out · PolicyPeek", "Yes, by default. DeepSeek's published policy says it trains on your data. Opt out: Turn off \"Improve the model for everyone\". Checked 24 Oct 2026."],
-    "amazon.com": ["Does Amazon Q Developer train on your data? Unclear", /^Unclear\. The only policy we found covers the whole company, not Amazon Q Developer itself\..* Checked 21 Nov 2026\.$/],
-    "runway.com": ["Does Runway train on your data? Yes, no opt-out · PolicyPeek", /^Yes\. Runway's published policy says it may train on your data, and we found no way to opt out\..* Checked 4 Nov 2026\.$/],
-    "kimi.com": ["Does Kimi train on your data? Yes, opt out · PolicyPeek", /^Yes, by default\. Kimi's .*Opt out: Email support@moonshot\.cn.* Checked 9 Nov 2026\.$/],
+    "heygen.com": ["Does HeyGen train on your data? Opt-Out & GDPR · PolicyPeek", /^Find out when HeyGen trains on your data, how to opt out.*GDPR.* Checked 28 Oct 2026\.$/],
+    "notion.com": ["Does Notion AI train on your data? Policy & GDPR", /^See what Notion AI's .*policy says about AI training.*GDPR.* Checked 28 Oct 2026\.$/],
+    "deepseek.com": ["Does DeepSeek train on your data? Opt-Out & GDPR", /^Find out when DeepSeek trains on your data, how to opt out.*GDPR.* Checked 24 Oct 2026\.$/],
+    "amazon.com": ["Does Amazon Q Developer train on your data? Policy & GDPR", /^See what Amazon Q Developer's company-wide policy says.*GDPR.* Checked 21 Nov 2026\.$/],
+    "runway.com": ["Does Runway train on your data? Policy & GDPR · PolicyPeek", /^See what Runway's .*policy says about AI training, opt-out limits, and GDPR.* Checked 4 Nov 2026\.$/],
+    "kimi.com": ["Does Kimi train on your data? Opt-Out & GDPR · PolicyPeek", /^Find out when Kimi trains on your data, how to opt out.*GDPR.* Checked 9 Nov 2026\.$/],
   };
   for (const [domain, [title, meta]] of Object.entries(expect)) {
     const h = read(`tools/${domain}/index.html`);

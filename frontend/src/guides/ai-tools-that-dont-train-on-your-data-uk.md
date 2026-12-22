@@ -1,8 +1,8 @@
-# Which AI Tools Don't Train on Your Data? A UK Guide (November 2026)
+# Which AI Tools Don't Train on Your Data? A UK Guide (December 2026)
 
 Of the {{RATED_COUNT}} AI tools PolicyPeek has checked, {{COUNT_compliant}} have published policies that say they don't train AI on your data, including Notion AI, Zoom AI Companion, Fireflies.ai, tl;dv, Tabnine and Kagi. [Monday.com AI](https://getpolicypeek.com/tools/monday.com/) and [Duck.ai](https://getpolicypeek.com/tools/duckduckgo.com/) also carry that badge; see each tool page for the quoted policy and source. ChatGPT trains by default and Claude trains on consumer plans by default; both let you opt out. DeepL's free tier trains with no opt-out found.
 
-*Last checked: 18 November 2026 (latest check across the tools below; each row shows its own date). Verdicts come from each company's own published policy, read by [PolicyPeek](https://getpolicypeek.com/). Not legal advice.*
+*Last checked: 22 December 2026 (latest check across the tools below; each row shows its own date). Verdicts come from each company's own published policy, read by [PolicyPeek](https://getpolicypeek.com/). Not legal advice.*
 
 ## Which AI tools don't train on your data?
 
@@ -47,8 +47,8 @@ PolicyPeek also explains why an opt-out doesn't get the green badge: "GDPR gener
 ## Popular tools that do train by default
 
 [ChatGPT](https://getpolicypeek.com/tools/openai.com/), [Claude](https://getpolicypeek.com/tools/claude.com/) (consumer plans), [Grammarly](https://getpolicypeek.com/tools/grammarly.com/) and [Perplexity AI](https://getpolicypeek.com/tools/perplexity.ai/) are **Trains by default, you can opt out**. Perplexity's help centre says: "For Free, Perplexity Pro and Perplexity Max users, AI Data Retention is enabled by default. However, these users can control whether their data is used for AI model training." ([source](https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity))
-DeepSeek and Zapier also train by default and let you opt out: see [Does DeepSeek train on your data?](https://getpolicypeek.com/tools/deepseek.com/) and [Does Zapier train on your data?](https://getpolicypeek.com/tools/zapier.com/).
-[DeepL](https://getpolicypeek.com/tools/deepl.com/) (rated on its free tier) is **Trains on your data, no opt-out**, and so is Runway ([Does Runway train on your data?](https://getpolicypeek.com/tools/runway.com/)). ([All tools](https://getpolicypeek.com/tools/))
+DeepSeek, Zapier, HeyGen, Granola, Kimi and JetBrains AI Assistant also train by default and let you opt out: see [Does DeepSeek train on your data?](https://getpolicypeek.com/tools/deepseek.com/), [Does Zapier train on your data?](https://getpolicypeek.com/tools/zapier.com/), [Does HeyGen train on your data?](https://getpolicypeek.com/tools/heygen.com/), [Does Granola train on your data?](https://getpolicypeek.com/tools/granola.ai/), [Does Kimi train on your data?](https://getpolicypeek.com/tools/kimi.com/) and [Does JetBrains AI Assistant train on your data?](https://getpolicypeek.com/tools/jetbrains.com/).
+[DeepL](https://getpolicypeek.com/tools/deepl.com/) (rated on its free tier) is **Trains on your data, no opt-out**, and so are Runway ([Does Runway train on your data?](https://getpolicypeek.com/tools/runway.com/)) and Poe ([Does Poe train on your data?](https://getpolicypeek.com/tools/poe.com/)). ([All tools](https://getpolicypeek.com/tools/))
 [Gemini](https://getpolicypeek.com/tools/google.com/) has no product verdict yet, because only a company-wide policy was found.
 
 ## How PolicyPeek decides

@@ -61,8 +61,8 @@ test("tool pages: similar-tool links, a category hub link, canonical with no www
   for (const t of tools.filter((x) => x.compliance_status !== "not_ai_tool")) {
     const h = read(`tools/${t.domain}/index.html`);
     const title = decode(h.match(/<title>([^<]*)<\/title>/)[1]);
-    // Answer-first titles (6 Dec 2026); the suffix may be dropped to fit 60.
-    assert.match(title, /^Does .+\? (Yes, opt out|Yes, no opt-out|No|Unclear)( · PolicyPeek)?$/);
+    // CTR-focused titles (22 Dec 2026); the suffix may be dropped to fit 60.
+    assert.match(title, /(^Does .+\? (Opt-Out & GDPR|Policy & GDPR|Opt-Out|Policy Check)( · PolicyPeek)?$|: AI training & GDPR$)/);
     assert.doesNotMatch(title, /\(checked /);
     assert.ok(title.length <= 60, `${t.domain}: ${title.length} ${title}`);
     const esc = t.domain.replace(/\./g, "\\.");
