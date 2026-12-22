@@ -1,0 +1,25 @@
+# Automated PR Security Review Gate aligned with SECURITY.md.
+# Runs deterministically on every pull request with zero secrets and
+# read-only repository permissions. Fails the PR check on any BLOCKER.
+name: security-review
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pr-security-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run PR security diff check (SECURITY.md)
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: node scripts/security-pr-check.mjs --base "$BASE_REF" --summary
