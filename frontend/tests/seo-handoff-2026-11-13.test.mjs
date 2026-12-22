@@ -7,6 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
@@ -26,7 +27,7 @@ before(() => {
   dist = mkdtempSync(join(tmpdir(), "pp-handoff-seo-"));
   const env = { ...process.env };
   delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dist, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 

@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadInputs, buildAll, buildOne, toCsv, CSV_COLUMNS, withoutEvidence } from "../../scripts/build-policy-facts.mjs";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const REPO = join(FRONTEND, "..");
@@ -25,7 +26,7 @@ before(async () => {
   built = buildAll(ctx);
   dist = mkdtempSync(join(tmpdir(), "pp-pf-test-"));
   const env = { ...process.env }; delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dist, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 
@@ -81,7 +82,7 @@ test("a quote that isn't in the stored text is rejected (no inferred facts)", ()
 });
 
 test("proposed CSV covers every tool, one row each, columns in order", () => {
-  const csv = readFileSync(join(REPO, "data-updates/2026-11-30-structured-facts/proposed-policy-facts.csv"), "utf8");
+  const csv = readFileSync(join(REPO, "data-updates/2026-11-30-structured-facts/proposed-policy-facts.csv"), "utf8").replace(/\r\n/g, "\n");
   assert.equal(csv, toCsv(built.rows));
   assert.equal(csv.split("\n")[0], CSV_COLUMNS.join(","));
 });

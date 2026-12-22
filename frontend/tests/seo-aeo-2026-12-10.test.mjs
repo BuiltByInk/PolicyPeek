@@ -9,12 +9,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BADGE_LABEL, tokensFrom } from "../integrations/catalog-counts-core.mjs";
+import { runAstroBuild, toFileUrl } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
 const TOKENS = tokensFrom(tools);
 const VERDICTS = JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
-  `const m = await import(${JSON.stringify(join(FRONTEND, "src/verdicts.ts"))}); console.log(JSON.stringify(m.VERDICTS));`], { encoding: "utf8" }));
+  `const m = await import(${JSON.stringify(toFileUrl(join(FRONTEND, "src/verdicts.ts")))}); console.log(JSON.stringify(m.VERDICTS));`], { encoding: "utf8" }));
 // The only tool allowed past 60 words. VEED's answer line is a steward-approved
 // override (toolOverrides.ts) that is 56 words on its own, so with "Last
 // checked: <date>. Source: veed.io." the BLUF reaches 63. Every other tool,
@@ -31,7 +32,7 @@ const ld = (h) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?
 before(() => {
   dist = mkdtempSync(join(tmpdir(), "pp-seo-aeo-"));
   const env = { ...process.env }; delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dist, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 

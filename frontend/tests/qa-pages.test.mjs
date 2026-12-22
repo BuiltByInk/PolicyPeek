@@ -10,12 +10,13 @@ import { mkdtempSync, readFileSync, readdirSync, existsSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild, toFileUrl } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const REPO = join(FRONTEND, "..");
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
 const { QA_PAGES, NOT_STATED } = JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
-  `const m = await import(${JSON.stringify(join(FRONTEND, "src/qa.ts"))}); console.log(JSON.stringify({ QA_PAGES: m.QA_PAGES, NOT_STATED: m.NOT_STATED }));`], { encoding: "utf8" }));
+  `const m = await import(${JSON.stringify(toFileUrl(join(FRONTEND, "src/qa.ts")))}); console.log(JSON.stringify({ QA_PAGES: m.QA_PAGES, NOT_STATED: m.NOT_STATED }));`], { encoding: "utf8" }));
 const published = QA_PAGES.filter((q) => !q.draft);
 const drafts = QA_PAGES.filter((q) => q.draft);
 const tool = (d) => tools.find((t) => t.domain === d);
@@ -31,7 +32,7 @@ before(() => {
   dir = mkdtempSync(join(tmpdir(), "pp-qa-test-"));
   const env = { ...process.env };
   delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dir], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dir, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dir && rmSync(dir, { recursive: true, force: true }));
 

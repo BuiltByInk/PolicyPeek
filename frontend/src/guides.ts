@@ -94,7 +94,7 @@ export function guideTableCsv(g: Guide): string | null {
   if (!g.csvTable) return null;
   const section = g.markdown.split(new RegExp(`^## ${g.csvTable.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "m"))[1]?.split(/^## /m)[0];
   if (!section) throw new Error(`guides: ${g.slug}: no "## ${g.csvTable}" section`);
-  const rows = section.split("\n").filter((l) => l.startsWith("|")).map((l) => l.slice(1, -1).split(" | ").map((c) => c.trim()));
+  const rows = section.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.startsWith("|")).map((l) => l.slice(1, -1).split(" | ").map((c) => c.trim()));
   if (rows.length < 3) throw new Error(`guides: ${g.slug}: no table under "## ${g.csvTable}"`);
   const [head, , ...body] = rows;
   const clean = (c: string) => c.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1");

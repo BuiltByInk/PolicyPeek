@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { BADGE_LABEL } from "../integrations/catalog-counts-core.mjs";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
@@ -39,7 +40,7 @@ before(() => {
   dist = mkdtempSync(join(tmpdir(), "pp-aeo-capsules-"));
   const env = { ...process.env };
   delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "pipe", shell: process.platform === "win32" });
+  runAstroBuild(dist, { cwd: FRONTEND, env, stdio: "pipe"});
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 

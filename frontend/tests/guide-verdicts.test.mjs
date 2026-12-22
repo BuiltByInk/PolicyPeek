@@ -7,11 +7,12 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { toFileUrl } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
 const VERDICTS = JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
-  `const m = await import(${JSON.stringify(join(FRONTEND, "src/verdicts.ts"))}); console.log(JSON.stringify(m.VERDICTS));`], { encoding: "utf8" }));
+  `const m = await import(${JSON.stringify(toFileUrl(join(FRONTEND, "src/verdicts.ts")))}); console.log(JSON.stringify(m.VERDICTS));`], { encoding: "utf8" }));
 const label = Object.fromEntries(VERDICTS.map((v) => [v.status, v.label]));
 const GUIDES = join(FRONTEND, "src/guides");
 

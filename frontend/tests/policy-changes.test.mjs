@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rowToChange, rowsToChanges, approveSql, PUBLIC_HISTORY_SQL, MAX_EXCERPT } from "../../scripts/policy-changes-lib.mjs";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const REPO = join(FRONTEND, "..");
@@ -78,7 +79,7 @@ let realDist, fxDist;
 const build = (env) => {
   const dir = mkdtempSync(join(tmpdir(), "pp-chg-test-"));
   const e = { ...process.env, ...env }; delete e.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dir], { cwd: FRONTEND, env: e, stdio: "pipe" });
+  runAstroBuild(dir, { cwd: FRONTEND, env: e, stdio: "pipe" });
   return dir;
 };
 before(() => { realDist = build({}); fxDist = build({ PP_CHANGES_TEST: JSON.stringify(FIXTURE) }); });

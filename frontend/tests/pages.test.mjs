@@ -7,6 +7,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 let plain;
@@ -14,7 +15,7 @@ const build = (env = {}) => {
   const dir = mkdtempSync(join(tmpdir(), "pp-pages-test-"));
   const e = { ...process.env, ...env };
   delete e.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dir], { cwd: FRONTEND, env: e, stdio: "pipe" });
+  runAstroBuild(dir, { cwd: FRONTEND, env: e, stdio: "pipe" });
   return dir;
 };
 const read = (dir, p) => readFileSync(join(dir, p), "utf8");
