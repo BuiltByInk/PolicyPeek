@@ -1,0 +1,322 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { loadChanges, changeUrl, type PolicyChange } from "../../policyChanges";
+import { VERDICTS } from "../../verdicts";
+import { toolPath, toolUrl } from "../../toolPaths.mjs";
+import { orgRef } from "../../siteEntity";
+
+export function getStaticPaths() {
+  return loadChanges().map((change) => ({
+    params: { id: change.id },
+    props: { change },
+  }));
+}
+
+interface Props {
+  change: PolicyChange;
+}
+
+const { change: c } = Astro.props;
+const label = (s: string | null | undefined) => (s ? VERDICTS.find((v) => v.status === s)?.label ?? null : null);
+const before = label(c.verdictBefore);
+const after = label(c.verdictAfter);
+const hasDiff = Boolean(c.oldExcerpt && c.newExcerpt);
+const canonicalUrl = changeUrl(c.id);
+const verdictLine =
+  before && after
+    ? before === after
+      ? `Verdict unchanged: ${after}`
+      : `Verdict: ${before} → ${after}`
+    : null;
+
+const title = `${c.toolName} policy change (${c.date})`;
+const description = [
+  `Published policy wording change for ${c.toolName} on ${c.date}.`,
+  c.summary,
+  verdictLine ? `${verdictLine}.` : null,
+]
+  .filter(Boolean)
+  .join(" ");
+
+const citationLines = [
+  `**${c.toolName} policy wording change (${c.date})**`,
+  c.summary,
+  hasDiff ? `- Before: "${c.oldExcerpt}"` : null,
+  hasDiff ? `- After: "${c.newExcerpt}"` : null,
+  verdictLine ? `- ${verdictLine}` : null,
+  `- Vendor source: ${c.sourceUrl}`,
+  `- PolicyPeek receipt: ${canonicalUrl}`,
+].filter(Boolean);
+const citation = citationLines.join("\n");
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: `${c.toolName}: policy wording change (${c.date})`,
+  description,
+  url: canonicalUrl,
+  mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
+  datePublished: c.date,
+  author: orgRef,
+  publisher: orgRef,
+  isBasedOn: c.sourceUrl,
+  about: {
+    "@type": "SoftwareApplication",
+    name: c.toolName,
+    url: toolUrl(c.toolDomain),
+  },
+};
+
+const feeds = [
+  { type: "application/rss+xml" as const, href: "/changes/rss.xml", title: "PolicyPeek policy changes (RSS)" },
+  { type: "application/atom+xml" as const, href: "/changes/atom.xml", title: "PolicyPeek policy changes (Atom)" },
+];
+---
+<Layout title={title} description={description} jsonLd={jsonLd} feeds={feeds}>
+  <a class="back" href="/changes/">← All policy changes</a>
+
+  <article class="receipt" data-change-id={c.id}>
+    <p class="eyebrow">Policy change receipt</p>
+    <h1>{c.toolName}: policy wording change</h1>
+
+    <dl class="receipt-meta">
+      <div>
+        <dt>Tool</dt>
+        <dd><a href={toolPath(c.toolDomain)}>{c.toolName}</a></dd>
+      </div>
+      <div>
+        <dt>Published</dt>
+        <dd><time datetime={c.date}>{c.date}</time></dd>
+      </div>
+      {c.detectedAt && (
+        <div>
+          <dt>Detected</dt>
+          <dd><time datetime={c.detectedAt}>{c.detectedAt}</time></dd>
+        </div>
+      )}
+      <div>
+        <dt>Receipt ID</dt>
+        <dd class="mono">{c.id}</dd>
+      </div>
+    </dl>
+
+    <p class="receipt-summary">{c.summary}</p>
+
+    {hasDiff && (
+      <section class="receipt-diff" aria-label="Word-for-word policy excerpts">
+        <div class="diff-col diff-old">
+          <p class="diff-k">Before</p>
+          <q>{c.oldExcerpt}</q>
+        </div>
+        <div class="diff-col diff-new">
+          <p class="diff-k">After</p>
+          <q>{c.newExcerpt}</q>
+        </div>
+      </section>
+    )}
+
+    {verdictLine && (
+      <p class="receipt-verdict">{verdictLine}</p>
+    )}
+
+    <p class="receipt-source">
+      <a href={c.sourceUrl} rel="nofollow noopener noreferrer">Vendor source</a>
+      {" · "}
+      <a href={toolPath(c.toolDomain)}>View full {c.toolName} policy card →</a>
+    </p>
+  </article>
+
+  <section class="share-receipt" aria-labelledby="share-heading">
+    <h2 id="share-heading">Share &amp; cite this receipt</h2>
+    <p class="share-note">This receipt records the published policy wording change in neutral terms, sourced directly from the vendor's page.</p>
+
+    <div class="share-block">
+      <label class="share-label" for="receipt-url">Canonical permalink</label>
+      <div class="copy-row">
+        <input id="receipt-url" class="copy-input" type="text" readonly value={canonicalUrl} />
+        <button type="button" class="copy-btn no-print" data-copy-target="receipt-url">Copy link</button>
+      </div>
+    </div>
+
+    <div class="share-block">
+      <div class="share-label-row">
+        <span class="share-label">Citation snippet (Markdown / plain text)</span>
+        <button type="button" class="copy-btn no-print" data-copy-target="receipt-citation">Copy citation</button>
+      </div>
+      <pre class="citation-box"><code id="receipt-citation">{citation}</code></pre>
+    </div>
+
+    <p class="copy-status sr-only" role="status" aria-live="polite" data-copy-status></p>
+  </section>
+</Layout>
+
+<script>
+  const statusEl = document.querySelector<HTMLElement>("[data-copy-status]");
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-copy-target]")) {
+    const defaultLabel = btn.textContent || "Copy";
+    btn.addEventListener("click", async () => {
+      const targetId = btn.dataset.copyTarget;
+      if (!targetId) return;
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      const text = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+        ? target.value
+        : (target.textContent ?? "");
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied";
+        if (statusEl) statusEl.textContent = "Copied to clipboard.";
+        window.setTimeout(() => { btn.textContent = defaultLabel; }, 1800);
+      } catch {
+        if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+          target.focus();
+          target.select();
+        }
+        if (statusEl) statusEl.textContent = "Select the text to copy.";
+      }
+    });
+  }
+</script>
+
+<style>
+  .back { display: inline-block; margin-bottom: 1rem; }
+  .eyebrow {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  h1 { margin: 0 0 1rem; }
+  .receipt {
+    border: 3px solid var(--line);
+    padding: 1.25rem 1.4rem;
+    background: var(--bg);
+  }
+  .receipt-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem 1.25rem;
+    margin: 0 0 1.25rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--line-soft);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .receipt-meta dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 0.2rem;
+  }
+  .receipt-meta dd { margin: 0; font-weight: 600; }
+  .mono { font-family: var(--font-mono); font-size: 0.9rem; overflow-wrap: anywhere; }
+  .receipt-summary { font-size: 1.08rem; margin: 0 0 1.1rem; }
+  .receipt-diff {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1rem 0 1.1rem;
+  }
+  .diff-col {
+    padding: 0.75rem 0.95rem;
+    border: 1px solid var(--line-soft);
+    background: var(--panel);
+  }
+  .diff-old { border-left: 4px solid #b0b0b0; }
+  .diff-new { border-left: 4px solid #2b6cb0; }
+  .diff-k {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .receipt-diff q { display: block; overflow-wrap: anywhere; }
+  .receipt-verdict {
+    font-weight: 700;
+    margin: 0.9rem 0;
+    padding: 0.6rem 0.85rem;
+    border-left: 4px solid var(--line);
+    background: var(--panel);
+  }
+  .receipt-source { margin: 1rem 0 0; font-size: 0.95rem; }
+
+  .share-receipt {
+    margin-top: 2rem;
+    padding: 1.25rem 1.4rem;
+    border: 2px solid var(--line-soft);
+    background: var(--panel);
+  }
+  .share-receipt h2 { margin: 0 0 0.4rem; }
+  .share-note { margin: 0 0 1.1rem; color: var(--muted); font-size: 0.95rem; }
+  .share-block { margin-bottom: 1.1rem; }
+  .share-block:last-of-type { margin-bottom: 0; }
+  .share-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .share-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+  .share-label-row .share-label { margin-bottom: 0; }
+  .copy-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+  .copy-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .copy-btn {
+    padding: 0.45rem 0.85rem;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--bg);
+    background: var(--fg);
+    border: 2px solid var(--fg);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .copy-btn:hover, .copy-btn:focus-visible {
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .citation-box {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 600px) {
+    .receipt-diff { grid-template-columns: 1fr; }
+    .copy-row { flex-direction: column; }
+  }
+</style>
