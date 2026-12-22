@@ -1,0 +1,698 @@
+---
+import Layout from "../layouts/Layout.astro";
+import toolsData from "../../data/tools.json";
+import type { Tool } from "../types";
+import { VERDICTS } from "../verdicts";
+import { toolPath } from "../toolPaths.mjs";
+
+const allTools = (toolsData as Tool[])
+  .filter((t) => t.compliance_status !== "not_ai_tool")
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+const verdictLabel = (status: Tool["compliance_status"]) =>
+  VERDICTS.find((v) => v.status === status)?.label ?? status;
+
+const catalogForClient = allTools.map((t) => ({
+  name: t.name,
+  domain: t.domain,
+  status: t.compliance_status,
+  label: verdictLabel(t.compliance_status),
+  href: toolPath(t.domain),
+  trainsByDefault: t.policy_facts?.trains_by_default ?? (t.trains_on_user_data === true ? "yes" : t.trains_on_user_data === false ? "no" : "unclear"),
+  businessDiffers: t.policy_facts?.business_plan_differs ?? "unclear",
+  businessNote: t.policy_facts?.business_plan_note ?? null,
+  lastChecked: t.last_checked_at ? t.last_checked_at.slice(0, 10) : null,
+}));
+
+const escJson = (v: unknown) =>
+  JSON.stringify(v)
+    .replace(/</g, "\\u003c")
+    .replace(new RegExp("[\\u2028\\u2029]", "g"), (c) => "\\u" + c.charCodeAt(0).toString(16));
+
+const catalogJson = escJson(catalogForClient);
+
+const presets = [
+  {
+    id: "startup",
+    label: "Startup AI stack",
+    domains: ["openai.com", "claude.com", "notion.com", "slack.com", "figma.com", "zoom.com", "hubspot.com", "grammarly.com"],
+  },
+  {
+    id: "engineering",
+    label: "Engineering stack",
+    domains: ["github.com", "cursor.com", "claude.com", "openai.com", "jetbrains.com", "slack.com", "notion.com", "replit.com"],
+  },
+  {
+    id: "marketing",
+    label: "Marketing & ops stack",
+    domains: ["openai.com", "canva.com", "hubspot.com", "mailchimp.com", "ahrefs.com", "semrush.com", "zapier.com", "grammarly.com"],
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "PolicyPeek AI Stack Checker",
+  url: "https://getpolicypeek.com/stack/",
+  applicationCategory: "BusinessApplication",
+  description: "Select the AI and SaaS tools your team uses to get an instant data-training risk summary and set up continuous policy-change monitoring.",
+};
+---
+<Layout
+  title="Check your company's AI stack"
+  description="Select the AI and SaaS tools your team uses to see which ones train on user data by default, spot business-plan differences, and monitor policy changes."
+  jsonLd={jsonLd}
+>
+  <div class="print-header">
+    <p class="print-title">PolicyPeek — AI Tool Privacy Stack Audit</p>
+    <p class="print-meta">Generated: <span data-print-date></span> · Source: getpolicypeek.com/stack/</p>
+  </div>
+
+  <p class="eyebrow no-print">Free instant stack check · {allTools.length} tools in catalog</p>
+  <h1 class="no-print">Check your company's AI stack</h1>
+  <p class="lead no-print">
+    Pick the AI and workplace SaaS tools your team uses. You get an instant risk summary from each vendor's published policy — no account needed. Share a live audit link, copy a Markdown summary for Slack or Jira, or print a clean 1-page PDF report.
+  </p>
+
+  <section class="summary-panel" aria-labelledby="sum-h" data-summary-panel>
+    <div class="sum-head">
+      <h2 id="sum-h">Your stack summary (<span data-total>0</span> tools)</h2>
+      <div class="sum-actions no-print">
+        <button type="button" class="btn-secondary" data-copy-share-link hidden>Copy share link</button>
+        <button type="button" class="btn-secondary" data-copy-summary hidden>Copy summary</button>
+        <button type="button" class="btn-secondary" data-print-report hidden>Print / Save PDF</button>
+        <button type="button" class="btn-secondary" data-clear-stack hidden>Clear stack</button>
+      </div>
+    </div>
+
+    <p class="shared-banner no-print" data-shared-banner role="status" hidden></p>
+
+    <div class="stat-grid" aria-live="polite">
+      <div class="stat stat-red">
+        <span class="stat-num" data-count-red>0</span>
+        <span class="stat-label">Trains by default, no opt-out</span>
+      </div>
+      <div class="stat stat-caveat">
+        <span class="stat-num" data-count-caveat>0</span>
+        <span class="stat-label">Trains by default, opt-out available</span>
+      </div>
+      <div class="stat stat-green">
+        <span class="stat-num" data-count-green>0</span>
+        <span class="stat-label">Doesn't train by default</span>
+      </div>
+      <div class="stat stat-amber">
+        <span class="stat-num" data-count-amber>0</span>
+        <span class="stat-label">Unclear / company-wide policy</span>
+      </div>
+    </div>
+
+    <p class="biz-note" data-biz-note hidden></p>
+
+    <div class="selected-wrap" data-selected-wrap hidden>
+      <div class="tablewrap">
+        <table class="stack-table">
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Published policy verdict</th>
+              <th scope="col">Business plan differs?</th>
+              <th scope="col">Last checked</th>
+              <th scope="col" class="col-remove no-print"><span class="sr-only">Remove</span></th>
+            </tr>
+          </thead>
+          <tbody data-selected-body></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="empty-msg" data-empty-msg>
+      No tools selected yet. Pick from the catalog below or load a common team preset.
+    </p>
+
+    <div class="pack-box free upgrade-box" data-upgrade-box>
+      <p class="pack-box-title">Track policy wording changes</p>
+      <p>
+        Vendors periodically update AI training terms. Follow published before/after wording diffs in the PolicyPeek change log or download the open CC BY 4.0 dataset.
+      </p>
+      <p class="pack-box-go">
+        <a class="btn" href="/changes/">View policy changes →</a>
+        <a class="btn-link" href="/data/">Download open dataset (CSV &amp; JSON)</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="picker" aria-labelledby="pick-h">
+    <h2 id="pick-h">Select tools in your stack</h2>
+    <div class="presets">
+      <span class="presets-label">Quick presets:</span>
+      {presets.map((p) => (
+        <button type="button" class="preset-btn" data-preset={p.domains.join(",")}>
+          {p.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="search-row">
+      <label for="stack-search" class="sr-only">Filter tools by name or domain</label>
+      <input
+        id="stack-search"
+        type="search"
+        placeholder="Filter tools (e.g. Slack, Notion, Cursor, ChatGPT, HubSpot)..."
+        autocomplete="off"
+        spellcheck="false"
+        data-stack-search
+      />
+    </div>
+
+    <div class="tool-grid" data-tool-grid>
+      {allTools.map((t) => (
+        <label
+          class="tool-card"
+          data-card-domain={t.domain}
+          data-card-search={`${t.name.toLowerCase()} ${t.domain.toLowerCase()}`}
+        >
+          <input type="checkbox" value={t.domain} data-pick-domain={t.domain} />
+          <span class="tc-main">
+            <span class="tc-name">{t.name}</span>
+            <span class="tc-domain">{t.domain}</span>
+          </span>
+          <span class={`tc-pill tc-${t.compliance_status}`}>{verdictLabel(t.compliance_status)}</span>
+        </label>
+      ))}
+    </div>
+    <p class="missing-note">
+      Missing a tool your team uses? <a href="/tools/#submit-tool">Submit it to the free checker</a>.
+    </p>
+  </section>
+
+  <script type="application/json" id="stack-catalog" set:html={catalogJson} />
+  <script>
+    import { getStack, setStack, toggleInStack, clearStack, STACK_EVENT } from "../lib/stackStore";
+    import { encodeStackParam, parseStackParam, buildShareUrl, buildStackMarkdownSummary } from "../lib/stackShare";
+
+    interface CatalogTool {
+      name: string;
+      domain: string;
+      status: string;
+      label: string;
+      href: string;
+      trainsByDefault: string;
+      businessDiffers: string;
+      businessNote: string | null;
+      lastChecked: string | null;
+    }
+
+    const raw = document.getElementById("stack-catalog")?.textContent || "[]";
+    const catalog: CatalogTool[] = JSON.parse(raw);
+    const byDomain = new Map(catalog.map((t) => [t.domain.toLowerCase(), t]));
+    const allowedDomains = new Set(byDomain.keys());
+
+    const totalEl = document.querySelector<HTMLElement>("[data-total]");
+    const redEl = document.querySelector<HTMLElement>("[data-count-red]");
+    const caveatEl = document.querySelector<HTMLElement>("[data-count-caveat]");
+    const greenEl = document.querySelector<HTMLElement>("[data-count-green]");
+    const amberEl = document.querySelector<HTMLElement>("[data-count-amber]");
+    const bizNoteEl = document.querySelector<HTMLElement>("[data-biz-note]");
+    const sharedBannerEl = document.querySelector<HTMLElement>("[data-shared-banner]");
+    const printDateEl = document.querySelector<HTMLElement>("[data-print-date]");
+    const selectedWrap = document.querySelector<HTMLElement>("[data-selected-wrap]");
+    const selectedBody = document.querySelector<HTMLElement>("[data-selected-body]");
+    const emptyMsg = document.querySelector<HTMLElement>("[data-empty-msg]");
+    const copyShareLinkBtn = document.querySelector<HTMLButtonElement>("[data-copy-share-link]");
+    const copySummaryBtn = document.querySelector<HTMLButtonElement>("[data-copy-summary]");
+    const printReportBtn = document.querySelector<HTMLButtonElement>("[data-print-report]");
+    const clearBtn = document.querySelector<HTMLButtonElement>("[data-clear-stack]");
+    const searchInput = document.querySelector<HTMLInputElement>("[data-stack-search]");
+
+    const labelTimers = new WeakMap<HTMLButtonElement, number>();
+
+    function updatePrintDate() {
+      if (printDateEl) {
+        printDateEl.textContent = new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    async function copyText(text: string): Promise<boolean> {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {
+        // Fall through to execCommand fallback.
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.className = "sr-only";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
+    function flashButtonLabel(btn: HTMLButtonElement, tempLabel: string, defaultLabel: string) {
+      const existing = labelTimers.get(btn);
+      if (existing !== undefined) window.clearTimeout(existing);
+      btn.textContent = tempLabel;
+      const timer = window.setTimeout(() => {
+        btn.textContent = defaultLabel;
+        labelTimers.delete(btn);
+      }, 2000);
+      labelTimers.set(btn, timer);
+    }
+
+    function getSelectedTools(): CatalogTool[] {
+      return getStack()
+        .map((d) => byDomain.get(d))
+        .filter((t): t is CatalogTool => Boolean(t));
+    }
+
+    function render() {
+      const domains = getStack();
+      const selected = domains.map((d) => byDomain.get(d)).filter((t): t is CatalogTool => Boolean(t));
+      const n = selected.length;
+
+      let red = 0, caveat = 0, green = 0, amber = 0, bizDiff = 0;
+      for (const t of selected) {
+        if (t.status === "not_compliant") red++;
+        else if (t.status === "compliant_with_caveats") caveat++;
+        else if (t.status === "compliant") green++;
+        else amber++;
+        if (t.businessDiffers === "yes") bizDiff++;
+      }
+
+      if (totalEl) totalEl.textContent = String(n);
+      if (redEl) redEl.textContent = String(red);
+      if (caveatEl) caveatEl.textContent = String(caveat);
+      if (greenEl) greenEl.textContent = String(green);
+      if (amberEl) amberEl.textContent = String(amber);
+      if (copyShareLinkBtn) copyShareLinkBtn.hidden = n === 0;
+      if (copySummaryBtn) copySummaryBtn.hidden = n === 0;
+      if (printReportBtn) printReportBtn.hidden = n === 0;
+      if (clearBtn) clearBtn.hidden = n === 0;
+      if (emptyMsg) emptyMsg.hidden = n > 0;
+      if (selectedWrap) selectedWrap.hidden = n === 0;
+
+      if (bizNoteEl) {
+        if (bizDiff > 0) {
+          bizNoteEl.hidden = false;
+          bizNoteEl.textContent = `${bizDiff} of your ${n} selected tools state different training rules for business or enterprise plans — check each tool's plan breakdown before approving.`;
+        } else {
+          bizNoteEl.hidden = true;
+        }
+      }
+
+      if (selectedBody) {
+        selectedBody.replaceChildren();
+        for (const t of selected) {
+          const tr = document.createElement("tr");
+
+          const tdTool = document.createElement("td");
+          const a = document.createElement("a");
+          a.href = t.href;
+          a.textContent = t.name;
+          tdTool.appendChild(a);
+
+          const tdVerdict = document.createElement("td");
+          const pill = document.createElement("span");
+          pill.className = `tc-pill tc-${t.status}`;
+          pill.textContent = t.label;
+          tdVerdict.appendChild(pill);
+
+          const tdBiz = document.createElement("td");
+          tdBiz.textContent = t.businessDiffers === "yes" ? "Yes (see card)" : t.businessDiffers === "no" ? "No" : "Unclear";
+
+          const tdDate = document.createElement("td");
+          tdDate.className = "mono";
+          tdDate.textContent = t.lastChecked || "—";
+
+          const tdAct = document.createElement("td");
+          tdAct.className = "col-remove no-print";
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "rm-btn";
+          rm.textContent = "Remove";
+          rm.addEventListener("click", () => toggleInStack(t.domain));
+          tdAct.appendChild(rm);
+
+          tr.append(tdTool, tdVerdict, tdBiz, tdDate, tdAct);
+          selectedBody.appendChild(tr);
+        }
+      }
+
+      const selectedSet = new Set(domains);
+      for (const cb of document.querySelectorAll<HTMLInputElement>("[data-pick-domain]")) {
+        const d = (cb.dataset.pickDomain || "").toLowerCase();
+        const checked = selectedSet.has(d);
+        cb.checked = checked;
+        cb.closest(".tool-card")?.classList.toggle("is-picked", checked);
+      }
+    }
+
+    for (const cb of document.querySelectorAll<HTMLInputElement>("[data-pick-domain]")) {
+      cb.addEventListener("change", () => {
+        const d = cb.dataset.pickDomain || "";
+        toggleInStack(d);
+      });
+    }
+
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-preset]")) {
+      btn.addEventListener("click", () => {
+        const presetDomains = (btn.dataset.preset || "").split(",").filter((d) => byDomain.has(d));
+        const merged = [...new Set([...getStack(), ...presetDomains])];
+        setStack(merged);
+      });
+    }
+
+    copyShareLinkBtn?.addEventListener("click", async () => {
+      const selectedDomains = getSelectedTools().map((t) => t.domain);
+      if (selectedDomains.length === 0) return;
+      const shareUrl = buildShareUrl(window.location.origin, selectedDomains);
+      const encoded = encodeStackParam(selectedDomains);
+      try {
+        window.history.replaceState(null, "", encoded ? `/stack/?tools=${encoded}` : "/stack/");
+      } catch {
+        // Ignore history restrictions.
+      }
+      const ok = await copyText(shareUrl);
+      flashButtonLabel(copyShareLinkBtn, ok ? "Copied!" : "Copy failed", "Copy share link");
+    });
+
+    copySummaryBtn?.addEventListener("click", async () => {
+      const selected = getSelectedTools();
+      if (selected.length === 0) return;
+      const shareUrl = buildShareUrl(window.location.origin, selected.map((t) => t.domain));
+      const summary = buildStackMarkdownSummary(selected, shareUrl);
+      const ok = await copyText(summary);
+      flashButtonLabel(copySummaryBtn, ok ? "Copied!" : "Copy failed", "Copy summary");
+    });
+
+    printReportBtn?.addEventListener("click", () => {
+      updatePrintDate();
+      window.print();
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      clearStack();
+      if (sharedBannerEl) sharedBannerEl.hidden = true;
+      if (window.location.search) {
+        try {
+          window.history.replaceState(null, "", "/stack/");
+        } catch {
+          // Ignore history restrictions.
+        }
+      }
+    });
+
+    searchInput?.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      for (const card of document.querySelectorAll<HTMLElement>("[data-card-search]")) {
+        const hay = card.dataset.cardSearch || "";
+        card.hidden = q.length > 0 && !hay.includes(q);
+      }
+    });
+
+    updatePrintDate();
+    const sharedDomains = parseStackParam(window.location.search, allowedDomains);
+    if (sharedDomains.length > 0) {
+      setStack(sharedDomains);
+      if (sharedBannerEl) {
+        sharedBannerEl.textContent = `Loaded shared stack audit (${sharedDomains.length} ${sharedDomains.length === 1 ? "tool" : "tools"})`;
+        sharedBannerEl.hidden = false;
+      }
+    }
+
+    window.addEventListener(STACK_EVENT, render);
+    render();
+  </script>
+</Layout>
+
+<style>
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 0.4rem;
+  }
+  .lead { max-width: 62ch; margin-bottom: 1.5rem; }
+  .summary-panel {
+    border: 3px solid var(--line);
+    padding: 1.25rem;
+    background: var(--panel);
+    margin-bottom: 2.25rem;
+  }
+  .sum-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .sum-head h2 { margin: 0; }
+  .sum-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .shared-banner {
+    margin: 0 0 1rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    border-left: 4px solid var(--id);
+    font-size: 0.88rem;
+    color: var(--fg);
+  }
+  .print-header {
+    display: none;
+  }
+  .btn-secondary {
+    appearance: none;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--fg);
+    border: 2px solid var(--line);
+    padding: 0.35rem 0.7rem;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .btn-secondary:hover { background: var(--fg); color: var(--bg); }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  @media (max-width: 680px) {
+    .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .stat {
+    border: 2px solid var(--line);
+    padding: 0.75rem;
+    background: var(--bg);
+  }
+  .stat-num {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .stat-label {
+    display: block;
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+    color: var(--muted);
+  }
+  .stat-red { border-left: 6px solid var(--red-fg); }
+  .stat-red .stat-num { color: var(--red-fg); }
+  .stat-caveat { border-left: 6px solid var(--caveat-fg); }
+  .stat-caveat .stat-num { color: var(--caveat-fg); }
+  .stat-green { border-left: 6px solid var(--green-fg); }
+  .stat-green .stat-num { color: var(--green-fg); }
+  .stat-amber { border-left: 6px solid var(--amber-fg); }
+  .stat-amber .stat-num { color: var(--amber-fg); }
+  .biz-note {
+    margin: 0 0 1rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--bg);
+    border-left: 4px solid var(--id);
+    font-size: 0.92rem;
+  }
+  .empty-msg { color: var(--muted); margin: 0.5rem 0 1rem; }
+  .tablewrap { overflow-x: auto; margin-bottom: 1rem; }
+  .stack-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    font-size: 0.92rem;
+  }
+  .stack-table th, .stack-table td {
+    text-align: left;
+    padding: 0.5rem 0.65rem;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .stack-table th {
+    font-family: var(--font-head);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .mono { font-family: var(--font-mono); font-size: 0.85rem; white-space: nowrap; }
+  .rm-btn {
+    appearance: none;
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--line-soft);
+    color: var(--muted);
+    padding: 0.2rem 0.5rem;
+    font-size: 0.8rem;
+  }
+  .rm-btn:hover { border-color: var(--fg); color: var(--fg); }
+  .upgrade-box { margin: 1rem 0 0; max-width: none; background: var(--bg); }
+  .btn-link { font-weight: 700; font-size: 0.9rem; display: inline-block; margin-top: 0.35rem; }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .presets-label { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+  .preset-btn {
+    appearance: none;
+    cursor: pointer;
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    padding: 0.35rem 0.65rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .preset-btn:hover { background: var(--fg); color: var(--bg); }
+  .search-row { margin-bottom: 1rem; }
+  .search-row input {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    font-size: 1rem;
+    border: 2px solid var(--line);
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  @media (max-width: 640px) {
+    .tool-grid { grid-template-columns: 1fr; }
+  }
+  .tool-card {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line-soft);
+    background: var(--bg);
+    cursor: pointer;
+  }
+  .tool-card:hover { border-color: var(--line); }
+  .tool-card.is-picked {
+    border: 2px solid var(--line);
+    background: var(--panel);
+  }
+  .tool-card input { width: 1.05rem; height: 1.05rem; accent-color: var(--id); flex: 0 0 auto; }
+  .tc-main { flex: 1 1 auto; min-width: 0; }
+  .tc-name { display: block; font-weight: 700; font-size: 0.95rem; line-height: 1.2; }
+  .tc-domain { display: block; font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+  .tc-pill {
+    flex: 0 0 auto;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.18rem 0.45rem;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+  .tc-compliant { background: var(--green-bg); color: var(--green-fg); }
+  .tc-compliant_with_caveats { background: var(--caveat-bg); color: var(--caveat-fg); }
+  .tc-not_compliant { background: var(--red-bg); color: var(--red-fg); }
+  .tc-unrated, .tc-shared_domain_unverified { background: var(--amber-bg); color: var(--amber-fg); }
+  .missing-note { margin-top: 1.25rem; font-size: 0.92rem; color: var(--muted); }
+
+  @media print {
+    :global(header.site),
+    :global(footer.site),
+    .picker,
+    .upgrade-box,
+    .sum-actions,
+    .shared-banner,
+    .rm-btn,
+    .col-remove,
+    .no-print {
+      display: none !important;
+    }
+    .print-header {
+      display: block;
+      margin: 0 0 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 2px solid #000;
+    }
+    .print-title {
+      font-family: var(--font-head);
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin: 0 0 0.2rem;
+      color: #000;
+    }
+    .print-meta {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      margin: 0;
+      color: #333;
+    }
+    .summary-panel {
+      border: 1px solid #000;
+      background: #fff;
+      padding: 0.9rem;
+      margin: 0;
+    }
+    .stat-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .stat {
+      border: 1px solid #000;
+      background: #fff;
+      padding: 0.5rem;
+      break-inside: avoid;
+    }
+    .tablewrap {
+      overflow: visible;
+      margin-bottom: 0;
+    }
+    .stack-table {
+      border: 1px solid #000;
+      font-size: 0.85rem;
+    }
+    .stack-table tr {
+      break-inside: avoid;
+    }
+    .tc-pill {
+      background: #fff;
+      color: #000;
+      border: 1px solid #000;
+    }
+  }
+</style>
