@@ -6,8 +6,26 @@ import { handleListPending, handleApprove, handleReject, handleDemote } from "./
 import { handleAlertTest, alertHeldReviewQueue } from "./heldAlert";
 import { checkStuckPending, runDueRechecks } from "./cron";
 import { purgeOldAnonymousChecks } from "./rateLimit";
-import { withCors, corsPreflightResponse } from "./cors";
+import { withCors, corsPreflightResponse, withAuthedCors, authedCorsPreflightResponse } from "./cors";
 import { withSecurityHeaders } from "./securityHeaders";
+import {
+  handleGetMe,
+  handleLogout,
+  handleRequestMagicLink,
+  handleVerifyMagicLink,
+} from "./customerAuth";
+import {
+  handleCreateCheckoutSession,
+  handleCreatePortalSession,
+  handleStripeWebhook,
+} from "./billing";
+import {
+  handleAddWatchlistItem,
+  handleCreateWatchlist,
+  handleListWatchlists,
+  handleRemoveWatchlistItem,
+  handleUpdateWatchlist,
+} from "./watchlist";
 
 export type CronJob = "due-rechecks" | "purge-ips" | "stuck-check";
 
@@ -31,6 +49,16 @@ export interface Env {
   // Optional, read-only use: policypeek-outreach D1, so held alerts can show
   // clarification-email status. Only SELECTs are issued (heldDetail.ts).
   OUTREACH_DB?: D1Database;
+  // Optional: Customer magic-link email delivery (Resend) & Stripe billing.
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  APP_BASE_URL?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_PRICE_STARTER_MONTHLY?: string;
+  STRIPE_PRICE_STARTER_ANNUAL?: string;
+  STRIPE_PRICE_PRO_MONTHLY?: string;
+  STRIPE_PRICE_PRO_ANNUAL?: string;
 }
 
 
@@ -58,6 +86,65 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
     if (url.pathname === "/v1/check" && request.method === "POST") {
       return withCors(await handleCheck(request, env, ctx));
+    }
+
+    // Authenticated customer routes: magic-link auth, Stripe checkout/portal,
+    // and paid AI stack watchlists. Origin-restricted CORS (no wildcard).
+    const isAuthedCorsPath =
+      url.pathname.startsWith("/v1/auth/") ||
+      url.pathname === "/v1/billing/checkout" ||
+      url.pathname === "/v1/billing/portal" ||
+      url.pathname === "/v1/watchlist" ||
+      url.pathname.startsWith("/v1/watchlist/");
+
+    if (isAuthedCorsPath && request.method === "OPTIONS") {
+      return authedCorsPreflightResponse(request);
+    }
+
+    if (url.pathname === "/v1/auth/magic-link" && request.method === "POST") {
+      return withAuthedCors(request, await handleRequestMagicLink(request, env));
+    }
+    if (url.pathname === "/v1/auth/verify" && request.method === "POST") {
+      return withAuthedCors(request, await handleVerifyMagicLink(request, env));
+    }
+    if (url.pathname === "/v1/auth/me" && request.method === "GET") {
+      return withAuthedCors(request, await handleGetMe(request, env));
+    }
+    if (url.pathname === "/v1/auth/logout" && request.method === "POST") {
+      return withAuthedCors(request, await handleLogout(request, env));
+    }
+
+    if (url.pathname === "/v1/billing/checkout" && request.method === "POST") {
+      return withAuthedCors(request, await handleCreateCheckoutSession(request, env));
+    }
+    if (url.pathname === "/v1/billing/portal" && request.method === "POST") {
+      return withAuthedCors(request, await handleCreatePortalSession(request, env));
+    }
+    // Stripe webhook is server-to-server only (no CORS headers).
+    if (url.pathname === "/v1/billing/webhook" && request.method === "POST") {
+      return handleStripeWebhook(request, env);
+    }
+
+    if (url.pathname === "/v1/watchlist" && request.method === "GET") {
+      return withAuthedCors(request, await handleListWatchlists(request, env));
+    }
+    if (url.pathname === "/v1/watchlist" && request.method === "POST") {
+      return withAuthedCors(request, await handleCreateWatchlist(request, env));
+    }
+    const watchlistUpdateMatch = url.pathname.match(/^\/v1\/watchlist\/(\d+)$/);
+    if (watchlistUpdateMatch && request.method === "PUT") {
+      return withAuthedCors(request, await handleUpdateWatchlist(request, env, Number(watchlistUpdateMatch[1])));
+    }
+    const watchlistAddItemMatch = url.pathname.match(/^\/v1\/watchlist\/(\d+)\/items$/);
+    if (watchlistAddItemMatch && request.method === "POST") {
+      return withAuthedCors(request, await handleAddWatchlistItem(request, env, Number(watchlistAddItemMatch[1])));
+    }
+    const watchlistRemoveItemMatch = url.pathname.match(/^\/v1\/watchlist\/(\d+)\/items\/([^/]+)$/);
+    if (watchlistRemoveItemMatch && request.method === "DELETE") {
+      return withAuthedCors(
+        request,
+        await handleRemoveWatchlistItem(request, env, Number(watchlistRemoveItemMatch[1]), watchlistRemoveItemMatch[2]),
+      );
     }
 
     // Challenge log (2 Dec 2026): private, admin-only, filled in by Elliot alone.
