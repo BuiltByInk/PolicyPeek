@@ -77,6 +77,15 @@ test("every tool page renders a 40-60 word, answer-first Citation Capsule with f
   }
 });
 
+function assertValidDatasetNode(ds, label) {
+  assert.equal(ds?.["@type"], "Dataset", `${label}: @type must be Dataset`);
+  assert.ok(typeof ds.name === "string" && ds.name.trim().length > 0, `${label}: Dataset missing name`);
+  assert.ok(typeof ds.description === "string" && ds.description.trim().length >= 50, `${label}: Dataset description must be >= 50 chars`);
+  assert.equal(ds.license, "https://creativecommons.org/licenses/by/4.0/", `${label}: Dataset missing license`);
+  assert.equal(ds.creator?.["@type"], "Organization", `${label}: Dataset missing creator`);
+  assert.ok(ds.creator?.name, `${label}: Dataset creator missing name`);
+}
+
 test("every AI tool page outputs clean JSON-LD with WebPage dateModified, FAQPage (with dateModified & high-intent Q&As), and Dataset", () => {
   for (const t of tools) {
     const h = read(`tools/${t.domain}/index.html`);
@@ -103,9 +112,9 @@ test("every AI tool page outputs clean JSON-LD with WebPage dateModified, FAQPag
     if (t.policy_facts) {
       assert.equal(datasets.length, 1, `${t.domain}: expected 1 Dataset JSON-LD`);
       const ds = datasets[0];
-      assert.equal(ds.license, "https://creativecommons.org/licenses/by/4.0/", t.domain);
+      assertValidDatasetNode(ds, t.domain);
       assert.equal(ds.dateModified, t.policy_facts.last_verified_at, t.domain);
-      assert.equal(ds.isPartOf?.["@type"], "Dataset", t.domain);
+      assertValidDatasetNode(ds.isPartOf, `${t.domain} isPartOf`);
       assert.ok(Array.isArray(ds.variableMeasured) && ds.variableMeasured.length >= 6, t.domain);
     }
   }
@@ -125,6 +134,8 @@ test("every category page renders a static HTML comparison table of tools, train
     assert.ok(cp?.dateModified, `categories/${slug}: CollectionPage dateModified`);
     const ds = blocks.find((b) => b["@type"] === "Dataset");
     assert.ok(ds?.dateModified, `categories/${slug}: Dataset JSON-LD`);
+    assertValidDatasetNode(ds, `categories/${slug}`);
+    assertValidDatasetNode(ds.isPartOf, `categories/${slug} isPartOf`);
   }
 });
 
