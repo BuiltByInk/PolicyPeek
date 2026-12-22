@@ -26,14 +26,19 @@ import {
   handleRemoveWatchlistItem,
   handleUpdateWatchlist,
 } from "./watchlist";
+import {
+  dispatchWatchlistChangeAlerts,
+  sendMonthlyAllClearAttestations,
+} from "./watchlistAlerts";
 
-export type CronJob = "due-rechecks" | "purge-ips" | "stuck-check";
+export type CronJob = "due-rechecks" | "purge-ips" | "stuck-check" | "monthly-attestations";
 
 // Keep in step with `crons` in wrangler.toml.
 export function cronJobFor(cron: string): CronJob | null {
   if (cron === "0 4 * * *") return "due-rechecks";
   if (cron === "30 3 * * *") return "purge-ips";
   if (cron === "*/15 * * * *") return "stuck-check";
+  if (cron === "0 8 1 * *") return "monthly-attestations";
   return null;
 }
 
@@ -177,6 +182,24 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return handleAlertTest(env);
     }
 
+    // On-demand paid watchlist alert / monthly attestation dispatch (admin-only).
+    if (url.pathname === "/v1/admin/watchlist-alerts/run" && request.method === "POST") {
+      if (!(await requireAdminToken(request, env))) {
+        return Response.json({ error: "unauthorized" }, { status: 401 });
+      }
+      let kind = "changes";
+      try {
+        const body = (await request.json()) as { kind?: unknown };
+        if (body.kind === "monthly") kind = "monthly";
+      } catch {
+        // Default to change alerts if body is empty.
+      }
+      if (kind === "monthly") {
+        return Response.json({ ok: true, result: await sendMonthlyAllClearAttestations(env) });
+      }
+      return Response.json({ ok: true, result: await dispatchWatchlistChangeAlerts(env) });
+    }
+
     const adminMatch = url.pathname.match(/^\/v1\/admin\/pending(?:\/(\d+)(?:\/(approve|reject))?)?$/);
     if (adminMatch) {
       if (!(await requireAdminToken(request, env))) {
@@ -206,9 +229,13 @@ export default {
     switch (cronJobFor(controller.cron)) {
       case "due-rechecks":
         // Reuses the existing 04:00 UTC daily trigger (outside 07:00–09:30).
-        // The digest is a separate waitUntil so a recheck hang cannot block it.
+        // Each task is a separate waitUntil so one failure cannot block another.
         ctx.waitUntil(runDueRechecks(env));
         ctx.waitUntil(alertHeldReviewQueue(env));
+        ctx.waitUntil(dispatchWatchlistChangeAlerts(env));
+        return;
+      case "monthly-attestations":
+        ctx.waitUntil(sendMonthlyAllClearAttestations(env));
         return;
       case "purge-ips":
         ctx.waitUntil(purgeOldAnonymousChecks(env));
