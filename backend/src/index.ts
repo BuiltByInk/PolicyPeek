@@ -21,6 +21,8 @@ export function cronJobFor(cron: string): CronJob | null {
 
 export interface Env {
   DB: D1Database;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
   ANTHROPIC_API_KEY?: string;
   ADMIN_TOKEN?: string;
   // Optional: Cloudflare Email Sending binding, pinned to elliotink@pm.me.

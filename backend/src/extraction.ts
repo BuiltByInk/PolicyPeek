@@ -47,6 +47,7 @@ export function sanitizeFacts(parsed: unknown): ExtractedFacts {
 }
 
 const MODEL = "claude-haiku-4-5-20251001";
+export const GEMINI_MODEL = "gemini-2.5-flash-lite";
 
 // ---------------------------------------------------------------------------
 // Model input selection.
@@ -263,18 +264,80 @@ Rules:
 - Use null where the text does not state something. relevant_clauses should be short direct quotes (max ~200 chars each) supporting the other fields, training clauses first.
 Respond with JSON only, no prose.`;
 
-export async function extractFacts(rawText: string, apiKey: string): Promise<ExtractedFacts> {
+function finalizeExtraction(text: string, truncated: string): ExtractedFacts {
+  // Models don't always respond with pure JSON despite the system prompt
+  // saying to -- markdown fences and trailing prose after the closing brace
+  // both show up in practice. Extract the outermost {...} object rather than
+  // trusting the response to be parseable as-is.
+  const parsed = parseModelJson(text);
+  const optOutClause = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>).opt_out_clause : null;
+
+  return enforceTrainingOptOut(sanitizeFacts(parsed), optOutClause, truncated);
+}
+
+function prepareInput(rawText: string): string {
   const truncated = buildModelInput(rawText);
 
   // A client-rendered SPA (confirmed real case: Character.AI) fetches fine
   // but cleanHtmlToText strips it down to nothing real -- sending that to
-  // Haiku produces "messages.0: user messages must have non-empty content",
-  // an opaque 400 that looks like an API bug rather than what it actually
-  // is: we never had real policy text to extract from. Fail with an honest
-  // reason instead of making the API call at all.
+  // an LLM produces an opaque 400 rather than what it actually is: we never
+  // had real policy text to extract from. Fail with an honest reason instead
+  // of making the API call at all.
   if (truncated.trim().length === 0) {
     throw new Error("empty_extracted_text -- fetched page produced no usable text after HTML cleaning (likely a client-rendered page)");
   }
+  return truncated;
+}
+
+export async function extractFactsWithGemini(
+  rawText: string,
+  apiKey: string,
+  model: string = GEMINI_MODEL
+): Promise<ExtractedFacts> {
+  const truncated = prepareInput(rawText);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-goog-api-key": apiKey,
+    },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [{ role: "user", parts: [{ text: truncated }] }],
+      generationConfig: {
+        temperature: 0,
+        maxOutputTokens: 1024,
+        responseMimeType: "application/json",
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`gemini_api_${res.status}: ${await res.text()}`);
+  }
+
+  const data = (await res.json()) as {
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+  };
+  const text = data.candidates?.[0]?.content?.parts
+    ?.map((part) => part.text ?? "")
+    .join("")
+    .trim();
+  if (!text) throw new Error("no_text_content_in_response");
+
+  return finalizeExtraction(text, truncated);
+}
+
+export interface ExtractionEnv {
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
+  ANTHROPIC_API_KEY?: string;
+}
+
+export async function extractFactsWithAnthropic(rawText: string, apiKey: string): Promise<ExtractedFacts> {
+  const truncated = prepareInput(rawText);
 
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -299,12 +362,18 @@ export async function extractFacts(rawText: string, apiKey: string): Promise<Ext
   const text = data.content.find((block) => block.type === "text")?.text;
   if (!text) throw new Error("no_text_content_in_response");
 
-  // Haiku doesn't always respond with pure JSON despite the system prompt
-  // saying to -- markdown fences and trailing prose after the closing brace
-  // both show up in practice. Extract the outermost {...} object rather than
-  // trusting the response to be parseable as-is.
-  const parsed = parseModelJson(text);
-  const optOutClause = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>).opt_out_clause : null;
+  return finalizeExtraction(text, truncated);
+}
 
-  return enforceTrainingOptOut(sanitizeFacts(parsed), optOutClause, truncated);
+export async function extractFacts(rawText: string, apiKeyOrEnv: string | ExtractionEnv): Promise<ExtractedFacts> {
+  if (typeof apiKeyOrEnv === "string") {
+    return extractFactsWithAnthropic(rawText, apiKeyOrEnv);
+  }
+  if (apiKeyOrEnv.GEMINI_API_KEY) {
+    return extractFactsWithGemini(rawText, apiKeyOrEnv.GEMINI_API_KEY, apiKeyOrEnv.GEMINI_MODEL || GEMINI_MODEL);
+  }
+  if (apiKeyOrEnv.ANTHROPIC_API_KEY) {
+    return extractFactsWithAnthropic(rawText, apiKeyOrEnv.ANTHROPIC_API_KEY);
+  }
+  throw new Error("GEMINI_API_KEY (or ANTHROPIC_API_KEY) not configured");
 }
