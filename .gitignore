@@ -4,6 +4,7 @@ node_modules/
 .wrangler/
 dist/
 .astro/
+frontend/.tmp-*
 
 # Local database dumps can contain secrets (api_keys) and client IP addresses (anonymous_check_log). Keep them on disk, not in git.
 backend/backup.sql
