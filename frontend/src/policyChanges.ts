@@ -3,7 +3,7 @@
 // scripts/export-policy-changes.mjs from policypeek-watcher's
 // v_public_change_history (approved by Elliot; never raw proposals).
 // Verdict-direction changes need elliotApproved before they may appear.
-import rowsData from "../data/policy-changes.json";
+import rowsData from "../data/policy-changes.json" with { type: "json" };
 import type { Tool } from "./types";
 
 type Status = Tool["compliance_status"];
@@ -26,11 +26,23 @@ export interface PolicyChange {
 }
 
 export const MAX_EXCERPT = 300;
+export const SITE_ORIGIN = "https://getpolicypeek.com";
 
+const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/;
+const isSafeId = (id: string) => Boolean(id && SAFE_ID.test(id) && !id.includes(".."));
 const isHttps = (u: string) => { try { return new URL(u).protocol === "https:"; } catch { return false; } };
 const okExcerpt = (s: string | null | undefined) => s == null || (s.trim().length > 0 && s.length <= MAX_EXCERPT);
 
+export function changePath(id: string): string {
+  return `/changes/${encodeURIComponent(id)}/`;
+}
+
+export function changeUrl(id: string): string {
+  return `${SITE_ORIGIN}${changePath(id)}`;
+}
+
 export function isPublishable(c: PolicyChange): boolean {
+  if (!isSafeId(c.id)) return false;
   if (c.verdictDirectionChanged && !c.elliotApproved) return false;
   if (c.verdictDirectionChanged && (!c.verdictBefore || !c.verdictAfter || c.verdictBefore === c.verdictAfter)) return false;
   if (!okExcerpt(c.oldExcerpt) || !okExcerpt(c.newExcerpt)) return false;
