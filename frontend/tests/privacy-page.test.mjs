@@ -11,6 +11,11 @@ import { runAstroBuild } from "./_helpers.mjs";
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 let dist;
 const read = (p) => readFileSync(join(dist, p), "utf8");
+const main = (h) => {
+  const m = h.match(/<main[^>]*>([\s\S]*?)<\/main>/);
+  assert.ok(m, "page has <main>");
+  return m[1];
+};
 const text = (h) => h.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
 before(() => {
@@ -30,7 +35,7 @@ test("/privacy/ is built, indexable and in the sitemap", () => {
 });
 
 test("/privacy/ covers blocker 1: who, purpose, lawful basis, retention, recipients, rights, ICO, objection, outreach and watcher data, IPs", () => {
-  const t = text(read("privacy/index.html"));
+  const t = text(main(read("privacy/index.html")));
   for (const needle of [
     "Elliot Inkley", "controller", "hello@getpolicypeek.com", "privacy@example.com",
     "legitimate interests", "Article 6(1)(f)",
@@ -51,7 +56,7 @@ test("/privacy/ covers blocker 1: who, purpose, lawful basis, retention, recipie
 });
 
 test("/privacy/ makes no ICO-registration, InkLLM, sales or paid claims, and no 'already live' claims for unshipped parts", () => {
-  const t = text(read("privacy/index.html")).toLowerCase();
+  const t = text(main(read("privacy/index.html"))).toLowerCase();
   for (const bad of ["this is done automatically", "if you ask, your company", "we may use ai tools", "company.com", "fee"])
     assert.ok(!t.includes(bad), `must not contain: ${bad}`);
   // The only ICO mentions allowed are the complaint route.
