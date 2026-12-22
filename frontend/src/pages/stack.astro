@@ -63,19 +63,29 @@ const jsonLd = {
   description="Select the AI and SaaS tools your team uses to see which ones train on user data by default, spot business-plan differences, and monitor policy changes."
   jsonLd={jsonLd}
 >
-  <p class="eyebrow">Free instant stack check · {allTools.length} tools in catalog</p>
-  <h1>Check your company's AI stack</h1>
-  <p class="lead">
+  <div class="print-header">
+    <p class="print-title">PolicyPeek — AI Tool Privacy Stack Audit</p>
+    <p class="print-meta">Generated: <span data-print-date></span> · Source: getpolicypeek.com/stack/</p>
+  </div>
+
+  <p class="eyebrow no-print">Free instant stack check · {allTools.length} tools in catalog</p>
+  <h1 class="no-print">Check your company's AI stack</h1>
+  <p class="lead no-print">
     Pick the AI and workplace SaaS tools your team uses. You get an instant risk summary from each vendor's published policy — no account needed. Upgrade when you want nightly change alerts, monthly "all-clear" records, and audit-ready evidence packs.
   </p>
 
   <section class="summary-panel" aria-labelledby="sum-h" data-summary-panel>
     <div class="sum-head">
       <h2 id="sum-h">Your stack summary (<span data-total>0</span> tools)</h2>
-      <div class="sum-actions">
+      <div class="sum-actions no-print">
+        <button type="button" class="btn-secondary" data-copy-share-link hidden>Copy share link</button>
+        <button type="button" class="btn-secondary" data-copy-summary hidden>Copy summary</button>
+        <button type="button" class="btn-secondary" data-print-report hidden>Print / Save PDF</button>
         <button type="button" class="btn-secondary" data-clear-stack hidden>Clear stack</button>
       </div>
     </div>
+
+    <p class="shared-banner no-print" data-shared-banner role="status" hidden></p>
 
     <div class="stat-grid" aria-live="polite">
       <div class="stat stat-red">
@@ -107,7 +117,7 @@ const jsonLd = {
               <th scope="col">Published policy verdict</th>
               <th scope="col">Business plan differs?</th>
               <th scope="col">Last checked</th>
-              <th scope="col"><span class="sr-only">Remove</span></th>
+              <th scope="col" class="col-remove no-print"><span class="sr-only">Remove</span></th>
             </tr>
           </thead>
           <tbody data-selected-body></tbody>
@@ -178,6 +188,7 @@ const jsonLd = {
   <script type="application/json" id="stack-catalog" set:html={catalogJson} />
   <script>
     import { getStack, setStack, toggleInStack, clearStack, STACK_EVENT } from "../lib/stackStore";
+    import { encodeStackParam, parseStackParam, buildShareUrl, buildStackMarkdownSummary } from "../lib/stackShare";
 
     interface CatalogTool {
       name: string;
@@ -194,6 +205,7 @@ const jsonLd = {
     const raw = document.getElementById("stack-catalog")?.textContent || "[]";
     const catalog: CatalogTool[] = JSON.parse(raw);
     const byDomain = new Map(catalog.map((t) => [t.domain.toLowerCase(), t]));
+    const allowedDomains = new Set(byDomain.keys());
 
     const totalEl = document.querySelector<HTMLElement>("[data-total]");
     const redEl = document.querySelector<HTMLElement>("[data-count-red]");
@@ -201,13 +213,67 @@ const jsonLd = {
     const greenEl = document.querySelector<HTMLElement>("[data-count-green]");
     const amberEl = document.querySelector<HTMLElement>("[data-count-amber]");
     const bizNoteEl = document.querySelector<HTMLElement>("[data-biz-note]");
+    const sharedBannerEl = document.querySelector<HTMLElement>("[data-shared-banner]");
+    const printDateEl = document.querySelector<HTMLElement>("[data-print-date]");
     const selectedWrap = document.querySelector<HTMLElement>("[data-selected-wrap]");
     const selectedBody = document.querySelector<HTMLElement>("[data-selected-body]");
     const emptyMsg = document.querySelector<HTMLElement>("[data-empty-msg]");
+    const copyShareLinkBtn = document.querySelector<HTMLButtonElement>("[data-copy-share-link]");
+    const copySummaryBtn = document.querySelector<HTMLButtonElement>("[data-copy-summary]");
+    const printReportBtn = document.querySelector<HTMLButtonElement>("[data-print-report]");
     const clearBtn = document.querySelector<HTMLButtonElement>("[data-clear-stack]");
     const upgradeTitle = document.querySelector<HTMLElement>("[data-upgrade-title]");
     const upgradeCta = document.querySelector<HTMLAnchorElement>("[data-upgrade-cta]");
     const searchInput = document.querySelector<HTMLInputElement>("[data-stack-search]");
+
+    const labelTimers = new WeakMap<HTMLButtonElement, number>();
+
+    function updatePrintDate() {
+      if (printDateEl) {
+        printDateEl.textContent = new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    async function copyText(text: string): Promise<boolean> {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {
+        // Fall through to execCommand fallback.
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.className = "sr-only";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
+    function flashButtonLabel(btn: HTMLButtonElement, tempLabel: string, defaultLabel: string) {
+      const existing = labelTimers.get(btn);
+      if (existing !== undefined) window.clearTimeout(existing);
+      btn.textContent = tempLabel;
+      const timer = window.setTimeout(() => {
+        btn.textContent = defaultLabel;
+        labelTimers.delete(btn);
+      }, 2000);
+      labelTimers.set(btn, timer);
+    }
+
+    function getSelectedTools(): CatalogTool[] {
+      return getStack()
+        .map((d) => byDomain.get(d))
+        .filter((t): t is CatalogTool => Boolean(t));
+    }
 
     function render() {
       const domains = getStack();
@@ -228,6 +294,9 @@ const jsonLd = {
       if (caveatEl) caveatEl.textContent = String(caveat);
       if (greenEl) greenEl.textContent = String(green);
       if (amberEl) amberEl.textContent = String(amber);
+      if (copyShareLinkBtn) copyShareLinkBtn.hidden = n === 0;
+      if (copySummaryBtn) copySummaryBtn.hidden = n === 0;
+      if (printReportBtn) printReportBtn.hidden = n === 0;
       if (clearBtn) clearBtn.hidden = n === 0;
       if (emptyMsg) emptyMsg.hidden = n > 0;
       if (selectedWrap) selectedWrap.hidden = n === 0;
@@ -282,6 +351,7 @@ const jsonLd = {
           tdDate.textContent = t.lastChecked || "—";
 
           const tdAct = document.createElement("td");
+          tdAct.className = "col-remove no-print";
           const rm = document.createElement("button");
           rm.type = "button";
           rm.className = "rm-btn";
@@ -318,7 +388,45 @@ const jsonLd = {
       });
     }
 
-    clearBtn?.addEventListener("click", () => clearStack());
+    copyShareLinkBtn?.addEventListener("click", async () => {
+      const selectedDomains = getSelectedTools().map((t) => t.domain);
+      if (selectedDomains.length === 0) return;
+      const shareUrl = buildShareUrl(window.location.origin, selectedDomains);
+      const encoded = encodeStackParam(selectedDomains);
+      try {
+        window.history.replaceState(null, "", encoded ? `/stack/?tools=${encoded}` : "/stack/");
+      } catch {
+        // Ignore history restrictions.
+      }
+      const ok = await copyText(shareUrl);
+      flashButtonLabel(copyShareLinkBtn, ok ? "Copied!" : "Copy failed", "Copy share link");
+    });
+
+    copySummaryBtn?.addEventListener("click", async () => {
+      const selected = getSelectedTools();
+      if (selected.length === 0) return;
+      const shareUrl = buildShareUrl(window.location.origin, selected.map((t) => t.domain));
+      const summary = buildStackMarkdownSummary(selected, shareUrl);
+      const ok = await copyText(summary);
+      flashButtonLabel(copySummaryBtn, ok ? "Copied!" : "Copy failed", "Copy summary");
+    });
+
+    printReportBtn?.addEventListener("click", () => {
+      updatePrintDate();
+      window.print();
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      clearStack();
+      if (sharedBannerEl) sharedBannerEl.hidden = true;
+      if (window.location.search) {
+        try {
+          window.history.replaceState(null, "", "/stack/");
+        } catch {
+          // Ignore history restrictions.
+        }
+      }
+    });
 
     searchInput?.addEventListener("input", () => {
       const q = searchInput.value.trim().toLowerCase();
@@ -327,6 +435,16 @@ const jsonLd = {
         card.hidden = q.length > 0 && !hay.includes(q);
       }
     });
+
+    updatePrintDate();
+    const sharedDomains = parseStackParam(window.location.search, allowedDomains);
+    if (sharedDomains.length > 0) {
+      setStack(sharedDomains);
+      if (sharedBannerEl) {
+        sharedBannerEl.textContent = `Loaded shared stack audit (${sharedDomains.length} ${sharedDomains.length === 1 ? "tool" : "tools"})`;
+        sharedBannerEl.hidden = false;
+      }
+    }
 
     window.addEventListener(STACK_EVENT, render);
     render();
@@ -358,6 +476,23 @@ const jsonLd = {
     margin-bottom: 1rem;
   }
   .sum-head h2 { margin: 0; }
+  .sum-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .shared-banner {
+    margin: 0 0 1rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    border-left: 4px solid var(--id);
+    font-size: 0.88rem;
+    color: var(--fg);
+  }
+  .print-header {
+    display: none;
+  }
   .btn-secondary {
     appearance: none;
     cursor: pointer;
@@ -512,4 +647,70 @@ const jsonLd = {
   .tc-not_compliant { background: var(--red-bg); color: var(--red-fg); }
   .tc-unrated, .tc-shared_domain_unverified { background: var(--amber-bg); color: var(--amber-fg); }
   .missing-note { margin-top: 1.25rem; font-size: 0.92rem; color: var(--muted); }
+
+  @media print {
+    :global(header.site),
+    :global(footer.site),
+    .picker,
+    .upgrade-box,
+    .sum-actions,
+    .shared-banner,
+    .rm-btn,
+    .col-remove,
+    .no-print {
+      display: none !important;
+    }
+    .print-header {
+      display: block;
+      margin: 0 0 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 2px solid #000;
+    }
+    .print-title {
+      font-family: var(--font-head);
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin: 0 0 0.2rem;
+      color: #000;
+    }
+    .print-meta {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      margin: 0;
+      color: #333;
+    }
+    .summary-panel {
+      border: 1px solid #000;
+      background: #fff;
+      padding: 0.9rem;
+      margin: 0;
+    }
+    .stat-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .stat {
+      border: 1px solid #000;
+      background: #fff;
+      padding: 0.5rem;
+      break-inside: avoid;
+    }
+    .tablewrap {
+      overflow: visible;
+      margin-bottom: 0;
+    }
+    .stack-table {
+      border: 1px solid #000;
+      font-size: 0.85rem;
+    }
+    .stack-table tr {
+      break-inside: avoid;
+    }
+    .tc-pill {
+      background: #fff;
+      color: #000;
+      border: 1px solid #000;
+    }
+  }
 </style>
