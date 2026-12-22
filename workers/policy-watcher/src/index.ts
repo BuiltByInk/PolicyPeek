@@ -11,16 +11,30 @@
 // or elliot_queue, all in this Worker's own DB. Without ANTHROPIC_API_KEY,
 // changes are queued for Elliot with reason no_model_configured (no calls).
 import { evaluatePendingChanges, type VerdictModels } from "./evaluatePending";
-import { anthropicClient } from "./model";
+import { anthropicClient, geminiClient, GEMINI_VERDICT_MODEL } from "./model";
 import { alertIfRunFinished, errorText, sendAlert, staleRunText, type AlertEnv } from "./alert";
 import { defaultDeps, finishRun, groupByHost, processHost, TARGET_COLUMNS, type Deps, type Target, type WatchEnv } from "./watch";
 
-export interface Env extends WatchEnv, AlertEnv { WATCH_QUEUE: Queue<HostJob>; WATCHER_ADMIN_TOKEN?: string; ANTHROPIC_API_KEY?: string }
+export interface Env extends WatchEnv, AlertEnv {
+  WATCH_QUEUE: Queue<HostJob>;
+  WATCHER_ADMIN_TOKEN?: string;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
+  ANTHROPIC_API_KEY?: string;
+}
 
 // wrangler.jsonc consumers: max_retries 1, so a message gets 2 attempts in total.
 export const MAX_ATTEMPTS = 2;
 
 export function modelsFromEnv(env: Env): VerdictModels | null {
+  if (env.GEMINI_API_KEY) {
+    const model = env.GEMINI_MODEL || GEMINI_VERDICT_MODEL;
+    // Two separate clients/calls; the second never sees the first's output (verdict.ts).
+    return {
+      first: geminiClient(env.GEMINI_API_KEY, fetch, model),
+      second: geminiClient(env.GEMINI_API_KEY, fetch, model),
+    };
+  }
   if (!env.ANTHROPIC_API_KEY) return null;
   // Two separate clients/calls; the second never sees the first's output (verdict.ts).
   return { first: anthropicClient(env.ANTHROPIC_API_KEY), second: anthropicClient(env.ANTHROPIC_API_KEY) };

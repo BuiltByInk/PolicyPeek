@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { extractFacts, sanitizeFacts } from "./extraction";
+import { extractFacts, extractFactsWithGemini, GEMINI_MODEL, sanitizeFacts } from "./extraction";
 
 describe("extractFacts", () => {
   it("fails fast with an honest reason on empty text, without calling the API", async () => {
@@ -79,6 +79,88 @@ describe("extractFacts opt-out enforcement (mocked model)", () => {
     vi.stubGlobal("fetch", reply({ trains_on_user_data: true, opt_out_available: true, opt_out_clause: "You can turn off model training in Settings.", relevant_clauses: [] }));
     const f = await extractFacts("We use your content to train our models.", "k");
     expect(f.opt_out_available).toBe(true);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("extractFactsWithGemini & extractFactsFromEnv", () => {
+  const geminiReply = (obj: unknown) =>
+    vi.fn(async () =>
+      new Response(
+        JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(obj) }] } }] }),
+        { status: 200 }
+      )
+    );
+
+  it("calls Gemini with x-goog-api-key header (not URL query param) and strict JSON config", async () => {
+    const fetchSpy = geminiReply({
+      trains_on_user_data: false,
+      data_retention: "30 days",
+      gdpr_mentioned: true,
+      opt_out_available: null,
+      opt_out_clause: null,
+      relevant_clauses: ["We do not train on customer data."],
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const facts = await extractFactsWithGemini("We do not train on customer data.", "gem-secret-key");
+    expect(facts.trains_on_user_data).toBe(false);
+    expect(facts.data_retention).toBe("30 days");
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`);
+    expect(url).not.toContain("gem-secret-key");
+    expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe("gem-secret-key");
+    const body = JSON.parse(String(init.body));
+    expect(body.generationConfig.responseMimeType).toBe("application/json");
+    expect(body.generationConfig.temperature).toBe(0);
+
+    vi.unstubAllGlobals();
+  });
+
+  it("prefers GEMINI_API_KEY over ANTHROPIC_API_KEY in extractFacts(rawText, env)", async () => {
+    const fetchSpy = geminiReply({
+      trains_on_user_data: true,
+      opt_out_available: true,
+      opt_out_clause: "You can turn off model training in Settings.",
+      relevant_clauses: [],
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const facts = await extractFacts("We use your content to train our models.", {
+      GEMINI_API_KEY: "gem-key",
+      GEMINI_MODEL: "gemini-3.1-flash-lite",
+      ANTHROPIC_API_KEY: "ant-key",
+    });
+    expect(facts.trains_on_user_data).toBe(true);
+    expect(facts.opt_out_available).toBe(true);
+    const [url] = fetchSpy.mock.calls[0] as unknown as [string];
+    expect(url).toContain("/models/gemini-3.1-flash-lite:generateContent");
+
+    vi.unstubAllGlobals();
+  });
+
+  it("falls back to ANTHROPIC_API_KEY when GEMINI_API_KEY is unset", async () => {
+    const fetchSpy = vi.fn(async () =>
+      new Response(
+        JSON.stringify({ content: [{ type: "text", text: JSON.stringify({ trains_on_user_data: false, relevant_clauses: [] }) }] }),
+        { status: 200 }
+      )
+    );
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const facts = await extractFacts("We do not train on your data.", { ANTHROPIC_API_KEY: "ant-key" });
+    expect(facts.trains_on_user_data).toBe(false);
+    const [url] = fetchSpy.mock.calls[0] as unknown as [string];
+    expect(url).toBe("https://api.anthropic.com/v1/messages");
+
+    vi.unstubAllGlobals();
+  });
+
+  it("throws a clear error on Gemini HTTP failure", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("rate limited", { status: 429 })));
+    await expect(extractFactsWithGemini("Policy text", "gem-key")).rejects.toThrow(/gemini_api_429/);
     vi.unstubAllGlobals();
   });
 });
