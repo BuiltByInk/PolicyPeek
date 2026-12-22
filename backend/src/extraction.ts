@@ -47,7 +47,7 @@ export function sanitizeFacts(parsed: unknown): ExtractedFacts {
 }
 
 const MODEL = "claude-haiku-4-5-20251001";
-export const GEMINI_MODEL = "gemini-2.5-flash-lite";
+export const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 // ---------------------------------------------------------------------------
 // Model input selection.

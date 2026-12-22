@@ -5,7 +5,7 @@
 import type { ModelClient } from "./verdict";
 
 export const VERDICT_MODEL = "claude-haiku-4-5-20251001";
-export const GEMINI_VERDICT_MODEL = "gemini-2.5-flash-lite";
+export const GEMINI_VERDICT_MODEL = "gemini-3.5-flash-lite";
 export const MODEL_TIMEOUT_MS = 60_000;
 const ENDPOINT = "https://api.anthropic.com/v1/messages";
 const GEMINI_ENDPOINT_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
