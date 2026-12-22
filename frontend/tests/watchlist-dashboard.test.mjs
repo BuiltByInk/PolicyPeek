@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const DIST_WATCHLIST = resolve(HERE, "../dist/watchlist/index.html");
+const SRC_WATCHLIST = resolve(HERE, "../src/pages/watchlist.astro");
+const SRC_AUDIT = resolve(HERE, "../src/lib/auditPack.ts");
+
+test("watchlist dashboard builds cleanly with sign-in, alert settings, and audit export controls", () => {
+  const html = readFileSync(DIST_WATCHLIST, "utf8");
+  assert.match(html, /Your AI Policy Watchlist/);
+  assert.match(html, /data-wl-magic-form/);
+  assert.match(html, /data-wl-add-form/);
+  assert.match(html, /data-wl-settings-form/);
+  assert.match(html, /data-wl-export-csv/);
+  assert.match(html, /data-wl-print/);
+  assert.match(html, /data-wl-portal/);
+});
+
+test("watchlist dashboard avoids unsafe innerHTML sinks and wires /v1/watchlist API", () => {
+  const src = readFileSync(SRC_WATCHLIST, "utf8");
+  assert.match(src, /\/v1\/watchlist/);
+  assert.match(src, /\/v1\/billing\/portal/);
+  assert.match(src, /\/v1\/auth\/magic-link/);
+  assert.doesNotMatch(src, /\.innerHTML\s*=/);
+});
+
+import { csvCell, buildAuditPackCsv, safeAuditFilename } from "../src/lib/auditPack.ts";
+
+test("auditPack.ts neutralizes CSV formula injection and builds RFC-4180 CSV", () => {
+  assert.equal(csvCell("=HYPERLINK(\"http://evil\")"), "\"'=HYPERLINK(\"\"http://evil\"\")\"");
+  assert.equal(csvCell("+SUM(A1:A2)"), "'+SUM(A1:A2)");
+  assert.equal(csvCell("-1+1"), "'-1+1");
+  assert.equal(csvCell("@cmd"), "'@cmd");
+  assert.equal(csvCell("Acme, Inc."), '"Acme, Inc."');
+
+  const csv = buildAuditPackCsv({
+    watchlistName: "Acme Stack",
+    accountEmail: "ops@acme.io",
+    plan: "starter",
+    generatedAt: "2026-12-22T21:00:00Z",
+    items: [
+      {
+        domain: "openai.com",
+        tool_name: "ChatGPT",
+        compliance_status: "compliant_with_caveats",
+        last_checked_at: "2026-12-20T00:00:00Z",
+        custom_policy_url: null,
+        added_at: "2026-12-22T00:00:00Z",
+      },
+    ],
+  });
+  assert.match(csv, /^watchlist_name,account_email,plan,/);
+  assert.match(csv, /Acme Stack,ops@acme\.io,starter,2026-12-22T21:00:00Z,openai\.com,ChatGPT,compliant_with_caveats/);
+  assert.equal(safeAuditFilename("Acme Client #1!", "2026-12-22T21:00:00Z"), "policypeek-audit-acme-client-1-2026-12-22.csv");
+});
