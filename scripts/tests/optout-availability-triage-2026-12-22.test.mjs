@@ -106,7 +106,7 @@ function seedMemoryDb() {
   `);
   for (const t of tools) {
     insertTool.run(
-      t.id, t.name, t.domain, t.compliance_status, t.data_retention ?? null,
+      t.id ?? null, t.name ?? null, t.domain ?? null, t.compliance_status ?? null, t.data_retention ?? null,
       t.trains_on_user_data === true ? 1 : t.trains_on_user_data === false ? 0 : null,
       t.gdpr_mentioned === true ? 1 : t.gdpr_mentioned === false ? 0 : null,
       t.opt_out_available === true ? 1 : t.opt_out_available === false ? 0 : null,
@@ -117,10 +117,10 @@ function seedMemoryDb() {
     const f = t.policy_facts;
     if (f) {
       insertFacts.run(
-        t.id, f.trains_by_default, f.opt_out_method ?? null, f.opt_out_url ?? null,
-        f.opt_out_available_on, f.retention_period ?? null, f.retention_days ?? null,
-        f.zero_data_retention_offered, f.business_plan_differs, f.business_plan_note ?? null,
-        f.source_url, f.last_verified_at, JSON.stringify(evidence[t.domain] ?? {})
+        t.id ?? null, f.trains_by_default ?? null, f.opt_out_method ?? null, f.opt_out_url ?? null,
+        f.opt_out_available_on ?? null, f.retention_period ?? null, f.retention_days ?? null,
+        f.zero_data_retention_offered ?? null, f.business_plan_differs ?? null, f.business_plan_note ?? null,
+        f.source_url ?? null, f.last_verified_at ?? null, JSON.stringify(evidence[t.domain] ?? {})
       );
     }
   }
