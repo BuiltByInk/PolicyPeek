@@ -1,0 +1,36 @@
+/* Two-tier cards and tool pages (src/tiers.ts). Loaded only when TWO_TIER_UI is
+   on (twoTierPlugin in astro.config.mjs), so a flag-off build ships none of it.
+   Keep every tier style here, never in a page's or component's <style> block:
+   those are bundled whether the flag is on or not. Not scoped by Astro, so each
+   selector starts from a block that only these two pages have.
+   Same type, colours and spacing as the existing pages; nothing new. */
+
+/* /tools/ rows. The proof link sits above the row's stretched name link. */
+.row .tiers { margin: 0; display: grid; gap: 0.6rem; }
+.row .tiers dt {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.row .tiers dd { margin: 0; }
+.row .tiers .varies { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
+.row > .proof { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
+.row > .proof a { position: relative; z-index: 1; white-space: nowrap; }
+@media (min-width: 760px) {
+  .row:has(> .proof) { grid-template-rows: auto 1fr; }
+  .row:has(> .proof) > .who, .row:has(> .proof) > .verdict { grid-row: 1 / span 2; }
+  .row > .proof { grid-column: 3; }
+}
+
+/* Tool page: one verdict block per tier, and the evidence table. */
+table.verdict-summary tr.tier td { font-weight: 700; }
+table.verdict-summary .hash { font-family: var(--font-mono); overflow-wrap: anywhere; }
+section.evidence { margin: 2rem 0; }
+section.evidence .tablewrap { overflow-x: auto; max-width: 46rem; }
+section.label .slab.tier-k { margin: 0; border-bottom: 1px solid var(--line-soft); }
+section.label .why-t + .why-t { margin-top: 0.6rem; }

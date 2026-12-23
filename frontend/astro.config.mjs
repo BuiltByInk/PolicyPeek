@@ -28,6 +28,37 @@ function catalogCountsPlugin() {
   };
 }
 
+// Two-tier cards (src/tiers.ts). TWO_TIER_UI: unset = off (today's pages),
+// "on" = data/tiers.json, "preview" = a fixture with unapproved sample tiers for
+// screenshots and tests. A preview build refuses to write to frontend/dist, the
+// folder that gets deployed.
+const TWO_TIER_UI = process.env.TWO_TIER_UI || "off";
+if (!["off", "on", "preview"].includes(TWO_TIER_UI)) throw new Error(`TWO_TIER_UI must be "on" or "preview", got "${TWO_TIER_UI}"`);
+function twoTierPlugin() {
+  // TWO_TIER_PREVIEW_FILE: another preview fixture, used by tests/two-tier.test.mjs.
+  const file = TWO_TIER_UI === "preview" ? process.env.TWO_TIER_PREVIEW_FILE ?? new URL("./tests/fixtures/tiers-preview.json", import.meta.url) : new URL("./data/tiers.json", import.meta.url);
+  return {
+    name: "two-tier-data",
+    resolveId: (id) => (id === "virtual:tiers" ? "\0virtual:tiers" : null),
+    load: (id) => {
+      if (id !== "\0virtual:tiers") return null;
+      // Off: no data and no stylesheet, so the build is the same as without this feature.
+      if (TWO_TIER_UI === "off") return "export default [];";
+      return `import "/src/two-tier.css";\nexport default ${JSON.stringify(JSON.parse(readFileSync(file, "utf8")))};`;
+    },
+  };
+}
+const twoTierGuard = {
+  name: "two-tier-guard",
+  hooks: {
+    "astro:config:done": ({ config }) => {
+      if (TWO_TIER_UI === "preview" && config.outDir.href === new URL("./dist/", import.meta.url).href) {
+        throw new Error("TWO_TIER_UI=preview uses unapproved sample tiers. Build it with --outDir, never into frontend/dist.");
+      }
+    },
+  },
+};
+
 const SITE = "https://getpolicypeek.com";
 
 // not_ai_tool pages are noindex (see Layout.astro's `noindex` prop), so keep
@@ -99,8 +130,8 @@ export default defineConfig({
   output: "static",
   site: SITE,
   trailingSlash: "always",
-  vite: { plugins: [catalogCountsPlugin()] },
-  integrations: [pageMarkdown(), productRedirects(), csp(), toolSeoCheck(), sitemap({
+  vite: { plugins: [catalogCountsPlugin(), twoTierPlugin()] },
+  integrations: [twoTierGuard, pageMarkdown(), productRedirects(), csp(), toolSeoCheck(), sitemap({
       filter: (page) => !noindexUrls.has(page),
       serialize: (item) => ({ ...item, lastmod: lastmodFor(item.url) }),
     })],

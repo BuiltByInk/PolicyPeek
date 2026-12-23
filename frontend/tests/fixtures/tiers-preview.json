@@ -1,0 +1,120 @@
+[
+  {
+    "domain": "openai.com",
+    "tier_relation": "different",
+    "verdict_checked_at": "2026-10-28",
+    "proof_label": "Vendor policy",
+    "proof_url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+    "policy_url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+    "policy_sha256_hash": "79f9e00b48522edb491d751aa57ceda25d23dafcb7e2f6c51cfffb2bad4b6164",
+    "policy_captured_at": "2026-12-07",
+    "tiers": [
+      {
+        "tier": "consumer",
+        "status": "compliant_with_caveats",
+        "plans": "Free, Plus, Pro",
+        "varies": false,
+        "rows": [
+          {
+            "plans": "Free, Plus, Pro",
+            "status": "compliant_with_caveats",
+            "quote": "When you use our services for individuals (Free, Plus, Pro), we may use your content to train our models.",
+            "scope_quote": null,
+            "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance"
+          }
+        ]
+      },
+      {
+        "tier": "business",
+        "status": "compliant",
+        "plans": "Business, Enterprise, Edu, API",
+        "varies": false,
+        "rows": [
+          {
+            "plans": "Business, Enterprise, Edu, API",
+            "status": "compliant",
+            "quote": "By default, we don't use inputs or outputs from ChatGPT Business, ChatGPT Enterprise, ChatGPT Edu, or our API to improve our models.",
+            "scope_quote": null,
+            "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "domain": "v0.app",
+    "tier_relation": "different",
+    "verdict_checked_at": "2026-12-02",
+    "proof_label": "Vendor policy",
+    "proof_url": "https://v0.app/policy",
+    "policy_url": "https://v0.app/policy",
+    "policy_sha256_hash": "cd34b6968e481987f8adb20d012eb514ad705689a36acd8fc2f0a735bafbf455",
+    "policy_captured_at": "2026-12-03",
+    "tiers": [
+      {
+        "tier": "consumer",
+        "status": "compliant_with_caveats",
+        "plans": "Hobby, trial Pro; paid Pro",
+        "varies": true,
+        "rows": [
+          {
+            "plans": "Hobby, trial Pro",
+            "status": "compliant_with_caveats",
+            "quote": "If you are (a) on a Hobby plan or a trial Pro plan, and have opted out of Model Training as described in Section 3 of our Terms of Service, or (b) on a paid Pro plan and have not opted in to Model Training as described in Section 3 of our Terms of Service, we will not use or share the content you input and output through our AI products for Model Training, as described in Section 3 of our Terms of Service and our Privacy Policy.",
+            "scope_quote": null,
+            "url": "https://v0.app/policy"
+          },
+          {
+            "plans": "paid Pro",
+            "status": "compliant",
+            "quote": "If you are (a) on a Hobby plan or a trial Pro plan, and have opted out of Model Training as described in Section 3 of our Terms of Service, or (b) on a paid Pro plan and have not opted in to Model Training as described in Section 3 of our Terms of Service, we will not use or share the content you input and output through our AI products for Model Training, as described in Section 3 of our Terms of Service and our Privacy Policy.",
+            "scope_quote": null,
+            "url": "https://v0.app/policy"
+          }
+        ]
+      },
+      {
+        "tier": "business",
+        "status": "compliant",
+        "plans": "Enterprise",
+        "varies": false,
+        "rows": [
+          {
+            "plans": "Enterprise",
+            "status": "compliant",
+            "quote": "For clarity, we do not use or share data from Enterprise plan customers for Model Training.",
+            "scope_quote": null,
+            "url": "https://v0.app/policy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "domain": "writesonic.com",
+    "tier_relation": "same_policy",
+    "verdict_checked_at": "2026-10-24",
+    "proof_label": "Vendor policy",
+    "proof_url": "https://writesonic.com/legal/terms",
+    "policy_url": "https://writesonic.com/legal/terms",
+    "policy_sha256_hash": "0e9c37adb3df159e494b52cff209f8c5bf248245110ed1360d03e2950b5e86c3",
+    "policy_captured_at": "2026-12-11",
+    "tiers": [
+      {
+        "tier": "all",
+        "status": "compliant",
+        "plans": "All plans",
+        "varies": false,
+        "rows": [
+          {
+            "plans": "All plans",
+            "status": "compliant",
+            "quote": "Writesonic does not use Customer Data to train or fine-tune any general-purpose, foundation, or large-language model",
+            "scope_quote": "applies equally to… any Trial or free tier",
+            "url": "https://writesonic.com/legal/terms"
+          }
+        ]
+      }
+    ]
+  }
+]

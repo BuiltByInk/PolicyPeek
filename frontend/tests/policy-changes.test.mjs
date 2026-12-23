@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rowToChange, rowsToChanges, approveSql, PUBLIC_HISTORY_SQL, MAX_EXCERPT } from "../../scripts/policy-changes-lib.mjs";
-import { runAstroBuild } from "./_helpers.mjs";
+import { runAstroBuild, toFileUrl } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const REPO = join(FRONTEND, "..");
@@ -137,4 +137,72 @@ test("fixture: RSS and Atom carry the same published entries with before/after t
     assert.match(e, /<link rel="related" href="https:\/\/[^"]+"\/>/);
   }
   assert.match(atom, /Verdict: Trains by default, you can opt out -&gt; Trains on your data, no opt-out\./);
+});
+
+test("changePath / isPublishable: encodes IDs and rejects unsafe route IDs", () => {
+  const res = JSON.parse(execFileSync(process.execPath, [
+    "--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
+    `const m = await import(${JSON.stringify(toFileUrl(join(FRONTEND, "src/policyChanges.ts")))});
+     const base = { id: "watcher-change-7", date: "2026-12-02", toolName: "ChatGPT", toolDomain: "openai.com", summary: "Reworded.", sourceUrl: "https://openai.com/privacy", verdictDirectionChanged: false };
+     console.log(JSON.stringify({
+       path: m.changePath("watcher-change-7"),
+       url: m.changeUrl("watcher-change-7"),
+       encoded: m.changePath("id with space"),
+       ok: m.isPublishable(base),
+       emptyId: m.isPublishable({ ...base, id: "" }),
+       traversal: m.isPublishable({ ...base, id: "../etc" }),
+       slash: m.isPublishable({ ...base, id: "a/b" }),
+     }));`,
+  ], { encoding: "utf8" }));
+  assert.equal(res.path, "/changes/watcher-change-7/");
+  assert.equal(res.url, "https://getpolicypeek.com/changes/watcher-change-7/");
+  assert.equal(res.encoded, "/changes/id%20with%20space/");
+  assert.equal(res.ok, true);
+  assert.equal(res.emptyId, false);
+  assert.equal(res.traversal, false);
+  assert.equal(res.slash, false);
+});
+
+test("fixture: shareable receipt pages (/changes/[id]/) exist only for publishable changes", () => {
+  assert.equal(existsSync(join(realDist, "changes/watcher-change-9/index.html")), false);
+  assert.equal(existsSync(join(fxDist, "changes/watcher-change-9/index.html")), true);
+  assert.equal(existsSync(join(fxDist, "changes/watcher-change-7/index.html")), true);
+  assert.equal(existsSync(join(fxDist, "changes/proposal-1/index.html")), false, "unapproved verdict flip must not generate a receipt");
+  assert.equal(existsSync(join(fxDist, "changes/too-long-1/index.html")), false, "over-long excerpt must not generate a receipt");
+
+  const r9 = read(fxDist, "changes/watcher-change-9/index.html");
+  assert.match(r9, /<link rel="canonical" href="https:\/\/getpolicypeek\.com\/changes\/watcher-change-9\/"/);
+  assert.ok(r9.includes('href="/tools/claude.com/"'));
+  assert.ok(r9.includes('href="https://www.anthropic.com/legal/privacy" rel="nofollow noopener noreferrer"'));
+  assert.ok(text(r9).includes("2026-12-03"));
+  assert.ok(text(r9).includes("2026-12-01"));
+  assert.ok(text(r9).includes("Training default changed."));
+  assert.ok(text(r9).includes("Before unless you opt out through your account settings."));
+  assert.ok(text(r9).includes("After to train and improve Anthropic AI models."));
+  assert.ok(text(r9).includes("Verdict: Trains by default, you can opt out → Trains on your data, no opt-out"));
+  assert.ok(r9.includes('value="https://getpolicypeek.com/changes/watcher-change-9/"'));
+  assert.ok(r9.includes("PolicyPeek receipt: https://getpolicypeek.com/changes/watcher-change-9/"));
+
+  const ldBlocks = [...r9.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .flatMap((m) => { const v = JSON.parse(m[1]); return Array.isArray(v) ? v : [v]; });
+  const article = ldBlocks.find((b) => b["@type"] === "Article");
+  assert.ok(article, "receipt page emits Article JSON-LD");
+  assert.equal(article.url, "https://getpolicypeek.com/changes/watcher-change-9/");
+  assert.equal(article.datePublished, "2026-12-03");
+  assert.equal(article.isBasedOn, "https://www.anthropic.com/legal/privacy");
+
+  const r7 = read(fxDist, "changes/watcher-change-7/index.html");
+  assert.ok(text(r7).includes("Verdict unchanged: Trains by default, you can opt out"));
+});
+
+test("fixture: PolicyChangeEntry includes Share receipt permalink on /changes/ and tool pages", () => {
+  const logHtml = read(fxDist, "changes/index.html");
+  assert.ok(logHtml.includes('href="/changes/watcher-change-9/"'));
+  assert.ok(logHtml.includes('href="/changes/watcher-change-7/"'));
+  assert.ok(logHtml.includes("Share receipt →"));
+
+  const toolHtml = read(fxDist, "tools/claude.com/index.html");
+  const sec = toolHtml.match(/<section class="history" id="policy-history"[\s\S]*?<\/section>/)[0];
+  assert.ok(sec.includes('href="/changes/watcher-change-9/"'));
+  assert.ok(sec.includes("Share receipt →"));
 });
