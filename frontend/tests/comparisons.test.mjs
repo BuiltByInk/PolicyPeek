@@ -34,9 +34,9 @@ before(() => {
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 
-test("config: 9 pairs, unique slugs, every domain is a rated tool with policy facts, intros carry no verdict words", () => {
-  assert.equal(comparisons.length, 9);
-  assert.equal(new Set(comparisons.map((c) => c.slug)).size, 9);
+test("config: 13 pairs, unique slugs, every domain is a rated tool with policy facts, intros carry no verdict words", () => {
+  assert.equal(comparisons.length, 13);
+  assert.equal(new Set(comparisons.map((c) => c.slug)).size, 13);
   // windsurf-vs-cursor was taken out of the first release (12 Dec 2026) while the Cursor card is reviewed.
   assert.ok(!comparisons.some((c) => c.slug === "windsurf-vs-cursor"));
   for (const c of comparisons) {
@@ -165,8 +165,8 @@ test("tool pages link to every comparison that features them, and only those", (
     assert.ok(sec, `${t.domain} has a Compare section`);
     for (const s of want) assert.ok(sec.includes(`href="/compare/${s}/"`), `${t.domain} -> ${s}`);
   }
-  // openai.com is in two pairs.
-  assert.equal((featured.get("openai.com") ?? []).length, 2);
+  // openai.com is in three pairs (chatgpt-vs-perplexity, chatgpt-vs-gemini, chatgpt-vs-claude).
+  assert.equal((featured.get("openai.com") ?? []).length, 3);
 });
 
 test("discovery: /compare/ index, llms.txt ## Comparisons with dates, llms-full, sitemap", () => {
