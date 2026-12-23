@@ -12,7 +12,7 @@ From [Lovable's Privacy Policy](https://lovable.dev/privacy), as recorded by Pol
 
 Because non-Business accounts are opted in by default until you change the toggle in account settings, PolicyPeek rates Lovable **Trains by default, you can opt out**. ([Lovable](https://getpolicypeek.com/tools/lovable.dev/))
 
-## Is Lovable GDPR compliant?
+## Lovable and UK GDPR
 
 Lovable's published privacy policy mentions GDPR, and Business/Enterprise content is excluded from model training while all other plans can opt out free in account settings. However, PolicyPeek does not certify GDPR compliance and this guide is not legal advice. For UK and EU businesses, opting out of AI training is one control alongside checking Lovable's data processing terms, hosting regions and subprocessors before building apps with customer personal data.
 
@@ -48,7 +48,7 @@ On non-Business plans, yes by default, unless you switch off model training in y
 
 Yes. Lovable's privacy policy states: "You can opt out of model training at any time in your account settings, on any plan, at no cost".
 
-### Is Lovable GDPR compliant?
+### What does Lovable's privacy policy say about GDPR?
 
 Lovable's privacy policy mentions GDPR, but PolicyPeek does not certify GDPR compliance and this is not legal advice. PolicyPeek only reports what each tool's own published policy says about AI training.
 
