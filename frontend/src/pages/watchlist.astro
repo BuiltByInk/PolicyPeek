@@ -1,0 +1,706 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || "https://api.getpolicypeek.com").replace(/\/+$/, "");
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: "PolicyPeek Watchlist Dashboard",
+  url: "https://getpolicypeek.com/watchlist/",
+  description: "Manage your monitored AI tools, email and Slack change alerts, and export dated compliance audit packs.",
+};
+---
+<Layout
+  title="Watchlist dashboard"
+  description="Manage your monitored AI stack, configure Email and Slack change alerts, and download dated CSV/PDF compliance audit packs."
+  jsonLd={jsonLd}
+>
+  <div data-watchlist-root data-api-base={apiBase}>
+    <p class="eyebrow">AI Stack Watchlist · Alerts · Audit Packs</p>
+    <h1>Your AI Policy Watchlist</h1>
+    <p class="lead">
+      Monitor the exact AI and SaaS tools your team relies on, configure Email and Slack change alerts, and export dated evidence packs for security and privacy audits.
+    </p>
+
+    <div class="status-banner" data-wl-banner hidden role="status">
+      <p data-wl-banner-text></p>
+    </div>
+
+    <section class="panel" data-wl-signed-out>
+      <h2>Sign in to your watchlist</h2>
+      <p class="muted">Enter your work email for a one-time magic sign-in link (no password required).</p>
+      <form class="inline-form" data-wl-magic-form>
+        <label for="wl-email" class="sr-only">Work email</label>
+        <input id="wl-email" type="email" required autocomplete="email" placeholder="you@company.com" data-wl-magic-email />
+        <button type="submit" class="btn primary">Send sign-in link</button>
+      </form>
+      <p class="msg" role="status" data-wl-magic-msg></p>
+      <p class="muted small">Need a monitoring plan first? <a href="/pricing/">View Starter &amp; Pro plans →</a></p>
+    </section>
+
+    <div data-wl-signed-in hidden>
+      <section class="panel account-bar">
+        <div>
+          <p class="account-meta">
+            Signed in as <strong data-wl-user-email></strong> · Plan: <strong data-wl-user-plan></strong> (<span data-wl-user-status></span>)
+          </p>
+          <p class="muted small" data-wl-quota></p>
+        </div>
+        <div class="actions no-print">
+          <button type="button" class="btn secondary" data-wl-portal>Manage billing (Stripe)</button>
+          <button type="button" class="btn secondary" data-wl-logout>Sign out</button>
+        </div>
+      </section>
+
+      <section class="panel upgrade-callout no-print" data-wl-upgrade hidden>
+        <p><strong>Monitoring is currently paused on the Free tier.</strong> Activate Starter (up to 15 tools) or Pro / Agency (up to 75 tools + custom DPA URLs) to add tools and receive Email/Slack change alerts.</p>
+        <a class="btn primary" href="/pricing/">Choose a monitoring plan →</a>
+      </section>
+
+      <section class="panel workspace-bar no-print">
+        <div class="workspace-select-wrap">
+          <label for="wl-select"><strong>Workspace:</strong></label>
+          <select id="wl-select" data-wl-select></select>
+        </div>
+        <form class="inline-form" data-wl-create-form hidden>
+          <label for="wl-new-name" class="sr-only">New workspace name</label>
+          <input id="wl-new-name" type="text" maxlength="120" placeholder="New client workspace name" data-wl-new-name />
+          <button type="submit" class="btn secondary">Create workspace</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 data-wl-active-name>Primary AI Stack</h2>
+          <div class="actions no-print">
+            <button type="button" class="btn secondary" data-wl-export-csv>Download Audit CSV</button>
+            <button type="button" class="btn secondary" data-wl-print>Print / Save Audit PDF</button>
+          </div>
+        </div>
+        <p class="print-only small" data-wl-print-meta></p>
+
+        <form class="inline-form add-tool-form no-print" data-wl-add-form>
+          <label for="wl-domain" class="sr-only">Tool domain</label>
+          <input id="wl-domain" type="text" required placeholder="e.g. openai.com or cursor.com" data-wl-domain />
+          <label for="wl-custom-url" class="sr-only">Custom DPA or policy URL (Pro only)</label>
+          <input id="wl-custom-url" type="url" placeholder="Optional private DPA URL (Pro only, https://...)" data-wl-custom-url hidden />
+          <button type="submit" class="btn primary">Add tool</button>
+          <button type="button" class="btn secondary" data-wl-import-stack hidden>Import saved browser stack</button>
+        </form>
+        <p class="msg no-print" role="status" data-wl-item-msg></p>
+
+        <div class="table-wrap">
+          <table class="wl-table">
+            <thead>
+              <tr>
+                <th>Tool / Domain</th>
+                <th>Current status</th>
+                <th>Last checked</th>
+                <th>Added</th>
+                <th class="no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody data-wl-tbody></tbody>
+          </table>
+        </div>
+        <p class="muted small" data-wl-empty hidden>No tools monitored in this workspace yet.</p>
+      </section>
+
+      <section class="panel no-print">
+        <h2>Alert channels (Email &amp; Slack)</h2>
+        <p class="muted small">Receive instant notifications when any monitored tool changes compliance status, plus a monthly "All-Clear" compliance attestation on the 1st of every month.</p>
+        <form class="settings-form" data-wl-settings-form>
+          <label>
+            <span>Workspace name</span>
+            <input type="text" maxlength="120" required data-wl-set-name />
+          </label>
+          <label>
+            <span>Alert email</span>
+            <input type="email" placeholder="security@company.com" data-wl-set-email />
+          </label>
+          <label>
+            <span>Slack Incoming Webhook URL (optional)</span>
+            <input type="url" placeholder="https://hooks.slack.com/services/..." data-wl-set-slack />
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn primary">Save alert settings</button>
+            <span class="msg" role="status" data-wl-settings-msg></span>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import { getStack } from "../lib/stackStore";
+    import { buildAuditPackCsv, safeAuditFilename, type AuditPackItem } from "../lib/auditPack";
+
+    const SESSION_KEY = "policypeek:session:v1";
+    const root = document.querySelector<HTMLElement>("[data-watchlist-root]");
+    const apiBase = root?.dataset.apiBase || "https://api.getpolicypeek.com";
+
+    interface WatchlistData {
+      id: number;
+      name: string;
+      alert_email: string | null;
+      slack_webhook_url: string | null;
+      items: AuditPackItem[];
+    }
+
+    interface LimitsData {
+      monitoringActive: boolean;
+      maxTools: number;
+      maxWatchlists: number;
+      customPolicyUrls: boolean;
+      slackAlerts: boolean;
+    }
+
+    let currentUser: { email: string; plan: string; subscription_status: string } | null = null;
+    let currentLimits: LimitsData | null = null;
+    let watchlists: WatchlistData[] = [];
+    let selectedWatchlistId: number | null = null;
+    let totalTools = 0;
+
+    function getSessionToken(): string | null {
+      try {
+        return sessionStorage.getItem(SESSION_KEY);
+      } catch {
+        return null;
+      }
+    }
+
+    function setSessionToken(token: string | null): void {
+      try {
+        if (token) sessionStorage.setItem(SESSION_KEY, token);
+        else sessionStorage.removeItem(SESSION_KEY);
+      } catch {
+        // Ignore storage errors.
+      }
+    }
+
+    const banner = document.querySelector<HTMLElement>("[data-wl-banner]");
+    const bannerText = document.querySelector<HTMLElement>("[data-wl-banner-text]");
+    function showBanner(msg: string) {
+      if (banner && bannerText) {
+        bannerText.textContent = msg;
+        banner.hidden = false;
+      }
+    }
+
+    const signedOutEl = document.querySelector<HTMLElement>("[data-wl-signed-out]");
+    const signedInEl = document.querySelector<HTMLElement>("[data-wl-signed-in]");
+    const userEmailEl = document.querySelector<HTMLElement>("[data-wl-user-email]");
+    const userPlanEl = document.querySelector<HTMLElement>("[data-wl-user-plan]");
+    const userStatusEl = document.querySelector<HTMLElement>("[data-wl-user-status]");
+    const quotaEl = document.querySelector<HTMLElement>("[data-wl-quota]");
+    const upgradeEl = document.querySelector<HTMLElement>("[data-wl-upgrade]");
+    const selectEl = document.querySelector<HTMLSelectElement>("[data-wl-select]");
+    const createForm = document.querySelector<HTMLFormElement>("[data-wl-create-form]");
+    const newNameInput = document.querySelector<HTMLInputElement>("[data-wl-new-name]");
+    const activeNameEl = document.querySelector<HTMLElement>("[data-wl-active-name]");
+    const printMetaEl = document.querySelector<HTMLElement>("[data-wl-print-meta]");
+    const addForm = document.querySelector<HTMLFormElement>("[data-wl-add-form]");
+    const domainInput = document.querySelector<HTMLInputElement>("[data-wl-domain]");
+    const customUrlInput = document.querySelector<HTMLInputElement>("[data-wl-custom-url]");
+    const importStackBtn = document.querySelector<HTMLButtonElement>("[data-wl-import-stack]");
+    const itemMsg = document.querySelector<HTMLElement>("[data-wl-item-msg]");
+    const tbody = document.querySelector<HTMLTableSectionElement>("[data-wl-tbody]");
+    const emptyEl = document.querySelector<HTMLElement>("[data-wl-empty]");
+    const settingsForm = document.querySelector<HTMLFormElement>("[data-wl-settings-form]");
+    const setNameInput = document.querySelector<HTMLInputElement>("[data-wl-set-name]");
+    const setEmailInput = document.querySelector<HTMLInputElement>("[data-wl-set-email]");
+    const setSlackInput = document.querySelector<HTMLInputElement>("[data-wl-set-slack]");
+    const settingsMsg = document.querySelector<HTMLElement>("[data-wl-settings-msg]");
+
+    function activeWatchlist(): WatchlistData | null {
+      return watchlists.find((w) => w.id === selectedWatchlistId) ?? watchlists[0] ?? null;
+    }
+
+    function authHeaders(json = false): Record<string, string> {
+      const h: Record<string, string> = {};
+      if (json) h["Content-Type"] = "application/json";
+      const token = getSessionToken();
+      if (token) h.Authorization = `Bearer ${token}`;
+      return h;
+    }
+
+    function renderDashboard() {
+      if (!currentUser || !currentLimits) {
+        if (signedOutEl) signedOutEl.hidden = false;
+        if (signedInEl) signedInEl.hidden = true;
+        return;
+      }
+      if (signedOutEl) signedOutEl.hidden = true;
+      if (signedInEl) signedInEl.hidden = false;
+
+      if (userEmailEl) userEmailEl.textContent = currentUser.email;
+      if (userPlanEl) userPlanEl.textContent = currentUser.plan;
+      if (userStatusEl) userStatusEl.textContent = currentUser.subscription_status;
+      if (quotaEl) {
+        quotaEl.textContent = currentLimits.monitoringActive
+          ? `${totalTools} of ${currentLimits.maxTools} monitored tools used · ${watchlists.length} of ${currentLimits.maxWatchlists} workspace(s)`
+          : "No active paid subscription.";
+      }
+      if (upgradeEl) upgradeEl.hidden = currentLimits.monitoringActive;
+      if (createForm) createForm.hidden = !(currentLimits.monitoringActive && watchlists.length < currentLimits.maxWatchlists);
+      if (customUrlInput) customUrlInput.hidden = !currentLimits.customPolicyUrls;
+
+      const browserStack = getStack();
+      if (importStackBtn) {
+        importStackBtn.hidden = !(currentLimits.monitoringActive && browserStack.length > 0);
+        importStackBtn.textContent = `Import ${browserStack.length} tool(s) from browser stack`;
+      }
+
+      if (selectEl) {
+        selectEl.textContent = "";
+        for (const wl of watchlists) {
+          const opt = document.createElement("option");
+          opt.value = String(wl.id);
+          opt.textContent = `${wl.name} (${wl.items.length})`;
+          if (wl.id === selectedWatchlistId) opt.selected = true;
+          selectEl.appendChild(opt);
+        }
+      }
+
+      const wl = activeWatchlist();
+      if (!wl) return;
+      selectedWatchlistId = wl.id;
+
+      if (activeNameEl) activeNameEl.textContent = wl.name;
+      if (printMetaEl) {
+        printMetaEl.textContent = `Account: ${currentUser.email} · Plan: ${currentUser.plan} · Generated: ${new Date().toISOString()}`;
+      }
+      if (setNameInput) setNameInput.value = wl.name;
+      if (setEmailInput) setEmailInput.value = wl.alert_email ?? "";
+      if (setSlackInput) setSlackInput.value = wl.slack_webhook_url ?? "";
+
+      if (tbody) {
+        tbody.textContent = "";
+        for (const item of wl.items) {
+          const tr = document.createElement("tr");
+
+          const tdDomain = document.createElement("td");
+          const link = document.createElement("a");
+          link.href = `/tools/${encodeURIComponent(item.domain)}/`;
+          link.textContent = item.tool_name ? `${item.tool_name} (${item.domain})` : item.domain;
+          tdDomain.appendChild(link);
+          if (item.custom_policy_url) {
+            const sub = document.createElement("div");
+            sub.className = "muted small";
+            sub.textContent = `Custom DPA: ${item.custom_policy_url}`;
+            tdDomain.appendChild(sub);
+          }
+          tr.appendChild(tdDomain);
+
+          const tdStatus = document.createElement("td");
+          tdStatus.textContent = item.compliance_status ?? "not_in_catalog_yet";
+          tr.appendChild(tdStatus);
+
+          const tdChecked = document.createElement("td");
+          tdChecked.textContent = item.last_checked_at ? item.last_checked_at.slice(0, 10) : "Pending";
+          tr.appendChild(tdChecked);
+
+          const tdAdded = document.createElement("td");
+          tdAdded.textContent = item.added_at ? item.added_at.slice(0, 10) : "";
+          tr.appendChild(tdAdded);
+
+          const tdAction = document.createElement("td");
+          tdAction.className = "no-print";
+          const rmBtn = document.createElement("button");
+          rmBtn.type = "button";
+          rmBtn.className = "btn-link";
+          rmBtn.textContent = "Remove";
+          rmBtn.addEventListener("click", () => removeItem(wl.id, item.domain));
+          tdAction.appendChild(rmBtn);
+          tr.appendChild(tdAction);
+
+          tbody.appendChild(tr);
+        }
+      }
+      if (emptyEl) emptyEl.hidden = wl.items.length > 0;
+    }
+
+    async function refreshAll() {
+      const token = getSessionToken();
+      if (!token) {
+        currentUser = null;
+        renderDashboard();
+        return;
+      }
+      try {
+        const [meRes, wlRes] = await Promise.all([
+          fetch(`${apiBase}/v1/auth/me`, { credentials: "include", headers: authHeaders() }),
+          fetch(`${apiBase}/v1/watchlist`, { credentials: "include", headers: authHeaders() }),
+        ]);
+        if (!meRes.ok || !wlRes.ok) {
+          setSessionToken(null);
+          currentUser = null;
+          renderDashboard();
+          return;
+        }
+        const meData = (await meRes.json()) as {
+          user: { email: string; plan: string; subscription_status: string; limits: LimitsData };
+        };
+        const wlData = (await wlRes.json()) as {
+          watchlists: WatchlistData[];
+          limits: LimitsData;
+          total_tools: number;
+        };
+        currentUser = meData.user;
+        currentLimits = wlData.limits;
+        watchlists = wlData.watchlists;
+        totalTools = wlData.total_tools;
+        if (selectedWatchlistId === null && watchlists.length > 0) {
+          selectedWatchlistId = watchlists[0].id;
+        }
+        renderDashboard();
+      } catch {
+        showBanner("Could not reach the PolicyPeek API right now.");
+      }
+    }
+
+    async function removeItem(watchlistId: number, domain: string) {
+      if (itemMsg) itemMsg.textContent = `Removing ${domain}…`;
+      const res = await fetch(`${apiBase}/v1/watchlist/${watchlistId}/items/${encodeURIComponent(domain)}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: authHeaders(),
+      });
+      if (res.ok) {
+        if (itemMsg) itemMsg.textContent = `Removed ${domain}.`;
+        await refreshAll();
+      } else {
+        if (itemMsg) itemMsg.textContent = `Could not remove ${domain}.`;
+      }
+    }
+
+    selectEl?.addEventListener("change", () => {
+      selectedWatchlistId = Number(selectEl.value);
+      renderDashboard();
+    });
+
+    createForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = newNameInput?.value.trim() || "";
+      if (!name) return;
+      const res = await fetch(`${apiBase}/v1/watchlist`, {
+        method: "POST",
+        credentials: "include",
+        headers: authHeaders(true),
+        body: JSON.stringify({ name }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { watchlist?: { id: number } };
+        if (newNameInput) newNameInput.value = "";
+        if (data.watchlist?.id) selectedWatchlistId = data.watchlist.id;
+        await refreshAll();
+      } else {
+        showBanner("Could not create workspace (check your plan limit).");
+      }
+    });
+
+    addForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const wl = activeWatchlist();
+      const domain = domainInput?.value.trim() || "";
+      const customPolicyUrl = customUrlInput?.value.trim() || "";
+      if (!wl || !domain) return;
+      if (itemMsg) itemMsg.textContent = "Adding tool…";
+
+      const payload: Record<string, string> = { domain };
+      if (customPolicyUrl) payload.custom_policy_url = customPolicyUrl;
+
+      const res = await fetch(`${apiBase}/v1/watchlist/${wl.id}/items`, {
+        method: "POST",
+        credentials: "include",
+        headers: authHeaders(true),
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (res.ok) {
+        if (domainInput) domainInput.value = "";
+        if (customUrlInput) customUrlInput.value = "";
+        if (itemMsg) itemMsg.textContent = `Added ${domain}.`;
+        await refreshAll();
+      } else {
+        if (itemMsg) itemMsg.textContent = `Could not add tool (${data.error || res.status}).`;
+      }
+    });
+
+    importStackBtn?.addEventListener("click", async () => {
+      const wl = activeWatchlist();
+      const stack = getStack();
+      if (!wl || stack.length === 0) return;
+      if (itemMsg) itemMsg.textContent = `Importing ${stack.length} tool(s)…`;
+      let added = 0;
+      for (const domain of stack) {
+        const res = await fetch(`${apiBase}/v1/watchlist/${wl.id}/items`, {
+          method: "POST",
+          credentials: "include",
+          headers: authHeaders(true),
+          body: JSON.stringify({ domain }),
+        });
+        if (res.ok) added += 1;
+      }
+      if (itemMsg) itemMsg.textContent = `Imported ${added} tool(s) from your browser stack.`;
+      await refreshAll();
+    });
+
+    settingsForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const wl = activeWatchlist();
+      if (!wl) return;
+      if (settingsMsg) settingsMsg.textContent = "Saving…";
+      const res = await fetch(`${apiBase}/v1/watchlist/${wl.id}`, {
+        method: "PUT",
+        credentials: "include",
+        headers: authHeaders(true),
+        body: JSON.stringify({
+          name: setNameInput?.value.trim() || wl.name,
+          alert_email: setEmailInput?.value.trim() || null,
+          slack_webhook_url: setSlackInput?.value.trim() || null,
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (res.ok) {
+        if (settingsMsg) settingsMsg.textContent = "Alert settings saved.";
+        await refreshAll();
+      } else {
+        if (settingsMsg) settingsMsg.textContent = `Save failed (${data.error || res.status}).`;
+      }
+    });
+
+    document.querySelector<HTMLButtonElement>("[data-wl-export-csv]")?.addEventListener("click", () => {
+      const wl = activeWatchlist();
+      if (!wl || !currentUser) return;
+      const generatedAt = new Date().toISOString();
+      const csv = buildAuditPackCsv({
+        watchlistName: wl.name,
+        accountEmail: currentUser.email,
+        plan: currentUser.plan,
+        generatedAt,
+        items: wl.items,
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = safeAuditFilename(wl.name, generatedAt);
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.querySelector<HTMLButtonElement>("[data-wl-print]")?.addEventListener("click", () => {
+      window.print();
+    });
+
+    document.querySelector<HTMLButtonElement>("[data-wl-portal]")?.addEventListener("click", async () => {
+      const res = await fetch(`${apiBase}/v1/billing/portal`, {
+        method: "POST",
+        credentials: "include",
+        headers: authHeaders(),
+      });
+      const data = (await res.json()) as { portal_url?: string };
+      if (res.ok && typeof data.portal_url === "string" && data.portal_url.startsWith("https://")) {
+        window.location.href = data.portal_url;
+      } else {
+        showBanner("No Stripe billing profile found for this account.");
+      }
+    });
+
+    document.querySelector<HTMLButtonElement>("[data-wl-logout]")?.addEventListener("click", async () => {
+      await fetch(`${apiBase}/v1/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+        headers: authHeaders(),
+      }).catch(() => {});
+      setSessionToken(null);
+      currentUser = null;
+      renderDashboard();
+    });
+
+    const magicForm = document.querySelector<HTMLFormElement>("[data-wl-magic-form]");
+    const magicEmail = document.querySelector<HTMLInputElement>("[data-wl-magic-email]");
+    const magicMsg = document.querySelector<HTMLElement>("[data-wl-magic-msg]");
+    magicForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = magicEmail?.value.trim() || "";
+      if (!email) return;
+      if (magicMsg) magicMsg.textContent = "Sending sign-in link…";
+      try {
+        const res = await fetch(`${apiBase}/v1/auth/magic-link`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, next: "/watchlist/" }),
+        });
+        const data = (await res.json()) as { message?: string };
+        if (magicMsg) {
+          magicMsg.textContent = res.ok
+            ? (data.message || "Sign-in link sent. Check your inbox.")
+            : (data.message || "Could not send sign-in link right now.");
+        }
+      } catch {
+        if (magicMsg) magicMsg.textContent = "Network error — please try again.";
+      }
+    });
+
+    // Verify incoming ?token=... magic link if present, then load dashboard.
+    const params = new URLSearchParams(location.search);
+    const magicToken = params.get("token");
+    if (magicToken) {
+      history.replaceState({}, "", location.pathname);
+      fetch(`${apiBase}/v1/auth/verify`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: magicToken }),
+      })
+        .then(async (res) => {
+          const data = (await res.json()) as { session_token?: string };
+          if (res.ok && data.session_token) {
+            setSessionToken(data.session_token);
+            await refreshAll();
+          } else {
+            showBanner("That sign-in link has expired or was already used.");
+            renderDashboard();
+          }
+        })
+        .catch(() => {
+          showBanner("Could not verify your sign-in link.");
+          renderDashboard();
+        });
+    } else {
+      refreshAll();
+    }
+  </script>
+</Layout>
+
+<style>
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 0.4rem;
+  }
+  .lead { max-width: 64ch; margin-bottom: 1.5rem; }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.88rem; }
+  .msg { font-size: 0.88rem; color: var(--muted); margin: 0.5rem 0 0; }
+  .status-banner {
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--line);
+    border-left: 6px solid var(--id);
+    background: var(--panel);
+    margin-bottom: 1.25rem;
+  }
+  .status-banner p { margin: 0; font-weight: 700; }
+  .panel {
+    border: 2px solid var(--line);
+    background: var(--panel);
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .panel h2 { margin-top: 0; }
+  .account-bar,
+  .workspace-bar,
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .account-meta { margin: 0 0 0.25rem; }
+  .upgrade-callout {
+    border-left: 6px solid var(--id);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .inline-form input,
+  .workspace-select-wrap select,
+  .settings-form input {
+    padding: 0.5rem 0.7rem;
+    border: 2px solid var(--line);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.94rem;
+  }
+  .inline-form input { min-width: 220px; }
+  .add-tool-form { margin-bottom: 0.75rem; }
+  .settings-form {
+    display: grid;
+    gap: 0.85rem;
+    max-width: 520px;
+  }
+  .settings-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .btn {
+    display: inline-block;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 0.55rem 0.9rem;
+    border: 2px solid var(--fg);
+  }
+  .btn.primary { background: var(--fg); color: var(--bg); }
+  .btn.primary:hover { background: var(--bg); color: var(--fg); }
+  .btn.secondary { background: var(--bg); color: var(--fg); }
+  .btn.secondary:hover { background: var(--fg); color: var(--bg); }
+  .btn-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--fg);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+  }
+  .table-wrap { overflow-x: auto; }
+  .wl-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg);
+    margin-top: 0.75rem;
+  }
+  .wl-table th,
+  .wl-table td {
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line-soft);
+    font-size: 0.92rem;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .print-only { display: none; }
+  @media print {
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .panel { border: 1px solid #000; background: #fff; }
+  }
+</style>
