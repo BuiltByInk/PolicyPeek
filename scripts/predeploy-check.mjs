@@ -25,8 +25,10 @@ function run(name, cmd, args, cwd, { warnOnly = false } = {}) {
   const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" };
   const r = spawnSync(cmd, args, { cwd, env, encoding: "utf8", timeout: 300_000, shell: WIN });
   const ok = r.status === 0;
-  const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").slice(-3).join(" | ");
-  results.push({ name, status: ok ? "PASS" : warnOnly ? "WARN" : "FAIL", detail: ok ? "" : out.slice(0, 200) });
+  const lines = `${r.stdout ?? ""}\n${r.stderr ?? ""}`.trim().split(/\r?\n/).filter(Boolean);
+  const errLines = lines.filter((l) => /not ok|FAIL\b|Error:|AssertionError|ERR_/.test(l));
+  const out = (errLines.length ? errLines.slice(0, 6) : lines.slice(-3)).join(" | ");
+  results.push({ name, status: ok ? "PASS" : warnOnly ? "WARN" : "FAIL", detail: ok ? "" : out.slice(0, 400) });
 }
 
 run("backend tests", "npx", ["vitest", "run"], join(REPO, "backend"));
