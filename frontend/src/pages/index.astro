@@ -16,8 +16,21 @@ const counts = Object.fromEntries(VERDICTS.map((v) => [v.status, tools.filter((t
 // bad, then the three "can't tell / doesn't apply" states.
 const REGISTER_ORDER = ["compliant", "compliant_with_caveats", "not_compliant", "unrated", "shared_domain_unverified", "not_ai_tool"];
 const registerRows = REGISTER_ORDER.map((s) => VERDICTS.find((v) => v.status === s)!).filter(Boolean);
-// Quick picks (audit P1): only tools that are actually in the register.
-const QUICK_PICKS = ["openai.com", "claude.com", "cursor.com", "otter.ai"];
+// Quick picks (audit P1 + Dec 2026 GSC striking-distance boost): only tools
+// that are actually in the register, prioritizing top-searched cards near page 1.
+const QUICK_PICKS = [
+  "openai.com",
+  "claude.com",
+  "cursor.com",
+  "otter.ai",
+  "heygen.com",
+  "notion.com",
+  "deepseek.com",
+  "runway.com",
+  "zapier.com",
+  "granola.ai",
+  "kimi.com",
+];
 const picks = QUICK_PICKS.map((d) => tools.find((t) => t.domain === d)).filter((t): t is Tool => Boolean(t));
 // Sample verdict card: ChatGPT if listed, otherwise the first quick pick.
 const sample = tools.find((t) => t.domain === "openai.com") ?? picks[0] ?? null;

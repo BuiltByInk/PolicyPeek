@@ -51,9 +51,9 @@ after(() => rmSync(dist, { recursive: true, force: true }));
 test("/tools/cursor.com/ still builds, with the new name and title", () => {
   assert.ok(existsSync(join(dist, "tools/cursor.com/index.html")));
   const h = read("tools/cursor.com/index.html");
-  const title = h.match(/<title>([^<]*)<\/title>/)[1];
-  // Answer-first since 6 Dec 2026; " · PolicyPeek" dropped to stay within 60.
-  assert.equal(title, "Does Grok Build (Cursor) train on your data? Unclear");
+  const title = h.match(/<title>([^<]*)<\/title>/)[1].replace(/&amp;/g, "&");
+  // CTR-focused since 22 Dec 2026; " · PolicyPeek" dropped to stay within 60.
+  assert.equal(title, "Does Grok Build (Cursor) train on your data? Policy & GDPR");
   assert.ok(title.length <= 60);
   assert.match(h, /<h1[^>]*>[^<]*Grok Build desktop app \(formerly Cursor\)/);
   assert.match(h, /<link rel="canonical" href="https:\/\/getpolicypeek\.com\/tools\/cursor\.com\/"/);

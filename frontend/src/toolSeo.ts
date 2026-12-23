@@ -1,22 +1,20 @@
-// Tool page <title>, meta description and "Similar tools" links (CTR pass,
-// 6 Dec 2026). Everything here comes from the tool's catalog row in
+// Tool page <title>, meta description and "Similar tools" links (CTR pass v2,
+// 22 Dec 2026). Everything here comes from the tool's catalog row in
 // data/tools.json; nothing is invented and no verdict is changed.
 //
-//   title:       "Does {Tool} train on your data? {Short verdict} · PolicyPeek"
-//   description: "{Verdict sentence}. {How to opt out, if known}. Checked {d Mon yyyy}."
+//   title:       "Does {Tool} train on your data? {Hook} · PolicyPeek"
+//   description: "{Proof/curiosity summary with GDPR & opt-out hook}. Checked {d Mon yyyy}."
 //
-// The short verdict is read off compliance_status, which rules.ts already
-// derives from trains_on_user_data + opt_out_available, so the title can never
-// disagree with the badge:
-//   compliant_with_caveats (trains by default, opt-out)   -> "Yes, opt out"
-//   not_compliant          (trains, no opt-out found)     -> "Yes, no opt-out"
-//   compliant              (doesn't train by default)     -> "No"
-//   unrated / shared_domain_unverified                    -> "Unclear"
-//   not_ai_tool            (noindex page)                 -> no verdict
+// Search Console data (Sep-Dec 2026) showed answer-first binary titles
+// ("Yes, opt out" / "No") caused zero-click searches on page-1 cards and missed
+// high-volume "[Tool] GDPR" and "[Tool] opt out" queries. The title now pairs
+// the primary question with an honest hook derived from compliance_status:
+//   compliant_with_caveats (trains by default, opt-out)   -> "Opt-Out & GDPR"
+//   compliant / not_compliant / unrated / shared_domain   -> "Policy & GDPR"
+//   not_ai_tool            (noindex page)                 -> no hook
 import type { Tool } from "./types";
 import { overrideFor } from "./toolOverrides";
-import { vendorUsesMay, primarySource } from "./toolAnswer";
-import { VERDICTS } from "./verdicts";
+import { primarySource } from "./toolAnswer";
 import { categoryFor } from "./categories";
 
 export const SITE_SUFFIX = " · PolicyPeek";
@@ -29,6 +27,9 @@ export const OPT_OUT_MAX_WORDS = 11;
 export type ShortVerdict = "Yes, opt out" | "Yes, no opt-out" | "No" | "Unclear";
 export const SHORT_VERDICTS: readonly ShortVerdict[] = ["Yes, opt out", "Yes, no opt-out", "No", "Unclear"];
 
+export type TitleHook = "Opt-Out & GDPR" | "Policy & GDPR" | "Opt-Out" | "Policy Check";
+export const TITLE_HOOKS: readonly TitleHook[] = ["Opt-Out & GDPR", "Policy & GDPR", "Opt-Out", "Policy Check"];
+
 export function shortVerdict(tool: Tool): ShortVerdict | null {
   switch (tool.compliance_status) {
     case "compliant_with_caveats": return "Yes, opt out";
@@ -36,6 +37,17 @@ export function shortVerdict(tool: Tool): ShortVerdict | null {
     case "compliant": return "No";
     case "unrated":
     case "shared_domain_unverified": return "Unclear";
+    default: return null;
+  }
+}
+
+export function titleHook(tool: Tool): { full: TitleHook; short: TitleHook } | null {
+  switch (tool.compliance_status) {
+    case "compliant_with_caveats": return { full: "Opt-Out & GDPR", short: "Opt-Out" };
+    case "compliant":
+    case "not_compliant": return { full: "Policy & GDPR", short: "Policy Check" };
+    case "unrated":
+    case "shared_domain_unverified": return { full: "Policy & GDPR", short: "Policy Check" };
     default: return null;
   }
 }
@@ -66,80 +78,84 @@ export interface SeoTitle {
 
 const short = (name: string) => (name.includes(" (") ? name.slice(0, name.indexOf(" (")) : name);
 
-/** Answer-first <title>. Order of fallbacks when too long: drop " · PolicyPeek",
- *  then the part of the name in brackets, then shorten the question. The verdict
- *  is never dropped. */
+/** CTR-focused <title>. Order of fallbacks when too long: drop " · PolicyPeek",
+ *  then the part of the name in brackets, then shorten the question or hook. */
 export function toolSeoTitle(tool: Tool, max = TITLE_MAX): SeoTitle {
-  const v = shortVerdict(tool);
-  if (!v) {
+  const hook = titleHook(tool);
+  if (!hook) {
     const base = `${tool.name}: not an AI tool`;
     return { base, full: base + SITE_SUFFIX, suffix: true };
   }
   const names = [...new Set([seoName(tool), short(seoName(tool))])];
   const candidates: SeoTitle[] = [];
   // A steward-approved seoName (e.g. "Grok Build (Cursor)") is the name people
-  // search for, so drop the site suffix before cutting its bracket (15 Dec 2026:
-  // otherwise Cursor's "Unclear" title became "Does Grok Build train…", the
-  // terminal tool's name, which this card doesn't rate).
+  // search for, so drop the site suffix before cutting its bracket.
   if (overrideFor(tool.domain)?.seoName) {
-    const base = `Does ${seoName(tool)} train on your data? ${v}`;
+    const base = `Does ${seoName(tool)} train on your data? ${hook.full}`;
     candidates.push({ base, full: base + SITE_SUFFIX, suffix: true }, { base, full: base, suffix: false });
   }
   for (const n of names) {
-    const base = `Does ${n} train on your data? ${v}`;
+    const base = `Does ${n} train on your data? ${hook.full}`;
     candidates.push({ base, full: base + SITE_SUFFIX, suffix: true });
   }
   for (const n of names) {
-    const base = `Does ${n} train on your data? ${v}`;
+    const base = `Does ${n} train on your data? ${hook.full}`;
     candidates.push({ base, full: base, suffix: false });
   }
   for (const n of names) {
-    for (const base of [`Does ${n} train on data? ${v}`, `${n}: trains on your data? ${v}`]) candidates.push({ base, full: base, suffix: false });
+    for (const base of [
+      `Does ${n} train on data? ${hook.full}`,
+      `Does ${n} train on your data? ${hook.short}`,
+      `${n}: AI training & GDPR`,
+    ]) {
+      candidates.push({ base, full: base, suffix: false });
+    }
   }
   const fit = candidates.find((c) => c.full.length <= max);
   if (fit) return fit;
-  // Last resort: cut the name, keep the verdict.
-  const tail = `: trains on your data? ${v}`;
+  // Last resort: cut the name, keep the GDPR hook.
+  const tail = ": AI training & GDPR";
   const n = short(seoName(tool)).slice(0, Math.max(1, max - tail.length - 1)).trimEnd() + "…";
   return { base: n + tail, full: n + tail, suffix: false };
 }
 
-const label = (t: Tool) => VERDICTS.find((v) => v.status === t.compliance_status)?.label ?? t.compliance_status;
-const hasQuote = (t: Tool) => Boolean(t.summary && t.summary.trim());
-
-/** The verdict sentence, in the same fixed wording as the answer line under the
- *  H1 (toolAnswer.ts fixedAnswerLine), keeping "may" where the vendor uses it. */
-function verdictSentence(tool: Tool, name: string, withOptOutClause: boolean, published: boolean): string {
+/** Truthful, proof-and-curiosity summary sentences for the meta description
+ *  (no clickbait, no em-dashes, never contradicting the catalog verdict). */
+function descriptionLeadOptions(tool: Tool, name: string, published: boolean): string[] {
   const pol = `${name}'s ${published ? "published " : ""}policy`;
-  const trains = vendorUsesMay(tool) ? "it may train on your data" : "it trains on your data";
   switch (tool.compliance_status) {
     case "compliant":
-      return hasQuote(tool) ? `No. ${pol} says it doesn't train on your data by default.` : `No. PolicyPeek's badge for ${name} is "${label(tool)}".`;
-    case "compliant_with_caveats": {
-      // A steward-approved answer line (toolOverrides.ts `answer`) replaces the
-      // fixed "Yes, by default" wording on the page, e.g. Claude's policy doesn't
-      // state a default. The description then doesn't claim one either.
-      const lead = overrideFor(tool.domain)?.answer ? "Yes." : "Yes, by default.";
-      if (!hasQuote(tool)) return `${lead} PolicyPeek's badge for ${name} is "${label(tool)}".`;
-      return withOptOutClause ? `${lead} ${pol} says ${trains}, but you can opt out.` : `${lead} ${pol} says ${trains}.`;
-    }
+      return [
+        `See what ${pol} says about AI training, data retention, and GDPR, with exact quotes and sources.`,
+        `See what ${pol} says about AI training and GDPR, with exact policy quotes and sources.`,
+      ];
+    case "compliant_with_caveats":
+      return [
+        `Find out when ${name} trains on your data, how to opt out, and what ${pol} says about GDPR, with exact quotes.`,
+        `Find out when ${name} trains on your data, how to opt out, and what it says about GDPR, with policy quotes.`,
+        `See when ${name} trains on your data, how to opt out, and its GDPR policy quotes.`,
+      ];
     case "not_compliant":
-      return hasQuote(tool) ? `Yes. ${pol} says ${trains}, and we found no way to opt out.` : `Yes, with no opt-out found. PolicyPeek's badge for ${name} is "${label(tool)}".`;
+      return [
+        `See what ${pol} says about AI training, opt-out limits, and GDPR, with word-for-word quotes and sources.`,
+        `See what ${pol} says about AI training, opt-out limits, and GDPR, with exact policy quotes.`,
+      ];
     case "unrated":
-      return `Unclear. ${pol} doesn't clearly say whether it trains on your data.`;
+      return [
+        `See what ${pol} says and leaves unclear about AI training, data retention, and GDPR, with exact quotes.`,
+        `See what ${pol} says and leaves unclear about AI training and GDPR, with source links.`,
+      ];
     case "shared_domain_unverified":
-      return `Unclear. The only policy we found covers the whole company, not ${name} itself.`;
+      return [
+        `See what ${name}'s company-wide policy says and leaves unclear about AI training, opt-out options, and GDPR.`,
+        `See what ${name}'s company-wide policy says about AI training, opt-out options, and GDPR.`,
+      ];
     default:
-      return `Not applicable. Nothing in the policy we found suggests ${name} is an AI product.`;
+      return [`PolicyPeek's data-training check doesn't apply to ${name}: the policy we found shows no sign it's an AI product.`];
   }
 }
 
-/** The card's opt-out method as short sentences, longest first, or [].
- *  Only for tools rated "trains by default, opt-out". Never guessed: an empty or
- *  "None found" field gives []. Shorter forms only cut at "; " or ", or " (where
- *  an alternative or an extra note starts), never inside a qualifier in
- *  brackets. Every form is under 12 words; a longer method, or one that has its
- *  own "Label: …" prefix, is left out. */
+/** The card's opt-out method as short sentences, longest first, or []. */
 export function optOutSentences(tool: Tool): string[] {
   if (tool.compliance_status !== "compliant_with_caveats") return [];
   const raw = tool.policy_facts?.opt_out_method?.trim();
@@ -167,31 +183,33 @@ export function toolMetaDescription(tool: Tool): string {
   const date = checkedShort(tool);
   const checked = date ? `Checked ${date}.` : "";
   const host = primarySource(tool)?.host;
-  const opts = optOutSentences(tool);
-  const nothingToOptOut = tool.compliance_status === "compliant" ? "There is nothing to opt out of." : null;
-  // Brackets in a card name read badly as a possessive ("Luma AI (Dream
-  // Machine)'s policy"), so the description uses the name before the bracket
-  // unless a steward-approved seoName is set.
   const descName = overrideFor(tool.domain)?.seoName ?? short(tool.name);
   const names = [...new Set([descName, short(descName)])];
 
   // A steward-approved verdict sentence (toolOverrides.ts `descVerdict`) replaces
   // the generated one for cards whose page answer is narrower than the badge.
   const fixedVerdict = overrideFor(tool.domain)?.descVerdict;
-  const build = (name: string, published: boolean, opt: string | null, withSource: boolean) => [
-    fixedVerdict ?? verdictSentence(tool, name, !opt, published),
-    opt,
-    withSource && host ? `Source: ${host}.` : null,
-    checked,
-  ].filter(Boolean).join(" ");
+  if (fixedVerdict) {
+    const opts = optOutSentences(tool);
+    const candidates: string[] = [];
+    for (const opt of [...opts, null]) {
+      candidates.push([fixedVerdict, opt, checked].filter(Boolean).join(" "));
+      if (host) candidates.push([fixedVerdict, opt, `Source: ${host}.`, checked].filter(Boolean).join(" "));
+    }
+    const inRange = candidates.find((d) => d.length >= DESC_MIN && d.length <= DESC_MAX);
+    if (inRange) return inRange;
+    const fits = candidates.filter((d) => d.length <= DESC_MAX).sort((a, b) => b.length - a.length)[0];
+    return fits ?? candidates.sort((a, b) => a.length - b.length)[0];
+  }
 
-  // Preferred first: keep the opt-out method over the word "published"; the
-  // source line is only added to reach the minimum length.
-  const optSlots: (string | null)[] = opts.length ? [...opts, null] : [nothingToOptOut, null];
   const options: string[] = [];
-  for (const name of names) for (const opt of optSlots) for (const published of [true, false]) {
-    options.push(build(name, published, opt, false));
-    options.push(build(name, published, opt, true));
+  for (const name of names) {
+    for (const published of [true, false]) {
+      for (const lead of descriptionLeadOptions(tool, name, published)) {
+        options.push([lead, checked].filter(Boolean).join(" "));
+        if (host) options.push([lead, `Source: ${host}.`, checked].filter(Boolean).join(" "));
+      }
+    }
   }
   const inRange = options.find((d) => d.length >= DESC_MIN && d.length <= DESC_MAX);
   if (inRange) return inRange;
