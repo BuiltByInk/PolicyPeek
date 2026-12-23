@@ -36,7 +36,7 @@ const API = process.env.POLICYPEEK_API_BASE ?? "https://api.getpolicypeek.com";
 // (bolt-new is intentionally absent: bolt.new is already published.)
 export const PLAN = [
   // Original researched backlog
-  "zed", "warp", "fathom", "krisp", "tldv", "gamma", "recraft",
+  "zed", "warp", "fathom", "krisp", "tldv", "recraft",
   "black-forest-labs", "superhuman", "synthesia", "speechify", "tabnine",
   "continue-dev", "wordtune", "sudowrite", "rev", "poe", "donotpay",
   "elicit", "teal", "pika", "kling-ai",
@@ -48,7 +48,7 @@ export const PLAN = [
   "pipedrive", "raycast", "read-ai", "retool", "rippling", "sentry",
   "spellbook", "supabase", "together-ai", "typeform", "webflow", "writer",
   // Held by default -- see HELD below.
-  "adobe-firefly", "devin", "suno", "character-ai",
+  "adobe-firefly", "devin", "suno", "character-ai", "gamma",
   "salesforce", "coda", "loom", "box", "postman",
 ];
 
@@ -71,6 +71,8 @@ export const HELD = {
     "Product is loom.com but its privacy policy lives on atlassian.com (already queued under slug 'atlassian'). Submitting without a crossDomainSources.ts entry would collide on atlassian.com or fail source_url_domain_mismatch.",
   box:
     "box.com privacy policy URLs (/legal/privacy and /en-gb/legal/privacypolicy) return HTTP 403 anti-bot responses to automated fetchers (verified 2026-12-23).",
+  gamma:
+    "gamma.app privacy/legal URLs (/privacy, /terms, /legal/privacy, /docs/Privacy-and-Data-Governance-oiel9gmtci4njdn) return HTTP 403 anti-bot responses (live POST /v1/check returned 502 fetch_failed_403 on 2026-12-23).",
   postman:
     "postman.com/legal/privacy-policy/ redirects to privacy.postman.com/policies/, which is a JS-rendered SPA shell returning 14-143 chars (below THIN_CONTENT_CHARS; verified 2026-12-23).",
 };
