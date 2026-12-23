@@ -32,15 +32,23 @@ const PUBLISHED = join(REPO, "frontend/data/tools.json");
 const LOG = join(REPO, "research/batch_submissions.jsonl");
 const API = process.env.POLICYPEEK_API_BASE ?? "https://api.getpolicypeek.com";
 
-// The 26 researched-but-never-submitted tools, in the order they'll run.
+// Researched-but-never-submitted tools, in the order they'll run.
 // (bolt-new is intentionally absent: bolt.new is already published.)
 const PLAN = [
   "zed", "warp", "fathom", "krisp", "tldv", "gamma", "recraft",
   "black-forest-labs", "superhuman", "synthesia", "speechify", "tabnine",
   "continue-dev", "wordtune", "sudowrite", "rev", "poe", "donotpay",
   "elicit", "teal", "pika", "kling-ai",
+  // Wave-1 SaaS & AI expansion (38 clean, pre-flight verified 2026-12-23).
+  "airtable", "apollo", "asana", "atlassian", "augmentcode", "calendly",
+  "clay", "clickup", "cohere", "consensus", "datadog", "docusign", "dropbox",
+  "dust", "framer", "glean", "gong", "grain", "groq", "harvey", "helpscout",
+  "huggingface", "linear", "make", "openrouter", "pipedrive", "raycast",
+  "read-ai", "retool", "rippling", "salesforce", "sentry", "spellbook",
+  "supabase", "together-ai", "typeform", "webflow", "writer",
   // Held by default -- see HELD below.
   "adobe-firefly", "devin", "suno", "character-ai",
+  "coda", "loom", "box", "postman",
 ];
 
 // Held tools are skipped unless named explicitly with --only, because each
@@ -54,6 +62,14 @@ const HELD = {
     "Policy URL is on suno.ai but the product and terms are on suno.com. Need to pick which domain is the tool's identity (and confirm a policy URL on that domain) before submitting.",
   "character-ai":
     "character.ai's legal pages are a client-rendered app; research only ever got the page shell. The backend fetcher likely gets the same, so expect a fetch or empty-extraction result.",
+  coda:
+    "Product is coda.io but the policy now lives on superhuman.com (which is already queued as 'superhuman'). Requires a curated crossDomainSources.ts entry or corporate-parent decision to avoid source_url_domain_mismatch / domain collision.",
+  loom:
+    "Product is loom.com but the policy lives on atlassian.com (which is already queued as 'atlassian'). Requires a curated crossDomainSources.ts entry or corporate-parent decision to avoid source_url_domain_mismatch / domain collision.",
+  box:
+    "box.com/legal/privacy returns HTTP 403 anti-bot challenge to automated fetchers (pre-flight audit 2026-12-23). Parked alongside Adobe Firefly.",
+  postman:
+    "postman.com/legal/privacy-policy/ redirects to privacy.postman.com/policies/, a JS SPA shell returning <150 chars of text (pre-flight audit 2026-12-23). Parked alongside Character.AI.",
 };
 
 // Domain to register the tool under. Default: the policy URL's host without
@@ -62,6 +78,10 @@ const DOMAIN_OVERRIDES = {
   "adobe-firefly": "adobe.com",
   devin: "devin.ai",
   suno: "suno.ai",
+  retool: "retool.com",
+  make: "make.com",
+  coda: "coda.io",
+  loom: "loom.com",
 };
 
 const args = process.argv.slice(2);
