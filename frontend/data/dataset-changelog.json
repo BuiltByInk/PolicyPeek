@@ -1,7 +1,42 @@
 [
   {
+    "date": "2026-12-23",
+    "commit": "279c9eb",
+    "added": [
+      "Apollo.io",
+      "Asana AI",
+      "Cohere",
+      "Dust",
+      "Harvey",
+      "Raycast AI",
+      "Read AI",
+      "Recraft",
+      "Retool AI",
+      "Rev",
+      "Spellbook",
+      "Supabase",
+      "Teal",
+      "Wordtune"
+    ],
+    "removed": [],
+    "moved": [],
+    "verdict_changes": [],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 86,
+      "by_verdict": {
+        "compliant": 24,
+        "compliant_with_caveats": 30,
+        "not_compliant": 20,
+        "shared_domain_unverified": 3,
+        "unrated": 9
+      }
+    }
+  },
+  {
     "date": "2026-12-15",
-    "commit": "2c7e75a",
+    "commit": "fc27699",
     "added": [],
     "removed": [],
     "moved": [],

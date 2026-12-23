@@ -15,7 +15,7 @@
 // Needs full history: a shallow clone gives a short changelog, so it refuses.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { join } from "node:path";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -93,7 +93,7 @@ export function buildChangelog() {
   return entries.reverse(); // newest first
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const json = JSON.stringify(buildChangelog(), null, 2) + "\n";
   if (process.argv.includes("--check")) {
     const cur = existsSync(OUT) ? readFileSync(OUT, "utf8") : "";

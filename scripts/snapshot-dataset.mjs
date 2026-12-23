@@ -16,11 +16,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const FRONTEND = fileURLToPath(new URL("../frontend/", import.meta.url));
+const ASTRO_BIN = join(FRONTEND, "node_modules/astro/bin/astro.mjs");
 const dist = mkdtempSync(join(tmpdir(), "pp-snapshot-"));
 try {
   const env = { ...process.env };
   delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "inherit" });
+  execFileSync(process.execPath, [ASTRO_BIN, "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "inherit" });
   const json = readFileSync(join(dist, "data/policypeek.json"), "utf8");
   const csv = readFileSync(join(dist, "data/policypeek.csv"), "utf8");
   const version = JSON.parse(json).version;
