@@ -25,3 +25,56 @@ export function withCors(response: Response): Response {
 export function corsPreflightResponse(): Response {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
+
+// Authenticated customer routes (/v1/auth/*, /v1/billing/checkout,
+// /v1/billing/portal, /v1/watchlist*) must NEVER use a wildcard origin. Only
+// getpolicypeek.com (and localhost/127.0.0.1 for local dev) are allowed.
+const ALLOWED_AUTHED_ORIGINS = new Set([
+  "https://getpolicypeek.com",
+  "https://www.getpolicypeek.com",
+]);
+
+export function resolveAllowedAuthedOrigin(request: Request): string | null {
+  const origin = request.headers.get("Origin");
+  if (!origin) return null;
+  if (ALLOWED_AUTHED_ORIGINS.has(origin)) return origin;
+  try {
+    const parsed = new URL(origin);
+    if (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+    ) {
+      return origin;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function withAuthedCors(request: Request, response: Response): Response {
+  const headers = new Headers(response.headers);
+  const allowed = resolveAllowedAuthedOrigin(request);
+  if (allowed) {
+    headers.set("Access-Control-Allow-Origin", allowed);
+    headers.set("Access-Control-Allow-Credentials", "true");
+    headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    headers.set("Access-Control-Allow-Headers", "content-type, authorization");
+  }
+  headers.set("Vary", "Origin");
+  headers.set("Cache-Control", "no-store");
+  return new Response(response.body, { status: response.status, headers });
+}
+
+export function authedCorsPreflightResponse(request: Request): Response {
+  const headers = new Headers({ Vary: "Origin" });
+  const allowed = resolveAllowedAuthedOrigin(request);
+  if (allowed) {
+    headers.set("Access-Control-Allow-Origin", allowed);
+    headers.set("Access-Control-Allow-Credentials", "true");
+    headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    headers.set("Access-Control-Allow-Headers", "content-type, authorization");
+    headers.set("Access-Control-Max-Age", "600");
+  }
+  return new Response(null, { status: 204, headers });
+}

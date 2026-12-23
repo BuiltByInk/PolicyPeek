@@ -65,6 +65,12 @@
   Access-Control-Allow-Origin: *
   Link: <https://getpolicypeek.com/guides/:slug/>; rel="canonical"
 
+# Embeddable vendor trust badges (SVG): readable from any origin.
+/badges/*.svg
+  Content-Type: image/svg+xml; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
 # llms.txt files are for AI agents, not for Google's web index.
 /llms.txt
   X-Robots-Tag: noindex
