@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadInputs, locate } from "../build-policy-facts.mjs";
+import { locate } from "../build-policy-facts.mjs";
 import { checkCatalogue } from "../lib/catalogue-consistency.mjs";
 
 let DatabaseSync = null;
@@ -127,10 +127,17 @@ function seedMemoryDb() {
   return { db, tools, evidence };
 }
 
-test("all 10 Group-1 quotes resolve word-for-word in stored vendor text", async () => {
-  const ctx = await loadInputs();
-  const pkgWeb = JSON.parse(readFileSync(join(PKG, "web-evidence.json"), "utf8")).rows;
-  ctx.web = [...(ctx.web ?? []), ...pkgWeb];
+test("all 10 Group-1 quotes resolve word-for-word in stored vendor text", () => {
+  const baseDir = join(ROOT, "data-updates/2026-11-30-structured-facts");
+  const ctx = {
+    tools: JSON.parse(readFileSync(join(ROOT, "frontend/data/tools.json"), "utf8")),
+    d1: JSON.parse(readFileSync(join(baseDir, "d1-evidence.json"), "utf8")).rows,
+    web: [
+      ...JSON.parse(readFileSync(join(baseDir, "web-evidence.json"), "utf8")).rows,
+      ...JSON.parse(readFileSync(join(PKG, "web-evidence.json"), "utf8")).rows,
+    ],
+    qa: [],
+  };
   const expected = {
     "openai.com": {
       quote: "When you use our services for individuals (Free, Plus, Pro), we may use your content to train our models.",
