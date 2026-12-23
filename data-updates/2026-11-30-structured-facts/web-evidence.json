@@ -173,6 +173,84 @@
         "Privacy Mode is on by default for Enterprise teams.",
         "Teams and Enterprise admins can enforce it organization-wide so members cannot disable it."
       ]
+    },
+    {
+      "domain": "apollo.io",
+      "url": [
+        "https://www.apollo.io/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23",
+      "sentences": [
+        "We may use information collected through the Services, including Contributor Database records and Usage Data, to train internal models."
+      ]
+    },
+    {
+      "domain": "dust.tt",
+      "url": [
+        "https://dust.tt/home/platform-privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23",
+      "sentences": [
+        "\"Internal Development\" means when Dust improves and better develops the Platform including testing, research, reporting, benchmarking, machine learning, performance analyses, predictions and trend analysis."
+      ]
+    },
+    {
+      "domain": "harvey.ai",
+      "url": [
+        "https://www.harvey.ai/legal/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23",
+      "sentences": [
+        "We use publicly available information (for example, judgments, decisions, public filings, etc.,) to develop, train, and improve our AI platform (“ Publicly Available Information ”)."
+      ]
+    },
+    {
+      "domain": "read.ai",
+      "url": [
+        "https://www.read.ai/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23",
+      "sentences": [
+        "Provide, maintain, and improve (consistent with your account settings) our Services, including maintaining user accounts with us and using information to train and improve our models within our Services",
+        "We store your audio and video information, including information derived therefrom, in accordance with our internal policies, but in no case for longer than 2 years."
+      ]
+    },
+    {
+      "domain": "rev.com",
+      "url": [
+        "https://www.rev.com/legal/privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23",
+      "sentences": [
+        "We keep call recordings and transcripts for 12 months unless needed longer to resolve a dispute or comply with law."
+      ]
+    },
+    {
+      "domain": "supabase.com",
+      "url": [
+        "https://supabase.com/privacy"
+      ],
+      "checked": "2026-12-21",
+      "origin": "d1-extraction-2026-12-21",
+      "sentences": [
+        "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output."
+      ]
+    },
+    {
+      "domain": "wordtune.com",
+      "url": [
+        "https://www.wordtune.com/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23",
+      "sentences": [
+        "developing, enhancing, training, improving and marketing new products and Services"
+      ]
     }
   ]
 }

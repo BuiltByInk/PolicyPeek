@@ -90,6 +90,66 @@
     }
   },
   {
+    "name": "Apollo.io",
+    "domain": "apollo.io",
+    "compliance_status": "not_compliant",
+    "summary": "We may use information collected through the Services, including Contributor Database records and Usage Data, to train internal models.",
+    "data_retention": null,
+    "trains_on_user_data": true,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://www.apollo.io/privacy-policy"
+    ],
+    "verified": true,
+    "auto_published": true,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T15:57:56.054Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.apollo.io/privacy-policy",
+      "last_verified_at": "2026-12-23"
+    }
+  },
+  {
+    "name": "Asana AI",
+    "domain": "asana.com",
+    "compliance_status": "compliant_with_caveats",
+    "summary": "Policy states: \"When features powered by Asana AI are enabled in your domain, we use metadata related to your domain\u2019s use of Asana to train machine learning models.\" and \"To opt out of data contributions for LLM analysis of usage patterns to improve our products and services, you may change your settings in the Admin Console.\"",
+    "data_retention": null,
+    "trains_on_user_data": true,
+    "gdpr_mentioned": false,
+    "source_urls": [
+      "https://asana.com/terms/privacy-statement"
+    ],
+    "verified": true,
+    "auto_published": false,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T16:10:45.581Z",
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Change settings in the Admin Console",
+      "opt_out_url": "https://asana.com/terms/privacy-statement",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://asana.com/terms/privacy-statement",
+      "last_verified_at": "2026-12-23"
+    }
+  },
+  {
     "name": "Base44",
     "domain": "base44.com",
     "compliance_status": "not_compliant",
@@ -274,6 +334,36 @@
     }
   },
   {
+    "name": "Cohere",
+    "domain": "cohere.com",
+    "compliance_status": "compliant",
+    "summary": "Policy states: \"Cohere does not have access to data processed in connection with the use of Cohere models or products in Private Deployments or Deployments on Third-Party Managed AI services (e.g. on AWS, Azure, or GCP). The data remains within the enterprise customer's or the third-party cloud provider's controlled environment and is never accessible to or used by Cohere (for example, we do not train our models on it).\"",
+    "data_retention": null,
+    "trains_on_user_data": false,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://cohere.com/privacy"
+    ],
+    "verified": true,
+    "auto_published": false,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T16:10:45.581Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://cohere.com/privacy",
+      "last_verified_at": "2026-12-23"
+    }
+  },
+  {
     "name": "Copy.ai",
     "domain": "copy.ai",
     "compliance_status": "unrated",
@@ -424,6 +514,36 @@
       "business_plan_note": null,
       "source_url": "https://duckduckgo.com/duckai/privacy-terms",
       "last_verified_at": "2026-11-10"
+    }
+  },
+  {
+    "name": "Dust",
+    "domain": "dust.tt",
+    "compliance_status": "not_compliant",
+    "summary": "'Internal Development' means when Dust improves and better develops the Platform including testing, research, reporting, benchmarking, machine learning, performance analyses, predictions and trend analysis.",
+    "data_retention": "For the agreement duration with Customers and then archived for 5 years",
+    "trains_on_user_data": true,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://dust.tt/home/platform-privacy"
+    ],
+    "verified": true,
+    "auto_published": true,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T15:59:55.696Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://dust.tt/home/platform-privacy",
+      "last_verified_at": "2026-12-23"
     }
   },
   {
@@ -759,6 +879,36 @@
       "business_plan_note": null,
       "source_url": "https://hancocyber.com/privacy-policy/",
       "last_verified_at": "2026-09-18"
+    }
+  },
+  {
+    "name": "Harvey",
+    "domain": "harvey.ai",
+    "compliance_status": "not_compliant",
+    "summary": "We use publicly available information (for example, judgments, decisions, public filings, etc.,) to develop, train, and improve our AI platform (\u201c Publicly Available Information \u201d).",
+    "data_retention": null,
+    "trains_on_user_data": true,
+    "gdpr_mentioned": null,
+    "source_urls": [
+      "https://www.harvey.ai/legal/privacy-policy"
+    ],
+    "verified": true,
+    "auto_published": true,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T16:01:00.972Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.harvey.ai/legal/privacy-policy",
+      "last_verified_at": "2026-12-23"
     }
   },
   {
@@ -1614,6 +1764,96 @@
     }
   },
   {
+    "name": "Raycast AI",
+    "domain": "raycast.com",
+    "compliance_status": "compliant",
+    "summary": "Policy states: \"Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.\"",
+    "data_retention": "Generally, we store Personal Data until it is no longer necessary to provide the Service or until your account is deleted \u2013 whichever comes first. When it is no longer necessary to retain your Personal Data, we will delete or anonymise it.",
+    "trains_on_user_data": false,
+    "gdpr_mentioned": false,
+    "source_urls": [
+      "https://www.raycast.com/privacy"
+    ],
+    "verified": true,
+    "auto_published": false,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T16:10:45.581Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "yes",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.raycast.com/privacy",
+      "last_verified_at": "2026-12-23"
+    }
+  },
+  {
+    "name": "Read AI",
+    "domain": "read.ai",
+    "compliance_status": "not_compliant",
+    "summary": "Provide, maintain, and improve (consistent with your account settings) our Services, including maintaining user accounts with us and using information to train and improve our models within our Services",
+    "data_retention": "We store your audio and video information, including information derived therefrom, in accordance with our internal policies, but in no case for longer than 2 years. For paid accounts, we will store your data until you (i) stop paying, or (ii) request that we delete some or all of your data.",
+    "trains_on_user_data": true,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://www.read.ai/privacy-policy"
+    ],
+    "verified": true,
+    "auto_published": true,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T16:02:23.697Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": "Audio and video stored no longer than 2 years",
+      "retention_days": 730,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.read.ai/privacy-policy",
+      "last_verified_at": "2026-12-23"
+    }
+  },
+  {
+    "name": "Recraft",
+    "domain": "recraft.ai",
+    "compliance_status": "compliant_with_caveats",
+    "summary": "Policy states: \"We may use such information, including content you submit through our MCP server, to train Recraft's own proprietary AI models, but you may disallow such use of your information by opting out in your account profile settings.\"",
+    "data_retention": null,
+    "trains_on_user_data": true,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://www.recraft.ai/legal/privacy"
+    ],
+    "verified": true,
+    "auto_published": false,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T16:10:45.581Z",
+    "opt_out_available": true,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "Opt out in account profile settings",
+      "opt_out_url": "https://www.recraft.ai/legal/privacy",
+      "opt_out_available_on": "unclear",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.recraft.ai/legal/privacy",
+      "last_verified_at": "2026-12-23"
+    }
+  },
+  {
     "name": "Remove.bg",
     "domain": "remove.bg",
     "compliance_status": "not_compliant",
@@ -1671,6 +1911,66 @@
       "business_plan_note": null,
       "source_url": "https://replit.com/privacy-policy",
       "last_verified_at": "2026-09-03"
+    }
+  },
+  {
+    "name": "Retool AI",
+    "domain": "retool.com",
+    "compliance_status": "compliant",
+    "summary": "Policy states: \"With respect to Google Workspace APIs, Retool does not retain user data obtained through Google Workspace APIs to develop, improve, or train generalized AI and/or ML models.\"",
+    "data_retention": null,
+    "trains_on_user_data": false,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://docs.retool.com/legal/privacy-policy"
+    ],
+    "verified": true,
+    "auto_published": false,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T16:10:45.581Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://docs.retool.com/legal/privacy-policy",
+      "last_verified_at": "2026-12-23"
+    }
+  },
+  {
+    "name": "Rev",
+    "domain": "rev.com",
+    "compliance_status": "compliant",
+    "summary": "Policy states: \"We do not permit our AI and communications service providers to use your call recordings, transcripts, or messages to train their own models or for any purpose other than providing services to Rev.\"",
+    "data_retention": "We keep call recordings and transcripts for 12 months unless needed longer to resolve a dispute or comply with law. Pre-account files are permanently deleted within 7 days after upload if not claimed.",
+    "trains_on_user_data": false,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://www.rev.com/legal/privacy"
+    ],
+    "verified": true,
+    "auto_published": false,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T16:10:45.581Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": "Call recordings and transcripts kept for 12 months",
+      "retention_days": 365,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.rev.com/legal/privacy",
+      "last_verified_at": "2026-12-23"
     }
   },
   {
@@ -1795,6 +2095,36 @@
     }
   },
   {
+    "name": "Spellbook",
+    "domain": "spellbook.com",
+    "compliance_status": "compliant",
+    "summary": "Policy states: \"Email data is not used for any secondary purpose beyond provision of the Spellbook services and is not used to train generalized AI or machine learning models.\"",
+    "data_retention": "Email content and attachments ingested into Spellbook, and the limited metadata described above, are only retained for the length of time the services are being provided through the Spellbook AI Platform.",
+    "trains_on_user_data": false,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://spellbook.com/legal/privacy-policy"
+    ],
+    "verified": true,
+    "auto_published": false,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T16:10:45.581Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://spellbook.com/legal/privacy-policy",
+      "last_verified_at": "2026-12-23"
+    }
+  },
+  {
     "name": "Stability AI (DreamStudio)",
     "domain": "stability.ai",
     "compliance_status": "unrated",
@@ -1855,6 +2185,36 @@
     }
   },
   {
+    "name": "Supabase",
+    "domain": "supabase.com",
+    "compliance_status": "not_compliant",
+    "summary": "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output.",
+    "data_retention": "Varies by data type; examples include 1 year for UTM parameters, 30 days for Posthog analytics, 2 years for Google Analytics",
+    "trains_on_user_data": true,
+    "gdpr_mentioned": true,
+    "source_urls": [
+      "https://supabase.com/privacy"
+    ],
+    "verified": true,
+    "auto_published": true,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-21T21:50:34.684Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://supabase.com/privacy",
+      "last_verified_at": "2026-12-21"
+    }
+  },
+  {
     "name": "Synthesia",
     "domain": "synthesia.io",
     "compliance_status": "unrated",
@@ -1912,6 +2272,36 @@
       "business_plan_note": null,
       "source_url": "https://docs.tabnine.com/main/welcome/readme/privacy.md",
       "last_verified_at": "2026-10-24"
+    }
+  },
+  {
+    "name": "Teal",
+    "domain": "tealhq.com",
+    "compliance_status": "compliant",
+    "summary": "Policy states: \"Teal does not use your career content, such as resumes, cover letters, and job descriptions, to train AI models.\"",
+    "data_retention": null,
+    "trains_on_user_data": false,
+    "gdpr_mentioned": null,
+    "source_urls": [
+      "https://www.tealhq.com/privacy-policy"
+    ],
+    "verified": true,
+    "auto_published": false,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T16:10:45.581Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.tealhq.com/privacy-policy",
+      "last_verified_at": "2026-12-23"
     }
   },
   {
@@ -2068,6 +2458,36 @@
       "business_plan_note": "Enterprise: never trained on without express prior written consent",
       "source_url": "https://docs.devin.ai/admin/security",
       "last_verified_at": "2026-12-12"
+    }
+  },
+  {
+    "name": "Wordtune",
+    "domain": "wordtune.com",
+    "compliance_status": "not_compliant",
+    "summary": "developing, enhancing, training, improving and marketing new products and Services",
+    "data_retention": "Your Personal Information will be stored until we proactively delete it, or you send a valid deletion request.",
+    "trains_on_user_data": true,
+    "gdpr_mentioned": null,
+    "source_urls": [
+      "https://www.wordtune.com/privacy-policy"
+    ],
+    "verified": true,
+    "auto_published": true,
+    "shared_domain": false,
+    "last_checked_at": "2026-12-23T15:56:37.552Z",
+    "opt_out_available": false,
+    "policy_facts": {
+      "trains_by_default": "yes",
+      "opt_out_method": "None found",
+      "opt_out_url": null,
+      "opt_out_available_on": "none",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.wordtune.com/privacy-policy",
+      "last_verified_at": "2026-12-23"
     }
   },
   {

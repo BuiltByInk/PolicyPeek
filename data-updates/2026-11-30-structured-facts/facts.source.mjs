@@ -273,4 +273,34 @@ export const SPEC = {
     u: 0,
   },
   "zoom.com": { t: "Zoom does not use any of your audio, video, chat, screen sharing, attachments or other communications-like Customer Content (such as poll results, whiteboard and reactions) to train Zoom or third-party artificial intelligence models.", u: 0 },
+  // Wave-1 & backlog expansion (14 tools added 2026-12-23)
+  "apollo.io": { t: "We may use information collected through the Services, including Contributor Database records and Usage Data, to train internal models." },
+  "asana.com": {
+    t: "When features powered by Asana AI are enabled in your domain, we use metadata related to your domain’s use of Asana to train machine learning models.",
+    m: ["Change settings in the Admin Console", "To opt out of data contributions for LLM analysis of usage patterns to improve our products and services, you may change your settings in the Admin Console."],
+  },
+  "cohere.com": { t: "Cohere does not have access to data processed in connection with the use of Cohere models or products in Private Deployments or Deployments on Third-Party Managed AI services (e.g. on AWS, Azure, or GCP). The data remains within the enterprise customer's or the third-party cloud provider's controlled environment and is never accessible to or used by Cohere (for example, we do not train our models on it)." },
+  "dust.tt": { t: "\"Internal Development\" means when Dust improves and better develops the Platform including testing, research, reporting, benchmarking, machine learning, performance analyses, predictions and trend analysis." },
+  "harvey.ai": { t: "We use publicly available information (for example, judgments, decisions, public filings, etc.,) to develop, train, and improve our AI platform (“ Publicly Available Information ”)." },
+  "raycast.com": {
+    t: "Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.",
+    z: ["yes", "Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention."],
+  },
+  "read.ai": {
+    t: "Provide, maintain, and improve (consistent with your account settings) our Services, including maintaining user accounts with us and using information to train and improve our models within our Services",
+    r: ["Audio and video stored no longer than 2 years", 730, "We store your audio and video information, including information derived therefrom, in accordance with our internal policies, but in no case for longer than 2 years."],
+  },
+  "recraft.ai": {
+    t: "We may use such information, including content you submit through our MCP server, to train Recraft's own proprietary AI models, but you may disallow such use of your information by opting out in your account profile settings.",
+    m: ["Opt out in account profile settings", "you may disallow such use of your information by opting out in your account profile settings."],
+  },
+  "retool.com": { t: "With respect to Google Workspace APIs, Retool does not retain user data obtained through Google Workspace APIs to develop, improve, or train generalized AI and/or ML models." },
+  "rev.com": {
+    t: "We do not permit our AI and communications service providers to use your call recordings, transcripts, or messages to train their own models or for any purpose other than providing services to Rev.",
+    r: ["Call recordings and transcripts kept for 12 months", 365, "We keep call recordings and transcripts for 12 months unless needed longer to resolve a dispute or comply with law."],
+  },
+  "spellbook.com": { t: "Email data is not used for any secondary purpose beyond provision of the Spellbook services and is not used to train generalized AI or machine learning models." },
+  "supabase.com": { t: "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output." },
+  "tealhq.com": { t: "Teal does not use your career content, such as resumes, cover letters, and job descriptions, to train AI models." },
+  "wordtune.com": { t: "developing, enhancing, training, improving and marketing new products and Services" },
 };

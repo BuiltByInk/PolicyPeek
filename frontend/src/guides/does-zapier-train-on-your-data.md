@@ -47,7 +47,7 @@ On non-Enterprise plans, Zapier's Automation Platform Information page says all 
 
 Yes. Zapier's published Automation Platform Information page states: "Enterprise customers are automatically opted out of Zapier using their content for model training and improvement purposes."
 
-### Is Zapier GDPR compliant?
+### Is Zapier safe under UK GDPR?
 
 Zapier's published policy mentions GDPR, but PolicyPeek does not certify GDPR compliance and this is not legal advice. PolicyPeek only reports what each vendor's published policy says about AI model training.
 

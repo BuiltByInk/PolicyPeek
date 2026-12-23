@@ -36,6 +36,50 @@
     }
   },
   "amazon.com": {},
+  "apollo.io": {
+    "trains_by_default": {
+      "quote": "We may use information collected through the Services, including Contributor Database records and Usage Data, to train internal models.",
+      "url": [
+        "https://www.apollo.io/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://www.apollo.io/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://www.apollo.io/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-fact:opt_out_available=false"
+    }
+  },
+  "asana.com": {
+    "trains_by_default": {
+      "quote": "When features powered by Asana AI are enabled in your domain, we use metadata related to your domain\u2019s use of Asana to train machine learning models.",
+      "url": [
+        "https://asana.com/terms/privacy-statement"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-summary-quote"
+    },
+    "opt_out_method": {
+      "quote": "To opt out of data contributions for LLM analysis of usage patterns to improve our products and services, you may change your settings in the Admin Console.",
+      "url": [
+        "https://asana.com/terms/privacy-statement"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-summary-quote"
+    }
+  },
   "base44.com": {
     "trains_by_default": {
       "quote": "(5) train Company software tools (e.g. artificial intelligence and machine learning models)",
@@ -144,6 +188,16 @@
       "origin": "qa-snapshot"
     }
   },
+  "cohere.com": {
+    "trains_by_default": {
+      "quote": "Cohere does not have access to data processed in connection with the use of Cohere models or products in Private Deployments or Deployments on Third-Party Managed AI services (e.g. on AWS, Azure, or GCP). The data remains within the enterprise customer's or the third-party cloud provider's controlled environment and is never accessible to or used by Cohere (for example, we do not train our models on it).",
+      "url": [
+        "https://cohere.com/privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-summary-quote"
+    }
+  },
   "copy.ai": {},
   "deepl.com": {
     "trains_by_default": {
@@ -193,6 +247,32 @@
       ],
       "checked": "2026-11-10",
       "origin": "catalog-summary-quote"
+    }
+  },
+  "dust.tt": {
+    "trains_by_default": {
+      "quote": "\"Internal Development\" means when Dust improves and better develops the Platform including testing, research, reporting, benchmarking, machine learning, performance analyses, predictions and trend analysis.",
+      "url": [
+        "https://dust.tt/home/platform-privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://dust.tt/home/platform-privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://dust.tt/home/platform-privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-fact:opt_out_available=false"
     }
   },
   "elevenlabs.io": {
@@ -372,6 +452,32 @@
   },
   "cursor.com": {},
   "hancocyber.com": {},
+  "harvey.ai": {
+    "trains_by_default": {
+      "quote": "We use publicly available information (for example, judgments, decisions, public filings, etc.,) to develop, train, and improve our AI platform (\u201c Publicly Available Information \u201d).",
+      "url": [
+        "https://www.harvey.ai/legal/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://www.harvey.ai/legal/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://www.harvey.ai/legal/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-fact:opt_out_available=false"
+    }
+  },
   "heygen.com": {
     "trains_by_default": {
       "quote": "may use the input that you provide us to improve our services, for example, to train and enhance the models",
@@ -952,6 +1058,76 @@
       "origin": "catalog-fact:opt_out_available=false"
     }
   },
+  "raycast.com": {
+    "trains_by_default": {
+      "quote": "Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.",
+      "url": [
+        "https://www.raycast.com/privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-summary-quote"
+    },
+    "zero_data_retention_offered": {
+      "quote": "Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.",
+      "url": [
+        "https://www.raycast.com/privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-summary-quote"
+    }
+  },
+  "read.ai": {
+    "trains_by_default": {
+      "quote": "Provide, maintain, and improve (consistent with your account settings) our Services, including maintaining user accounts with us and using information to train and improve our models within our Services",
+      "url": [
+        "https://www.read.ai/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://www.read.ai/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://www.read.ai/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "retention_period": {
+      "quote": "We store your audio and video information, including information derived therefrom, in accordance with our internal policies, but in no case for longer than 2 years.",
+      "url": [
+        "https://www.read.ai/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23"
+    }
+  },
+  "recraft.ai": {
+    "trains_by_default": {
+      "quote": "We may use such information, including content you submit through our MCP server, to train Recraft's own proprietary AI models, but you may disallow such use of your information by opting out in your account profile settings.",
+      "url": [
+        "https://www.recraft.ai/legal/privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-summary-quote"
+    },
+    "opt_out_method": {
+      "quote": "you may disallow such use of your information by opting out in your account profile settings.",
+      "url": [
+        "https://www.recraft.ai/legal/privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-summary-quote"
+    }
+  },
   "remove.bg": {
     "trains_by_default": {
       "quote": "to train our algorithms, models and AI products and services using machine learning to develop, improve and provide our Service.",
@@ -979,6 +1155,34 @@
     }
   },
   "replit.com": {},
+  "retool.com": {
+    "trains_by_default": {
+      "quote": "With respect to Google Workspace APIs, Retool does not retain user data obtained through Google Workspace APIs to develop, improve, or train generalized AI and/or ML models.",
+      "url": [
+        "https://docs.retool.com/legal/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-summary-quote"
+    }
+  },
+  "rev.com": {
+    "trains_by_default": {
+      "quote": "We do not permit our AI and communications service providers to use your call recordings, transcripts, or messages to train their own models or for any purpose other than providing services to Rev.",
+      "url": [
+        "https://www.rev.com/legal/privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-summary-quote"
+    },
+    "retention_period": {
+      "quote": "We keep call recordings and transcripts for 12 months unless needed longer to resolve a dispute or comply with law.",
+      "url": [
+        "https://www.rev.com/legal/privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23"
+    }
+  },
   "runway.com": {
     "trains_by_default": {
       "quote": "You acknowledge that Inputs and Outputs may be used by the Company to train and improve its AI models, algorithms and related technology, products and services (including for labeling, classification, content moderation and model training purposes).",
@@ -1051,6 +1255,16 @@
       "origin": "d1-raw:pending_checks#198"
     }
   },
+  "spellbook.com": {
+    "trains_by_default": {
+      "quote": "Email data is not used for any secondary purpose beyond provision of the Spellbook services and is not used to train generalized AI or machine learning models.",
+      "url": [
+        "https://spellbook.com/legal/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-summary-quote"
+    }
+  },
   "stability.ai": {},
   "suno.com": {
     "trains_by_default": {
@@ -1078,6 +1292,32 @@
       "origin": "catalog-fact:opt_out_available=false"
     }
   },
+  "supabase.com": {
+    "trains_by_default": {
+      "quote": "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output.",
+      "url": [
+        "https://supabase.com/privacy"
+      ],
+      "checked": "2026-12-21",
+      "origin": "d1-extraction-2026-12-21"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://supabase.com/privacy"
+      ],
+      "checked": "2026-12-21",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://supabase.com/privacy"
+      ],
+      "checked": "2026-12-21",
+      "origin": "catalog-fact:opt_out_available=false"
+    }
+  },
   "synthesia.io": {},
   "tabnine.com": {
     "trains_by_default": {
@@ -1094,6 +1334,16 @@
         "https://docs.tabnine.com/main/welcome/readme/privacy.md"
       ],
       "checked": "2026-10-24",
+      "origin": "catalog-summary-quote"
+    }
+  },
+  "tealhq.com": {
+    "trains_by_default": {
+      "quote": "Teal does not use your career content, such as resumes, cover letters, and job descriptions, to train AI models.",
+      "url": [
+        "https://www.tealhq.com/privacy-policy"
+      ],
+      "checked": "2026-12-23",
       "origin": "catalog-summary-quote"
     }
   },
@@ -1219,6 +1469,32 @@
       ],
       "checked": "2026-12-12",
       "origin": "web-fetch-2026-12-12"
+    }
+  },
+  "wordtune.com": {
+    "trains_by_default": {
+      "quote": "developing, enhancing, training, improving and marketing new products and Services",
+      "url": [
+        "https://www.wordtune.com/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "d1-extraction-2026-12-23"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://www.wordtune.com/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://www.wordtune.com/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "catalog-fact:opt_out_available=false"
     }
   },
   "writesonic.com": {

@@ -19,28 +19,28 @@ export const CATEGORIES: Category[] = [
     name: "AI chat tools",
     title: "AI chat tools: which train on your data?",
     description: "PolicyPeek badges for AI chat tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["openai.com", "claude.com", "google.com", "microsoft.com", "poe.com", "you.com", "perplexity.ai", "deepseek.com", "kimi.com", "duckduckgo.com", "kagi.com", "mistral.ai", "venice.ai"],
+    domains: ["openai.com", "claude.com", "google.com", "microsoft.com", "poe.com", "you.com", "perplexity.ai", "deepseek.com", "kimi.com", "duckduckgo.com", "kagi.com", "mistral.ai", "venice.ai", "cohere.com", "dust.tt"],
   },
   {
     slug: "coding",
     name: "AI coding tools",
     title: "AI coding tools: which train on your data?",
     description: "PolicyPeek badges for AI coding tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["github.com", "cursor.com", "sourcegraph.com", "amazon.com", "tabnine.com", "windsurf.com", "replit.com", "jetbrains.com", "bolt.new", "lovable.dev", "v0.app", "base44.com", "abacus.ai"],
+    domains: ["github.com", "cursor.com", "sourcegraph.com", "amazon.com", "tabnine.com", "windsurf.com", "replit.com", "jetbrains.com", "bolt.new", "lovable.dev", "v0.app", "base44.com", "abacus.ai", "supabase.com", "retool.com"],
   },
   {
     slug: "writing",
     name: "AI writing tools",
     title: "AI writing tools: which train on your data?",
     description: "PolicyPeek badges for AI writing and translation tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["grammarly.com", "jasper.ai", "copy.ai", "writesonic.com", "notion.com", "frase.io", "deepl.com"],
+    domains: ["grammarly.com", "jasper.ai", "copy.ai", "writesonic.com", "notion.com", "frase.io", "deepl.com", "wordtune.com", "tealhq.com"],
   },
   {
     slug: "image",
     name: "AI image tools",
     title: "AI image tools: which train on your data?",
     description: "PolicyPeek badges for AI image tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["midjourney.com", "ideogram.ai", "photoroom.com", "remove.bg", "meshy.ai", "stability.ai", "figma.com", "canva.com"],
+    domains: ["midjourney.com", "ideogram.ai", "photoroom.com", "remove.bg", "meshy.ai", "stability.ai", "figma.com", "canva.com", "recraft.ai"],
   },
   {
     slug: "video",
@@ -55,7 +55,7 @@ export const CATEGORIES: Category[] = [
     title: "AI voice and audio tools: which train on your data?",
     pageTitle: "Voice tools: which train on your data?",
     description: "PolicyPeek badges for AI voice and audio tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["elevenlabs.io", "suno.com", "moises.ai"],
+    domains: ["elevenlabs.io", "suno.com", "moises.ai", "rev.com"],
   },
   {
     slug: "meeting-notes",
@@ -63,14 +63,14 @@ export const CATEGORIES: Category[] = [
     title: "AI meeting note tools: which train on your data?",
     pageTitle: "Meeting note tools: which train on your data?",
     description: "PolicyPeek badges for AI meeting-note tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["granola.ai", "otter.ai", "fireflies.ai", "tldv.io", "zoom.com"],
+    domains: ["granola.ai", "otter.ai", "fireflies.ai", "tldv.io", "zoom.com", "read.ai"],
   },
   {
     slug: "automation",
     name: "AI automation tools",
     title: "AI automation tools: which train on your data?",
     description: "PolicyPeek badges for automation tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["zapier.com", "n8n.io"],
+    domains: ["zapier.com", "n8n.io", "raycast.com"],
   },
   {
     slug: "marketing",
@@ -85,7 +85,7 @@ export const CATEGORIES: Category[] = [
     title: "AI business and support tools: which train on your data?",
     pageTitle: "Business tools: which train on your data?",
     description: "PolicyPeek badges for workplace, CRM and support tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["hubspot.com", "intercom.com", "zendesk.com", "freshdesk.com", "monday.com", "slack.com", "miro.com"],
+    domains: ["hubspot.com", "intercom.com", "zendesk.com", "freshdesk.com", "monday.com", "slack.com", "miro.com", "apollo.io", "harvey.ai", "asana.com", "spellbook.com"],
   },
 ];
 
