@@ -302,6 +302,13 @@ export async function handleStripeWebhook(request: Request, env: Env): Promise<R
   const nowIso = new Date().toISOString();
 
   if (event.type === "checkout.session.completed") {
+    if (
+      obj.mode !== "subscription" ||
+      (obj.payment_status !== "paid" && obj.payment_status !== "no_payment_required")
+    ) {
+      return Response.json({ ok: true, ignored: true });
+    }
+
     const customerDetails = obj.customer_details as { email?: unknown } | undefined;
     const rawEmail = customerDetails?.email ?? obj.customer_email;
     const email = normalizeEmail(rawEmail);
@@ -312,16 +319,23 @@ export async function handleStripeWebhook(request: Request, env: Env): Promise<R
 
     if (email) {
       const user = await ensureUserAndDefaultWatchlist(env, email);
+      if (user.stripe_customer_id && stripeCustomerId && user.stripe_customer_id !== stripeCustomerId) {
+        console.warn(
+          `[billing] Ignoring checkout.session.completed customer conflict for user ${user.id}: existing=${user.stripe_customer_id}, incoming=${stripeCustomerId}`,
+        );
+        return Response.json({ ok: true, ignored: true });
+      }
       await env.DB.prepare(
         `UPDATE users
-            SET stripe_customer_id = COALESCE(?, stripe_customer_id),
+            SET stripe_customer_id = COALESCE(stripe_customer_id, ?),
                 stripe_subscription_id = COALESCE(?, stripe_subscription_id),
                 plan = ?,
                 subscription_status = 'active',
                 updated_at = ?
-          WHERE id = ?`,
+          WHERE id = ?
+            AND (stripe_customer_id IS NULL OR ? IS NULL OR stripe_customer_id = ?)`,
       )
-        .bind(stripeCustomerId, stripeSubscriptionId, plan, nowIso, user.id)
+        .bind(stripeCustomerId, stripeSubscriptionId, plan, nowIso, user.id, stripeCustomerId, stripeCustomerId)
         .run();
 
       // Seed any stack domains carried over from /pricing/ into the user's primary watchlist.

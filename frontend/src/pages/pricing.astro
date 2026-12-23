@@ -246,6 +246,16 @@ const jsonLd = {
       }
     }
 
+    function isAllowedStripeUrl(raw: unknown, allowedHostname: string): raw is string {
+      if (typeof raw !== "string") return false;
+      try {
+        const u = new URL(raw);
+        return u.protocol === "https:" && u.hostname === allowedHostname;
+      } catch {
+        return false;
+      }
+    }
+
     async function startCheckout(plan: "starter" | "pro", button?: HTMLButtonElement) {
       const originalLabel = button?.textContent || "";
       if (button) {
@@ -264,7 +274,7 @@ const jsonLd = {
           body: JSON.stringify({ plan, interval, domains: stack }),
         });
         const data = (await res.json()) as { checkout_url?: string; error?: string };
-        if (res.ok && typeof data.checkout_url === "string" && data.checkout_url.startsWith("https://")) {
+        if (res.ok && isAllowedStripeUrl(data.checkout_url, "checkout.stripe.com")) {
           window.location.href = data.checkout_url;
           return;
         }
@@ -374,7 +384,7 @@ const jsonLd = {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = (await res.json()) as { portal_url?: string; error?: string };
-        if (res.ok && typeof data.portal_url === "string" && data.portal_url.startsWith("https://")) {
+        if (res.ok && isAllowedStripeUrl(data.portal_url, "billing.stripe.com")) {
           window.location.href = data.portal_url;
           return;
         }

@@ -23,7 +23,7 @@ export interface AuditPackInput {
 export function csvCell(raw: unknown): string {
   let s = raw === null || raw === undefined ? "" : String(raw);
   s = s.replace(/\r\n|\r|\n/g, " ");
-  if (/^[=+\-@\t]/.test(s)) {
+  if (/^[ \t]*[=+\-@\t]/.test(s)) {
     s = `'${s}`;
   }
   if (/[",]/.test(s)) {

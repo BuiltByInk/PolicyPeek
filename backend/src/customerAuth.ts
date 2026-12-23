@@ -1,5 +1,5 @@
 import type { Env } from "./index";
-import { sha256Hex } from "./auth";
+import { getClientIp, sha256Hex } from "./auth";
 
 export type PlanTier = "free" | "starter" | "pro";
 export type SubscriptionStatus =
@@ -35,7 +35,38 @@ const MAGIC_LINK_TTL_MS = 15 * 60 * 1000; // 15 minutes
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const SESSION_COOKIE_NAME = "pp_session";
 const MAX_ACTIVE_MAGIC_LINKS_PER_EMAIL = 3;
+const MAGIC_LINK_IP_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const MAX_MAGIC_LINKS_PER_IP = 10;
+const MAX_IP_BUCKETS = 5000;
+const magicLinkIpBuckets = new Map<string, number[]>();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function resetMagicLinkIpRateLimitForTests(): void {
+  magicLinkIpBuckets.clear();
+}
+
+function checkAndRecordMagicLinkIp(ip: string, nowMs = Date.now()): boolean {
+  const cutoff = nowMs - MAGIC_LINK_IP_WINDOW_MS;
+  if (magicLinkIpBuckets.size >= MAX_IP_BUCKETS) {
+    for (const [key, timestamps] of magicLinkIpBuckets) {
+      const fresh = timestamps.filter((ts) => ts > cutoff);
+      if (fresh.length === 0) {
+        magicLinkIpBuckets.delete(key);
+      } else {
+        magicLinkIpBuckets.set(key, fresh);
+      }
+    }
+  }
+  const existing = magicLinkIpBuckets.get(ip) ?? [];
+  const recent = existing.filter((ts) => ts > cutoff);
+  if (recent.length >= MAX_MAGIC_LINKS_PER_IP) {
+    magicLinkIpBuckets.set(ip, recent);
+    return false;
+  }
+  recent.push(nowMs);
+  magicLinkIpBuckets.set(ip, recent);
+  return true;
+}
 
 export function normalizeEmail(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
@@ -182,6 +213,13 @@ async function sendMagicLinkEmail(env: Env, email: string, verifyUrl: string): P
 }
 
 export async function handleRequestMagicLink(request: Request, env: Env): Promise<Response> {
+  if (!checkAndRecordMagicLinkIp(getClientIp(request))) {
+    return Response.json(
+      { error: "rate_limited", message: "Too many sign-in requests from this network. Please wait 15 minutes." },
+      { status: 429 },
+    );
+  }
+
   let body: { email?: unknown; next?: unknown };
   try {
     body = (await request.json()) as { email?: unknown; next?: unknown };

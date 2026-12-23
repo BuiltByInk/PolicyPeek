@@ -22,6 +22,26 @@ interface WatchlistItemRow {
   last_checked_at: string | null;
 }
 
+const SLACK_WEBHOOK_PATH_RE = /^\/services\/[A-Za-z0-9_-]{8,}\/[A-Za-z0-9_-]{8,}\/[A-Za-z0-9_-]{16,}$/;
+
+export function validateSlackWebhookUrl(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (trimmed.length === 0 || trimmed.length > 500) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:") return null;
+    if (parsed.hostname !== "hooks.slack.com") return null;
+    if (parsed.port !== "") return null;
+    if (parsed.username || parsed.password) return null;
+    if (parsed.search || parsed.hash) return null;
+    if (!SLACK_WEBHOOK_PATH_RE.test(parsed.pathname)) return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 function validateHttpsUrl(raw: unknown, prefix = "https://"): string | null {
   if (typeof raw !== "string") return null;
   const trimmed = raw.trim();
@@ -93,16 +113,6 @@ export async function handleCreateWatchlist(request: Request, env: Env): Promise
     return Response.json({ error: "subscription_required" }, { status: 403 });
   }
 
-  const countRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM watchlists WHERE user_id = ?")
-    .bind(user.id)
-    .first<{ cnt: number }>();
-  if ((countRow?.cnt ?? 0) >= limits.maxWatchlists) {
-    return Response.json(
-      { error: "watchlist_limit_reached", max_watchlists: limits.maxWatchlists },
-      { status: 403 },
-    );
-  }
-
   let body: { name?: unknown; alert_email?: unknown; slack_webhook_url?: unknown };
   try {
     body = (await request.json()) as { name?: unknown; alert_email?: unknown; slack_webhook_url?: unknown };
@@ -127,7 +137,7 @@ export async function handleCreateWatchlist(request: Request, env: Env): Promise
     if (!limits.slackAlerts) {
       return Response.json({ error: "slack_alerts_not_in_plan" }, { status: 403 });
     }
-    slackWebhookUrl = validateHttpsUrl(body.slack_webhook_url, "https://hooks.slack.com/");
+    slackWebhookUrl = validateSlackWebhookUrl(body.slack_webhook_url);
     if (!slackWebhookUrl) {
       return Response.json({ error: "invalid_slack_webhook_url" }, { status: 400 });
     }
@@ -135,11 +145,19 @@ export async function handleCreateWatchlist(request: Request, env: Env): Promise
 
   const created = await env.DB.prepare(
     `INSERT INTO watchlists (user_id, name, alert_email, slack_webhook_url)
-     VALUES (?, ?, ?, ?)
+     SELECT ?, ?, ?, ?
+      WHERE (SELECT COUNT(*) FROM watchlists WHERE user_id = ?) < ?
      RETURNING id, name, alert_email, slack_webhook_url, created_at, updated_at`,
   )
-    .bind(user.id, name, alertEmail, slackWebhookUrl)
+    .bind(user.id, name, alertEmail, slackWebhookUrl, user.id, limits.maxWatchlists)
     .first<WatchlistRow>();
+
+  if (!created) {
+    return Response.json(
+      { error: "watchlist_limit_reached", max_watchlists: limits.maxWatchlists },
+      { status: 403 },
+    );
+  }
 
   return Response.json({ ok: true, watchlist: created }, { status: 201 });
 }
@@ -197,7 +215,7 @@ export async function handleUpdateWatchlist(
       if (!limits.slackAlerts) {
         return Response.json({ error: "slack_alerts_not_in_plan" }, { status: 403 });
       }
-      const validUrl = validateHttpsUrl(body.slack_webhook_url, "https://hooks.slack.com/");
+      const validUrl = validateSlackWebhookUrl(body.slack_webhook_url);
       if (!validUrl) return Response.json({ error: "invalid_slack_webhook_url" }, { status: 400 });
       nextSlack = validUrl;
     }
@@ -257,7 +275,25 @@ export async function handleAddWatchlistItem(
     }
   }
 
-  // Check whether this domain is already in the watchlist before checking plan cap.
+  // Atomically enforce the user's maxTools cap and ignore concurrent duplicates.
+  const inserted = await env.DB.prepare(
+    `INSERT OR IGNORE INTO watchlist_items (watchlist_id, domain, custom_policy_url)
+     SELECT ?, ?, ?
+      WHERE (
+        SELECT COUNT(*)
+          FROM watchlist_items wi
+          JOIN watchlists w ON w.id = wi.watchlist_id
+         WHERE w.user_id = ?
+      ) < ?
+     RETURNING id, watchlist_id, domain, custom_policy_url, added_at`,
+  )
+    .bind(watchlistId, domain, customPolicyUrl, user.id, limits.maxTools)
+    .first<{ id: number; watchlist_id: number; domain: string; custom_policy_url: string | null; added_at: string }>();
+
+  if (inserted) {
+    return Response.json({ ok: true, item: inserted }, { status: 201 });
+  }
+
   const existingItem = await env.DB.prepare(
     "SELECT id, watchlist_id, domain, custom_policy_url, added_at FROM watchlist_items WHERE watchlist_id = ? AND domain = ?",
   )
@@ -268,31 +304,10 @@ export async function handleAddWatchlistItem(
     return Response.json({ ok: true, item: existingItem, already_exists: true });
   }
 
-  const totalRow = await env.DB.prepare(
-    `SELECT COUNT(*) AS cnt
-       FROM watchlist_items wi
-       JOIN watchlists w ON w.id = wi.watchlist_id
-      WHERE w.user_id = ?`,
-  )
-    .bind(user.id)
-    .first<{ cnt: number }>();
-
-  if ((totalRow?.cnt ?? 0) >= limits.maxTools) {
-    return Response.json(
-      { error: "plan_limit_reached", max_tools: limits.maxTools },
-      { status: 403 },
-    );
-  }
-
-  const inserted = await env.DB.prepare(
-    `INSERT INTO watchlist_items (watchlist_id, domain, custom_policy_url)
-     VALUES (?, ?, ?)
-     RETURNING id, watchlist_id, domain, custom_policy_url, added_at`,
-  )
-    .bind(watchlistId, domain, customPolicyUrl)
-    .first<{ id: number; watchlist_id: number; domain: string; custom_policy_url: string | null; added_at: string }>();
-
-  return Response.json({ ok: true, item: inserted }, { status: 201 });
+  return Response.json(
+    { error: "plan_limit_reached", max_tools: limits.maxTools },
+    { status: 403 },
+  );
 }
 
 export async function handleRemoveWatchlistItem(

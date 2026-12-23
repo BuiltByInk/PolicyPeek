@@ -495,6 +495,16 @@ const jsonLd = {
       window.print();
     });
 
+    function isAllowedStripeUrl(raw: unknown, allowedHostname: string): raw is string {
+      if (typeof raw !== "string") return false;
+      try {
+        const u = new URL(raw);
+        return u.protocol === "https:" && u.hostname === allowedHostname;
+      } catch {
+        return false;
+      }
+    }
+
     document.querySelector<HTMLButtonElement>("[data-wl-portal]")?.addEventListener("click", async () => {
       const res = await fetch(`${apiBase}/v1/billing/portal`, {
         method: "POST",
@@ -502,7 +512,7 @@ const jsonLd = {
         headers: authHeaders(),
       });
       const data = (await res.json()) as { portal_url?: string };
-      if (res.ok && typeof data.portal_url === "string" && data.portal_url.startsWith("https://")) {
+      if (res.ok && isAllowedStripeUrl(data.portal_url, "billing.stripe.com")) {
         window.location.href = data.portal_url;
       } else {
         showBanner("No Stripe billing profile found for this account.");
