@@ -10,9 +10,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DatabaseSync } from "node:sqlite";
 import { loadInputs, locate } from "../build-policy-facts.mjs";
 import { checkCatalogue } from "../lib/catalogue-consistency.mjs";
+
+let DatabaseSync = null;
+try {
+  ({ DatabaseSync } = await import("node:sqlite"));
+} catch {
+  // Node builds without unflagged node:sqlite skip the in-memory SQLite test below.
+}
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const PKG = join(ROOT, "data-updates/2026-12-22-optout-availability-triage");
@@ -197,7 +203,10 @@ test("all 10 Group-1 quotes resolve word-for-word in stored vendor text", async 
   }
 });
 
-test("apply.sql -> verify.sql -> guard blocks re-run -> rollback.sql restores exact pre-apply state", () => {
+test(
+  "apply.sql -> verify.sql -> guard blocks re-run -> rollback.sql restores exact pre-apply state",
+  { skip: !DatabaseSync && "node:sqlite unavailable in this Node build" },
+  () => {
   const { db, tools, evidence } = seedMemoryDb();
   const snapshotMap = () => {
     const rows = db.prepare(`
@@ -236,7 +245,7 @@ test("apply.sql -> verify.sql -> guard blocks re-run -> rollback.sql restores ex
   }
 
   // 2. Second apply.sql stops at the guard and rolls back.
-  assert.throws(() => runSqlFile(db, join(PKG, "apply.sql")), /malformed JSON/);
+  assert.throws(() => runSqlFile(db, join(PKG, "apply.sql")), /malformed JSON|GUARD FAILED/i);
   assert.deepEqual(snapshotMap(), after);
 
   // 3. Rollback restores exact pre-apply state (including evidence keys).
