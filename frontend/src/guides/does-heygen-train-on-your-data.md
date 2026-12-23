@@ -1,0 +1,61 @@
+# Does HeyGen Train AI on Your Data? Privacy Policy, Opt-Out and Video Alternatives
+
+PolicyPeek rates HeyGen **Trains by default, you can opt out**. HeyGen's published privacy policy says it may use the input you provide to train and enhance its models, and that you may request to opt out by contacting HeyGen — there is no self-serve toggle in account settings recorded in the policy. Among the AI video tools PolicyPeek has checked, [Pictory AI](https://getpolicypeek.com/tools/pictory.ai/) is the only one whose published terms say it does not train general AI models on customer content by default. ([HeyGen on PolicyPeek](https://getpolicypeek.com/tools/heygen.com/))
+
+*Last checked: 22 December 2026 (tool verdicts below show each card's own check date). Verdicts come from each company's own published policy, read by [PolicyPeek](https://getpolicypeek.com/). Not legal advice.*
+
+## What does HeyGen's privacy policy say?
+
+From [HeyGen's Privacy Policy](https://www.heygen.com/privacy), as recorded by PolicyPeek (checked 28 October 2026):
+
+> HeyGen says it "may use the input that you provide us to improve our services, for example, to train and enhance the models". "You may request to opt-out of this training and enhancement by contacting us". The opt-out is by email, not an account setting.
+
+Because training is permitted by default and requires contacting HeyGen to opt out, PolicyPeek rates HeyGen **Trains by default, you can opt out**. ([HeyGen](https://getpolicypeek.com/tools/heygen.com/))
+
+## HeyGen and UK GDPR
+
+HeyGen's published privacy policy mentions GDPR. However, PolicyPeek does not certify GDPR compliance and this guide is not legal advice. Video tools routinely process faces, voices and scripts of employees or clients — if you use HeyGen for UK or EU work, verify your opt-out confirmation in writing with HeyGen before uploading personal or client footage.
+
+## How do AI video tools compare on training?
+
+| Tool | PolicyPeek verdict | What the policy says (PolicyPeek summary) | Source | Last checked |
+|---|---|---|---|---|
+| [HeyGen](https://getpolicypeek.com/tools/heygen.com/) | **Trains by default, you can opt out** | Says it "may use the input that you provide us to improve our services, for example, to train and enhance the models". "You may request to opt-out of this training and enhancement by contacting us". | [policy](https://www.heygen.com/privacy) | 2026-10-28 |
+| [Pictory AI](https://getpolicypeek.com/tools/pictory.ai/) | **Doesn't train on your data** | "Pictory will not use your Customer Content or Pictoried Content to train or fine-tune its general artificial intelligence or machine learning models, except as expressly agreed by you in writing." | [policy](https://pictory.ai/terms-of-service) | 2026-10-24 |
+| [Kling AI](https://getpolicypeek.com/tools/kling.ai/) | **Trains by default, you can opt out** | May process usage data, aggregated data, or Input to train or develop AI models; users may notify Kling AI to revoke authorisation by emailing support@kling.ai. | [policy](https://kling.ai/docs/user-policy) | 2026-11-10 |
+| [Synthesia](https://getpolicypeek.com/tools/synthesia.io/) | **Policy unclear** | Privacy policy is silent on whether scripts, videos or voice inputs are used to train general AI models; describes no training default or opt-out. | [policy](https://www.synthesia.io/legal/privacy-policy) | 2026-12-01 |
+| [Runway](https://getpolicypeek.com/tools/runway.com/) | **Trains on your data, no opt-out** | "You acknowledge that Inputs and Outputs may be used by the Company to train and improve its AI models, algorithms and related technology". No training opt-out found. | [policy](https://runway.com/terms-of-use) | 2026-11-04 |
+| [InVideo](https://getpolicypeek.com/tools/invideo.io/) | **Trains on your data, no opt-out** | "We may use your User Data to train, fine-tune or otherwise adjust the parameters of our artificial intelligence and machine-learning models." No opt-out setting found. | [policy](https://invideo.io/privacy-policy/) | 2026-10-24 |
+| [Luma AI (Dream Machine)](https://getpolicypeek.com/tools/lumalabs.ai/) | **Trains on your data, no opt-out** | Policy lists training, developing and improving AI and machine learning models; no training opt-out found. | [policy](https://lumalabs.ai/legal/privacy-policy) | 2026-10-26 |
+| [Pika](https://getpolicypeek.com/tools/pika.art/) | **Trains on your data, no opt-out** | "Pika may use anonymized or aggregated Content, including Inputs, Outputs, and your interactions with the Service, and Usage Data to train, improve, and develop its machine learning models"; no opt-out found. | [policy](https://pika.art/terms-of-service) | 2026-10-24 |
+| [VEED](https://getpolicypeek.com/tools/veed.io/) | **Trains on your data, no opt-out** | Rated on VEED's Free plan: free-tier uploads may be used to train AI models; objecting requires deleting the account or upgrading to a paid plan (Basic, Pro, Business and enterprise content are excluded). | [policy](https://www.veed.io/terms-of-use) | 2026-11-18 |
+
+For opt-out instructions across image, video, voice and music tools, see [How to opt out of AI training: creative tools](https://getpolicypeek.com/guides/how-to-opt-out-of-ai-training-image-video-music-tools/).
+
+## How PolicyPeek decides
+
+An AI model extracts structured facts from each company's own published privacy policy and terms, then fixed rules decide the badge. Uncertain results are held for human review. Every tool card links directly to the vendor source and the date it was checked. ([Methodology](https://getpolicypeek.com/about/))
+
+## Changes
+
+- 22 December 2026: Guide published from PolicyPeek's verified catalog entries for HeyGen and eight competing AI video platforms.
+
+## FAQ
+
+### Does HeyGen train AI on my videos and inputs?
+
+HeyGen's published privacy policy says it "may use the input that you provide us to improve our services, for example, to train and enhance the models." PolicyPeek rates HeyGen "Trains by default, you can opt out".
+
+### How do I opt out of HeyGen AI training?
+
+HeyGen's privacy policy states: "You may request to opt-out of this training and enhancement by contacting us." There is no self-serve account toggle recorded in the policy, so you need to contact HeyGen directly to request the opt-out.
+
+### Which AI video tool does not train on user data?
+
+Of the AI video tools PolicyPeek has checked, Pictory AI's published terms state: "Pictory will not use your Customer Content or Pictoried Content to train or fine-tune its general artificial intelligence or machine learning models, except as expressly agreed by you in writing."
+
+### Does Runway or VEED train on uploaded videos?
+
+Runway's terms say inputs and outputs may be used to train its AI models with no training opt-out found. VEED's Free plan allows AI training on uploads and requires deleting your account or upgrading to stop it, while paid plans (Basic, Pro, Business) and enterprise content are excluded.
+
+[All guides](https://getpolicypeek.com/guides/) · [Browse all {{TOOL_COUNT}} tools](https://getpolicypeek.com/tools/)
