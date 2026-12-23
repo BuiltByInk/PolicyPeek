@@ -50,7 +50,7 @@ Granola's privacy policy states that you can opt out within your Granola account
 
 Among the meeting note-takers PolicyPeek has checked, Fireflies.ai, tl;dv and Zoom AI Companion all carry the "Doesn't train on your data" badge based on their published policies.
 
-### Is Granola GDPR compliant?
+### What does Granola's privacy policy say about GDPR?
 
 PolicyPeek does not certify GDPR compliance and this is not legal advice. PolicyPeek only reports what each vendor's published policy says about AI model training.
 
