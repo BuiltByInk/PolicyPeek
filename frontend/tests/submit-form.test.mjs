@@ -17,6 +17,7 @@ import { mkdtempSync, readFileSync, rmSync, existsSync, statSync } from "node:fs
 import { tmpdir } from "node:os";
 import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const require = createRequire(import.meta.url);
 let chromium = null;
@@ -42,7 +43,7 @@ let browser;
 before(async () => {
   if (skip) return;
   outDir = mkdtempSync(join(tmpdir(), "pp-submit-test-"));
-  execFileSync("npx", ["astro", "build", "--outDir", outDir], {
+  runAstroBuild(outDir, {
     cwd: FRONTEND,
     env: { ...process.env, PUBLIC_API_BASE_URL: API },
     stdio: "pipe",

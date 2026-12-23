@@ -8,6 +8,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild, toFileUrl } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
@@ -16,14 +17,14 @@ const read = (p) => readFileSync(join(dist, p), "utf8");
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 // domain -> category slug, from src/categories.ts (the "Similar tools" source).
 const CAT = JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
-  `const m = await import(${JSON.stringify(join(FRONTEND, "src/categories.ts"))}); const o = {}; for (const c of m.CATEGORIES) for (const d of c.domains) o[d] = c.slug; console.log(JSON.stringify(o));`], { encoding: "utf8" }));
+  `const m = await import(${JSON.stringify(toFileUrl(join(FRONTEND, "src/categories.ts")))}); const o = {}; for (const c of m.CATEGORIES) for (const d of c.domains) o[d] = c.slug; console.log(JSON.stringify(o));`], { encoding: "utf8" }));
 const guideSlugs = () => readdirSync(join(FRONTEND, "src/guides")).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
 
 before(() => {
   dist = mkdtempSync(join(tmpdir(), "pp-seo-test-"));
   const env = { ...process.env };
   delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dist, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 

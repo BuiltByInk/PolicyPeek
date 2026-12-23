@@ -10,7 +10,7 @@ const { readdirSync, readFileSync } = (await import(NODE_FS)) as {
 // backend/src. Any change that touches OUTREACH_DB goes to Security review.
 const SRC = new URL("./", (import.meta as unknown as { url: string }).url);
 const files = readdirSync(SRC).filter((f: string) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !f.endsWith(".d.ts"));
-const read = (f: string) => readFileSync(new URL(f, SRC), "utf8");
+const read = (f: string) => readFileSync(new URL(f, SRC), "utf8").replace(/\r\n/g, "\n");
 // Strip // and /* */ comments so prose mentions don't count as references.
 const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
 

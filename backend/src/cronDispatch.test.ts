@@ -6,6 +6,7 @@ describe("cronJobFor", () => {
     expect(cronJobFor("*/15 * * * *")).toBe("stuck-check");
     expect(cronJobFor("0 4 * * *")).toBe("due-rechecks");
     expect(cronJobFor("30 3 * * *")).toBe("purge-ips");
+    expect(cronJobFor("0 8 1 * *")).toBe("monthly-attestations");
   });
 
   it("returns null for anything else, so a typo can't silently run another job", () => {

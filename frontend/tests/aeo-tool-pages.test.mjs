@@ -7,6 +7,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild, toFileUrl } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const REPO = join(FRONTEND, "..");
@@ -15,7 +16,7 @@ const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&
 const text = (h) => decode(h.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
 const ldBlocks = (h) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => { const v = JSON.parse(m[1]); return Array.isArray(v) ? v : [v]; });
 const QA_DOMAINS = new Set(JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
-  `const m = await import(${JSON.stringify(join(FRONTEND, "src/qa.ts"))}); console.log(JSON.stringify(m.PUBLISHED_QA.map((q) => q.domain)));`], { encoding: "utf8" })));
+  `const m = await import(${JSON.stringify(toFileUrl(join(FRONTEND, "src/qa.ts")))}); console.log(JSON.stringify(m.PUBLISHED_QA.map((q) => q.domain)));`], { encoding: "utf8" })));
 const ICO = "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/";
 
 // Fixed answer wording per status (toolAnswer.ts). With a stored quote the
@@ -30,7 +31,7 @@ const read = (p) => readFileSync(join(dist, p), "utf8");
 before(() => {
   dist = mkdtempSync(join(tmpdir(), "pp-aeo-test-"));
   const env = { ...process.env }; delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dist, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 
@@ -59,7 +60,7 @@ test("answer line: fixed wording per status, then 'Last checked: <date>' and the
 
 test("the H1 question's FAQPage answer is the visible answer line, word for word", () => {
   for (const t of tools) {
-    if (t.compliance_status === "not_ai_tool" || QA_DOMAINS.has(t.domain)) continue;
+    if (t.compliance_status === "not_ai_tool") continue;
     const h = read(`tools/${t.domain}/index.html`);
     const faqs = ldBlocks(h).filter((b) => b["@type"] === "FAQPage");
     assert.equal(faqs.length, 1, t.domain);
@@ -219,7 +220,7 @@ test("indexnow-ping --dry-run: payload shape, first run = all sitemap URLs, chan
     // Simulate a previous send where one page differed and one page is new.
     const prev = Object.fromEntries(locs.map((u) => [u, "x"]));
     const fp = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
-      `const m = await import(${JSON.stringify(join(REPO, "scripts/indexnow-ping.mjs"))}); const e = await m.readSitemapUrls(${JSON.stringify(join(dist, "sitemap-index.xml"))}, { dist: ${JSON.stringify(dist)} }); console.log(JSON.stringify(m.fingerprints(e, ${JSON.stringify(dist)})));`], { encoding: "utf8" }));
+      `const m = await import(${JSON.stringify(toFileUrl(join(REPO, "scripts/indexnow-ping.mjs")))}); const e = await m.readSitemapUrls(${JSON.stringify(join(dist, "sitemap-index.xml"))}, { dist: ${JSON.stringify(dist)} }); console.log(JSON.stringify(m.fingerprints(e, ${JSON.stringify(dist)})));`], { encoding: "utf8" }));
     for (const u of locs) prev[u] = fp[u];
     const changed = "https://getpolicypeek.com/tools/notion.com/", added = "https://getpolicypeek.com/tools/zapier.com/";
     prev[changed] = "sha256:old"; delete prev[added];

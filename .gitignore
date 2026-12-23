@@ -4,10 +4,15 @@ node_modules/
 .wrangler/
 dist/
 .astro/
+frontend/.tmp-*
 
-# Local database dumps can contain client IP addresses (anonymous_check_log). Keep them on disk, not in git.
+# Local database dumps can contain secrets (api_keys) and client IP addresses (anonymous_check_log). Keep them on disk, not in git.
 backend/backup.sql
-backups/*.sql
+backups/
 
 # IndexNow: fingerprints of the last URLs sent (scripts/indexnow-ping.mjs). Local, per machine.
 scripts/.indexnow-state.json
+
+# ProDesk headless triage trigger watermark and lockfile (scripts/prodesk-triage-trigger.mjs). Local, per machine.
+scripts/.prodesk-triage-state.json
+scripts/.prodesk-triage.lock

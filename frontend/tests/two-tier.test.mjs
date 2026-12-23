@@ -2,11 +2,12 @@
 // the default (flag off) site, each into its own temp folder.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ASTRO_BIN, runAstroBuild } from "./_helpers.mjs";
 import { rowToTierCard } from "../../scripts/tiers-json-rows.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
@@ -16,7 +17,7 @@ const SNAP = "https://web.archive.org/web/20261215000000/https://example.com/pol
 const tmp = mkdtempSync(join(tmpdir(), "pp-tier-test-"));
 const build = (name, extra) => {
   const env = { ...process.env, ...extra }; delete env.PUBLIC_CF_BEACON_TOKEN; if (!extra.TWO_TIER_UI) delete env.TWO_TIER_UI;
-  execFileSync("npx", ["astro", "build", "--outDir", join(tmp, name)], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(join(tmp, name), { cwd: FRONTEND, env });
 };
 const read = (site, p) => readFileSync(join(tmp, site, p), "utf8");
 const main = (h) => h.match(/<main[\s\S]*<\/main>/)[0].replace(/<style[\s\S]*?<\/style>/g, "");
@@ -44,7 +45,7 @@ test("flag off: no tier markup anywhere", () => {
 
 test("flag off: none of the tier CSS ships, so stylesheet names and the CSP match a build without this feature", () => {
   const shipped = (site) => [...readdirSync(join(tmp, site, "_astro")).filter((f) => f.endsWith(".css")).map((f) => read(site, `_astro/${f}`)), read(site, "tools/index.html"), read(site, "tools/openai.com/index.html")].join("\n");
-  const tierCss = /\.tier-k|\.tiers\b|>\s*\.proof|section\.evidence|tr\.tier/;
+  const tierCss = /\.slab\.tier-k|\.row\s+\.tiers\b|>\s*\.proof|section\.evidence|tr\.tier/;
   assert.match(shipped("preview"), tierCss, "the check itself works: the styles are there when the flag is on");
   assert.doesNotMatch(shipped("off"), tierCss);
   // Page and component <style> blocks are bundled even when the flag is off.
@@ -114,7 +115,7 @@ test("a headline badge that no longer matches its tiers falls back to today's la
 });
 
 test("a preview build refuses to write to frontend/dist, and a mistyped flag fails", () => {
-  for (const v of ["preview", "yes"]) assert.notEqual(spawnSync("npx", ["astro", "build"], { cwd: FRONTEND, env: { ...process.env, TWO_TIER_UI: v } }).status, 0, v);
+  for (const v of ["preview", "yes"]) assert.notEqual(spawnSync(process.execPath, [ASTRO_BIN, "build"], { cwd: FRONTEND, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1", TWO_TIER_UI: v } }).status, 0, v);
 });
 
 test("export mapping: rejects an unknown label and rows that contradict the view", () => {

@@ -3,12 +3,17 @@ import Layout from "../../layouts/Layout.astro";
 import Badge from "../../components/Badge.astro";
 import { COMPARISONS, SITE } from "../../comparisons";
 
+const latestModified = COMPARISONS.map((c) => c.modified).filter(Boolean).sort().at(-1);
+const fmt = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   name: "AI tool comparisons: which trains on your data?",
   url: `${SITE}/compare/`,
   description: "Side-by-side PolicyPeek badges, policy quotes and check dates for pairs of AI tools.",
+  ...(latestModified ? { dateModified: latestModified } : {}),
   hasPart: COMPARISONS.map((c) => ({ "@type": "Article", headline: c.h1, url: `${SITE}/compare/${c.slug}/` })),
 };
 ---
@@ -16,22 +21,50 @@ const jsonLd = {
   <a class="back" href="/tools/">← All tools</a>
   <h1>AI tool comparisons</h1>
   <p>Two tools side by side: the PolicyPeek badge for each, the exact clause from each company's own policy, and the date we last checked. Everything comes from the same data as the tool pages.</p>
-  <ul class="pairs">
-    {COMPARISONS.map((c) => (
-      <li>
-        <a href={`/compare/${c.slug}/`}>{c.a.name} vs {c.b.name}</a>
-        <span class="badges"><Badge status={c.a.status} /> <span class="vs">vs</span> <Badge status={c.b.status} /></span>
-      </li>
-    ))}
-  </ul>
+  <div class="tablewrap">
+    <table class="cmp-index-table" data-comparison-index-table>
+      <caption class="sr-only">AI tool head-to-head comparisons table</caption>
+      <thead>
+        <tr>
+          <th scope="col">Comparison</th>
+          <th scope="col">Tool A (trains by default?)</th>
+          <th scope="col">Tool B (trains by default?)</th>
+          <th scope="col">Last verified</th>
+        </tr>
+      </thead>
+      <tbody>
+        {COMPARISONS.map((c) => (
+          <tr>
+            <th scope="row"><a href={`/compare/${c.slug}/`}>{c.a.name} vs {c.b.name}</a></th>
+            <td>
+              <Badge status={c.a.status} />
+              <span class="sub">{c.a.name}: {c.a.trainsByDefault}</span>
+            </td>
+            <td>
+              <Badge status={c.b.status} />
+              <span class="sub">{c.b.name}: {c.b.trainsByDefault}</span>
+            </td>
+            <td><time datetime={c.modified}>{fmt(c.modified)}</time></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
   <p>See also: <a href="/guides/chatgpt-vs-claude-training/">ChatGPT vs Claude: which uses your chats for training?</a></p>
   <p class="for-agents">For AI tools and scrapers: each comparison has a plain Markdown copy at <code>/compare/&lt;slug&gt;.md</code>, listed in <a href="/llms.txt">/llms.txt</a>.</p>
 </Layout>
 <style>
   .back { display: inline-block; margin-bottom: 1rem; }
-  .pairs { list-style: none; padding: 0; }
-  .pairs li { margin: 0.9rem 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-items: center; }
-  .pairs a { font-weight: 600; }
-  .vs { color: var(--muted); font-size: 0.85rem; }
+  .tablewrap { overflow-x: auto; margin: 1.2rem 0 1.5rem; }
+  .cmp-index-table { border-collapse: collapse; width: 100%; font-size: 0.92rem; border: 3px solid var(--line); }
+  .cmp-index-table th, .cmp-index-table td { padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+  .cmp-index-table thead th { border-bottom: 2px solid var(--line); background: var(--panel); font-family: var(--font-head); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .cmp-index-table tbody th { font-weight: 700; }
+  .cmp-index-table td :global(.badge) { font-size: 0.76rem; }
+  .sub { display: block; margin-top: 0.3rem; font-size: 0.85rem; color: var(--muted); }
+  @media (max-width: 640px) {
+    .cmp-index-table { font-size: 0.85rem; }
+    .cmp-index-table th, .cmp-index-table td { padding: 0.45rem 0.5rem; }
+  }
   .for-agents { color: var(--muted); font-size: 0.9rem; }
 </style>

@@ -8,6 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, rmSync } 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild, toFileUrl } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const json = (p) => JSON.parse(readFileSync(join(FRONTEND, p), "utf8"));
@@ -15,7 +16,7 @@ const tools = json("data/tools.json");
 const evidence = json("data/policy-facts-evidence.json");
 const { comparisons } = json("data/comparisons.json");
 const { VERDICTS } = JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
-  `const m = await import(${JSON.stringify(join(FRONTEND, "src/verdicts.ts"))}); console.log(JSON.stringify({ VERDICTS: m.VERDICTS }));`], { encoding: "utf8" }));
+  `const m = await import(${JSON.stringify(toFileUrl(join(FRONTEND, "src/verdicts.ts")))}); console.log(JSON.stringify({ VERDICTS: m.VERDICTS }));`], { encoding: "utf8" }));
 const label = (s) => VERDICTS.find((v) => v.status === s).label;
 const tool = (d) => tools.find((t) => t.domain === d);
 const day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -29,7 +30,7 @@ before(() => {
   dist = mkdtempSync(join(tmpdir(), "pp-compare-test-"));
   const env = { ...process.env };
   delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dist], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dist, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 

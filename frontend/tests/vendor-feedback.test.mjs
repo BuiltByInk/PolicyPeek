@@ -2,19 +2,19 @@
 // private challenge log never reaches any public file. Builds its own dist(s).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, readdirSync, statSync, cpSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, readdirSync, statSync, cpSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { feedbackFromCsv } from "../../scripts/vendor-feedback-from-csv.mjs";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const build = (cwd, out) => {
   const env = { ...process.env }; delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", out], { cwd, env, stdio: "pipe" });
+  runAstroBuild(out, { cwd, env, stdio: "pipe" });
 };
 
 let dist, onDir, onDist;
@@ -23,9 +23,9 @@ before(() => {
   build(FRONTEND, dist);
   // A throwaway copy of the site with the flag ON and a fixture feedback file,
   // to check the line renders as specified. Never touches the real files.
-  onDir = mkdtempSync(join(tmpdir(), "pp-vf-on-src-"));
-  for (const f of readdirSync(FRONTEND)) if (!["node_modules", "dist", ".astro"].includes(f)) cpSync(join(FRONTEND, f), join(onDir, f), { recursive: true });
-  symlinkSync(join(FRONTEND, "node_modules"), join(onDir, "node_modules"), "dir");
+  // Created inside FRONTEND so Node/Vite resolves ../node_modules without a symlink (Windows/sandbox safe).
+  onDir = mkdtempSync(join(FRONTEND, ".tmp-vf-on-src-"));
+  for (const f of readdirSync(FRONTEND)) if (!["node_modules", "dist", ".astro"].includes(f) && !f.startsWith(".tmp-")) cpSync(join(FRONTEND, f), join(onDir, f), { recursive: true });
   const vf = join(onDir, "src/vendorFeedback.ts");
   writeFileSync(vf, readFileSync(vf, "utf8").replace("export const SHOW_VENDOR_FEEDBACK = false;", "export const SHOW_VENDOR_FEEDBACK = true;"));
   writeFileSync(join(onDir, "data/vendor-feedback.json"), JSON.stringify({ "jasper.ai": { outcome: "confirmed", date: "2026-12-01" }, "canva.com": { outcome: "corrected", date: "2026-11-28" } }));

@@ -6,6 +6,9 @@ import { VERDICTS } from "../../verdicts";
 import toolsData from "../../../data/tools.json";
 import type { Tool } from "../../types";
 import { toolPath, toolUrl } from "../../toolPaths.mjs";
+import { verifiedDateInfo } from "../../citationCapsule";
+import { CITATION, CSV_PATH, JSON_PATH, LICENSE_URL, parentDatasetRef } from "../../openDataset";
+import { orgRef } from "../../siteEntity";
 
 export async function getStaticPaths() {
   const tools = toolsData as Tool[];
@@ -18,6 +21,50 @@ export async function getStaticPaths() {
 const { category, tools } = Astro.props as { category: (typeof CATEGORIES)[number]; tools: Tool[] };
 const siteUrl = Astro.site!.href;
 const pageUrl = `${siteUrl}categories/${category.slug}/`;
+
+const trainsDefaultFor = (t: Tool): string => {
+  if (t.compliance_status === "shared_domain_unverified") return "Not verified (company-wide policy)";
+  const pf = t.policy_facts;
+  if (pf?.trains_by_default === "yes") return "Yes";
+  if (pf?.trains_by_default === "no") return "No";
+  if (t.compliance_status === "compliant") return "No";
+  if (t.compliance_status === "compliant_with_caveats" || t.compliance_status === "not_compliant") return "Yes";
+  return "Unclear";
+};
+
+const optOutFor = (t: Tool): string => {
+  const pf = t.policy_facts;
+  if (t.compliance_status === "compliant") return "Not needed";
+  if (t.compliance_status === "compliant_with_caveats") {
+    if (pf?.opt_out_available_on === "free") return "Yes (free & paid)";
+    if (pf?.opt_out_available_on === "paid") return "Yes (paid plans)";
+    if (pf?.opt_out_available_on === "business") return "Yes (business plans)";
+    return "Yes";
+  }
+  if (t.compliance_status === "not_compliant") {
+    return pf?.opt_out_available_on === "paid" ? "No (free tier); paid plans only" : "No opt-out found";
+  }
+  if (t.compliance_status === "unrated" && t.opt_out_available === true) return "Yes";
+  return "Unclear";
+};
+
+const rows = tools
+  .slice()
+  .sort((a, b) => a.name.localeCompare(b.name))
+  .map((t) => ({
+    tool: t,
+    label: VERDICTS.find((v) => v.status === t.compliance_status)?.label ?? t.compliance_status,
+    trainsDefault: trainsDefaultFor(t),
+    optOut: optOutFor(t),
+    verified: verifiedDateInfo(t),
+  }));
+
+const latestVerifiedIso = rows
+  .map((r) => r.verified.iso)
+  .filter((d): d is string => Boolean(d))
+  .sort()
+  .at(-1);
+
 const jsonLd = [
   {
     "@context": "https://schema.org",
@@ -26,42 +73,84 @@ const jsonLd = [
     description: category.description,
     url: pageUrl,
     inLanguage: "en-GB",
+    ...(latestVerifiedIso ? { dateModified: latestVerifiedIso } : {}),
   },
   {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    itemListElement: tools.map((t, i) => ({
+    itemListElement: rows.map((r, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      name: t.name,
-      url: toolUrl(t.domain),
+      name: r.tool.name,
+      url: toolUrl(r.tool.domain),
     })),
   },
+  ...(rows.length > 0
+    ? [{
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        name: `${category.name} AI Data-Training Comparison`,
+        description: category.description,
+        url: pageUrl,
+        license: LICENSE_URL,
+        isAccessibleForFree: true,
+        creator: orgRef,
+        publisher: orgRef,
+        ...(latestVerifiedIso ? { dateModified: latestVerifiedIso } : {}),
+        inLanguage: "en-GB",
+        creditText: CITATION,
+        isPartOf: parentDatasetRef(siteUrl),
+        distribution: [
+          { "@type": "DataDownload", name: "policypeek.json (latest)", encodingFormat: "application/json", contentUrl: `${siteUrl}${JSON_PATH.slice(1)}` },
+          { "@type": "DataDownload", name: "policypeek.csv (latest)", encodingFormat: "text/csv", contentUrl: `${siteUrl}${CSV_PATH.slice(1)}` },
+        ],
+      }]
+    : []),
 ];
 ---
 <Layout title={category.pageTitle ?? category.title} description={category.description} jsonLd={jsonLd}>
   <a class="back" href="/categories/">← All categories</a>
   <h1>{category.title}</h1>
   <p>These are the {category.name.toLowerCase()} already in PolicyPeek's catalog, with the badge already published for each one, sourced from that tool's own policy. This page adds no new claims.</p>
-  {tools.length === 0 ? <p>No catalog tools in this category yet.</p> : (
-    <ul class="cat-list">
-      {tools.map((t) => {
-        const label = VERDICTS.find((v) => v.status === t.compliance_status)?.label ?? t.compliance_status;
-        return (
-          <li>
-            <a href={toolPath(t.domain)}>{t.name}</a>
-            <Badge status={t.compliance_status} />
-            <span class="label">{label}</span>
-          </li>
-        );
-      })}
-    </ul>
+  {rows.length === 0 ? <p>No catalog tools in this category yet.</p> : (
+    <div class="tablewrap">
+      <table class="cat-table" data-category-table>
+        <caption class="sr-only">{category.name} AI data-training comparison table</caption>
+        <thead>
+          <tr>
+            <th scope="col">Tool</th>
+            <th scope="col">Verdict</th>
+            <th scope="col">Trains by default?</th>
+            <th scope="col">Opt-out available?</th>
+            <th scope="col">Last verified</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ tool, trainsDefault, optOut, verified }) => (
+            <tr>
+              <th scope="row"><a href={toolPath(tool.domain)}>{tool.name}</a></th>
+              <td><Badge status={tool.compliance_status} /></td>
+              <td>{trainsDefault}</td>
+              <td>{optOut}</td>
+              <td>{verified.iso && verified.label ? <time datetime={verified.iso}>{verified.label}</time> : "Not recorded"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )}
-  <p><a href="/tools/">Browse all tools</a></p>
+  <p><a href="/tools/">Browse all tools</a> · <a href="/compare/">Head-to-head comparisons</a></p>
 </Layout>
 <style>
   .back { display: inline-block; margin-bottom: 1rem; }
-  .cat-list { list-style: none; padding: 0; margin: 1.2rem 0; }
-  .cat-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.8rem; margin: 0.7rem 0; }
-  .label { color: #444; }
+  .tablewrap { overflow-x: auto; margin: 1.2rem 0 1.5rem; }
+  .cat-table { border-collapse: collapse; width: 100%; font-size: 0.94rem; border: 3px solid var(--line); }
+  .cat-table th, .cat-table td { padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+  .cat-table thead th { border-bottom: 2px solid var(--line); background: var(--panel); font-family: var(--font-head); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .cat-table tbody th { font-weight: 700; }
+  .cat-table td :global(.badge) { font-size: 0.78rem; }
+  @media (max-width: 640px) {
+    .cat-table { font-size: 0.86rem; }
+    .cat-table th, .cat-table td { padding: 0.45rem 0.5rem; }
+  }
 </style>

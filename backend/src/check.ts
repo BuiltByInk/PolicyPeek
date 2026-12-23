@@ -289,15 +289,15 @@ export async function runExtraction(
 ): Promise<void> {
   const noteAttempt = (message: string): Promise<void> =>
     scheduledRecheck ? markToolAttempt(env, domain, message) : Promise.resolve();
-  if (!env.ANTHROPIC_API_KEY) {
-    await recordExtractionError(env, pendingId, "ANTHROPIC_API_KEY not configured");
+  if (!env.GEMINI_API_KEY && !env.ANTHROPIC_API_KEY) {
+    await recordExtractionError(env, pendingId, "GEMINI_API_KEY (or ANTHROPIC_API_KEY) not configured");
     await noteAttempt("recheck failed: extraction key not configured");
     return;
   }
 
   let facts: ExtractedFacts;
   try {
-    facts = await extractFacts(rawText, env.ANTHROPIC_API_KEY);
+    facts = await extractFacts(rawText, env);
     await env.DB.prepare(
       "UPDATE pending_checks SET extracted_facts = ?, status = 'extracted', extraction_error = NULL, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?"
     )

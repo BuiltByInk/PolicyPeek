@@ -8,12 +8,13 @@ import { mkdtempSync, readFileSync, readdirSync, existsSync, rmSync, statSync } 
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 let dir;
 before(() => {
   dir = mkdtempSync(join(tmpdir(), "pp-toollinks-"));
-  execFileSync("npx", ["astro", "build", "--outDir", dir], { cwd: FRONTEND, stdio: "pipe" });
+  runAstroBuild(dir, { cwd: FRONTEND, stdio: "pipe" });
 });
 after(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -25,7 +26,7 @@ test("no built page links to a /tools/ page that doesn't exist", () => {
   let checked = 0;
   for (const f of files) {
     const s = readFileSync(f, "utf8");
-    for (const m of s.matchAll(/(?:href="|https:\/\/getpolicypeek\.com)(\/tools\/[^"'\s)#?<]+)/g)) {
+    for (const m of s.matchAll(/(?:href="|https:\/\/getpolicypeek\.com)(\/tools\/[^"'\s)#?<&]+)/g)) {
       checked++;
       // llms.txt v2 (D3) links each card's Markdown twin, /tools/<domain>.md.
       if (m[1].endsWith(".md")) { if (!existsSync(join(dir, m[1]))) broken.push(`${relative(dir, f)} -> ${m[1]}`); continue; }

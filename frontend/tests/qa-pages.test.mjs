@@ -10,12 +10,13 @@ import { mkdtempSync, readFileSync, readdirSync, existsSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAstroBuild, toFileUrl } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const REPO = join(FRONTEND, "..");
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
 const { QA_PAGES, NOT_STATED } = JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
-  `const m = await import(${JSON.stringify(join(FRONTEND, "src/qa.ts"))}); console.log(JSON.stringify({ QA_PAGES: m.QA_PAGES, NOT_STATED: m.NOT_STATED }));`], { encoding: "utf8" }));
+  `const m = await import(${JSON.stringify(toFileUrl(join(FRONTEND, "src/qa.ts")))}); console.log(JSON.stringify({ QA_PAGES: m.QA_PAGES, NOT_STATED: m.NOT_STATED }));`], { encoding: "utf8" }));
 const published = QA_PAGES.filter((q) => !q.draft);
 const drafts = QA_PAGES.filter((q) => q.draft);
 const tool = (d) => tools.find((t) => t.domain === d);
@@ -31,7 +32,7 @@ before(() => {
   dir = mkdtempSync(join(tmpdir(), "pp-qa-test-"));
   const env = { ...process.env };
   delete env.PUBLIC_CF_BEACON_TOKEN;
-  execFileSync("npx", ["astro", "build", "--outDir", dir], { cwd: FRONTEND, env, stdio: "pipe" });
+  runAstroBuild(dir, { cwd: FRONTEND, env, stdio: "pipe" });
 });
 after(() => dir && rmSync(dir, { recursive: true, force: true }));
 
@@ -92,12 +93,12 @@ test("JSON-LD: FAQPage with the 4 questions and dateModified, Article published 
   }
 });
 
-test("/tools/ pages link to their Q&A page, drop the competing FAQPage, keep a distinct title, and keep self-canonicals", () => {
+test("/tools/ pages link to their Q&A page, emit FAQPage JSON-LD, keep a distinct title, and keep self-canonicals", () => {
   for (const q of published) {
     const t = tool(q.domain);
     const h = read(`tools/${t.domain}/index.html`);
     assert.ok(h.includes(`href="/questions/${q.slug}/"`), t.domain);
-    assert.ok(!h.includes('"@type":"FAQPage"'), t.domain);
+    assert.ok(h.includes('"@type":"FAQPage"'), t.domain);
     assert.ok(!/<title>[^<]*training on your data \(/.test(h), t.domain); // tool page keeps its own SEO title, not the Q&A one
     assert.match(h, new RegExp(`<link rel="canonical" href="https://getpolicypeek\\.com/tools/${t.domain.replace(/\./g, "\\.")}/">`));
   }

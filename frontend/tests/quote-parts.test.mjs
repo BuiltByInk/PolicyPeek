@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { toFileUrl } from "./_helpers.mjs";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
@@ -18,7 +19,7 @@ const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8")
 const HOOK = `export async function resolve(s, c, n) { try { return await n(s, c); } catch (e) { if (s.startsWith(".") && !/\\.\\w+$/.test(s)) return n(s + ".ts", c); throw e; } }`;
 const run = (body) => JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e",
   `import { register } from "node:module"; register(${JSON.stringify("data:text/javascript," + encodeURIComponent(HOOK))});
-   const m = await import(${JSON.stringify(join(FRONTEND, "src/toolAnswer.ts"))}); ${body}`], { encoding: "utf8" }));
+   const m = await import(${JSON.stringify(toFileUrl(join(FRONTEND, "src/toolAnswer.ts")))}); ${body}`], { encoding: "utf8" }));
 
 // The child reads the same tools.json from disk (not via argv: a process
 // argument is capped at 128 KiB, which the catalog outgrows). Same data, same checks.

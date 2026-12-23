@@ -6,21 +6,46 @@ import { handleListPending, handleApprove, handleReject, handleDemote } from "./
 import { handleAlertTest, alertHeldReviewQueue } from "./heldAlert";
 import { checkStuckPending, runDueRechecks } from "./cron";
 import { purgeOldAnonymousChecks } from "./rateLimit";
-import { withCors, corsPreflightResponse } from "./cors";
+import { withCors, corsPreflightResponse, withAuthedCors, authedCorsPreflightResponse } from "./cors";
 import { withSecurityHeaders } from "./securityHeaders";
+import {
+  handleGetMe,
+  handleLogout,
+  handleRequestMagicLink,
+  handleVerifyMagicLink,
+} from "./customerAuth";
+import {
+  handleCreateCheckoutSession,
+  handleCreatePortalSession,
+  handleStripeWebhook,
+} from "./billing";
+import {
+  handleAddWatchlistItem,
+  handleCreateWatchlist,
+  handleListWatchlists,
+  handleRemoveWatchlistItem,
+  handleUpdateWatchlist,
+} from "./watchlist";
+import {
+  dispatchWatchlistChangeAlerts,
+  sendMonthlyAllClearAttestations,
+} from "./watchlistAlerts";
 
-export type CronJob = "due-rechecks" | "purge-ips" | "stuck-check";
+export type CronJob = "due-rechecks" | "purge-ips" | "stuck-check" | "monthly-attestations";
 
 // Keep in step with `crons` in wrangler.toml.
 export function cronJobFor(cron: string): CronJob | null {
   if (cron === "0 4 * * *") return "due-rechecks";
   if (cron === "30 3 * * *") return "purge-ips";
   if (cron === "*/15 * * * *") return "stuck-check";
+  if (cron === "0 8 1 * *") return "monthly-attestations";
   return null;
 }
 
 export interface Env {
   DB: D1Database;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
   ANTHROPIC_API_KEY?: string;
   ADMIN_TOKEN?: string;
   // Optional: Cloudflare Email Sending binding, pinned to elliotink@pm.me.
@@ -29,6 +54,16 @@ export interface Env {
   // Optional, read-only use: policypeek-outreach D1, so held alerts can show
   // clarification-email status. Only SELECTs are issued (heldDetail.ts).
   OUTREACH_DB?: D1Database;
+  // Optional: Customer magic-link email delivery (Resend) & Stripe billing.
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  APP_BASE_URL?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_PRICE_STARTER_MONTHLY?: string;
+  STRIPE_PRICE_STARTER_ANNUAL?: string;
+  STRIPE_PRICE_PRO_MONTHLY?: string;
+  STRIPE_PRICE_PRO_ANNUAL?: string;
 }
 
 
@@ -56,6 +91,65 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
     if (url.pathname === "/v1/check" && request.method === "POST") {
       return withCors(await handleCheck(request, env, ctx));
+    }
+
+    // Authenticated customer routes: magic-link auth, Stripe checkout/portal,
+    // and paid AI stack watchlists. Origin-restricted CORS (no wildcard).
+    const isAuthedCorsPath =
+      url.pathname.startsWith("/v1/auth/") ||
+      url.pathname === "/v1/billing/checkout" ||
+      url.pathname === "/v1/billing/portal" ||
+      url.pathname === "/v1/watchlist" ||
+      url.pathname.startsWith("/v1/watchlist/");
+
+    if (isAuthedCorsPath && request.method === "OPTIONS") {
+      return authedCorsPreflightResponse(request);
+    }
+
+    if (url.pathname === "/v1/auth/magic-link" && request.method === "POST") {
+      return withAuthedCors(request, await handleRequestMagicLink(request, env));
+    }
+    if (url.pathname === "/v1/auth/verify" && request.method === "POST") {
+      return withAuthedCors(request, await handleVerifyMagicLink(request, env));
+    }
+    if (url.pathname === "/v1/auth/me" && request.method === "GET") {
+      return withAuthedCors(request, await handleGetMe(request, env));
+    }
+    if (url.pathname === "/v1/auth/logout" && request.method === "POST") {
+      return withAuthedCors(request, await handleLogout(request, env));
+    }
+
+    if (url.pathname === "/v1/billing/checkout" && request.method === "POST") {
+      return withAuthedCors(request, await handleCreateCheckoutSession(request, env));
+    }
+    if (url.pathname === "/v1/billing/portal" && request.method === "POST") {
+      return withAuthedCors(request, await handleCreatePortalSession(request, env));
+    }
+    // Stripe webhook is server-to-server only (no CORS headers).
+    if (url.pathname === "/v1/billing/webhook" && request.method === "POST") {
+      return handleStripeWebhook(request, env);
+    }
+
+    if (url.pathname === "/v1/watchlist" && request.method === "GET") {
+      return withAuthedCors(request, await handleListWatchlists(request, env));
+    }
+    if (url.pathname === "/v1/watchlist" && request.method === "POST") {
+      return withAuthedCors(request, await handleCreateWatchlist(request, env));
+    }
+    const watchlistUpdateMatch = url.pathname.match(/^\/v1\/watchlist\/(\d+)$/);
+    if (watchlistUpdateMatch && request.method === "PUT") {
+      return withAuthedCors(request, await handleUpdateWatchlist(request, env, Number(watchlistUpdateMatch[1])));
+    }
+    const watchlistAddItemMatch = url.pathname.match(/^\/v1\/watchlist\/(\d+)\/items$/);
+    if (watchlistAddItemMatch && request.method === "POST") {
+      return withAuthedCors(request, await handleAddWatchlistItem(request, env, Number(watchlistAddItemMatch[1])));
+    }
+    const watchlistRemoveItemMatch = url.pathname.match(/^\/v1\/watchlist\/(\d+)\/items\/([^/]+)$/);
+    if (watchlistRemoveItemMatch && request.method === "DELETE") {
+      return withAuthedCors(
+        request,
+        await handleRemoveWatchlistItem(request, env, Number(watchlistRemoveItemMatch[1]), watchlistRemoveItemMatch[2]),
+      );
     }
 
     // Challenge log (2 Dec 2026): private, admin-only, filled in by Elliot alone.
@@ -88,6 +182,24 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return handleAlertTest(env);
     }
 
+    // On-demand paid watchlist alert / monthly attestation dispatch (admin-only).
+    if (url.pathname === "/v1/admin/watchlist-alerts/run" && request.method === "POST") {
+      if (!(await requireAdminToken(request, env))) {
+        return Response.json({ error: "unauthorized" }, { status: 401 });
+      }
+      let kind = "changes";
+      try {
+        const body = (await request.json()) as { kind?: unknown };
+        if (body.kind === "monthly") kind = "monthly";
+      } catch {
+        // Default to change alerts if body is empty.
+      }
+      if (kind === "monthly") {
+        return Response.json({ ok: true, result: await sendMonthlyAllClearAttestations(env) });
+      }
+      return Response.json({ ok: true, result: await dispatchWatchlistChangeAlerts(env) });
+    }
+
     const adminMatch = url.pathname.match(/^\/v1\/admin\/pending(?:\/(\d+)(?:\/(approve|reject))?)?$/);
     if (adminMatch) {
       if (!(await requireAdminToken(request, env))) {
@@ -117,9 +229,13 @@ export default {
     switch (cronJobFor(controller.cron)) {
       case "due-rechecks":
         // Reuses the existing 04:00 UTC daily trigger (outside 07:00–09:30).
-        // The digest is a separate waitUntil so a recheck hang cannot block it.
+        // Each task is a separate waitUntil so one failure cannot block another.
         ctx.waitUntil(runDueRechecks(env));
         ctx.waitUntil(alertHeldReviewQueue(env));
+        ctx.waitUntil(dispatchWatchlistChangeAlerts(env));
+        return;
+      case "monthly-attestations":
+        ctx.waitUntil(sendMonthlyAllClearAttestations(env));
         return;
       case "purge-ips":
         ctx.waitUntil(purgeOldAnonymousChecks(env));
