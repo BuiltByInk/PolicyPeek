@@ -123,6 +123,8 @@ function seedMemoryDb() {
 
 test("all 10 Group-1 quotes resolve word-for-word in stored vendor text", async () => {
   const ctx = await loadInputs();
+  const pkgWeb = JSON.parse(readFileSync(join(PKG, "web-evidence.json"), "utf8")).rows;
+  ctx.web = [...(ctx.web ?? []), ...pkgWeb];
   const expected = {
     "openai.com": {
       quote: "When you use our services for individuals (Free, Plus, Pro), we may use your content to train our models.",
