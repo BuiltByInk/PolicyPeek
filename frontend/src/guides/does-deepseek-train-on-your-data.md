@@ -53,7 +53,7 @@ DeepSeek's Terms of Use state: "you can opt out by turning off "Improve the mode
 
 Among the AI assistants PolicyPeek has checked, Duck.ai, You.com and Kagi carry the "Doesn't train on your data" badge based on their published policies.
 
-### Is DeepSeek GDPR compliant?
+### What does DeepSeek's policy say about GDPR?
 
 PolicyPeek does not certify GDPR compliance and this is not legal advice. PolicyPeek only reports what a tool's own published policy says about AI model training.
 
