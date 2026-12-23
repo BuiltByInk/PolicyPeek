@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import worker, { type Env } from "./index";
+import { resetMagicLinkIpRateLimitForTests } from "./customerAuth";
+import { validateSlackWebhookUrl } from "./watchlist";
 
 const NODE_FS: string = "node:fs";
 const NODE_SQLITE: string = "node:sqlite";
@@ -77,6 +79,7 @@ describe.skipIf(!DatabaseSync)("Billing, magic-link auth, and watchlist e2e", ()
   let stripeRequests: Array<{ url: string; body: string }>;
 
   beforeEach(() => {
+    resetMagicLinkIpRateLimitForTests();
     db = new DatabaseSync!(":memory:");
     db.exec(SCHEMA);
     sentEmails = [];
@@ -294,6 +297,8 @@ describe.skipIf(!DatabaseSync)("Billing, magic-link auth, and watchlist e2e", ()
       type: "checkout.session.completed",
       data: {
         object: {
+          mode: "subscription",
+          payment_status: "paid",
           customer: "cus_acme_1",
           subscription: "sub_acme_1",
           customer_details: { email: "ops@acme.io" },
@@ -363,6 +368,19 @@ describe.skipIf(!DatabaseSync)("Billing, magic-link auth, and watchlist e2e", ()
     );
     expect(sixteenth.status).toBe(403);
     expect(await sixteenth.json()).toMatchObject({ error: "plan_limit_reached", max_tools: 15 });
+
+    // Re-adding an already-present domain at the plan cap returns 200 already_exists (never 500 or 403).
+    const dupAdd = await worker.fetch(
+      new Request(`https://api.getpolicypeek.com/v1/watchlist/${watchlistId}/items`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ domain: "openai.com" }),
+      }),
+      env,
+      ctx,
+    );
+    expect(dupAdd.status).toBe(200);
+    expect(await dupAdd.json()).toMatchObject({ ok: true, already_exists: true });
 
     // Starter user cannot add custom DPA URL or second watchlist.
     const customUrlStarter = await worker.fetch(
@@ -473,5 +491,263 @@ describe.skipIf(!DatabaseSync)("Billing, magic-link auth, and watchlist e2e", ()
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('users', 'sessions', 'watchlists', 'tools')")
       .all() as Array<{ name: string }>;
     expect(tables.map((t) => t.name)).toEqual(["tools"]);
+  });
+
+  it("blocks cross-origin mutations, cookie CSRF without Origin, and localhost origins in production", async () => {
+    // Production host rejects localhost Origin on OPTIONS and POST.
+    const prodLocalPre = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/billing/checkout", {
+        method: "OPTIONS",
+        headers: { Origin: "http://localhost:4321" },
+      }),
+      env,
+      ctx,
+    );
+    expect(prodLocalPre.headers.get("Access-Control-Allow-Origin")).toBeNull();
+
+    const prodLocalPost = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/billing/checkout", {
+        method: "POST",
+        headers: { Origin: "http://localhost:4321", "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: "starter", interval: "monthly" }),
+      }),
+      env,
+      ctx,
+    );
+    expect(prodLocalPost.status).toBe(403);
+    expect(await prodLocalPost.json()).toEqual({ error: "forbidden_origin" });
+
+    // Local dev host still allows localhost Origin.
+    const devLocalPre = await worker.fetch(
+      new Request("http://localhost:8787/v1/billing/checkout", {
+        method: "OPTIONS",
+        headers: { Origin: "http://localhost:4321" },
+      }),
+      env,
+      ctx,
+    );
+    expect(devLocalPre.headers.get("Access-Control-Allow-Origin")).toBe("http://localhost:4321");
+
+    // Evil Origin is blocked with 403 before handler executes.
+    const evilPost = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/watchlist", {
+        method: "POST",
+        headers: { Origin: "https://evil.example", "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "CSRF Stack" }),
+      }),
+      env,
+      ctx,
+    );
+    expect(evilPost.status).toBe(403);
+    expect(await evilPost.json()).toEqual({ error: "forbidden_origin" });
+
+    // Cookie-authenticated mutation without Origin header is blocked (CSRF defense).
+    const { token } = await signInAs("csrf@example.com");
+    const cookieNoOrigin = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/watchlist", {
+        method: "POST",
+        headers: { Cookie: `pp_session=${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "No Origin Stack" }),
+      }),
+      env,
+      ctx,
+    );
+    expect(cookieNoOrigin.status).toBe(403);
+    expect(await cookieNoOrigin.json()).toEqual({ error: "forbidden_origin" });
+
+    // Cookie-authenticated mutation WITH allowed Origin passes origin guard to handler.
+    const cookieGoodOrigin = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/watchlist", {
+        method: "POST",
+        headers: {
+          Cookie: `pp_session=${token}`,
+          Origin: "https://getpolicypeek.com",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name: "Legit Stack" }),
+      }),
+      env,
+      ctx,
+    );
+    expect(cookieGoodOrigin.status).toBe(403);
+    expect(await cookieGoodOrigin.json()).toEqual({ error: "subscription_required" });
+  });
+
+  it("ignores unpaid/non-subscription checkout webhooks and prevents stripe_customer_id hijack", async () => {
+    await signInAs("victim@acme.io");
+
+    // Unpaid subscription checkout must not activate.
+    const unpaidPayload = JSON.stringify({
+      id: "evt_unpaid_1",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          mode: "subscription",
+          payment_status: "unpaid",
+          customer: "cus_unpaid_1",
+          subscription: "sub_unpaid_1",
+          customer_details: { email: "victim@acme.io" },
+          metadata: { plan: "pro" },
+        },
+      },
+    });
+    const unpaidRes = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/billing/webhook", {
+        method: "POST",
+        headers: { "Stripe-Signature": await signStripePayload(unpaidPayload, WEBHOOK_SECRET) },
+        body: unpaidPayload,
+      }),
+      env,
+      ctx,
+    );
+    expect(unpaidRes.status).toBe(200);
+    expect(await unpaidRes.json()).toMatchObject({ ok: true, ignored: true });
+
+    // Non-subscription mode must not activate.
+    const oneTimePayload = JSON.stringify({
+      id: "evt_payment_1",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          mode: "payment",
+          payment_status: "paid",
+          customer: "cus_onetime_1",
+          customer_details: { email: "victim@acme.io" },
+          metadata: { plan: "pro" },
+        },
+      },
+    });
+    const oneTimeRes = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/billing/webhook", {
+        method: "POST",
+        headers: { "Stripe-Signature": await signStripePayload(oneTimePayload, WEBHOOK_SECRET) },
+        body: oneTimePayload,
+      }),
+      env,
+      ctx,
+    );
+    expect(oneTimeRes.status).toBe(200);
+    expect(await oneTimeRes.json()).toMatchObject({ ok: true, ignored: true });
+
+    const beforePaid = db
+      .prepare("SELECT plan, subscription_status, stripe_customer_id FROM users WHERE email = ?")
+      .get("victim@acme.io") as { plan: string; subscription_status: string; stripe_customer_id: string | null };
+    expect(beforePaid).toEqual({ plan: "free", subscription_status: "none", stripe_customer_id: null });
+
+    // Legitimate paid Pro checkout binds cus_victim_1.
+    const legitPayload = JSON.stringify({
+      id: "evt_legit_1",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          mode: "subscription",
+          payment_status: "paid",
+          customer: "cus_victim_1",
+          subscription: "sub_victim_1",
+          customer_details: { email: "victim@acme.io" },
+          metadata: { plan: "pro" },
+        },
+      },
+    });
+    const legitRes = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/billing/webhook", {
+        method: "POST",
+        headers: { "Stripe-Signature": await signStripePayload(legitPayload, WEBHOOK_SECRET) },
+        body: legitPayload,
+      }),
+      env,
+      ctx,
+    );
+    expect(legitRes.status).toBe(200);
+
+    // Attacker checkout with a different stripe_customer_id for the same email must be ignored.
+    const hijackPayload = JSON.stringify({
+      id: "evt_hijack_1",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          mode: "subscription",
+          payment_status: "paid",
+          customer: "cus_attacker_2",
+          subscription: "sub_attacker_2",
+          customer_details: { email: "victim@acme.io" },
+          metadata: { plan: "starter" },
+        },
+      },
+    });
+    const hijackRes = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/billing/webhook", {
+        method: "POST",
+        headers: { "Stripe-Signature": await signStripePayload(hijackPayload, WEBHOOK_SECRET) },
+        body: hijackPayload,
+      }),
+      env,
+      ctx,
+    );
+    expect(hijackRes.status).toBe(200);
+    expect(await hijackRes.json()).toMatchObject({ ok: true, ignored: true });
+
+    const afterHijack = db
+      .prepare("SELECT plan, subscription_status, stripe_customer_id, stripe_subscription_id FROM users WHERE email = ?")
+      .get("victim@acme.io") as {
+      plan: string;
+      subscription_status: string;
+      stripe_customer_id: string;
+      stripe_subscription_id: string;
+    };
+    expect(afterHijack).toEqual({
+      plan: "pro",
+      subscription_status: "active",
+      stripe_customer_id: "cus_victim_1",
+      stripe_subscription_id: "sub_victim_1",
+    });
+  });
+
+  it("enforces strict Slack webhook URL validation and per-IP magic-link rate limiting", async () => {
+    const validSlack = ["https://hooks.slack.com", "services", "T00000001", "B00000001", "testtoken0000000001"].join("/");
+    expect(validateSlackWebhookUrl(validSlack)).toBe(validSlack);
+    expect(validateSlackWebhookUrl(["https://hooks.slack.com", "services", "T000", "B000", "XXXX"].join("/"))).toBeNull();
+    expect(validateSlackWebhookUrl(`${validSlack}?foo=bar`)).toBeNull();
+    expect(validateSlackWebhookUrl(`${validSlack}#frag`)).toBeNull();
+    expect(validateSlackWebhookUrl(validSlack.replace("hooks.slack.com", "hooks.slack.com:8443"))).toBeNull();
+    expect(validateSlackWebhookUrl(validSlack.replace("https://", "https://user:pass@"))).toBeNull();
+    expect(validateSlackWebhookUrl("https://hooks.slack.com/api/chat.postMessage")).toBeNull();
+
+    // Per-IP rate limit blocks the 11th magic-link request from the same IP across distinct emails.
+    for (let i = 1; i <= 10; i++) {
+      const r = await worker.fetch(
+        new Request("https://api.getpolicypeek.com/v1/auth/magic-link", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.42" },
+          body: JSON.stringify({ email: `user${i}@example.com` }),
+        }),
+        env,
+        ctx,
+      );
+      expect(r.status).toBe(200);
+    }
+    const eleventh = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/auth/magic-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.42" },
+        body: JSON.stringify({ email: "user11@example.com" }),
+      }),
+      env,
+      ctx,
+    );
+    expect(eleventh.status).toBe(429);
+    expect(await eleventh.json()).toMatchObject({ error: "rate_limited" });
+
+    // A different IP is unaffected.
+    const otherIp = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/auth/magic-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.99" },
+        body: JSON.stringify({ email: "fresh@example.com" }),
+      }),
+      env,
+      ctx,
+    );
+    expect(otherIp.status).toBe(200);
   });
 });

@@ -34,10 +34,26 @@ const ALLOWED_AUTHED_ORIGINS = new Set([
   "https://www.getpolicypeek.com",
 ]);
 
+function isLocalRequestHost(request: Request): boolean {
+  try {
+    const host = new URL(request.url).hostname;
+    return host === "localhost" || host === "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
+
+function hasSessionCookie(request: Request): boolean {
+  const cookie = request.headers.get("Cookie");
+  if (!cookie) return false;
+  return /(?:^|;\s*)pp_session=/.test(cookie);
+}
+
 export function resolveAllowedAuthedOrigin(request: Request): string | null {
   const origin = request.headers.get("Origin");
   if (!origin) return null;
   if (ALLOWED_AUTHED_ORIGINS.has(origin)) return origin;
+  if (!isLocalRequestHost(request)) return null;
   try {
     const parsed = new URL(origin);
     if (
@@ -50,6 +66,17 @@ export function resolveAllowedAuthedOrigin(request: Request): string | null {
     return null;
   }
   return null;
+}
+
+export function isAllowedAuthedMutationOrigin(request: Request): boolean {
+  const origin = request.headers.get("Origin");
+  if (origin !== null) {
+    return resolveAllowedAuthedOrigin(request) !== null;
+  }
+  if (hasSessionCookie(request)) {
+    return false;
+  }
+  return true;
 }
 
 export function withAuthedCors(request: Request, response: Response): Response {

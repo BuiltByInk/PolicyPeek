@@ -59,13 +59,20 @@ const ROLLBACK = readFileSync(
 );
 
 const ADMIN_TOKEN = "test-admin-token-0123456789abcdef";
+const TEST_SLACK_WEBHOOK = [
+  "https://hooks.slack.com",
+  "services",
+  "T00000001",
+  "B00000001",
+  "testtoken0000000001",
+].join("/");
 const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
 
 describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear attestations", () => {
   let db: SqliteDb;
   let env: Env;
   let sentEmails: Array<{ to: string[]; subject: string; text: string }>;
-  let sentSlack: Array<{ url: string; text: string }>;
+  let sentSlack: Array<{ url: string; text: string; redirect?: RequestInit["redirect"] }>;
 
   beforeEach(() => {
     db = new DatabaseSync!(":memory:");
@@ -88,7 +95,7 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear at
       }
       if (url.startsWith("https://hooks.slack.com/")) {
         const parsed = JSON.parse(String(init?.body ?? "{}")) as { text: string };
-        sentSlack.push({ url, text: parsed.text });
+        sentSlack.push({ url, text: parsed.text, redirect: init?.redirect });
         return new Response("ok", { status: 200 });
       }
       throw new Error(`Unexpected outbound fetch: ${url}`);
@@ -110,9 +117,9 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear at
 
     db.prepare(
       `INSERT INTO watchlists (user_id, name, alert_email, slack_webhook_url)
-       VALUES (1, 'Acme Core Stack', 'sec@acme.io', 'https://hooks.slack.com/services/T000/B000/XXXX'),
+       VALUES (1, 'Acme Core Stack', 'sec@acme.io', ?),
               (2, 'Old Stack', 'old@acme.io', NULL)`,
-    ).run();
+    ).run(TEST_SLACK_WEBHOOK);
 
     db.prepare(
       `INSERT INTO watchlist_items (watchlist_id, domain)
@@ -144,6 +151,7 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear at
     expect(sentEmails[0].subject).toContain("OpenAI (openai.com) changed: compliant_with_caveats -> not_compliant");
     expect(sentSlack).toHaveLength(1);
     expect(sentSlack[0].text).toContain("openai.com");
+    expect(sentSlack[0].redirect).toBe("error");
 
     // Second run must be 100% idempotent (no duplicate emails or Slack pings).
     const second = await dispatchWatchlistChangeAlerts(env);
@@ -210,5 +218,32 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear at
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('alert_deliveries', 'watchlists', 'tools')")
       .all() as Array<{ name: string }>;
     expect(tables.map((t) => t.name).sort()).toEqual(["tools", "watchlists"]);
+  });
+
+  it("prevents concurrent double-sends via atomic delivery claims and blocks malformed Slack URLs", async () => {
+    // Trigger a compliance_status change on openai.com.
+    db.prepare("UPDATE tools SET compliance_status = 'not_compliant' WHERE domain = 'openai.com'").run();
+
+    // Concurrent dispatches must send only once per channel.
+    const [r1, r2] = await Promise.all([
+      dispatchWatchlistChangeAlerts(env),
+      dispatchWatchlistChangeAlerts(env),
+    ]);
+    expect(r1.emailSent + r2.emailSent).toBe(1);
+    expect(r1.slackSent + r2.slackSent).toBe(1);
+    expect(sentEmails).toHaveLength(1);
+    expect(sentSlack).toHaveLength(1);
+    expect(sentSlack[0].redirect).toBe("error");
+
+    // Malformed Slack webhook URL in DB is never fetched.
+    db.prepare("UPDATE watchlists SET slack_webhook_url = ? WHERE id = 1").run(
+      `${TEST_SLACK_WEBHOOK}?redirect=evil`,
+    );
+    db.prepare("UPDATE tools SET compliance_status = 'not_compliant' WHERE domain = 'claude.com'").run();
+
+    const r3 = await dispatchWatchlistChangeAlerts(env);
+    expect(r3.emailSent).toBe(1);
+    expect(r3.slackSent).toBe(0);
+    expect(sentSlack).toHaveLength(1);
   });
 });

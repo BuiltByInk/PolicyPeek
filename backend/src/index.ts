@@ -6,7 +6,13 @@ import { handleListPending, handleApprove, handleReject, handleDemote } from "./
 import { handleAlertTest, alertHeldReviewQueue } from "./heldAlert";
 import { checkStuckPending, runDueRechecks } from "./cron";
 import { purgeOldAnonymousChecks } from "./rateLimit";
-import { withCors, corsPreflightResponse, withAuthedCors, authedCorsPreflightResponse } from "./cors";
+import {
+  withCors,
+  corsPreflightResponse,
+  withAuthedCors,
+  authedCorsPreflightResponse,
+  isAllowedAuthedMutationOrigin,
+} from "./cors";
 import { withSecurityHeaders } from "./securityHeaders";
 import {
   handleGetMe,
@@ -104,6 +110,14 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
     if (isAuthedCorsPath && request.method === "OPTIONS") {
       return authedCorsPreflightResponse(request);
+    }
+
+    if (
+      isAuthedCorsPath &&
+      (request.method === "POST" || request.method === "PUT" || request.method === "DELETE") &&
+      !isAllowedAuthedMutationOrigin(request)
+    ) {
+      return withAuthedCors(request, Response.json({ error: "forbidden_origin" }, { status: 403 }));
     }
 
     if (url.pathname === "/v1/auth/magic-link" && request.method === "POST") {

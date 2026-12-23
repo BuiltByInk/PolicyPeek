@@ -25,6 +25,8 @@ test("watchlist dashboard avoids unsafe innerHTML sinks and wires /v1/watchlist 
   assert.match(src, /\/v1\/watchlist/);
   assert.match(src, /\/v1\/billing\/portal/);
   assert.match(src, /\/v1\/auth\/magic-link/);
+  assert.match(src, /billing\.stripe\.com/);
+  assert.doesNotMatch(src, /portal_url\.startsWith\("https:\/\/"\)/);
   assert.doesNotMatch(src, /\.innerHTML\s*=/);
 });
 
@@ -35,6 +37,9 @@ test("auditPack.ts neutralizes CSV formula injection and builds RFC-4180 CSV", (
   assert.equal(csvCell("+SUM(A1:A2)"), "'+SUM(A1:A2)");
   assert.equal(csvCell("-1+1"), "'-1+1");
   assert.equal(csvCell("@cmd"), "'@cmd");
+  assert.equal(csvCell("\r=1+1"), "' =1+1");
+  assert.equal(csvCell("\n=HYPERLINK(\"https://evil.test\")"), "\"' =HYPERLINK(\"\"https://evil.test\"\")\"");
+  assert.equal(csvCell(" =SUM(A1)"), "' =SUM(A1)");
   assert.equal(csvCell("Acme, Inc."), '"Acme, Inc."');
 
   const csv = buildAuditPackCsv({

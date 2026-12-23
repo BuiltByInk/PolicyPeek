@@ -26,5 +26,9 @@ test("pricing page source wires /v1/billing/checkout without unsafe innerHTML si
   assert.match(src, /\/v1\/billing\/portal/);
   assert.match(src, /\/v1\/auth\/magic-link/);
   assert.match(src, /\/v1\/auth\/verify/);
+  assert.match(src, /checkout\.stripe\.com/);
+  assert.match(src, /billing\.stripe\.com/);
+  assert.doesNotMatch(src, /checkout_url\.startsWith\("https:\/\/"\)/);
+  assert.doesNotMatch(src, /portal_url\.startsWith\("https:\/\/"\)/);
   assert.doesNotMatch(src, /\.innerHTML\s*=/);
 });

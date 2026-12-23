@@ -1,7 +1,6 @@
 import type { Env } from "./index";
 import { cleanText } from "./textUtil";
-
-const SLACK_WEBHOOK_PREFIX = "https://hooks.slack.com/";
+import { validateSlackWebhookUrl } from "./watchlist";
 
 interface PendingChangeAlertRow {
   changelog_id: number;
@@ -60,33 +59,42 @@ function appBaseUrl(env: Env): string {
   return (env.APP_BASE_URL || "https://getpolicypeek.com").replace(/\/+$/, "");
 }
 
-function isAllowedSlackWebhook(url: string | null): url is string {
-  if (!url || !url.startsWith(SLACK_WEBHOOK_PREFIX) || url.length > 500) return false;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" && parsed.hostname === "hooks.slack.com";
-  } catch {
-    return false;
-  }
-}
-
-async function alreadySent(
+async function claimDeliverySlot(
   env: Env,
   watchlistId: number,
   alertType: "change_alert" | "monthly_all_clear",
   refKey: string,
   channel: "email" | "slack",
 ): Promise<boolean> {
-  const row = await env.DB.prepare(
-    `SELECT status FROM alert_deliveries
-      WHERE watchlist_id = ? AND alert_type = ? AND ref_key = ? AND channel = ?`,
+  // Atomically claim a new slot BEFORE outbound fetch() so concurrent runs
+  // cannot double-send. Uses schema-valid status 'sent' with 'in_progress'
+  // error_note until finalizeDelivery() records the final outcome.
+  const inserted = await env.DB.prepare(
+    `INSERT OR IGNORE INTO alert_deliveries (watchlist_id, alert_type, ref_key, channel, status, error_note, sent_at)
+     VALUES (?, ?, ?, ?, 'sent', 'in_progress', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`,
   )
     .bind(watchlistId, alertType, refKey, channel)
-    .first<{ status: string }>();
-  return row?.status === "sent";
+    .run();
+  if ((inserted.meta?.changes ?? 0) === 1) return true;
+
+  // Atomically reclaim a previously failed delivery for retry.
+  const reclaimed = await env.DB.prepare(
+    `UPDATE alert_deliveries
+        SET status = 'sent',
+            error_note = 'in_progress',
+            sent_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+      WHERE watchlist_id = ?
+        AND alert_type = ?
+        AND ref_key = ?
+        AND channel = ?
+        AND status = 'failed'`,
+  )
+    .bind(watchlistId, alertType, refKey, channel)
+    .run();
+  return (reclaimed.meta?.changes ?? 0) === 1;
 }
 
-async function recordDelivery(
+async function finalizeDelivery(
   env: Env,
   watchlistId: number,
   alertType: "change_alert" | "monthly_all_clear",
@@ -97,12 +105,16 @@ async function recordDelivery(
 ): Promise<void> {
   const safeError = errorNote ? cleanText(errorNote, 400) : null;
   await env.DB.prepare(
-    `INSERT INTO alert_deliveries (watchlist_id, alert_type, ref_key, channel, status, error_note, sent_at)
-     VALUES (?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-     ON CONFLICT (watchlist_id, alert_type, ref_key, channel)
-     DO UPDATE SET status = excluded.status, error_note = excluded.error_note, sent_at = excluded.sent_at`,
+    `UPDATE alert_deliveries
+        SET status = ?,
+            error_note = ?,
+            sent_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+      WHERE watchlist_id = ?
+        AND alert_type = ?
+        AND ref_key = ?
+        AND channel = ?`,
   )
-    .bind(watchlistId, alertType, refKey, channel, status, safeError)
+    .bind(status, safeError, watchlistId, alertType, refKey, channel)
     .run();
 }
 
@@ -136,14 +148,16 @@ async function sendSlackMessage(
   webhookUrl: string,
   text: string,
 ): Promise<{ ok: boolean; error?: string }> {
-  if (!isAllowedSlackWebhook(webhookUrl)) {
+  const validUrl = validateSlackWebhookUrl(webhookUrl);
+  if (!validUrl) {
     return { ok: false, error: "Blocked non-Slack webhook URL" };
   }
   try {
-    const res = await fetch(webhookUrl, {
+    const res = await fetch(validUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
+      redirect: "error",
     });
     if (!res.ok) return { ok: false, error: `Slack HTTP ${res.status}` };
     return { ok: true };
@@ -220,27 +234,28 @@ export async function dispatchWatchlistChangeAlerts(
     const { subject, body } = formatChangeAlertText(row, baseUrl);
 
     if (row.alert_email && env.RESEND_API_KEY) {
-      if (!(await alreadySent(env, row.watchlist_id, "change_alert", refKey, "email"))) {
+      if (await claimDeliverySlot(env, row.watchlist_id, "change_alert", refKey, "email")) {
         const res = await sendResendEmail(env, row.alert_email, subject, body);
         if (res.ok) {
-          await recordDelivery(env, row.watchlist_id, "change_alert", refKey, "email", "sent");
+          await finalizeDelivery(env, row.watchlist_id, "change_alert", refKey, "email", "sent");
           result.emailSent += 1;
         } else {
-          await recordDelivery(env, row.watchlist_id, "change_alert", refKey, "email", "failed", res.error ?? null);
+          await finalizeDelivery(env, row.watchlist_id, "change_alert", refKey, "email", "failed", res.error ?? null);
           result.failed += 1;
         }
       }
     }
 
-    if (isAllowedSlackWebhook(row.slack_webhook_url)) {
-      if (!(await alreadySent(env, row.watchlist_id, "change_alert", refKey, "slack"))) {
+    const slackUrl = validateSlackWebhookUrl(row.slack_webhook_url);
+    if (slackUrl) {
+      if (await claimDeliverySlot(env, row.watchlist_id, "change_alert", refKey, "slack")) {
         const slackText = `*${subject}*\nWatchlist: ${row.watchlist_name}\n${baseUrl}/tools/${encodeURIComponent(row.domain)}/`;
-        const res = await sendSlackMessage(row.slack_webhook_url, slackText);
+        const res = await sendSlackMessage(slackUrl, slackText);
         if (res.ok) {
-          await recordDelivery(env, row.watchlist_id, "change_alert", refKey, "slack", "sent");
+          await finalizeDelivery(env, row.watchlist_id, "change_alert", refKey, "slack", "sent");
           result.slackSent += 1;
         } else {
-          await recordDelivery(env, row.watchlist_id, "change_alert", refKey, "slack", "failed", res.error ?? null);
+          await finalizeDelivery(env, row.watchlist_id, "change_alert", refKey, "slack", "failed", res.error ?? null);
           result.failed += 1;
         }
       }
@@ -381,27 +396,28 @@ export async function sendMonthlyAllClearAttestations(
     const { subject, body } = formatMonthlyAttestation(wl.watchlist_name, monthKey, tools, changes, baseUrl);
 
     if (wl.alert_email && env.RESEND_API_KEY) {
-      if (!(await alreadySent(env, wl.watchlist_id, "monthly_all_clear", refKey, "email"))) {
+      if (await claimDeliverySlot(env, wl.watchlist_id, "monthly_all_clear", refKey, "email")) {
         const res = await sendResendEmail(env, wl.alert_email, subject, body);
         if (res.ok) {
-          await recordDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "email", "sent");
+          await finalizeDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "email", "sent");
           result.emailSent += 1;
         } else {
-          await recordDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "email", "failed", res.error ?? null);
+          await finalizeDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "email", "failed", res.error ?? null);
           result.failed += 1;
         }
       }
     }
 
-    if (isAllowedSlackWebhook(wl.slack_webhook_url)) {
-      if (!(await alreadySent(env, wl.watchlist_id, "monthly_all_clear", refKey, "slack"))) {
+    const slackUrl = validateSlackWebhookUrl(wl.slack_webhook_url);
+    if (slackUrl) {
+      if (await claimDeliverySlot(env, wl.watchlist_id, "monthly_all_clear", refKey, "slack")) {
         const slackText = `*${subject}*\nMonitored tools: ${tools.length}\n${baseUrl}/changes/`;
-        const res = await sendSlackMessage(wl.slack_webhook_url, slackText);
+        const res = await sendSlackMessage(slackUrl, slackText);
         if (res.ok) {
-          await recordDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "slack", "sent");
+          await finalizeDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "slack", "sent");
           result.slackSent += 1;
         } else {
-          await recordDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "slack", "failed", res.error ?? null);
+          await finalizeDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "slack", "failed", res.error ?? null);
           result.failed += 1;
         }
       }
