@@ -8,6 +8,7 @@ import { checkStuckPending, runDueRechecks } from "./cron";
 import { purgeOldAnonymousChecks } from "./rateLimit";
 import { withCors, corsPreflightResponse } from "./cors";
 import { withSecurityHeaders } from "./securityHeaders";
+import { handleMonetizationRoute } from "./monetizationRoutes";
 
 export type CronJob = "due-rechecks" | "purge-ips" | "stuck-check";
 
@@ -31,6 +32,15 @@ export interface Env {
   // Optional, read-only use: policypeek-outreach D1, so held alerts can show
   // clarification-email status. Only SELECTs are issued (heldDetail.ts).
   OUTREACH_DB?: D1Database;
+  // Optional monetization / auth / Stripe bindings (CT-09).
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_PRICE_STARTER_MONTHLY?: string;
+  STRIPE_PRICE_STARTER_ANNUAL?: string;
+  STRIPE_PRICE_PRO_MONTHLY?: string;
+  STRIPE_PRICE_PRO_ANNUAL?: string;
+  RESEND_API_KEY?: string;
+  APP_ORIGIN?: string;
 }
 
 
@@ -59,6 +69,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === "/v1/check" && request.method === "POST") {
       return withCors(await handleCheck(request, env, ctx));
     }
+
+    const monetizationResp = await handleMonetizationRoute(request, env, url);
+    if (monetizationResp) return monetizationResp;
 
     // Challenge log (2 Dec 2026): private, admin-only, filled in by Elliot alone.
     if (url.pathname === CHALLENGE_FORM_PATH) {
