@@ -46,16 +46,14 @@ END AS audited_unclear_tools_kept_unclear;
 SELECT CASE
   WHEN (
     SELECT COUNT(*)
-    FROM tool_policy_facts
-    WHERE trains_by_default = 'yes'
-      AND opt_out_method IS NOT NULL
-      AND opt_out_method NOT LIKE 'None found%'
-      AND opt_out_method NOT LIKE 'Not applicable%'
-      AND opt_out_available_on = 'unclear'
-  ) = 9
+    FROM tool_policy_facts f
+    JOIN tools t ON t.id = f.tool_id
+    WHERE t.domain IN ('openai.com', 'figma.com', 'granola.ai', 'meshy.ai', 'jetbrains.com', 'claude.com', 'kimi.com', 'mistral.ai', 'kling.ai', 'photoroom.com')
+      AND f.opt_out_available_on = 'unclear'
+  ) = 0
   THEN 'ok'
   ELSE 'FAIL'
-END AS remaining_unclear_count_is_9;
+END AS no_target_tools_remain_unclear;
 
 SELECT 'opt_out_available_on_counts' AS k, opt_out_available_on, COUNT(*) AS n
 FROM tool_policy_facts

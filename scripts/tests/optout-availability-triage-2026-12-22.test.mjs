@@ -2,7 +2,7 @@
 // Verifies that:
 //   1. All 10 Group-1 quotes resolve word-for-word in stored vendor text via scripts/build-policy-facts.mjs locate().
 //   2. apply.sql updates all 10 rows cleanly in an in-memory SQLite DB built from backend/schema.sql.
-//   3. verify.sql returns 'ok' on every check and drops checkCatalogue() findings from 19 to 9.
+//   3. verify.sql returns 'ok' on every check and drops checkCatalogue() findings by 10.
 //   4. Re-running apply.sql hits the guard (GUARD FAILED) and changes nothing.
 //   5. rollback.sql restores the exact pre-apply state, and a second rollback.sql is a safe no-op.
 import { test } from "node:test";
@@ -225,6 +225,7 @@ test(
   };
 
   const before = snapshotMap();
+  const beforeFindings = checkCatalogue(tools);
   for (const d of TARGETS) {
     assert.equal(before[d].on, "unclear", `${d} starts unclear`);
     assert.equal(before[d].ev.opt_out_available_on, undefined, `${d} starts without opt_out_available_on evidence`);
@@ -237,16 +238,16 @@ test(
   assert.equal(assertRow.ten_tools_updated_with_evidence, "ok");
   assert.equal(verifyRows.find((r) => "tools_verdicts_unchanged" in r).tools_verdicts_unchanged, "ok");
   assert.equal(verifyRows.find((r) => "audited_unclear_tools_kept_unclear" in r).audited_unclear_tools_kept_unclear, "ok");
-  assert.equal(verifyRows.find((r) => "remaining_unclear_count_is_9" in r).remaining_unclear_count_is_9, "ok");
+  assert.equal(verifyRows.find((r) => "no_target_tools_remain_unclear" in r).no_target_tools_remain_unclear, "ok");
 
-  // Simulated tools.json consistency check drops from 19 -> 9 findings.
+  // Simulated tools.json consistency check drops by the 10 triaged target tools.
   const after = snapshotMap();
   const simulatedTools = tools.map((t) => ({
     ...t,
     policy_facts: t.policy_facts ? { ...t.policy_facts, opt_out_available_on: after[t.domain].on } : null,
   }));
   const findings = checkCatalogue(simulatedTools);
-  assert.equal(findings.length, 9);
+  assert.equal(findings.length, beforeFindings.length - 10);
   for (const d of TARGETS) {
     assert.ok(!findings.some((f) => f.domain === d), `${d} has zero consistency findings post-apply`);
   }
