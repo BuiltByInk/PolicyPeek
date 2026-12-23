@@ -63,6 +63,34 @@
       "b": "n8n.io",
       "published": "2026-12-10",
       "intro": "Zapier and n8n move data between your other apps, so whatever flows through an automation (form entries, CRM records, emails) passes through them. With AI steps now built into both, it is worth knowing which vendor may learn from that data."
+    },
+    {
+      "slug": "chatgpt-vs-claude",
+      "a": "openai.com",
+      "b": "claude.com",
+      "published": "2026-12-23",
+      "intro": "ChatGPT and Claude are the two general-purpose AI assistants teams compare most often before approving an AI tool for staff. Both offer separate consumer and business tiers, so the published policy wording is the right place to start."
+    },
+    {
+      "slug": "fireflies-vs-tldv",
+      "a": "fireflies.ai",
+      "b": "tldv.io",
+      "published": "2026-12-23",
+      "intro": "Fireflies and tl;dv both join video calls to transcribe sales demos, interviews and internal meetings. Because transcripts capture personal data from everyone on the call, checking each vendor's published training terms matters before rolling either tool out."
+    },
+    {
+      "slug": "slack-vs-zoom",
+      "a": "slack.com",
+      "b": "zoom.com",
+      "published": "2026-12-23",
+      "intro": "Slack and Zoom sit at the centre of daily team communication, carrying messages, files and meeting summaries across the whole company. Both include built-in AI features, making their published training rules a core check for IT and privacy leads."
+    },
+    {
+      "slug": "midjourney-vs-runway",
+      "a": "midjourney.com",
+      "b": "runway.com",
+      "published": "2026-12-23",
+      "intro": "Midjourney and Runway are widely used by marketing and creative teams to generate concept art, product visuals and video clips. If prompts or uploaded reference images include client material, each platform's published policy determines how those inputs are handled."
     }
   ]
 }
