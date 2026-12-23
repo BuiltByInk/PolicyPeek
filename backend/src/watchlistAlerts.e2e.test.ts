@@ -1,0 +1,214 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import worker, { type Env } from "./index";
+import {
+  dispatchWatchlistChangeAlerts,
+  previousMonthWindow,
+  sendMonthlyAllClearAttestations,
+} from "./watchlistAlerts";
+
+const NODE_FS: string = "node:fs";
+const NODE_SQLITE: string = "node:sqlite";
+const { readFileSync } = (await import(NODE_FS)) as { readFileSync: (path: URL, enc: "utf8") => string };
+
+let DatabaseSync: (new (path: string) => SqliteDb) | null = null;
+try {
+  ({ DatabaseSync } = (await import(NODE_SQLITE)) as { DatabaseSync: new (path: string) => SqliteDb });
+} catch {
+  // Node older than 22.5 has no node:sqlite.
+}
+
+interface SqliteStmt {
+  get(...args: unknown[]): unknown;
+  all(...args: unknown[]): unknown[];
+  run(...args: unknown[]): { changes: number | bigint };
+}
+interface SqliteDb {
+  exec(sql: string): void;
+  prepare(sql: string): SqliteStmt;
+}
+
+function d1Over(db: SqliteDb): D1Database {
+  return {
+    prepare(sql: string) {
+      let args: unknown[] = [];
+      const st = {
+        bind(...a: unknown[]) {
+          args = a;
+          return st;
+        },
+        async first<T>() {
+          return ((db.prepare(sql).get(...args) as T | undefined) ?? null) as T | null;
+        },
+        async all<T>() {
+          return { results: db.prepare(sql).all(...args) as T[], success: true, meta: {} };
+        },
+        async run() {
+          const r = db.prepare(sql).run(...args);
+          return { success: true, meta: { changes: Number(r.changes) } };
+        },
+      };
+      return st;
+    },
+  } as unknown as D1Database;
+}
+
+const SCHEMA = readFileSync(new URL("../schema.sql", (import.meta as unknown as { url: string }).url), "utf8");
+const ROLLBACK = readFileSync(
+  new URL("../rollbacks/2026-12-22-add-alert-deliveries.rollback.sql", (import.meta as unknown as { url: string }).url),
+  "utf8",
+);
+
+const ADMIN_TOKEN = "test-admin-token-0123456789abcdef";
+const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
+
+describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear attestations", () => {
+  let db: SqliteDb;
+  let env: Env;
+  let sentEmails: Array<{ to: string[]; subject: string; text: string }>;
+  let sentSlack: Array<{ url: string; text: string }>;
+
+  beforeEach(() => {
+    db = new DatabaseSync!(":memory:");
+    db.exec(SCHEMA);
+    sentEmails = [];
+    sentSlack = [];
+
+    env = {
+      DB: d1Over(db),
+      ADMIN_TOKEN,
+      RESEND_API_KEY: "re_test_123456",
+      APP_BASE_URL: "https://getpolicypeek.com",
+    };
+
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (url === "https://api.resend.com/emails") {
+        sentEmails.push(JSON.parse(String(init?.body ?? "{}")));
+        return Response.json({ id: "email_ok" }, { status: 200 });
+      }
+      if (url.startsWith("https://hooks.slack.com/")) {
+        const parsed = JSON.parse(String(init?.body ?? "{}")) as { text: string };
+        sentSlack.push({ url, text: parsed.text });
+        return new Response("ok", { status: 200 });
+      }
+      throw new Error(`Unexpected outbound fetch: ${url}`);
+    });
+
+    // Seed two tools.
+    db.prepare(
+      `INSERT INTO tools (name, domain, compliance_status, verified, summary, last_checked_at)
+       VALUES ('OpenAI', 'openai.com', 'compliant_with_caveats', 1, 'Trains by default with opt-out', '2026-12-20T00:00:00Z'),
+              ('Claude', 'claude.com', 'compliant', 1, 'No training by default', '2026-12-20T00:00:00Z')`,
+    ).run();
+
+    // Seed an active Starter user and a canceled user.
+    db.prepare(
+      `INSERT INTO users (email, plan, subscription_status)
+       VALUES ('paid@acme.io', 'starter', 'active'),
+              ('canceled@acme.io', 'free', 'canceled')`,
+    ).run();
+
+    db.prepare(
+      `INSERT INTO watchlists (user_id, name, alert_email, slack_webhook_url)
+       VALUES (1, 'Acme Core Stack', 'sec@acme.io', 'https://hooks.slack.com/services/T000/B000/XXXX'),
+              (2, 'Old Stack', 'old@acme.io', NULL)`,
+    ).run();
+
+    db.prepare(
+      `INSERT INTO watchlist_items (watchlist_id, domain)
+       VALUES (1, 'openai.com'), (1, 'claude.com'), (2, 'openai.com')`,
+    ).run();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("computes previousMonthWindow accurately including January rollover", () => {
+    const jan = previousMonthWindow(new Date("2027-01-01T08:00:00.000Z"));
+    expect(jan).toEqual({
+      monthKey: "2026-12",
+      periodStart: "2026-12-01T00:00:00.000Z",
+      periodEnd: "2027-01-01T00:00:00.000Z",
+    });
+  });
+
+  it("dispatches Email + Slack change alerts once per changelog entry for active paid watchlists only", async () => {
+    // Trigger a real compliance_status change on openai.com (fires trg_tools_changelog_on_update).
+    db.prepare("UPDATE tools SET compliance_status = 'not_compliant' WHERE domain = 'openai.com'").run();
+
+    const first = await dispatchWatchlistChangeAlerts(env);
+    expect(first).toEqual({ checked: 1, emailSent: 1, slackSent: 1, failed: 0 });
+    expect(sentEmails).toHaveLength(1);
+    expect(sentEmails[0].to).toEqual(["sec@acme.io"]);
+    expect(sentEmails[0].subject).toContain("OpenAI (openai.com) changed: compliant_with_caveats -> not_compliant");
+    expect(sentSlack).toHaveLength(1);
+    expect(sentSlack[0].text).toContain("openai.com");
+
+    // Second run must be 100% idempotent (no duplicate emails or Slack pings).
+    const second = await dispatchWatchlistChangeAlerts(env);
+    expect(second).toEqual({ checked: 1, emailSent: 0, slackSent: 0, failed: 0 });
+    expect(sentEmails).toHaveLength(1);
+    expect(sentSlack).toHaveLength(1);
+  });
+
+  it("sends monthly All-Clear attestation when 0 changes occurred, and Monthly Summary when changes occurred", async () => {
+    // Run on 2027-01-01 for 2026-12 (no status changes in 2026-12).
+    const clearRes = await sendMonthlyAllClearAttestations(env, new Date("2027-01-01T08:00:00.000Z"));
+    expect(clearRes).toEqual({
+      monthKey: "2026-12",
+      watchlistsProcessed: 1,
+      emailSent: 1,
+      slackSent: 1,
+      failed: 0,
+    });
+    expect(sentEmails[0].subject).toContain("[PolicyPeek All-Clear]");
+    expect(sentEmails[0].text).toContain("ALL CLEAR");
+    expect(sentEmails[0].text).toContain("OpenAI (openai.com)");
+    expect(sentEmails[0].text).toContain("Claude (claude.com)");
+
+    // Idempotent for the same month.
+    const dupRes = await sendMonthlyAllClearAttestations(env, new Date("2027-01-01T09:00:00.000Z"));
+    expect(dupRes.emailSent).toBe(0);
+    expect(dupRes.slackSent).toBe(0);
+
+    // Record a change in 2027-01 and run monthly attestation on 2027-02-01.
+    db.prepare(
+      `INSERT INTO compliance_changelog (tool_id, old_status, new_status, note, changed_at)
+       VALUES (1, 'compliant_with_caveats', 'not_compliant', 'Removed opt-out', '2027-01-15T12:00:00.000Z')`,
+    ).run();
+
+    const summaryRes = await sendMonthlyAllClearAttestations(env, new Date("2027-02-01T08:00:00.000Z"));
+    expect(summaryRes.monthKey).toBe("2027-01");
+    expect(summaryRes.emailSent).toBe(1);
+    expect(sentEmails[1].subject).toContain("[PolicyPeek Monthly Summary]");
+    expect(sentEmails[1].text).toContain("1 status change(s)");
+  });
+
+  it("protects admin trigger endpoint and verifies rollback SQL cleanly", async () => {
+    const unauth = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/admin/watchlist-alerts/run", { method: "POST" }),
+      env,
+      ctx,
+    );
+    expect(unauth.status).toBe(401);
+
+    const auth = await worker.fetch(
+      new Request("https://api.getpolicypeek.com/v1/admin/watchlist-alerts/run", {
+        method: "POST",
+        headers: { "X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "changes" }),
+      }),
+      env,
+      ctx,
+    );
+    expect(auth.status).toBe(200);
+    expect(await auth.json()).toMatchObject({ ok: true, result: { checked: 0 } });
+
+    db.exec(ROLLBACK);
+    const tables = db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('alert_deliveries', 'watchlists', 'tools')")
+      .all() as Array<{ name: string }>;
+    expect(tables.map((t) => t.name).sort()).toEqual(["tools", "watchlists"]);
+  });
+});

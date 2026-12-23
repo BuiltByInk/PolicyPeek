@@ -3,6 +3,8 @@ import Layout from "../../layouts/Layout.astro";
 import PolicyChangeEntry from "../../components/PolicyChangeEntry.astro";
 import { changesForDomain } from "../../policyChanges";
 import Badge from "../../components/Badge.astro";
+import VendorBadgeEmbed from "../../components/VendorBadgeEmbed.astro";
+import { isBadgeEligible } from "../../vendorBadge";
 import type { Tool } from "../../types";
 import { VERDICTS, reasonFor, safeHttpUrl } from "../../verdicts";
 import toolsData from "../../../data/tools.json";
@@ -491,6 +493,8 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
       <p><a href="/tools/">Browse all tools</a></p>
     </section>
   )}
+
+  {isBadgeEligible(tool) && <VendorBadgeEmbed tool={tool} />}
 
   <section class="next no-print" aria-label="What next">
     <form class="again" action="/tools/" method="get" role="search">

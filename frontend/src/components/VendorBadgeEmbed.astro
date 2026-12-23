@@ -1,0 +1,205 @@
+---
+import type { Tool } from "../types";
+import {
+  BADGE_VERDICT_LABEL,
+  badgeAltText,
+  badgeDimensions,
+  badgePath,
+  buildHtmlEmbedSnippet,
+  buildMarkdownEmbedSnippet,
+} from "../vendorBadge";
+
+export interface Props {
+  tool: Pick<Tool, "name" | "domain">;
+}
+
+const { tool } = Astro.props;
+const dims = badgeDimensions();
+const imgSrc = badgePath(tool.domain);
+const imgAlt = badgeAltText(tool.name);
+const htmlSnippet = buildHtmlEmbedSnippet(tool);
+const mdSnippet = buildMarkdownEmbedSnippet(tool);
+---
+<section class="vendor-badge no-print" aria-labelledby="vendor-badge-h" data-vendor-badge>
+  <details class="badge-details">
+    <summary id="vendor-badge-h">Embed this PolicyPeek badge on your site or README</summary>
+    <div class="badge-body">
+      <p class="badge-note">
+        Shows PolicyPeek's current verdict for {tool.name} ("{BADGE_VERDICT_LABEL}") based on its published policy, and links back to this page.
+      </p>
+
+      <p class="badge-preview">
+        <img
+          src={imgSrc}
+          alt={imgAlt}
+          width={dims.width}
+          height={dims.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </p>
+
+      <div class="embed-block">
+        <label class="embed-label" for="badge-html-snippet">HTML</label>
+        <div class="embed-row">
+          <textarea
+            id="badge-html-snippet"
+            class="embed-input"
+            rows="2"
+            readonly
+          >{htmlSnippet}</textarea>
+          <button
+            type="button"
+            class="embed-copy"
+            data-badge-copy="badge-html-snippet"
+          >Copy HTML</button>
+        </div>
+      </div>
+
+      <div class="embed-block">
+        <label class="embed-label" for="badge-md-snippet">Markdown (GitHub README / docs)</label>
+        <div class="embed-row">
+          <textarea
+            id="badge-md-snippet"
+            class="embed-input"
+            rows="2"
+            readonly
+          >{mdSnippet}</textarea>
+          <button
+            type="button"
+            class="embed-copy"
+            data-badge-copy="badge-md-snippet"
+          >Copy Markdown</button>
+        </div>
+      </div>
+
+      <p class="embed-status" role="status" aria-live="polite" data-badge-copy-status></p>
+    </div>
+  </details>
+</section>
+
+<script>
+  const statusEl = document.querySelector<HTMLElement>("[data-badge-copy-status]");
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-badge-copy]")) {
+    const defaultLabel = btn.textContent || "Copy";
+    btn.addEventListener("click", async () => {
+      const targetId = btn.dataset.badgeCopy;
+      if (!targetId) return;
+      const target = document.getElementById(targetId);
+      if (!(target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement)) return;
+      try {
+        await navigator.clipboard.writeText(target.value);
+        btn.textContent = "Copied";
+        if (statusEl) statusEl.textContent = "Badge snippet copied to clipboard.";
+        window.setTimeout(() => {
+          btn.textContent = defaultLabel;
+        }, 1800);
+      } catch {
+        target.focus();
+        target.select();
+        if (statusEl) statusEl.textContent = "Select the snippet to copy.";
+      }
+    });
+  }
+</script>
+
+<style>
+  .vendor-badge {
+    margin: 1.75rem 0 0;
+    max-width: 46rem;
+    border: 2px solid var(--line-soft);
+    background: var(--panel);
+  }
+  .badge-details summary {
+    cursor: pointer;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-head);
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fg);
+  }
+  .badge-body {
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--line-soft);
+  }
+  .badge-note {
+    margin: 0.85rem 0 0.75rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+    max-width: 62ch;
+  }
+  .badge-preview {
+    margin: 0 0 1rem;
+  }
+  .badge-preview img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .embed-block {
+    margin-bottom: 0.85rem;
+  }
+  .embed-block:last-of-type {
+    margin-bottom: 0;
+  }
+  .embed-label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .embed-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+  .embed-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.5rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--fg);
+    background: var(--bg);
+    border: 2px solid var(--line);
+    border-radius: 0;
+    resize: vertical;
+  }
+  .embed-copy {
+    padding: 0.45rem 0.85rem;
+    font-family: var(--font-head);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--bg);
+    background: var(--fg);
+    border: 2px solid var(--fg);
+    border-radius: 0;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .embed-copy:hover,
+  .embed-copy:focus-visible {
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .embed-status {
+    min-height: 1.2em;
+    margin: 0.6rem 0 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  @media (max-width: 560px) {
+    .embed-row {
+      flex-direction: column;
+    }
+  }
+</style>
