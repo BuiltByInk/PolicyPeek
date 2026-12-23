@@ -4,29 +4,29 @@ This file holds decisions and questions that are still open or waiting on Elliot
 
 ## What is open right now
 
-Rows 1-7 are items still waiting on Elliot (some from the archived 2026-09-19 security-audit entry, some tracked elsewhere). Rows 8-17 are the entries kept in full below (row 17 lives inside row 16's entry). Row 18 is a one-line entry kept only in this table.
+Rows 1-7 are items still waiting on Elliot (some from the archived 2026-09-19 security-audit entry, some tracked elsewhere). Rows 9-14 and 16-17 are the entries kept in full below (rows 8 and 15 moved to `DECISIONS_ARCHIVE.md` on 2026-12-23; row 17 lives inside row 16's entry). Row 18 is a one-line entry kept only in this table.
 
 | # | Item | Date | Status | Needed from Elliot |
 |---|---|---|---|---|
-| 1 | Deploy core release (code fixes + SEO first; hold `/pricing` & `/stack` until Stripe checkout is ready; apply 5 opt-out D1 fixes in a separate follow-up PR) | 2026-12-22 | Core PRs ready (`fix/core-windows-tests-and-audit`, `fix/core-dataset-structured-data`). Code deploy decoupled from D1 data updates (`data-updates/2026-12-22-optout-availability-triage/`). | Merge core PRs, run pre-deploy checklist (rows 2-3), deploy Worker/Pages, then follow up with D1 opt-out PR. |
+| 1 | Deploy core release (code fixes + SEO first; hold `/pricing` & `/stack` until Stripe checkout is ready; apply 5 opt-out D1 fixes in a separate follow-up PR) | 2026-12-23 | [ ] **Ready for Elliot's live deploy sign-off (2026-12-23).** Core PRs (#116, #117, #121), Gemini extraction (#119, #120), AEO/SEO (#122–#124), monetization MVP (`2142edd`, `f53aa87`, `60f04fe`; `/pricing` & `/watchlist` unlinked from main nav, `/stack` held in Draft PR #129), and 10-tool opt-out triage (#125) are merged on `main`. Live D1 already reflects `tool_policy_facts` and the 10-tool opt-out update per `2026-12-23T14:36:45Z` `refresh-site.mjs` snapshot (`supabase.com` newly present). | Approve live steps: confirm billing migrations (`2026-12-22-*`) & Draft PR #128 status before backend deploy; run `wrangler deploy` (`backend/`); sync `facts.source.mjs` in follow-up PR & run `node scripts/refresh-site.mjs --deploy`. |
 | 2 | Anthropic monthly spend limit and email usage alert (audit item 2) | 2026-12-22 | Dashboard setting, not in the repo. Kept as pre-deploy manual checklist item. | Verify in Anthropic console before deploying. |
-| 3 | Cloudflare rate-limit rules and `ADMIN_TOKEN` strength (audit item 4) | 2026-12-22 | Dashboard rules, not in the repo. Kept as pre-deploy manual checklist item. | Verify in Cloudflare dashboard before deploying. |
+| 3 | Cloudflare rate-limit rules and `ADMIN_TOKEN` strength (audit item 4) | 2026-12-23 | [ ] **Manual live Cloudflare check (2026-12-23).** Dashboard-only / live secret items cannot be changed from the repo. Recommended WAF rules (free-plan priority order): `/v1/admin/*` 10 req/min/IP, `POST /v1/check` 5 req/min/IP, `/v1/lookup` 120 req/min/IP. Confirm `ADMIN_TOKEN` is 64 hex chars (`openssl rand -hex 32`) or rotate via `npx wrangler secret put ADMIN_TOKEN`. | Apply/verify the 3 WAF rate-limit rules in Cloudflare dashboard and confirm/rotate `ADMIN_TOKEN` before deploying `policypeek-backend`. |
 | 4 | Stuck-pending Telegram alert secrets (audit item 6) | 2026-12-22 | [x] **Resolved 2026-12-22: retired.** Rely on `ALERT_EMAIL` (`elliotink@pm.me` in `backend/wrangler.toml`) only; no Telegram bot needed. | Nothing (ready to archive). |
 | 5 | `not_ai_tool` boilerplate rule: confirm the reading used (audit item 8) | 2026-09-19 | [x] **Confirmed in `backend/src/rules.ts`** (`2026-09-19`, "go with recs" on the distinctive-categories guard). | Nothing (ready to archive). |
 | 6 | Marketing & launch decisions (audit item 9) | 2026-12-22 | [x] **Resolved 2026-12-22.** Plain-English badge labels are already in `verdicts.ts`/`about.astro`; keep `PolicyPeek` name; use Cloudflare Web Analytics (free, cookieless); hold `/pricing` until Stripe checkout is ready; focus on SEO indexing first once live, revisit `r/SideProject` later (no rush on Chrome Web Store). | Nothing (ready to archive). |
 | 7 | Scrub client IPs from GitHub history | 2026-12-22 | **Deferred until after core release** (Elliot, 2026-12-22) so active PRs/branches aren't disrupted mid-release. | Run after core release is merged and active PRs are closed. |
-| 8 | JetBrains / Ideogram / Luma AI opt-out correction (plus the two entries that carry its evidence) | 2026-09-13 | Possibly stale, verify. Changelog says approved as `not_compliant` on 2026-09-18; runbook 4b says the write never happened. | Run the read-only check in the status note; if all three are `not_compliant`, archive. |
+| 8 | JetBrains / Ideogram / Luma AI opt-out correction (plus the two entries that carry its evidence) | 2026-12-23 | [x] **Resolved & archived 2026-12-23.** Verified via `changelog.md` (2026-09-18: pending ids 4, 5, 6 approved as `not_compliant`), `DEPLOY_RUNBOOK_2026-09-19.md` step 4b (corrected 2026-09-19 confirming superseded), and `frontend/data/tools.json` (`ideogram.ai` and `lumalabs.ai` remain `not_compliant`; `jetbrains.com` later updated to `compliant_with_caveats` with `manual_override: true` in `data-updates/2026-10-28-audit/`). Moved with both evidence entries to `DECISIONS_ARCHIVE.md`. | Nothing (archived). |
 | 9 | Adobe Firefly: new evidence | 2026-12-22 | [x] **Resolved 2026-12-22: parked as known gap** (anti-bot/edge-case tool; focus on clean fetchable tools first). | Nothing (ready to archive). |
 | 10 | Adobe Firefly: still unreachable, strategy pick | 2026-12-22 | [x] **Resolved 2026-12-22: option 3 (accept the gap for now).** | Nothing (ready to archive). |
 | 11 | Domain/policy-link validator too strict on subdomains | 2026-09-17 | [x] **Fixed in source, verified by tests 2026-10-09** (`backend/src/submitFlow.e2e.test.ts`, `frontend/tests/submit-form.test.mjs`): `midjourney.com` + a `docs.midjourney.com` link is accepted end to end. Such a first submission always waits for a person (security review H2), it never auto-publishes. Live site still unverified. The reverse case (website `app.acme.com`, policy on `acme.com`) is now accepted and always held for review (row 16, item 2). | After the next deploy, submit a subdomain policy link once on the live site; then archive. |
 | 12 | `/about` claim vs. practice; third batch paused | 2026-12-22 | [x] **Resolved 2026-12-22.** `/about` now honestly describes auto-publish vs human review. Catalog growth pause is lifted once the core release deploys. | Nothing (ready to archive once core release is live). |
 | 13 | Third research batch, 17 tools, not piped | 2026-12-22 | [x] **Unpaused after core deploy (2026-12-22).** Prioritize clean, fetchable tools (Wave-1 SaaS + clean batch items) and park anti-bot/edge-case tools (Kling, etc.) as known gaps. | Nothing; proceed with clean fetchable tools after core deploy. |
 | 14 | Second batch leftovers: Suno, Character.AI | 2026-12-22 | [x] **Resolved 2026-12-22.** Character.AI parked as known gap (JS-only SPA); revisit Suno after clean Wave-1 SaaS batch if desired. | Nothing (ready to archive). |
-| 15 | IP-based identity for the anonymous daily check cap | 2026-08-15 | Watch item, not blocking. Details partly out of date (see its note). | Revisit when real traffic exists. |
+| 15 | IP-based identity for the anonymous daily check cap | 2026-12-23 | [x] **Resolved 2026-12-23 (accepted as-is).** Verified current implementation (`backend/src/rateLimit.ts`, `backend/src/auth.ts`, `backend/wrangler.toml`): `CF-Connecting-IP` identity (`X-Forwarded-For` localhost-only), `/64` IPv6 normalization, UTC day bucket, `GLOBAL_DAILY_CHECK_CAP = 200`, and daily `30 3 * * *` purge cron. Kept as deliberate cost control; revisit only if real traffic hits shared-IP friction. Moved to `DECISIONS_ARCHIVE.md`. | Nothing (archived). |
 | 16 | Submit-flow reliability pass: questions only you can answer | 2026-10-09 | [x] **Resolved 2026-10-09.** Elliot ruled on all five; items 1, 2 and 4 built and tested, item 3 kept as is on purpose (documented in `admin.ts` `handleApprove`), item 5 moved to row 17. | Nothing (deploy is row 1). |
 | 17 | Frontend `npm audit` advisories | 2026-12-22 | [x] **Patched on `fix/core-windows-tests-and-audit`** (`semver` advisory resolved). | Merge `fix/core-windows-tests-and-audit`. |
 | 18 | Frontend `npm audit` waiver: GHSA-fc5q-39xc-vjpf (picomatch ReDoS) | 2026-11-18 | [x] **Resolved 2026-11-29: waiver removed.** | Nothing. |
-| 19 | Structured policy facts (Phase 1): review the proposed CSV, then apply | 2026-11-30 | Built on branch `data/structured-policy-facts-2026-11-30` (draft PR). New table `tool_policy_facts` (migration + rollback), `data-updates/2026-11-30-structured-facts/` (CSV, apply.sql, verify.sql), "Policy facts" block on tool pages, `policy_facts` in tools.json. Nothing applied to D1. | Review `proposed-policy-facts.csv`; OK each remote step in the README. |
+| 19 | Structured policy facts (Phase 1): review the proposed CSV, then apply | 2026-12-23 | [x] **Reviewed & verified locally 2026-12-23.** `node scripts/build-policy-facts.mjs` passes across all 73 catalog tools (`42/18/13` yes/no/unclear); local SQLite verification of `2026-11-30-add-tool-policy-facts.sql` + `apply.sql` + `verify.sql` + rollback passed (`facts_rows=73`, `tools_without_facts=0`, `unsourced=0`, idempotent). Files are merged on `main`; `2026-12-23T14:36:45Z` `refresh-site.mjs` pull indicates live D1 already has `tool_policy_facts` populated for those 73 tools (plus `supabase.com` newly added with `policy_facts: null`). | Optionally run read-only `data-updates/2026-11-30-structured-facts/verify.sql` on remote D1; add `supabase.com` + 10 Group-1 `opt_out_available_on` entries to `facts.source.mjs` in the follow-up catalog sync PR. |
 
 Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 built locally, 4 is dashboard-only, 5 still unverified" is the top entry of `DECISIONS_ARCHIVE.md`; its items still awaiting Elliot are rows 1-6 above.
 
@@ -93,35 +93,6 @@ while still blocking genuine cross-domain mismatches. Check whether an
 existing rule already covers this before changing anything — don't
 conflate with the separate Bolt.new recheck already in flight from
 Phase 2.5f. Not investigated or fixed here — log only.
-
-## Blocked on you (2026-09-13, Phase 2.5j): JetBrains / Ideogram / Luma AI opt-out correction — verdicts computed, real-D1 write needed
-
-> **Status note (docs agent, 2026-09-19):** Possibly stale, verify. `changelog.md` (2026-09-18) records pending ids 4, 5 and 6 approved as `not_compliant` (Ideogram, JetBrains, Luma AI), which implies the opt-out correction was applied. `DEPLOY_RUNBOOK_2026-09-19.md` step 4b says the correction was never written. These disagree and production can't be read from here. Read-only check for Elliot: select `domain, compliance_status` from `tools` where domain is `ideogram.ai`, `jetbrains.com` or `lumalabs.ai`, and `id, status` from `pending_checks` where id is 4, 5 or 6. If all three are `not_compliant` and approved, this entry and the two below can move to the archive.
-
-Your ruling: none of the three quoted opt-out clauses actually govern AI training (JetBrains points at a vague non-mechanism in "Section 5, Transparency"; Ideogram's opt-out is Google Analytics/tracking-tech only; Luma's is a marketing-email unsubscribe — full clause detail in the "Open: Ideogram, Luma AI, and JetBrains AI Assistant" entry below). `opt_out_available` should be `false` for all three, not the currently-queued `true`.
-
-**Computed verdicts** — pure application of `computeVerdict()`, no D1 access needed since all three already have `trains_on_user_data: true` (confirmed in the entry below):
-```
-if (facts.trains_on_user_data === null) return "unrated";
-if (facts.trains_on_user_data === false) return "compliant";
-return facts.opt_out_available === true ? "compliant_with_caveats" : "not_compliant";
-```
-With `opt_out_available: false`, all three resolve to **`not_compliant`** — JetBrains AI Assistant, Ideogram, and Luma AI (Dream Machine) all move away from the `compliant_with_caveats` framing the current (uncorrected) `true` value would otherwise produce.
-
-**Blocked: persisting the correction.** All three live only as real-D1 `pending_checks` rows (#4 Ideogram, #5 JetBrains, #6 Luma AI) — no local copy to correct instead. Writing the fix needs a `--remote` D1 command, which is outside this pass's scope per your instruction to stop and report rather than work around it:
-
-```
-npx wrangler d1 execute policypeek-db --remote --command "UPDATE pending_checks SET extracted_facts = json_set(extracted_facts, '$.opt_out_available', json('false')) WHERE id IN (4, 5, 6);"
-```
-
-This only flips that one field in each row's `extracted_facts` — nothing else changes, and nothing publishes. After running it, all three stay in `pending_checks` awaiting the **normal admin approval step** (`POST /v1/admin/pending/:id/approve`) exactly as instructed — that approval is its own separate real-D1-touching action (same shape as the Bolt.new/HeyGen precedent), not implied by running the UPDATE above.
-
-Optional read-only check to confirm the write landed before approving:
-```
-npx wrangler d1 execute policypeek-db --remote --command "SELECT id, domain, json_extract(extracted_facts, '$.opt_out_available') AS opt_out FROM pending_checks WHERE id IN (4, 5, 6);"
-```
-
----
 
 ## Open (2026-09-13, Phase 2.5j update): Adobe Firefly — new evidence found, still not clean enough to call it resolved
 
@@ -192,86 +163,6 @@ than the above for a single catalog entry, and closer to actively working
 around a vendor's anti-automation measures than the archive-fallback
 approach already in place — flagging that it exists as an option only if
 Elliot specifically wants to consider it, not recommending it.
-
----
-
-## Ruled (2026-09-13, Phase 2.5j) — see the "Blocked on you" entry near the top of this file: Elliot has now ruled `opt_out_available` is `false` for all three (verdicts computed as `not_compliant`), blocked only on a real-D1 write. Original evidence writeup kept below for reference.
-
-> **Status note (docs agent, 2026-09-19):** Evidence for the entry above; same status.
-
-## Open: Ideogram, Luma AI, and JetBrains AI Assistant — opt-out fact isn't about AI training, awaiting Elliot's call
-
-> **Status note (docs agent, 2026-09-19):** Evidence for the 2026-09-13 opt-out entry above; same status (possibly stale, verify).
-
-Presenting evidence only, same as the Sourcegraph Cody writeup — not
-approving, rejecting, or guessing at intent for any of these three.
-
-### Ideogram (pending_check #4, domain `ideogram.ai`)
-
-Queued facts: `trains_on_user_data: true`, `opt_out_available: true`.
-Full extracted clauses:
-> "We use User Input and other information you submit to the Services
-> because it is in our legitimate interest to administer and improve the
-> Services and improve and develop our products and technology."
-> "training the models that power our Services"
-> "To opt out of tracking by Google Analytics, you can download and
-> install a plug-in available here."
-> "you may block or delete certain Tracking Technologies from your
-> browser"
-> "We retain your information for as long as is reasonably necessary for
-> the purposes specified in this Privacy Policy."
-
-**What the opt-out actually governs**: Google Analytics tracking and
-general browser tracking-technology blocking — not the training clause.
-Nothing in the queued extraction ties an opt-out to the "training the
-models" use specifically.
-
-**Practical effect on the verdict:**
-- Approve as-is (`compliant_with_caveats`, trusting `opt_out_available: true`
-  at face value): publishes a caveats badge implying a real opt-out from
-  training exists, which the actual clauses don't support.
-- Treat the training opt-out as effectively unconfirmed (i.e. as if
-  `opt_out_available` were `false`/unknown for this specific use):
-  `computeVerdict` would give `not_compliant` instead.
-- Leave queued / re-extract with a more targeted prompt or a different
-  source page to see if a real training-specific opt-out exists
-  elsewhere on the site that this pass didn't surface.
-
-### Luma AI (Dream Machine) (pending_check #6, domain `lumalabs.ai`)
-
-Queued facts: `trains_on_user_data: true`, `opt_out_available: true`.
-Full extracted clauses:
-> "Train, develop, and improve the artificial intelligence, machine
-> learning, and models that we use to support our Services"
-> "We collect the content of your conversations, including any
-> information you choose to provide in your Inputs, and this information
-> may be reproduced in the Outputs"
-> "If you are located in the European Economic Area or the United
-> Kingdom, we only process your personal information when we have a
-> valid 'legal basis'"
-> "You may opt out of marketing-related emails or texts by following the
-> opt-out or unsubscribe instructions at the bottom of the marketing
-> communication we send you"
-
-**What the opt-out actually governs**: unsubscribing from marketing
-emails/texts — entirely unrelated to AI training, more clearly
-disconnected than Ideogram's case (Ideogram's opt-out is at least
-data-adjacent; Luma's is pure marketing preference).
-
-**Practical effect on the verdict:** same three options as Ideogram —
-approve as `compliant_with_caveats` (opt-out fact taken at face value,
-though it doesn't support the caveats story), recompute as `not_compliant`
-(treating the training-specific opt-out as unconfirmed), or leave
-queued/re-extract.
-
-### JetBrains AI Assistant (pending_check #5, domain `jetbrains.com`)
-
-Moved here from the "resolved" section above — see that writeup for the
-full clause detail and live-page verification. Same three options as
-Ideogram/Luma AI apply: approve as `compliant_with_caveats` at face
-value, recompute as `not_compliant`, or leave queued/re-extract targeting
-a page or section that actually states a training-specific opt-out if
-one exists.
 
 ## Open, blocks further catalog growth (2026-08-18 night): `/about`'s "a human reviews it" claim doesn't match actual practice
 
@@ -404,44 +295,4 @@ for context; status notes added 2026-08-18 rather than deleting history.
   above (unrelated to the tier question itself) and hasn't reached the
   point where the tier decision is even needed yet. Left alone tonight per
   Elliot's explicit instruction.
-
-## Flagging, not blocking (2026-08-15): IP-based identity for the anonymous daily check cap
-
-> **Status note (docs agent, 2026-09-19):** Watch item, not blocking. The details below predate later changes, all visible in code: the cap is per UTC calendar day, not rolling 24h (`rateLimit.ts`); IPv6 is keyed by /64 (`auth.ts`); a global ceiling of 200 free checks a day exists (`rateLimit.ts`); old IP rows are purged daily by a cron (`backend/wrangler.toml`). Revisit when there is real traffic. Related escalations are in `research/manager/decision_log.md` (M11: failed fetches return the daily slot; one IPv6 /48 actor).
-
-`POST /v1/check` now accepts anonymous callers (no more hard 401 on a
-missing/invalid API key — degrades to free tier exactly like
-`GET /v1/lookup` already did) and enforces a real server-side cap: 1
-check per rolling 24h window, keyed by `client_ip`
-(`backend/src/rateLimit.ts`, `anonymous_check_log` table). Registered
-`paid`-tier keys are exempt entirely, matching existing tiering.
-
-I picked IP over a client-generated anonymous token (the other option
-raised in the extension scope doc) because it works for *any* caller —
-extension, curl, a future web client — without needing coordinated
-client-side state, and because a token stored in `chrome.storage` is
-trivially reset (uninstall/reinstall, clear storage), which defeats the
-point of a *server-side authoritative* cap. IP isn't perfect either,
-flagging the tradeoff rather than pretending it's fully solved:
-
-- **Shared IPs under-count generosity, not over-grant it.** Office
-  WiFi, university networks, and CGNAT (common on mobile carriers) put
-  many unrelated people behind one public IP, so they'll collectively
-  exhaust one shared 1/day quota. This is a false-positive-throttle
-  problem (annoys legitimate users), not an abuse problem — the cap
-  fails toward being too strict for those users, not too loose against
-  abusers, which is the safer direction for a cost control but still a
-  real UX cost at scale.
-- **VPN/proxy exit nodes are the opposite failure mode**: many distinct
-  people can appear to come from the same handful of VPN provider IPs,
-  same under-counting effect as CGNAT.
-- **Not spoofable from outside**, unlike `X-Forwarded-For` — Cloudflare
-  sets `CF-Connecting-IP` at the edge from the real TCP connection, so
-  this doesn't create a bypass vector the way trusting a client header
-  would.
-
-Not blocking anything today (zero real users), but worth revisiting once
-usage exists — either a hybrid (IP + optional client token, taking
-whichever is more permissive) or accepting the shared-IP friction as a
-deliberate trade for real enforcement. Your call if/when it matters.
 

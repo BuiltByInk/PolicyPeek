@@ -17,6 +17,7 @@ Because the wording is unchanged, an entry can still say "open", "needs Elliot" 
 | 2026-09-17 | compliant_with_caveats icon set generated programmatically | Done as a stopgap; real art can replace the PNGs at the same filenames. |
 | 2026-09-17 | Data-collection disclosure: browsingActivity, not none | Done in extension/manifest.json (checked). The store-listing wording here is superseded by research/extension_store_listing_2026-09-19.md per changelog 2026-09-19. No evidence the extension is in any store. |
 | 2026-09-17 | New-tool submission to pending-review path not smoke-tested in production | Effectively satisfied by hancocyber.com (id 10, 2026-09-18): a brand-new tool extracted and was not auto-published (changelog 2026-09-18). The 2026-09-19 brand-new-domain rule is built but not deployed. |
+| 2026-09-13 | JetBrains / Ideogram / Luma AI opt-out correction (plus the two entries that carry its evidence) | Verified and archived 2026-12-23: `changelog.md` (2026-09-18) confirms pending ids 4, 5, 6 approved as `not_compliant`; `DEPLOY_RUNBOOK_2026-09-19.md` step 4b was corrected 2026-09-19 confirming superseded; `tools.json` shows `ideogram.ai` and `lumalabs.ai` remain `not_compliant` and `jetbrains.com` was updated to `compliant_with_caveats` (`manual_override: true`) in `data-updates/2026-10-28-audit/`. |
 | 2026-09-13 | True legacy pending-review backlog: not migrating | Closed by Elliot: not migrating. Re-submit fresh through POST /v1/check if any of the 9 is wanted. |
 | 2026-09-13 | /about and homepage claimed 100% human review | Fixed in source: about.astro and index.astro now describe auto-publish (checked; changelog 2026-09-19 also lists it as fixed). What the live site shows depends on the site deploy (runbook step 5), which I can't verify. |
 | 2026-09-13 | All 9 queued tools resolved (superseded note) | Closed; the note itself says so. |
@@ -45,6 +46,7 @@ Because the wording is unchanged, an entry can still say "open", "needs Elliot" 
 | 2026-08-17 | Visual direction picked: Compliance Label | Shipped. |
 | 2026-08-17 | Windsurf and Adobe Firefly blocked by vendor anti-bot | Superseded in part by the 2026-08-18 entries. |
 | 2026-08-17 | Three-tier auto-publish is live | Done. Since then: the monthly cron was replaced by a daily due-recheck (backend/wrangler.toml), and brand-new domains with a favourable verdict now always queue (autoPublish.ts, not deployed). |
+| 2026-08-15 | IP-based identity for the anonymous daily check cap | Resolved 2026-12-23 (accepted as-is): current enforcement in `backend/src/rateLimit.ts`, `backend/src/auth.ts`, and `backend/wrangler.toml` (`CF-Connecting-IP`, `/64` IPv6, UTC day bucket, `GLOBAL_DAILY_CHECK_CAP = 200`, `30 3 * * *` purge cron) kept as deliberate cost control; revisit only if real traffic hits shared-IP friction. |
 | 2026-08-15 | ICP and monetization model | Resolved; CLAUDE.md holds the current text. |
 | 2026-08-15 | Extraction gap fixed, 18 of 19 re-run | Done. |
 | 2026-08-15 | 2 of 21 seed tools have no working submission | Superseded: Windsurf published; Firefly continues in the open file. |
@@ -507,6 +509,113 @@ the human-review gate hit the daily free-tier rate limit before it
 could be tested. Needs a real test once the limit resets — confirm it
 lands in pending-review state rather than auto-publishing. Not
 investigated or fixed here — log only.
+
+## Blocked on you (2026-09-13, Phase 2.5j): JetBrains / Ideogram / Luma AI opt-out correction — verdicts computed, real-D1 write needed
+
+> **Status note (docs agent, 2026-09-19):** Possibly stale, verify. `changelog.md` (2026-09-18) records pending ids 4, 5 and 6 approved as `not_compliant` (Ideogram, JetBrains, Luma AI), which implies the opt-out correction was applied. `DEPLOY_RUNBOOK_2026-09-19.md` step 4b says the correction was never written. These disagree and production can't be read from here. Read-only check for Elliot: select `domain, compliance_status` from `tools` where domain is `ideogram.ai`, `jetbrains.com` or `lumalabs.ai`, and `id, status` from `pending_checks` where id is 4, 5 or 6. If all three are `not_compliant` and approved, this entry and the two below can move to the archive.
+
+Your ruling: none of the three quoted opt-out clauses actually govern AI training (JetBrains points at a vague non-mechanism in "Section 5, Transparency"; Ideogram's opt-out is Google Analytics/tracking-tech only; Luma's is a marketing-email unsubscribe — full clause detail in the "Open: Ideogram, Luma AI, and JetBrains AI Assistant" entry below). `opt_out_available` should be `false` for all three, not the currently-queued `true`.
+
+**Computed verdicts** — pure application of `computeVerdict()`, no D1 access needed since all three already have `trains_on_user_data: true` (confirmed in the entry below):
+```
+if (facts.trains_on_user_data === null) return "unrated";
+if (facts.trains_on_user_data === false) return "compliant";
+return facts.opt_out_available === true ? "compliant_with_caveats" : "not_compliant";
+```
+With `opt_out_available: false`, all three resolve to **`not_compliant`** — JetBrains AI Assistant, Ideogram, and Luma AI (Dream Machine) all move away from the `compliant_with_caveats` framing the current (uncorrected) `true` value would otherwise produce.
+
+**Blocked: persisting the correction.** All three live only as real-D1 `pending_checks` rows (#4 Ideogram, #5 JetBrains, #6 Luma AI) — no local copy to correct instead. Writing the fix needs a `--remote` D1 command, which is outside this pass's scope per your instruction to stop and report rather than work around it:
+
+```
+npx wrangler d1 execute policypeek-db --remote --command "UPDATE pending_checks SET extracted_facts = json_set(extracted_facts, '$.opt_out_available', json('false')) WHERE id IN (4, 5, 6);"
+```
+
+This only flips that one field in each row's `extracted_facts` — nothing else changes, and nothing publishes. After running it, all three stay in `pending_checks` awaiting the **normal admin approval step** (`POST /v1/admin/pending/:id/approve`) exactly as instructed — that approval is its own separate real-D1-touching action (same shape as the Bolt.new/HeyGen precedent), not implied by running the UPDATE above.
+
+Optional read-only check to confirm the write landed before approving:
+```
+npx wrangler d1 execute policypeek-db --remote --command "SELECT id, domain, json_extract(extracted_facts, '$.opt_out_available') AS opt_out FROM pending_checks WHERE id IN (4, 5, 6);"
+```
+
+---
+
+## Ruled (2026-09-13, Phase 2.5j) — see the "Blocked on you" entry near the top of this file: Elliot has now ruled `opt_out_available` is `false` for all three (verdicts computed as `not_compliant`), blocked only on a real-D1 write. Original evidence writeup kept below for reference.
+
+> **Status note (docs agent, 2026-09-19):** Evidence for the entry above; same status.
+
+## Open: Ideogram, Luma AI, and JetBrains AI Assistant — opt-out fact isn't about AI training, awaiting Elliot's call
+
+> **Status note (docs agent, 2026-09-19):** Evidence for the 2026-09-13 opt-out entry above; same status (possibly stale, verify).
+
+Presenting evidence only, same as the Sourcegraph Cody writeup — not
+approving, rejecting, or guessing at intent for any of these three.
+
+### Ideogram (pending_check #4, domain `ideogram.ai`)
+
+Queued facts: `trains_on_user_data: true`, `opt_out_available: true`.
+Full extracted clauses:
+> "We use User Input and other information you submit to the Services
+> because it is in our legitimate interest to administer and improve the
+> Services and improve and develop our products and technology."
+> "training the models that power our Services"
+> "To opt out of tracking by Google Analytics, you can download and
+> install a plug-in available here."
+> "you may block or delete certain Tracking Technologies from your
+> browser"
+> "We retain your information for as long as is reasonably necessary for
+> the purposes specified in this Privacy Policy."
+
+**What the opt-out actually governs**: Google Analytics tracking and
+general browser tracking-technology blocking — not the training clause.
+Nothing in the queued extraction ties an opt-out to the "training the
+models" use specifically.
+
+**Practical effect on the verdict:**
+- Approve as-is (`compliant_with_caveats`, trusting `opt_out_available: true`
+  at face value): publishes a caveats badge implying a real opt-out from
+  training exists, which the actual clauses don't support.
+- Treat the training opt-out as effectively unconfirmed (i.e. as if
+  `opt_out_available` were `false`/unknown for this specific use):
+  `computeVerdict` would give `not_compliant` instead.
+- Leave queued / re-extract with a more targeted prompt or a different
+  source page to see if a real training-specific opt-out exists
+  elsewhere on the site that this pass didn't surface.
+
+### Luma AI (Dream Machine) (pending_check #6, domain `lumalabs.ai`)
+
+Queued facts: `trains_on_user_data: true`, `opt_out_available: true`.
+Full extracted clauses:
+> "Train, develop, and improve the artificial intelligence, machine
+> learning, and models that we use to support our Services"
+> "We collect the content of your conversations, including any
+> information you choose to provide in your Inputs, and this information
+> may be reproduced in the Outputs"
+> "If you are located in the European Economic Area or the United
+> Kingdom, we only process your personal information when we have a
+> valid 'legal basis'"
+> "You may opt out of marketing-related emails or texts by following the
+> opt-out or unsubscribe instructions at the bottom of the marketing
+> communication we send you"
+
+**What the opt-out actually governs**: unsubscribing from marketing
+emails/texts — entirely unrelated to AI training, more clearly
+disconnected than Ideogram's case (Ideogram's opt-out is at least
+data-adjacent; Luma's is pure marketing preference).
+
+**Practical effect on the verdict:** same three options as Ideogram —
+approve as `compliant_with_caveats` (opt-out fact taken at face value,
+though it doesn't support the caveats story), recompute as `not_compliant`
+(treating the training-specific opt-out as unconfirmed), or leave
+queued/re-extract.
+
+### JetBrains AI Assistant (pending_check #5, domain `jetbrains.com`)
+
+Moved here from the "resolved" section above — see that writeup for the
+full clause detail and live-page verification. Same three options as
+Ideogram/Luma AI apply: approve as `compliant_with_caveats` at face
+value, recompute as `not_compliant`, or leave queued/re-extract targeting
+a page or section that actually states a training-specific opt-out if
+one exists.
 
 ## Resolved (2026-09-13, Phase 2.5j): true legacy pending-review backlog — Elliot's ruling: not migrating
 
@@ -2063,6 +2172,46 @@ ICP" section so every agent reads it at session start instead of re-asking:
   moves to auto-publish-on-high-confidence later. Don't build toward that
   without a separate explicit go-ahead — checked into `CLAUDE.md`'s
   "Still Manual" list as its own open item.
+
+## Flagging, not blocking (2026-08-15): IP-based identity for the anonymous daily check cap
+
+> **Status note (docs agent, 2026-09-19):** Watch item, not blocking. The details below predate later changes, all visible in code: the cap is per UTC calendar day, not rolling 24h (`rateLimit.ts`); IPv6 is keyed by /64 (`auth.ts`); a global ceiling of 200 free checks a day exists (`rateLimit.ts`); old IP rows are purged daily by a cron (`backend/wrangler.toml`). Revisit when there is real traffic. Related escalations are in `research/manager/decision_log.md` (M11: failed fetches return the daily slot; one IPv6 /48 actor).
+
+`POST /v1/check` now accepts anonymous callers (no more hard 401 on a
+missing/invalid API key — degrades to free tier exactly like
+`GET /v1/lookup` already did) and enforces a real server-side cap: 1
+check per rolling 24h window, keyed by `client_ip`
+(`backend/src/rateLimit.ts`, `anonymous_check_log` table). Registered
+`paid`-tier keys are exempt entirely, matching existing tiering.
+
+I picked IP over a client-generated anonymous token (the other option
+raised in the extension scope doc) because it works for *any* caller —
+extension, curl, a future web client — without needing coordinated
+client-side state, and because a token stored in `chrome.storage` is
+trivially reset (uninstall/reinstall, clear storage), which defeats the
+point of a *server-side authoritative* cap. IP isn't perfect either,
+flagging the tradeoff rather than pretending it's fully solved:
+
+- **Shared IPs under-count generosity, not over-grant it.** Office
+  WiFi, university networks, and CGNAT (common on mobile carriers) put
+  many unrelated people behind one public IP, so they'll collectively
+  exhaust one shared 1/day quota. This is a false-positive-throttle
+  problem (annoys legitimate users), not an abuse problem — the cap
+  fails toward being too strict for those users, not too loose against
+  abusers, which is the safer direction for a cost control but still a
+  real UX cost at scale.
+- **VPN/proxy exit nodes are the opposite failure mode**: many distinct
+  people can appear to come from the same handful of VPN provider IPs,
+  same under-counting effect as CGNAT.
+- **Not spoofable from outside**, unlike `X-Forwarded-For` — Cloudflare
+  sets `CF-Connecting-IP` at the edge from the real TCP connection, so
+  this doesn't create a bypass vector the way trusting a client header
+  would.
+
+Not blocking anything today (zero real users), but worth revisiting once
+usage exists — either a hybrid (IP + optional client token, taking
+whichever is more permissive) or accepting the shared-IP friction as a
+deliberate trade for real enforcement. Your call if/when it matters.
 
 ## Resolved (2026-08-15): extraction gap fixed, 18/19 re-run with real facts
 
