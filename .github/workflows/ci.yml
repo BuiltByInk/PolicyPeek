@@ -31,3 +31,21 @@ jobs:
         # --warn: catalogue consistency findings are reported as warnings, not failures,
         # until the known cases are fixed (list: node scripts/check-catalogue-consistency.mjs). Every other check still fails the build.
         run: node scripts/predeploy-check.mjs --warn
+
+  # policy-watcher. The remote MCP server in workers/mcp-server has its own job in pac-ci.yml.
+  workers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: workers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test

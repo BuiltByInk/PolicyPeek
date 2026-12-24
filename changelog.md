@@ -23,6 +23,7 @@ real record, not an empty log.
 - **Stricter publish check:** a row whose verdicts differ but isn't flagged as a verdict change is no longer shown.
 - **Watcher tests:** two stale assertions fixed (a fixed rollback count, and the Gemini endpoint missing from the allowed
   model hosts). `src/model.test.ts` now runs too. No watcher runtime code changed.
+- **CI:** `ci.yml` now runs the `workers/` type check and tests on every push and pull request.
 - **Unchanged:** `rules.ts`, `autoPublish.ts`, `frontend/data/tools.json`. `policy-changes.json` is still empty, so the
   live page would show zeros.
 
