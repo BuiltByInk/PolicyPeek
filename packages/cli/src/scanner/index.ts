@@ -7,21 +7,14 @@ import {
   type RegistryDocument,
 } from "../../../core/src/index.ts";
 import { CATALOG_REGISTRY } from "../../../core/src/registry/index.ts";
-import { isAgentConfig, parseAgentConfig } from "./agents.ts";
-import { isComposeFile, isDockerfile, parseCompose, parseDockerfile } from "./docker.ts";
 import { isEnvFile, parseEnvNames } from "./env.ts";
 import { hostMatcher, isSourceFile } from "./hosts.ts";
 import { isAlwaysIgnored, isIgnored, parseIgnore, type IgnoreRule } from "./ignore.ts";
 import { isManifest, parseManifest } from "./manifests.ts";
 import { isMcpConfig, parseMcpConfig } from "./mcp.ts";
-import { withLocalNames } from "./names.ts";
-import { isTerraform, parseTerraform } from "./terraform.ts";
-import { isWorkflow, parseWorkflow } from "./workflows.ts";
 
 const MAX_SOURCE_BYTES = 256 * 1024;
 const MAX_CONFIG_BYTES = 2 * 1024 * 1024;
-/** Editor and MCP configs are written by hand and searched once per key. */
-const MAX_AGENT_CONFIG_BYTES = 256 * 1024;
 const MAX_FILES = 50_000;
 
 export interface ScanOptions {
@@ -40,8 +33,8 @@ export interface ScanResult {
 
 /**
  * Finds AI vendors in a directory. Entirely local. What it returns is limited to
- * registry identifiers, the fixed names in names.ts, identifiers the user mapped,
- * remote MCP and model host names, file paths and line numbers.
+ * registry identifiers, identifiers the user mapped, remote MCP host names, file
+ * paths and line numbers.
  */
 export function scanDirectory(root: string, options: ScanOptions = {}): ScanResult {
   const registry = options.registry ?? CATALOG_REGISTRY;
@@ -58,33 +51,24 @@ export function scanDirectory(root: string, options: ScanOptions = {}): ScanResu
   if (!statSync(root).isDirectory()) throw new Error(`Not a directory: ${root}`);
 
   const scanFile = (name: string, path: string) => {
-    // Whatever else the name looks like (.env.dockerfile, .env-prod.tf), a real .env stays closed.
-    if (/^\.env/i.test(name) && !isEnvFile(name)) return;
     const source = isSourceFile(name);
-    const config =
-      isManifest(name) || isEnvFile(name) || isMcpConfig(name) || isAgentConfig(path) || isDockerfile(name) || isWorkflow(path) || isTerraform(name);
+    const config = isManifest(name) || isEnvFile(name) || isMcpConfig(name);
     if (!source && !config) return;
     if (++filesScanned > MAX_FILES) {
       truncated = true;
       return;
     }
     const full = join(root, path);
-    const limit = isMcpConfig(name) || isAgentConfig(path) ? MAX_AGENT_CONFIG_BYTES : config ? MAX_CONFIG_BYTES : MAX_SOURCE_BYTES;
     try {
-      if (statSync(full).size > limit) {
+      if (statSync(full).size > (config ? MAX_CONFIG_BYTES : MAX_SOURCE_BYTES)) {
         if (config) warnings.push(`${path}: too large, skipped`);
         return;
       }
       const text = readFileSync(full, "utf8");
       if (isManifest(name)) inputs.push(...parseManifest(name, text, path));
-      else if (isEnvFile(name)) {
-        inputs.push(...parseEnvNames(name, text, path));
-        if (isComposeFile(name)) inputs.push(...parseCompose(text, path));
-      } else if (isDockerfile(name)) inputs.push(...parseDockerfile(text, path));
-      else if (isWorkflow(path)) inputs.push(...parseWorkflow(text, path));
-      else if (isTerraform(name)) inputs.push(...parseTerraform(text, path));
-      else if (isMcpConfig(name) || isAgentConfig(path)) {
-        const mcp = (isAgentConfig(path) ? parseAgentConfig : parseMcpConfig)(text, path);
+      else if (isEnvFile(name)) inputs.push(...parseEnvNames(name, text, path));
+      else if (isMcpConfig(name)) {
+        const mcp = parseMcpConfig(text, path);
         inputs.push(...mcp.detections);
         remote.push(...mcp.remoteHosts.map((r) => ({ ...r, file_path: path })));
       } else inputs.push(...findHosts(text, path));
@@ -129,9 +113,9 @@ export function scanDirectory(root: string, options: ScanOptions = {}): ScanResu
       input.identifier = input.identifier.replace(/\/v\d+$/, "");
     }
   }
-  const vendors = matchDetections(inputs, withLocalNames(registry), mappings);
+  const vendors = matchDetections(inputs, registry, mappings);
 
-  // A remote MCP server or model address nobody has rated still receives data, so it is listed as
+  // A remote MCP server nobody has rated still receives data, so it is listed as
   // an unknown vendor.
   const matched = new Set(vendors.flatMap((v) => v.sources.map((s) => `${s.file_path}:${s.identifier}`)));
   const unlisted = new Map<string, DetectedVendor>();

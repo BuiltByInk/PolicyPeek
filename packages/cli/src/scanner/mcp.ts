@@ -1,5 +1,5 @@
 import type { DetectionInput } from "../../../core/src/index.ts";
-import { isRecord, lineAt, parseJsonc } from "./manifests.ts";
+import { isRecord, parseJsonc } from "./manifests.ts";
 
 const NAMES = new Set([".mcp.json", "mcp.json", "claude_desktop_config.json", "mcp_config.json"]);
 export const isMcpConfig = (fileName: string) => NAMES.has(fileName);
@@ -21,18 +21,15 @@ export function parseMcpConfig(text: string, path: string): McpScan {
   if (!isRecord(doc)) return scan;
   const lineOf = (needle: string) => {
     const at = text.indexOf(needle);
-    return at === -1 ? 1 : lineAt(text, at);
+    return at === -1 ? 1 : text.slice(0, at).split("\n").length;
   };
   const add = (ecosystem: DetectionInput["ecosystem"], identifier: string, needle: string) =>
     scan.detections.push({ ecosystem, identifier, file_path: path, line: lineOf(needle) });
 
   const nested = isRecord(doc.mcp) ? doc.mcp.servers : undefined;
-  // Continue has a list, with the command inside "transport".
-  const listed = isRecord(doc.experimental) ? doc.experimental.modelContextProtocolServers : undefined;
-  for (const group of [doc.mcpServers, doc.servers, nested, listed]) {
-    if (!isRecord(group) && !Array.isArray(group)) continue;
-    for (const item of Object.values(group)) {
-      const server = isRecord(item) && isRecord(item.transport) ? item.transport : item;
+  for (const group of [doc.mcpServers, doc.servers, nested]) {
+    if (!isRecord(group)) continue;
+    for (const server of Object.values(group)) {
       if (!isRecord(server)) continue;
       const args = Array.isArray(server.args) ? server.args : [];
       const words = [server.command, ...args, server.url, server.serverUrl, server.httpUrl];
@@ -54,7 +51,7 @@ export function parseMcpConfig(text: string, path: string): McpScan {
   return scan;
 }
 
-export function hostOf(word: string): string | null {
+function hostOf(word: string): string | null {
   if (!/^https?:\/\//i.test(word)) return null;
   try {
     return new URL(word).hostname.toLowerCase();
