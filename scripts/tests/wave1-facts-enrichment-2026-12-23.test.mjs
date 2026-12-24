@@ -68,6 +68,10 @@ function seedMemoryDb() {
   db.exec(readFileSync(join(ROOT, "backend/schema.sql"), "utf8"));
   const tools = JSON.parse(readFileSync(join(ROOT, "frontend/data/tools.json"), "utf8"));
   const evidence = JSON.parse(readFileSync(join(ROOT, "frontend/data/policy-facts-evidence.json"), "utf8"));
+  // The catalogue moves on (Supabase was re-rated on 24 Dec 2026), so this row starts from the state the package was written for.
+  const supabase = tools.find((t) => t.domain === "supabase.com");
+  supabase.compliance_status = "not_compliant";
+  Object.assign(supabase.policy_facts, { last_verified_at: "2026-12-21", retention_period: null, retention_days: null });
   const insertTool = db.prepare(`
     INSERT INTO tools (
       id, name, domain, compliance_status, data_retention, trains_on_user_data,
