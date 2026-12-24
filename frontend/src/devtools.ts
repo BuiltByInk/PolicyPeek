@@ -38,6 +38,16 @@ npx policypeek scan                 # check this repo, exit 1 if it fails
 npx policypeek report --out AI-PRIVACY.md
 npx policypeek verify ai-pbom.json  # check a signed AI-PBOM`;
 
+const QUICKSTART_COMMANDS = ["npx policypeek scan", "npx policypeek report --out AI-PRIVACY.md"];
+/**
+ * The copy block at the top of /developers/. Before release every line is a shell
+ * comment, so a pasted copy can't run a package name we don't own yet.
+ */
+export const quickstart = (released: boolean) =>
+  released
+    ? QUICKSTART_COMMANDS.join("\n")
+    : ["# PREVIEW: not released yet. Don't run these until launch.", ...QUICKSTART_COMMANDS.map((c) => `# ${c}`)].join("\n");
+
 /** Shown on /watchlist/ with the customer's new key, or with this placeholder. */
 export const KEY_PLACEHOLDER = "pp_live_YOUR_KEY";
 export const signSnippet = (key: string) => `POLICYPEEK_API_KEY=${key} npx policypeek scan --format pbom --sign --out ai-pbom.json`;

@@ -415,14 +415,14 @@ describe("verdict step wired after a detected change (follow-up item 4)", () => 
 describe("F2 and isolation", () => {
   const read = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
   it("fetch/normalise/robots code makes no model calls; model calls live only in model.ts", () => {
-    const core = ["watch.ts", "normalise.ts", "robots.ts", "health.ts"].map(read).join("\n");
+    const core = ["watch.ts", "normalise.ts", "robots.ts", "health.ts", "urlHealth.ts"].map(read).join("\n");
     expect(core).not.toMatch(/anthropic|openai|gemini|generativelanguage|ModelClient|extractFacts|extraction/i);
     const urls = (read("model.ts").match(/https:\/\/[^\s"'`]+/g) ?? []);
     // Two fixed hosts: Gemini when GEMINI_API_KEY is set, otherwise Anthropic (index.ts modelsFromEnv).
     expect(urls).toEqual(["https://api.anthropic.com/v1/messages", "https://generativelanguage.googleapis.com/v1beta/models"]);
   });
   it("email only from alert.ts via ALERT_EMAIL (production only, no address in code/config, no Telegram); no AI binding, no other DB; only watcher tables are ever written", () => {
-    const files = ["watch.ts", "index.ts", "normalise.ts", "robots.ts", "health.ts", "evaluateChange.ts", "evaluatePending.ts", "gate.ts", "verdict.ts", "model.ts", "heldLists.ts"];
+    const files = ["watch.ts", "index.ts", "normalise.ts", "robots.ts", "health.ts", "urlHealth.ts", "urlHealthSummary.ts", "evaluateChange.ts", "evaluatePending.ts", "gate.ts", "verdict.ts", "model.ts", "heldLists.ts"];
     const code = files.map(read).join("\n");
     expect(code).not.toMatch(/\.send\(|env\.EMAIL|env\.ALERT_EMAIL|env\.AI\b|\.forward\(|send_email/);
     const alert = read("alert.ts");
@@ -432,7 +432,7 @@ describe("F2 and isolation", () => {
     expect(all).not.toMatch(/telegram|api\.telegram/i);
     expect(all).not.toMatch(/elliotink@|@pm\.me|proton/i);
     const written = new Set([...all.matchAll(/\b(?:INSERT(?: OR \w+)? INTO|(?<!DO )UPDATE|DELETE FROM)\s+([a-z_]+)/gi)].map((m) => m[1].toLowerCase()));
-    const watcherTables = new Set(["watch_targets", "robots_cache", "runs", "results", "snapshots", "changes", "elliot_queue", "proposed_publishes", "change_log", "verdict_evals"]);
+    const watcherTables = new Set(["watch_targets", "robots_cache", "runs", "results", "snapshots", "changes", "elliot_queue", "proposed_publishes", "change_log", "verdict_evals", "url_health", "url_health_alert"]);
     for (const t of written) expect(watcherTables.has(t), `writes unexpected table ${t}`).toBe(true);
     expect(written.has("tools")).toBe(false);
     const cfg = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
