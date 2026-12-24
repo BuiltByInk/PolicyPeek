@@ -2,10 +2,11 @@ import { evaluateContext } from "../../../packages/core/src/evaluate.ts";
 import type { LookupV2Response } from "../../../packages/core/src/types.ts";
 import type { Env } from "../index";
 import { loadTools, normalizeHost } from "./tierFactsDb";
+import { recordUnknownDemand } from "./unknownDemand";
 import { badRequest, CONTEXTS, isContext } from "./validate";
 
 /** GET /v2/lookup?domain=<host>&context=<usage context>. Public, no key. */
-export async function handleLookupV2(request: Request, env: Env): Promise<Response> {
+export async function handleLookupV2(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const params = new URL(request.url).searchParams;
   const raw = params.get("domain");
   if (!raw) return badRequest("missing_domain", "Pass ?domain=example.com");
@@ -16,7 +17,10 @@ export async function handleLookupV2(request: Request, env: Env): Promise<Respon
   if (!isContext(context)) return badRequest("invalid_context", `context must be one of ${CONTEXTS.join(", ")}`);
 
   const tool = (await loadTools(env, [host])).get(host);
-  if (!tool) return Response.json({ error: "not_found", domain: host }, { status: 404 });
+  if (!tool) {
+    ctx.waitUntil(recordUnknownDemand(env, [host]));
+    return Response.json({ error: "not_found", domain: host }, { status: 404 });
+  }
 
   const body: LookupV2Response = {
     tool: { ...tool, domain: host, matched_domain: tool.domain },
