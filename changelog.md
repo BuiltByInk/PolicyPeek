@@ -12,6 +12,20 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-24: Policy diff time-machine and watcher test fixes (not deployed)
+
+- **`/changes/` and receipts:** a word-level redline shows the exact words removed and added. `frontend/src/wordDiff.ts`
+  returns plain-text segments and `RedlineDiff.astro` renders them escaped. Receipts gain a per-tool timeline.
+- **AI Privacy Drift Pulse:** counts verdicts that tightened or loosened, wording-only changes, and recently updated
+  tools, from published changes only. The direction rule is in `DECISIONS_NEEDED.md`.
+- **JSON feeds:** `/changes/index.json` and `/changes/by-tool/<domain>.json` (one per catalog tool, empty until it has a
+  published change), linked from tool pages, `/developers/` and `llms.txt`.
+- **Stricter publish check:** a row whose verdicts differ but isn't flagged as a verdict change is no longer shown.
+- **Watcher tests:** two stale assertions fixed (a fixed rollback count, and the Gemini endpoint missing from the allowed
+  model hosts). `src/model.test.ts` now runs too. No watcher runtime code changed.
+- **Unchanged:** `rules.ts`, `autoPublish.ts`, `frontend/data/tools.json`. `policy-changes.json` is still empty, so the
+  live page would show zeros.
+
 ## 2026-12-24: Privacy-as-Code, Phase 2 (Elliot's rulings, audit and runbook; nothing deployed or published)
 
 - **Tier facts approved:** the bundled CLI, MCP, Action, extension and website data now include the 24 rows.
