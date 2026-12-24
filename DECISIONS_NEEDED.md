@@ -49,8 +49,7 @@ the charter requires the security review before any deploy.
 5. **`submit_tool_check` through the remote MCP server** relies on the API seeing the caller's IP. If it sees a shared one,
    all remote users share one daily check. Test on a preview before deploying.
 6. **Extension permissions:** 83 named sites will show as a site-access warning when people install or update.
-7. **The Action needs a public repo.** `uses: BuiltByInk/PolicyPeek/action@main` only works for others if this repo is public.
-8. **Wrong package names in the Phase 0 starter list** (`packages/core/src/registry.ts`): some don't exist or belong to
+7. **Wrong package names in the Phase 0 starter list** (`packages/core/src/registry.ts`): some don't exist or belong to
    someone else. Everything here uses the checked registry in `registry/`; Phase 2 should replace the starter list.
 
 ---
