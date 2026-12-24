@@ -27,19 +27,11 @@ hosts. A second session, on the "PolicyPeek" environment, read the rest the same
 | Replit | `business_team` | `unrated` | `compliant_with_caveats` |
 | Cohere | `api_sdk` | `compliant` | `compliant_with_caveats` |
 
-## Published verdicts to recheck
+## Published verdicts
 
-These are outside this package, which does not change `tools`.
-
-- **Supabase (`not_compliant`)**: the terms say Supabase will not use Customer Data, AI
-  input or AI output to train any model without written consent
-  (https://supabase.com/terms, section 8b).
-- **Cohere (`compliant`)**: the published quote covers private and third-party cloud
-  deployments only. On Cohere's own platform, the SaaS Agreement allows training unless
-  the customer opts out (https://cohere.com/saas-agreement, section 2a).
-- **Bolt.new (`compliant_with_caveats`)**: since the 2 December 2026 policy, accounts in
-  the EEA, UK and Switzerland are excluded from training
-  (https://stackblitz.com/privacy-policy, section 5C).
+Supabase and Cohere conflict with their published verdicts. Both were rechecked the same
+day, along with Bolt.new, which stands:
+`research/2026-12-24-published-verdict-recheck.md`. This package does not change `tools`.
 
 ## Tools with no rows
 
