@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import PolicyChangeEntry from "../../components/PolicyChangeEntry.astro";
 import { changesForDomain } from "../../policyChanges";
+import { toolFeedPath } from "../../changeFeed";
 import Badge from "../../components/Badge.astro";
 import VendorBadgeEmbed from "../../components/VendorBadgeEmbed.astro";
 import { isBadgeEligible } from "../../vendorBadge";
@@ -418,6 +419,12 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
           <dd><time datetime={policyDate.iso}>{policyDate.text}</time> <a class="src" href={policyDate.href} rel="nofollow noopener noreferrer">source</a></dd>
         </div>
       )}
+      {history.length > 0 && (
+        <div>
+          <dt>Policy history</dt>
+          <dd><a href="#policy-history">{history.length} published {history.length === 1 ? "change" : "changes"}</a></dd>
+        </div>
+      )}
       <div>
         <dt>Reviewed by a human</dt>
         <dd>{tool.auto_published ? "No — auto-published" : `Yes. Checked by ${REVIEWER_NAME}`}</dd>
@@ -537,6 +544,8 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
       <p><a href="/tools/">Browse all tools</a></p>
     </section>
   )}
+
+  <p class="chg-feed"><a href={toolFeedPath(tool.domain)}>{tool.name} policy change feed (JSON)</a></p>
 
   {isBadgeEligible(tool) && <VendorBadgeEmbed tool={tool} />}
 

@@ -1,0 +1,46 @@
+---
+// "AI Privacy Drift Pulse" on /changes/. Counts published changes only (see driftPulse).
+import { DRIFT_LABEL, type DriftPulse } from "../policyChanges";
+import { toolPath } from "../toolPaths.mjs";
+
+interface Props { pulse: DriftPulse }
+const { pulse } = Astro.props;
+const stats = [
+  { key: "tightening", label: DRIFT_LABEL.tightening, note: "Verdict moved towards not training on your data" },
+  { key: "loosening", label: DRIFT_LABEL.loosening, note: "Verdict moved towards training on your data" },
+  { key: "wording_only", label: DRIFT_LABEL.wording_only, note: "Text changed, verdict didn't" },
+  ...(pulse.counts.undirected ? [{ key: "undirected", label: DRIFT_LABEL.undirected, note: "Moved to or from a verdict such as Policy unclear" }] : []),
+] as const;
+---
+<section class="pulse" aria-labelledby="pulse-h" data-pulse>
+  <h2 id="pulse-h">AI Privacy Drift Pulse</h2>
+  <dl class="pulse-stats">
+    {stats.map((s) => (
+      <div data-drift={s.key}>
+        <dt>{s.label}</dt>
+        <dd><span class="n">{pulse.counts[s.key]}</span> <span class="note">{s.note}</span></dd>
+      </div>
+    ))}
+  </dl>
+  {pulse.recent.length > 0 && (
+    <>
+      <h3>Recently updated</h3>
+      <ul class="pulse-recent">
+        {pulse.recent.map((r) => <li><a href={`${toolPath(r.toolDomain)}#policy-history`}>{r.toolName}</a> <time datetime={r.date}>{r.date}</time></li>)}
+      </ul>
+    </>
+  )}
+  <p class="pulse-foot">Counts cover the published changes on this page and nothing else. Direction comes from the verdict before and after, not from our reading of the wording.</p>
+</section>
+<style>
+  .pulse { border: 3px solid var(--line); padding: 1rem 1.25rem; margin: 1.5rem 0; }
+  .pulse h2 { margin: 0 0 0.75rem; }
+  .pulse h3 { margin: 1rem 0 0.4rem; font-size: 1.2rem; }
+  .pulse-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 0; padding: 0.8rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .pulse-stats dt { font-weight: 700; }
+  .pulse-stats dd { margin: 0; }
+  .n { display: block; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 2rem; font-weight: 700; line-height: 1.2; }
+  .note, .pulse-foot, .pulse-recent time { color: var(--muted); font-size: 0.9rem; }
+  .pulse-recent { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0; padding: 0; }
+  .pulse-foot { margin: 0.9rem 0 0; }
+</style>

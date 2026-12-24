@@ -94,6 +94,7 @@ ${developerSection(SITE)}
 ## Changes
 - [Policy changes](${SITE}/changes/): dated wording changes we found in tools' policies
 - [Changes feed (RSS)](${SITE}/changes/rss.xml)
+- [Changes feed (JSON)](${SITE}/changes/index.json); one tool: ${SITE}/changes/by-tool/<domain>.json
 `;
 
 export const GET: APIRoute = () => new Response(summary(), { headers: { "Content-Type": "text/plain; charset=utf-8" } });

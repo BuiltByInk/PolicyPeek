@@ -49,6 +49,15 @@ Built on `feat/workers-ratelimit-and-directory-kit`. Nothing is deployed, submit
 
 ---
 
+## Open (2026-12-24): how the Drift Pulse decides "tightened" and "loosened"
+
+Elliot asked for the counts; the rule below is the agent's choice and needs his OK before deploy, because it is a public claim
+about vendors. It doesn't touch `rules.ts`. Code: `driftOf` in `frontend/src/policyChanges.ts`.
+
+- Direction uses only the approved before and after verdicts, in the order "no opt-out", "opt-out available", "doesn't train".
+- A move to or from "Policy unclear", "Company-wide policy" or "Not an AI tool" gets no direction and its own count.
+- Same verdict before and after counts as "Wording only", even if the new wording reads as stricter or looser.
+
 ## Ruled (2026-12-24): Privacy-as-Code release
 
 Elliot ruled on all seven questions. Tracks A to F and Phase 2 are built on `claude/eloquent-turing-a9a7u9`; nothing is

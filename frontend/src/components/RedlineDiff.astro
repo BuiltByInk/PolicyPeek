@@ -1,0 +1,37 @@
+---
+// Inline redline of two policy excerpts. Every segment is an escaped text
+// expression, never raw HTML. Red strike / blue underline plus hidden "removed" /
+// "added" labels, so nothing depends on colour. Additions are navy, not green or teal, which
+// are verdict colours.
+import { wordDiff } from "../wordDiff";
+
+interface Props { before: string; after: string }
+const { before, after } = Astro.props;
+const segments = wordDiff(before, after);
+---
+<p class="redline" data-redline>{segments.map((s) => (s.type === "removed" ? <del>{s.text}</del> : s.type === "added" ? <ins>{s.text}</ins> : <span>{s.text}</span>))}</p>
+<style>
+  .redline {
+    margin: 0.6rem 0;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid var(--line-soft);
+    background: var(--panel);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  del, ins { padding: 0 0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  del { color: var(--red-fg); background: var(--red-bg); text-decoration: line-through; }
+  ins { color: var(--id); background: color-mix(in srgb, var(--id) 12%, var(--bg)); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  /* Read out by screen readers, which mostly ignore del and ins. */
+  del::before, del::after, ins::before, ins::after {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  del::before { content: " [removed: "; }
+  ins::before { content: " [added: "; }
+  del::after, ins::after { content: "] "; }
+</style>
