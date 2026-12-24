@@ -32,6 +32,20 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 
 ---
 
+## Open (2026-12-24): publishing the editor extension
+
+Built on `feat/vscode-extension`. Not published. Steps are in `packages/vscode-extension/PUBLISHING.md`.
+
+- [ ] **Publisher accounts.** Create the `policypeek` publisher on the VS Code Marketplace, and the same name on Open VSX for
+      Cursor and Windsurf. Only you can do this, and neither name has been checked.
+- [ ] **Store text.** The README becomes the public listing. Please read it before publishing.
+- [ ] **Licence file.** The other packages say MIT but have no licence file. This one adds an MIT `LICENSE` in the name of
+      PolicyPeek. Change the name if the owner should be a person or company.
+- [ ] **Default policy.** With no `policypeek.json` the extension uses `api-zero-training`, as you asked. The CLI uses the more
+      lenient `startup-default`, so the two can disagree until a repo has that file.
+
+---
+
 ## Ruled (2026-12-24): Privacy-as-Code release
 
 Elliot ruled on all seven questions. Tracks A to F and Phase 2 are built on `claude/eloquent-turing-a9a7u9`; nothing is

@@ -12,6 +12,15 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-24: VS Code, Cursor and Windsurf extension (built and tested locally; not published)
+
+- **New package:** `packages/vscode-extension`. Underlines AI SDKs, key names and MCP servers, with hover cards, quick
+  fixes, a status bar summary, a workspace audit and `AI-PRIVACY.md`.
+- **Same answers as the CLI:** it reuses the CLI's parsers, policy check and bundled catalog.
+- **Private by default:** no telemetry and no network. The optional daily catalog update downloads one public file. Tests run
+  the built bundle, record every file it opens, and fail if one is a real `.env`.
+- **CI:** `pac-ci.yml` tests it and builds the `.vsix`. Nothing publishes it.
+
 ## 2026-12-24: Privacy-as-Code, Phase 2 (Elliot's rulings, audit and runbook; nothing deployed or published)
 
 - **Tier facts approved:** the bundled CLI, MCP, Action, extension and website data now include the 24 rows.

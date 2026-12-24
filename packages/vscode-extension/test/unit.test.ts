@@ -1,0 +1,179 @@
+import assert from "node:assert/strict";
+import { symlinkSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { evaluateContext, type PolicyConfig, type ToolRecordV2 } from "../../core/src/index.ts";
+import { auditVendors } from "../../cli/src/audit.ts";
+import { validateConfig } from "../../cli/src/policy.ts";
+import { scanDirectory } from "../../cli/src/scanner/index.ts";
+import { parseJsonc } from "../../cli/src/scanner/manifests.ts";
+import { allowDomain } from "../src/allow.ts";
+import { BUNDLED, catalogOf, DATASET_URL, fetchDataset, mergeDataset } from "../src/catalog.ts";
+import { findWatchedFiles, isWatchedFile, readPlainFile } from "../src/files.ts";
+import { DEFAULT_CONFIG, findingsOf, statusText } from "../src/findings.ts";
+import { hoverMarkdown, unknownHover } from "../src/hover.ts";
+import { scanText, vendorsIn } from "../src/scan.ts";
+import { makeRepo, REPO, SECRET } from "./helpers.ts";
+
+const audit = async (files: Record<string, string>, config: PolicyConfig = DEFAULT_CONFIG) => {
+  const vendors = vendorsIn(Object.entries(files).map(([p, t]) => scanText(p, t)), config.custom_mappings);
+  const out = await auditVendors({ vendors, config, catalog: catalogOf(BUNDLED), project: { name: "x" } });
+  return { ...out, findings: findingsOf(out, config) };
+};
+const find = (test: (t: ToolRecordV2) => boolean) => [...BUNDLED.tools.values()].find(test)!;
+
+test("only the listed files are watched, and never a real env file", () => {
+  for (const p of ["package.json", "a/requirements-dev.txt", "pyproject.toml", "go.mod", "Cargo.toml", ".env.example", "x/.env.template", ".env.sample", "wrangler.toml", ".mcp.json", ".cursor/mcp.json", "a/.vscode/mcp.json"]) {
+    assert.ok(isWatchedFile(p), p);
+  }
+  for (const p of [".env", "a/.env", ".env.local", ".env.production", ".env.example.local", ".env.example/.env", ".dev.vars", "mcp.json", "src/index.ts", "id_rsa.pem", ".ENV"]) {
+    assert.ok(!isWatchedFile(p), p);
+    assert.throws(() => scanText(p, `OPENAI_API_KEY=${SECRET}`));
+  }
+});
+
+test("the folder walk skips ignored folders, .gitignore, ignore_paths and links", async (t) => {
+  const root = makeRepo(t, { ...REPO, ".gitignore": "go/\n", "nested/package.json": "{}" });
+  symlinkSync(join(root, ".env"), join(root, ".env.template"));
+  symlinkSync(join(root, "api"), join(root, "linked"));
+  const found = await findWatchedFiles(root, ["nested"]);
+  assert.deepEqual(found, [".cursor/mcp.json", ".env.example", ".mcp.json", "api/requirements.txt", "ml/pyproject.toml", "package.json", "rs/Cargo.toml", "wrangler.toml"]);
+  assert.equal(await readPlainFile(join(root, ".env.template")), null);
+});
+
+test("finds the same vendors on the same lines as the CLI", async (t) => {
+  const root = makeRepo(t);
+  const files = await findWatchedFiles(root);
+  const mine = vendorsIn(files.map((p) => scanText(p, REPO[p]!)), { flask: "flask.example" });
+  const cli = scanDirectory(root, { customMappings: { flask: "flask.example" }, ignorePaths: ["other"] }).vendors;
+  const flat = (v: typeof cli) => v.flatMap((x) => x.sources.map((s) => `${x.domain} ${s.ecosystem} ${s.identifier} ${s.file_path}:${s.line}`)).sort();
+  assert.deepEqual(flat(mine), flat(cli));
+  assert.ok(mine.length >= 5);
+});
+
+test("positions cover the name, and nothing read from a value is kept", () => {
+  const scan = scanText(".env.example", REPO[".env.example"]!);
+  assert.deepEqual(scan.columns.get("2:OPENAI_API_KEY"), [0, 14]);
+  const pkg = scanText("package.json", REPO["package.json"]!);
+  const line = pkg.detections.find((d) => d.identifier === "openai")!.line!;
+  const [from, to] = pkg.columns.get(`${line}:openai`)!;
+  assert.equal(REPO["package.json"]!.split("\n")[line - 1]!.slice(from, to), "openai");
+  for (const [path, text] of Object.entries(REPO)) {
+    if (!isWatchedFile(path)) continue;
+    const s = scanText(path, text);
+    assert.ok(!JSON.stringify([s, [...s.columns]]).includes(SECRET), path);
+  }
+});
+
+test("severity follows the policy", async () => {
+  const caveats = find((t) => t.compliance_status === "compliant_with_caveats" && !t.tier_facts.api_sdk);
+  const files = { "package.json": '{"dependencies":{"thing":"1"}}' };
+  const config = (extra: object): PolicyConfig => ({ version: "1", context: "api_sdk", custom_mappings: { thing: caveats.domain }, ...extra });
+  const severity = async (c: PolicyConfig) => (await audit(files, c)).findings[0]!;
+  const failed = await severity(config({ preset: "api-zero-training" }));
+  assert.equal(failed.severity, "error");
+  assert.match(failed.message, /Trains by default, you can opt out.*haven't verified its API/);
+  assert.equal((await severity(config({}))).severity, "warning");
+  const allowed = await severity(config({ preset: "api-zero-training", rules: { allow_domains: [caveats.domain] } }));
+  assert.equal(allowed.severity, "info");
+  assert.match(allowed.message, /Allowed in policypeek\.json/);
+  const denied = await severity(config({ rules: { deny_domains: [caveats.domain] } }));
+  assert.equal(denied.severity, "error");
+  assert.equal(denied.canAllow, false);
+});
+
+test("the default policy is api-zero-training", async () => {
+  assert.equal(DEFAULT_CONFIG.preset, "api-zero-training");
+  const { findings } = await audit({ "package.json": REPO["package.json"]! });
+  assert.equal(findings.find((f) => f.domain === "claude.com")!.severity, "info");
+});
+
+test("an unlisted remote MCP server is a warning without an evidence card", async () => {
+  const { findings } = await audit({ ".mcp.json": REPO[".mcp.json"]! });
+  assert.equal(findings.length, 1);
+  assert.deepEqual([findings[0]!.domain, findings[0]!.severity, findings[0]!.evidenceUrl, findings[0]!.canAllow], ["mcp.unlisted.dev", "warning", null, true]);
+  assert.ok(!JSON.stringify(findings).includes(SECRET));
+});
+
+test("status bar wording", async () => {
+  const of = async (files: Record<string, string>) => (await audit(files)).result;
+  const good = await of({ "package.json": '{"dependencies":{"@anthropic-ai/sdk":"1"}}' });
+  assert.equal(statusText([good], 0), "PolicyPeek: 1 AI vendor · Pass");
+  assert.equal(statusText([good, good], 0), "PolicyPeek: 1 AI vendor · Pass");
+  assert.equal(statusText([await of({ ".mcp.json": REPO[".mcp.json"]! })], 0), "PolicyPeek: 1 AI vendor · Pass, 1 warning");
+  const bad = { ...good, passed: false, summary: { ...good.summary, error_count: 2 } };
+  assert.equal(statusText([bad], 0), "PolicyPeek: 1 AI vendor · Fail, 2 errors");
+  assert.equal(statusText([], 0), "PolicyPeek: no AI vendors found");
+  assert.match(statusText([good], 1), /needs fixing/);
+});
+
+test("the hover card shows both plans, dates and links", () => {
+  const md = hoverMarkdown(BUNDLED.tools.get("claude.com")!, "api_sdk");
+  assert.match(md, /\| \| Consumer \/ free \| API \/ SDK \|/);
+  assert.match(md, /\| Trains by default \| Yes \| No \|/);
+  assert.match(md, /\| DPA offered \| Not on file \| Yes \|/);
+  assert.match(md, /\| Retention \| 30 days \| Not on file \|/);
+  assert.match(md, /\| Last checked \| \d{4}-\d\d-\d\d \| \d{4}-\d\d-\d\d \|/);
+  assert.match(md, /\[Evidence card\]\(https:\/\/getpolicypeek\.com\/tools\/claude\.com\/\)/);
+  assert.match(md, /\[Source\]\(https:/);
+  assert.match(md, /\[Opt-out page\]\(https:/);
+  assert.match(md, /not legal advice/);
+});
+
+test("no hover card loads an image, and an unverified plan isn't given consumer facts", () => {
+  for (const tool of BUNDLED.tools.values()) {
+    for (const context of ["api_sdk", "consumer_free", "business_team"] as const) {
+      const md = hoverMarkdown(tool, context);
+      assert.doesNotMatch(md, /!\[|<img|command:|undefined|null/, tool.domain);
+      const shown = context === "consumer_free" ? "api_sdk" : context;
+      if (!evaluateContext(tool, shown).tier_verified) assert.match(md, /\| Trains by default \| [^|]+ \| Not on file \|/, tool.domain);
+    }
+  }
+  assert.doesNotMatch(unknownHover("evil](command:x).dev"), /[^\\]\]\(command/);
+});
+
+test("allowing a domain keeps comments, and the result is valid", () => {
+  const created = allowDomain(null, "openai.com");
+  assert.deepEqual(validateConfig(JSON.parse(created)), { ...DEFAULT_CONFIG, rules: { allow_domains: ["openai.com"] } });
+  const source = '{\n  // ours\n  "version": "1",\n  "preset": "strict-gdpr",\n  "rules": {\n    "allow_domains": ["a.com"],\n  },\n}\n';
+  const next = allowDomain(source, "openai.com");
+  assert.match(next, /\/\/ ours/);
+  const parsed = validateConfig(parseJsonc(next));
+  assert.equal(parsed.preset, "strict-gdpr");
+  assert.deepEqual(parsed.rules, { allow_domains: ["a.com", "openai.com"] });
+  assert.equal(allowDomain(next, "openai.com"), next);
+  for (const text of ['{"version":"1"}', '{"version":"1","rules":{}}', '{"version":"1","rules":{"allow_domains":[]}}']) {
+    assert.deepEqual(validateConfig(parseJsonc(allowDomain(text, "b.com"))).rules, { allow_domains: ["b.com"] });
+  }
+  assert.throws(() => allowDomain(null, 'x","y'));
+});
+
+test("the optional update is one fixed request with nothing about the user in it", async () => {
+  const calls: [unknown, RequestInit | undefined][] = [];
+  await fetchDataset((async (url: unknown, init?: RequestInit) => {
+    calls.push([url, init]);
+    return new Response("{}");
+  }) as typeof fetch);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0]![0], DATASET_URL);
+  const { signal, ...rest } = calls[0]![1]!;
+  assert.ok(signal);
+  assert.deepEqual(rest, { redirect: "error", credentials: "omit" });
+});
+
+test("a newer dataset updates consumer facts only, and bad rows are ignored", () => {
+  const row = {
+    domain: "claude.com", verdict: "not_compliant", trains_by_default: "yes", opt_out_url: "javascript:alert(1)",
+    source_url: "https://www.anthropic.com/legal/privacy", last_verified_at: "2099-01-02", retention_days: 5,
+  };
+  const merged = mergeDataset(BUNDLED, { version: "2099-01-02", tools: [row, null, { ...row, domain: "new.example" }, { ...row, domain: "openai.com", verdict: "great" }, { ...row, domain: "cohere.com", source_url: "http://x" }] });
+  const claude = merged.tools.get("claude.com")!;
+  assert.equal(merged.date, "2099-01-02");
+  assert.equal(evaluateContext(claude, "consumer_free").effective_status, "not_compliant");
+  assert.equal(evaluateContext(claude, "consumer_free").opt_out_url, null);
+  assert.equal(evaluateContext(claude, "api_sdk").effective_status, "compliant");
+  assert.equal(merged.tools.size, BUNDLED.tools.size);
+  assert.equal(merged.tools.get("openai.com"), BUNDLED.tools.get("openai.com"));
+  assert.equal(merged.tools.get("cohere.com"), BUNDLED.tools.get("cohere.com"));
+  for (const bad of [null, "x", {}, { version: "2000-01-01", tools: [row] }, { version: "2099-01-02", tools: {} }]) assert.equal(mergeDataset(BUNDLED, bad), BUNDLED);
+});

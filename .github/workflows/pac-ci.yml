@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dir: [packages/core, packages/cli, packages/mcp, workers/mcp-server, action]
+        dir: [packages/core, packages/cli, packages/mcp, packages/vscode-extension, workers/mcp-server, action]
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
@@ -42,6 +42,8 @@ jobs:
         run: |
           npm run build
           npm pack --dry-run
+      - if: matrix.dir == 'packages/vscode-extension'
+        run: npm run package:dry-run
       # GitHub runs the committed bundle, so it has to match the source.
       - if: matrix.dir == 'action'
         run: npm run check
