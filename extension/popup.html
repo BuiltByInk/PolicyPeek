@@ -10,20 +10,29 @@
       <span class="brand">PolicyPeek</span>
     </header>
     <main>
+      <div id="policy-banner" role="alert" hidden></div>
       <div id="badge" class="badge gray solid">—</div>
       <p id="status">Checking…</p>
       <div id="details" hidden>
-        <div class="tabs" role="tablist" aria-label="Plan">
-          <button type="button" role="tab" id="tab-consumer" data-plan="consumer" aria-controls="plan">Consumer</button>
-          <button type="button" role="tab" id="tab-api" data-plan="api" aria-controls="plan">API / Business</button>
-        </div>
+        <div class="tabs" id="plans" role="tablist" aria-label="Plan"></div>
         <div id="plan" role="tabpanel"></div>
         <div id="links"></div>
       </div>
       <div id="actions"></div>
     </main>
     <footer>
-      <label><input type="checkbox" id="daily" /> Update the list once a day</label>
+      <details id="settings">
+        <summary>Settings and team policy</summary>
+        <label class="row"><input type="checkbox" id="daily" /> Update the list once a day</label>
+        <label for="policy">Team policy: paste your company's <code>policypeek.json</code></label>
+        <textarea id="policy" rows="8" spellcheck="false" autocomplete="off" aria-describedby="policy-hint" placeholder='{ "version": "1", "context": "business_team", "rules": { "deny_domains": ["example.com"] } }'></textarea>
+        <p class="hint" id="policy-hint">Stays on this device. It warns you; it doesn't stop pages from loading.</p>
+        <div class="buttons">
+          <button type="button" class="secondary" id="policy-save">Save policy</button>
+          <button type="button" class="secondary" id="policy-remove" hidden>Remove</button>
+        </div>
+        <div id="policy-status" role="status"></div>
+      </details>
       <p class="hint">Not legal advice.</p>
     </footer>
   </body>

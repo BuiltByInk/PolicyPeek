@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PolicyPeek",
   "short_name": "PolicyPeek",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "See whether an AI tool's published policy says it trains on your data, with the opt-out link.",
   "permissions": [
     "activeTab",

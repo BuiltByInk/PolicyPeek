@@ -1,24 +1,39 @@
 import { API_BASE_URL } from "./config.js";
 import { BADGE_COPY, iconPathsFor } from "./badgeCopy.js";
-import { findEntry, httpsUrl, loadCatalog } from "./catalog.js";
-import { planBlocks, snippetFor, stackUrl } from "./details.js";
+import { findEntry, loadCatalog } from "./catalog.js";
+import { lookUp } from "./lookup.js";
+import { describePlan, fromCatalog, fromV1, isVerdict, PLANS, snippetFor, stackUrl } from "./plans.js";
+import { BLOCKED, loadPolicy, markTab, parsePolicy, POLICY_KEY, uncheckedRules, violation } from "./policy.js";
 
 const badgeEl = document.getElementById("badge");
 const statusEl = document.getElementById("status");
 const actionsEl = document.getElementById("actions");
+const detailsEl = document.getElementById("details");
+const bannerEl = document.getElementById("policy-banner");
+const policyBox = document.getElementById("policy");
+const policyStatus = document.getElementById("policy-status");
 
-function renderBadge(state, tooltip) {
-  const copy = BADGE_COPY[state];
-  badgeEl.textContent = copy.label;
-  badgeEl.className = `badge ${copy.color} ${copy.shape}`;
-  badgeEl.title = tooltip || copy.label;
+let policy = null;
+// What the popup is showing: { tab, hostname, state, result }. result is null until known.
+let current = null;
+
+function renderBadge({ label, color, shape }) {
+  badgeEl.textContent = label;
+  badgeEl.className = `badge ${color} ${shape}`;
 }
 
 // Only meaningful for the activeTab-granted tab -- setIcon/setTitle scoped
 // to tabId so we never touch the toolbar's default state for other tabs.
 function setTabIcon(tabId, state) {
   chrome.action.setIcon({ tabId, path: iconPathsFor(state) });
-  chrome.action.setTitle({ tabId, title: BADGE_COPY[state].label });
+}
+
+/** Shows or clears the team policy banner, and marks the toolbar icon to match. */
+function applyPolicy() {
+  const why = current && violation(policy, current.hostname, current.result?.views);
+  bannerEl.hidden = !why;
+  bannerEl.replaceChildren(...(why ? [node("strong", { textContent: BLOCKED }), node("p", { textContent: why })] : []));
+  if (current) markTab(current.tab.id, Boolean(why), BADGE_COPY[current.state].label).catch(() => {});
 }
 
 function showMessage(text) {
@@ -41,7 +56,8 @@ async function getCachedLookup(hostname) {
   const key = `lookup:${hostname}`;
   const result = await chrome.storage.local.get(key);
   const entry = result[key];
-  if (entry && Date.now() - entry.ts < CACHE_TTL_MS) return entry;
+  // Version 0.2 cached another shape, without "result".
+  if (entry && "result" in entry && Date.now() - entry.ts < CACHE_TTL_MS) return entry;
   return null;
 }
 
@@ -113,7 +129,7 @@ async function pollForPublished(hostname) {
       const res = await fetch(`${API_BASE_URL}/v1/lookup?domain=${encodeURIComponent(hostname)}`);
       if (!res.ok) continue;
       const data = await res.json();
-      if (data.matched_domain === hostname && BADGE_COPY[data.compliance_status]) return data;
+      if (data.matched_domain === hostname && isVerdict(data.compliance_status)) return data;
     } catch {
       // A failed poll is just tried again.
     }
@@ -180,8 +196,9 @@ async function submitCheck(tab, hostname, button) {
     showMessage("Submitted. Checking now. Some results publish within about a minute; a good verdict for a new tool is always checked by a person first.");
     const published = await pollForPublished(hostname);
     if (published) {
-      await setCachedLookup(hostname, { state: published.compliance_status, name: published.name, summary: published.summary, last_checked_at: published.last_checked_at });
-      applyLookupResult(tab, hostname, published.compliance_status, published);
+      const result = (await lookUp(hostname).catch(() => null)) ?? fromV1(published);
+      await setCachedLookup(hostname, { result });
+      showResult(tab, hostname, result);
       return;
     }
     showMessage("Submitted. No verdict yet. Some results appear within a minute; a good verdict for a new tool, and anything unclear, is checked by a person first, with no set time. Reopen this popup later to see it.");
@@ -204,7 +221,7 @@ async function submitCheck(tab, hostname, button) {
   showMessage(describeCheckError(res.status, data.error, data.reason));
 }
 
-// "19 Sep 2026" from an ISO timestamp; empty string if missing or unparseable.
+// "19 Sep 2026" from a date; empty string if missing or unparseable.
 function formatChecked(iso) {
   if (!iso) return "";
   const d = new Date(iso);
@@ -212,118 +229,184 @@ function formatChecked(iso) {
   return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
-function applyLookupResult(tab, hostname, state, { name, summary, last_checked_at } = {}) {
-  if (state === "not_in_catalog") {
-    renderBadge("not_in_catalog");
-    setTabIcon(tab.id, "not_in_catalog");
-    showMessage(`${hostname} isn't in the catalog yet.`);
-    renderCheckButton(tab, hostname);
-    return;
-  }
+function showNotInCatalog(tab, hostname) {
+  current = { tab, hostname, state: "not_in_catalog", result: null };
+  renderBadge(BADGE_COPY.not_in_catalog);
+  setTabIcon(tab.id, "not_in_catalog");
+  detailsEl.hidden = true;
+  showMessage(`${hostname} isn't in the catalog yet.`);
+  renderCheckButton(tab, hostname);
+  applyPolicy();
+}
 
-  renderBadge(state, summary || undefined);
+// The toolbar icon keeps the consumer verdict, as on the site. The badge in the
+// popup follows the plan the person picks.
+function showResult(tab, hostname, result) {
+  const state = result.views.consumer_free.status;
+  current = { tab, hostname, state, result };
   setTabIcon(tab.id, state);
-  const checked = formatChecked(last_checked_at);
-  showMessage((name ? `${name} — ${hostname}` : hostname) + (checked ? ` · checked ${checked}` : ""));
+  showMessage(result.name ? `${result.name} — ${hostname}` : hostname);
+  clearActions();
+  renderDetails(result);
+  applyPolicy();
 }
 
 async function runLookup(tab, hostname) {
   const cached = await getCachedLookup(hostname);
   if (cached) {
-    applyLookupResult(tab, hostname, cached.state, cached);
+    if (cached.result) showResult(tab, hostname, cached.result);
+    else showNotInCatalog(tab, hostname);
     return;
   }
 
-  renderBadge("loading");
+  current = { tab, hostname, state: "loading", result: null };
+  renderBadge(BADGE_COPY.loading);
   setTabIcon(tab.id, "loading");
   showMessage("Checking…");
   clearActions();
+  applyPolicy(); // A deny list needs no lookup.
 
-  let res;
+  let result;
   try {
-    res = await fetch(`${API_BASE_URL}/v1/lookup?domain=${encodeURIComponent(hostname)}`);
+    result = await lookUp(hostname);
   } catch {
-    showMessage("Couldn't reach PolicyPeek. Try again in a moment.");
+    showMessage("Couldn't get an answer from PolicyPeek. Try again in a moment.");
     return;
   }
-
-  if (res.status === 404) {
-    await setCachedLookup(hostname, { state: "not_in_catalog" });
-    applyLookupResult(tab, hostname, "not_in_catalog");
-    return;
-  }
-
-  if (!res.ok) {
-    showMessage("Something went wrong looking this up.");
-    return;
-  }
-
-  const data = await res.json();
-  const state = data.compliance_status;
-  if (!BADGE_COPY[state]) {
-    showMessage("Unexpected response from PolicyPeek.");
-    return;
-  }
-
-  await setCachedLookup(hostname, { state, name: data.name, summary: data.summary, last_checked_at: data.last_checked_at });
-  applyLookupResult(tab, hostname, state, data);
+  await setCachedLookup(hostname, { result });
+  if (result) showResult(tab, hostname, result);
+  else showNotInCatalog(tab, hostname);
 }
 
-const node = (tag, props = {}, ...children) => {
+// Everything from the catalog or the API goes in through textContent and checked
+// https links. Nothing here parses markup.
+function node(tag, props = {}, ...children) {
   const n = Object.assign(document.createElement(tag), props);
   n.append(...children);
   return n;
-};
+}
 const linkTo = (href, text, className = "") => node("a", { href, className, textContent: text, target: "_blank", rel: "noopener noreferrer" });
 
-/** A tool in the local catalog: everything below comes from the device. */
-function renderDetails(entry) {
-  const panel = document.getElementById("plan");
-  const tabs = [...document.querySelectorAll("[data-plan]")];
-  const show = (plan, focus) => {
-    for (const tab of tabs) {
-      const on = tab.dataset.plan === plan;
-      tab.setAttribute("aria-selected", String(on));
-      tab.tabIndex = on ? 0 : -1;
-      if (on) panel.setAttribute("aria-labelledby", tab.id);
-      if (on && focus) tab.focus();
-    }
-    panel.replaceChildren(
-      ...planBlocks(entry, plan).map((b) => {
-        const block = node("div", { className: "plan" });
-        if (b.title) block.append(node("h2", { textContent: b.title }));
-        block.append(node("p", { className: "verdict", textContent: b.label }));
-        if (b.quote) block.append(node("blockquote", { textContent: b.quote }));
-        if (b.note) block.append(node("p", { className: "hint", textContent: `Their policy notes: ${b.note}` }));
-        if (b.source) block.append(node("p", { className: "hint" }, linkTo(b.source, "Source"), b.checked ? `, checked ${b.checked}` : ""));
-        return block;
-      }),
-    );
-  };
-  for (const [i, tab] of tabs.entries()) {
-    tab.addEventListener("click", () => show(tab.dataset.plan));
-    tab.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") show(tabs[(i + 1) % tabs.length].dataset.plan, true);
-    });
-  }
-  show("consumer");
+const plansEl = document.getElementById("plans");
+const panelEl = document.getElementById("plan");
+const planTabs = Object.entries(PLANS).map(([plan, label], i, all) => {
+  const tab = node("button", { type: "button", id: `tab-${plan}`, textContent: label });
+  tab.setAttribute("role", "tab");
+  tab.setAttribute("aria-controls", "plan");
+  tab.addEventListener("click", () => showPlan(plan));
+  tab.addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    showPlan(all[(i + step + all.length) % all.length][0], true);
+  });
+  return { plan, tab };
+});
+plansEl.append(...planTabs.map((t) => t.tab));
 
-  const optOut = httpsUrl(entry.opt_out_url);
+function showPlan(plan, focus) {
+  for (const { plan: own, tab } of planTabs) {
+    const on = own === plan;
+    tab.setAttribute("aria-selected", String(on));
+    tab.tabIndex = on ? 0 : -1;
+    if (on && focus) tab.focus();
+  }
+  panelEl.setAttribute("aria-labelledby", `tab-${plan}`);
+
+  const d = describePlan(current.result, plan);
+  renderBadge(d.badge);
+  const parts = [];
+  if (d.facts.length) {
+    parts.push(node("dl", {}, ...d.facts.flatMap(([term, answer, href]) => [node("dt", { textContent: term }), node("dd", {}, href ? linkTo(href, answer) : answer)])));
+  }
+  if (d.optOutUrl) parts.push(linkTo(d.optOutUrl, "Opt out of training", "primary"));
+  if (d.note) parts.push(node("p", { className: "hint", textContent: d.note }));
+  if (d.quote) parts.push(node("blockquote", { textContent: d.quote }));
+  const checked = formatChecked(d.checked);
+  if (d.source) parts.push(node("p", { className: "hint" }, linkTo(d.source, "Source"), checked ? `, checked ${checked}` : ""));
+  else if (checked) parts.push(node("p", { className: "hint", textContent: `Checked ${checked}` }));
+  panelEl.replaceChildren(...parts);
+}
+
+function renderDetails(result) {
   const copy = node("button", { type: "button", className: "secondary", textContent: "Copy CLI / MCP lookup" });
   copy.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(snippetFor(entry.domain));
+      await navigator.clipboard.writeText(snippetFor(result.domain));
       copy.textContent = "Copied";
     } catch {
       copy.textContent = "Copy failed";
     }
   });
   document.getElementById("links").replaceChildren(
-    ...(optOut ? [linkTo(optOut, "Opt out of training", "primary")] : []),
+    ...(result.via === "device" ? [moreFactsButton(result.domain)] : []),
     copy,
-    linkTo(stackUrl(entry.domain), "Open in your stack"),
+    linkTo(`https://getpolicypeek.com/tools/${encodeURIComponent(result.domain)}/`, "Open on PolicyPeek"),
+    linkTo(stackUrl(result.domain), "Open in your stack"),
   );
-  document.getElementById("details").hidden = false;
+  detailsEl.hidden = false;
+  showPlan(policy?.context ?? "consumer_free");
+}
+
+// A tool in the bundled list is shown without telling the API which site this is.
+// The list has no DPA facts, so asking for them is the person's choice, and the
+// button says what it sends.
+function moreFactsButton(domain) {
+  const button = node("button", { type: "button", className: "secondary", textContent: `Get DPA and latest facts (sends "${domain}" to PolicyPeek)` });
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    const { tab, hostname } = current;
+    const plan = planTabs.find((t) => t.tab.getAttribute("aria-selected") === "true").plan;
+    const result = await lookUp(domain).catch(() => null);
+    // v1 knows less than the bundled list, so it isn't an improvement.
+    if (result?.via !== "v2") {
+      button.textContent = "Couldn't get more facts. Try again later.";
+      return;
+    }
+    await setCachedLookup(domain, { result });
+    showResult(tab, hostname, result);
+    showPlan(plan, true);
+  });
+  return button;
+}
+
+function showPolicyStatus(message) {
+  const lines = message ? [message] : [];
+  if (policy) {
+    const { allow_domains = [], deny_domains = [] } = policy.rules ?? {};
+    lines.push(`Active. Plan: ${PLANS[policy.context]}. Allowed: ${allow_domains.length}. Denied: ${deny_domains.length}.`);
+    const unchecked = uncheckedRules(policy);
+    if (unchecked.length) lines.push(`Not checked in the browser: ${unchecked.join(", ")}.`);
+  }
+  policyStatus.replaceChildren(...lines.map((l) => node("p", { className: "hint", textContent: l })));
+  document.getElementById("policy-remove").hidden = !policy;
+}
+
+function setUpPolicy() {
+  const refresh = (message) => {
+    policyBox.value = policy ? JSON.stringify(policy, null, 2) : "";
+    showPolicyStatus(message);
+    if (current?.result) showPlan(policy?.context ?? "consumer_free");
+    applyPolicy();
+  };
+  document.getElementById("policy-save").addEventListener("click", async () => {
+    let next;
+    try {
+      next = parsePolicy(policyBox.value);
+    } catch (err) {
+      showPolicyStatus(`Not saved. ${err.message}`);
+      return;
+    }
+    await chrome.storage.local.set({ [POLICY_KEY]: next });
+    policy = next;
+    refresh("Saved on this device.");
+  });
+  document.getElementById("policy-remove").addEventListener("click", async () => {
+    await chrome.storage.local.remove(POLICY_KEY);
+    policy = null;
+    refresh("Policy removed.");
+  });
+  refresh();
 }
 
 async function setUpDailyUpdate() {
@@ -335,20 +418,21 @@ async function setUpDailyUpdate() {
 
 (async function init() {
   setUpDailyUpdate();
-  const result = await getHostnameForActiveTab();
-  if (!result) {
-    badgeEl.textContent = "—";
-    badgeEl.className = "badge gray solid";
+  policy = await loadPolicy();
+  setUpPolicy();
+  const page = await getHostnameForActiveTab();
+  if (!page) {
+    renderBadge({ label: "—", color: "gray", shape: "solid" });
     showMessage("PolicyPeek can't check this page.");
     return;
   }
 
   // A tool we already have is answered here, without telling the API.
-  const entry = findEntry(await loadCatalog(), result.hostname);
-  if (entry && BADGE_COPY[entry.status]) {
-    applyLookupResult(result.tab, result.hostname, entry.status, { name: entry.name, last_checked_at: entry.checked });
-    renderDetails(entry);
+  const entry = findEntry(await loadCatalog(), page.hostname);
+  if (entry && isVerdict(entry.status)) {
+    const cached = await getCachedLookup(entry.domain);
+    showResult(page.tab, page.hostname, cached?.result ?? fromCatalog(entry));
     return;
   }
-  await runLookup(result.tab, result.hostname);
+  await runLookup(page.tab, page.hostname);
 })();

@@ -1,5 +1,7 @@
 import { BADGE_COPY, iconPathsFor } from "./badgeCopy.js";
 import { findEntry, loadCatalog, refreshCatalog } from "./catalog.js";
+import { fromCatalog } from "./plans.js";
+import { loadPolicy, markTab, violation } from "./policy.js";
 
 const ALARM = "refresh-catalog";
 const DAY_MINUTES = 24 * 60;
@@ -26,9 +28,10 @@ export async function handlePage(sender) {
   const entry = findEntry(await loadCatalog(), hostname);
   if (!entry || !entry.match || !BADGE_COPY[entry.status]) return null;
   const { label, color, shape } = BADGE_COPY[entry.status];
+  const blocked = violation(await loadPolicy(), hostname, fromCatalog(entry).views);
   await Promise.all([
     chrome.action.setIcon({ tabId: sender.tab.id, path: iconPathsFor(entry.status) }),
-    chrome.action.setTitle({ tabId: sender.tab.id, title: `PolicyPeek: ${label}` }),
+    markTab(sender.tab.id, Boolean(blocked), `PolicyPeek: ${label}`),
   ]).catch(() => {}); // The tab may already be closed.
   const { [`dismissed:${entry.domain}`]: dismissed } = await chrome.storage.local.get(`dismissed:${entry.domain}`);
   return { entry, badge: { label, color, shape }, api: apiLine(entry), dismissed: Boolean(dismissed) };

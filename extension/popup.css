@@ -25,7 +25,7 @@
 }
 
 body {
-  width: 280px;
+  width: 320px;
   margin: 0;
   padding: 0.75rem;
   font-family: system-ui, -apple-system, sans-serif;
@@ -103,7 +103,7 @@ header {
 }
 
 #details { margin-bottom: 0.5rem; }
-.tabs { display: flex; gap: 0.25rem; margin-bottom: 0.5rem; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; margin-bottom: 0.5rem; }
 .tabs button, .secondary {
   flex: 1;
   padding: 0.35rem 0.5rem;
@@ -117,10 +117,11 @@ header {
   cursor: pointer;
 }
 .tabs button[aria-selected="true"] { background: var(--text); color: var(--bg); }
-.plan { font-size: 0.82rem; }
-.plan + .plan { margin-top: 0.75rem; }
-.plan h2 { font-size: 0.8rem; margin: 0; }
-.verdict { font-weight: 600; margin: 0.1rem 0; }
+#plan { font-size: 0.82rem; }
+#plan dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; margin: 0; }
+#plan dt { color: var(--gray-fg); }
+#plan dd { margin: 0; font-weight: 600; }
+#plan, #policy-banner { overflow-wrap: anywhere; }
 blockquote {
   margin: 0.4rem 0;
   padding-left: 0.6rem;
@@ -132,6 +133,7 @@ blockquote {
 a { color: inherit; font-weight: 600; }
 .primary {
   display: block;
+  margin-top: 0.6rem;
   padding: 0.5rem;
   border-radius: 6px;
   background: var(--text);
@@ -139,5 +141,33 @@ a { color: inherit; font-weight: 600; }
   text-align: center;
   text-decoration: none;
 }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--caveat-fg); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--caveat-fg); outline-offset: 2px; }
 footer { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--gray-bg); font-size: 0.75rem; }
+
+#policy-banner {
+  margin-bottom: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  border: 2px solid var(--red-fg);
+  border-radius: 6px;
+  background: var(--red-bg);
+  color: var(--red-fg);
+  font-size: 0.85rem;
+}
+#policy-banner p { margin: 0.2rem 0 0; }
+[hidden] { display: none !important; }
+
+summary { cursor: pointer; font-weight: 600; }
+#settings label { display: block; margin-top: 0.6rem; }
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.4rem;
+  border: 1px solid var(--gray-fg);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: 0.75rem/1.4 ui-monospace, monospace;
+  resize: vertical;
+}
+.buttons { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
