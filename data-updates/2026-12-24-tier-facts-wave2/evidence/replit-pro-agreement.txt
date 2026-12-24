@@ -1,0 +1,6 @@
+Source: https://replit.com/pro-agreement
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated 9 October 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+c. Customer Content. Customer grants Replit a non-exclusive, worldwide, irrevocable, fully paid-up, royalty-free license to host, store, copy, modify, and display Customer Content to operate the Platform. Replit uses Customer Content to provide, maintain, and improve the Platform, including for feature development, troubleshooting, and ensuring the security of the Platform. Replit may also use Customer Content to develop, train, and improve its models and AI Features. Customers can opt out of the use of Customer Content to develop, train, and improve models and AI Features through the settings page. For more information, see here.

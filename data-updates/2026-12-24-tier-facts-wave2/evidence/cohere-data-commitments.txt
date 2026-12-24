@@ -1,0 +1,14 @@
+Source: https://cohere.com/enterprise-data-commitments
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last update 5 December 2025
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+You can opt out from your prompts and generations being used to train Cohere models in your dashboard settings at any time.
+
+To verify and update your settings, select “Data Controls” under your Settings in the left hand menu bar of the Cohere Platform. Adjust the toggle to ‘Off’ to opt out.
+
+*   We automatically delete logged prompts and generations after 30 days, unless we need it to comply with a legal requirement or customer contract, or unless your usage is flagged as potentially violating our terms, including our Usage Policy (e.g. abuse or misuse of our services). Data you allow us to use for training purposes may be retained separately in accordance with our agreement with you.
+
+Seamlessly complete your privacy and security compliance reviews by visiting Cohere’s Trust Center where you can request a copy of our certifications (including ISO 27001 and ISO 42001) or of our SOC 2 Type II Report or review our other compliance resources. Contact privacy@cohere.com if you are a SaaS Platform customer and need a Data Processing Addendum.
+
+Zero data retention (ZDR) means we do not log any prompts or generations. When ZDR is enabled, we cannot monitor for misuse/abuse of our services in the same way. Because of this, we only allow ZDR for enterprise customers who can make additional commitments about their usage of the Cohere Services. ZDR does not affect usage data, which Cohere still receives. Contact support@cohere.com to make a ZDR request with a copy to your sales representative, if you have one. If you are dealing with sensitive data, you can also consider a third-party cloud AI/ML platform or private deployment. Learn More.

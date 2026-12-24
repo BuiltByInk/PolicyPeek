@@ -1,0 +1,6 @@
+Source: https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last update 27 March 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+4.3 Under the premise of secure encryption technology processing, strict de-identification rendering, and irreversibility to identify specific individuals, we may, to a minimal extent, use Inputs and Outputs to provide, maintain, operate, develop or improve the Services or the underlying technologies supporting the Services. If you refuse to allow us to process the data in the manner described above, you can opt out by turning off "Improve the model for everyone".

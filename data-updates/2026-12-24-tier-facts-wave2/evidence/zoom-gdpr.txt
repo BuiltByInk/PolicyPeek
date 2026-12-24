@@ -1,0 +1,6 @@
+Source: https://www.zoom.com/en/trust/gdpr/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: updated 9 December 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+For business and enterprise customers, Zoom generally acts as a processor of customer personal data, except where otherwise described in Zoom's Data Processing Addendum (“Zoom DPA”). GDPR requires that controllers using Zoom's services engage only processors that provide sufficient guarantees to ensure compliance with the regulation and protection of data subject rights. Zoom provides these commitments to enterprise and business customers by incorporating the Zoom DPA into the Zoom Terms of Service and other applicable Zoom terms.

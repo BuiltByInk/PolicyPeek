@@ -1,0 +1,6 @@
+Source: https://stackblitz.com/terms-of-service
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated 2 December 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+(h) Excluded Accounts. This Section 3.5 does not apply to: (i) Bolt Model Development Content in accounts governed by a separate written agreement with Stackblitz that addresses the uses described in this Section, in which case that agreement controls; (ii) organization-managed accounts, including Teams and Enterprise workspaces; or (iii) Restricted Region Accounts, as provided in Section 3.5(e).

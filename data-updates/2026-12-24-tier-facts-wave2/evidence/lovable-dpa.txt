@@ -1,0 +1,6 @@
+Source: https://lovable.dev/data-processing-agreement
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated 6 November 2025
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+If you're on a Business or Enterprise plan, your usage includes our Data Processing Agreement (DPA). A signed version is available here.

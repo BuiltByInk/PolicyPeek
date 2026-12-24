@@ -1,0 +1,6 @@
+Source: https://n8n.io/legal/data-processing-agreement/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none shown
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+If you would like to sign our Data Processing Agreement, please do so here.

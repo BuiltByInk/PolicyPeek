@@ -1,0 +1,6 @@
+Source: https://www.zoom.com/en/trust/terms/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: effective 7 December 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Zoom does not use any of your audio, video, chat, screen sharing, attachments or other communications-like Customer Content (such as poll results, whiteboard and reactions) to train Zoom or third-party artificial intelligence models, unless authorized through your account settings. To learn more, please refer to the Terms of Service Update Notes.

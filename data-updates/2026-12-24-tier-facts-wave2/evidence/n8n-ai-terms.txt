@@ -1,0 +1,6 @@
+Source: https://n8n.io/legal/ai-terms/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated 6 July 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+3.  n8n will not (a) use Customer Content or Output to train any ML models, (b) retain Customer Content beyond the time required for AI Feature processing and delivery of Output to Customer, or (c) share Customer Content with third parties except as necessary to deliver AI Features at Customer's direction.

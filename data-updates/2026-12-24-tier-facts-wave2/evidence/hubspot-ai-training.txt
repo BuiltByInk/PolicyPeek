@@ -1,0 +1,8 @@
+Source: https://knowledge.hubspot.com/account-management/hubspot-ai-mode-training
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated 8 September 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Super Admins can opt out of AI model training at any time by configuring the AI model training option in your AI settings.
+
+3.  On the Access tab, at the bottom, click to toggle the AI Model Training switch off. By default, the setting will be turned on.
