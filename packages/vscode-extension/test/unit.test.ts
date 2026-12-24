@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { evaluateContext, type PolicyConfig, type ToolRecordV2 } from "../../core/src/index.ts";
+import { evaluateContext, resolvePolicyRules, type PolicyConfig, type ToolRecordV2 } from "../../core/src/index.ts";
 import { auditVendors } from "../../cli/src/audit.ts";
-import { validateConfig } from "../../cli/src/policy.ts";
+import { loadConfig } from "../../cli/src/config.ts";
+import { presetLabel, validateConfig } from "../../cli/src/policy.ts";
 import { scanDirectory } from "../../cli/src/scanner/index.ts";
 import { parseJsonc } from "../../cli/src/scanner/manifests.ts";
 import { allowDomain } from "../src/allow.ts";
@@ -82,8 +83,17 @@ test("severity follows the policy", async () => {
   assert.equal(denied.canAllow, false);
 });
 
-test("the default policy is api-zero-training", async () => {
-  assert.equal(DEFAULT_CONFIG.preset, "api-zero-training");
+test("without a policypeek.json, the editor and the CLI use the same policy: startup-default", async (t) => {
+  assert.equal(DEFAULT_CONFIG.preset, "startup-default");
+  const cli = loadConfig(makeRepo(t, {}));
+  assert.deepEqual([presetLabel(DEFAULT_CONFIG), DEFAULT_CONFIG.context], [presetLabel(cli), cli.context]);
+  assert.deepEqual(resolvePolicyRules(DEFAULT_CONFIG), resolvePolicyRules(cli));
+  const caveats = find((x) => x.compliance_status === "compliant_with_caveats" && !x.tier_facts.api_sdk);
+  const custom_mappings = { thing: caveats.domain };
+  const files = { "package.json": '{"dependencies":{"thing":"1"}}' };
+  const [editor, terminal] = [await audit(files, { ...DEFAULT_CONFIG, custom_mappings }), await audit(files, { ...cli, custom_mappings })];
+  assert.deepEqual(editor.findings, terminal.findings);
+  assert.equal(editor.findings[0]!.severity, "warning");
   const { findings } = await audit({ "package.json": REPO["package.json"]! });
   assert.equal(findings.find((f) => f.domain === "claude.com")!.severity, "info");
 });

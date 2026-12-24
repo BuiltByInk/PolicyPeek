@@ -16,7 +16,8 @@ real record, not an empty log.
 
 - **New package:** `packages/vscode-extension`. Underlines AI SDKs, key names and MCP servers, with hover cards, quick
   fixes, a status bar summary, a workspace audit and `AI-PRIVACY.md`.
-- **Same answers as the CLI:** it reuses the CLI's parsers, policy check and bundled catalog.
+- **Same answers as the CLI:** it reuses the CLI's parsers, policy check and bundled catalog, and the same default
+  policy (`startup-default`) when there is no `policypeek.json`.
 - **Private by default:** no telemetry and no network. The optional daily catalog update downloads one public file. Tests run
   the built bundle, record every file it opens, and fail if one is a real `.env`.
 - **CI:** `pac-ci.yml` tests it and builds the `.vsix`. Nothing publishes it.

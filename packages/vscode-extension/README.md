@@ -40,8 +40,9 @@ also reads source files, to find AI vendors' API addresses, plus a few more mani
 
 ## Your policy
 
-Without a `policypeek.json`, the extension uses the `api-zero-training` preset on API terms: a vendor that trains on your
-data by default is an error. To change that, add `policypeek.json` to the top of the folder:
+Without a `policypeek.json`, the extension uses the `startup-default` preset on API terms, the same as the command-line
+tool. A vendor that trains on your data with no opt-out is an error. One that trains by default but lets you opt out is a
+warning. For a stricter check, add `policypeek.json` to the top of the folder:
 
 ```json
 {
@@ -55,8 +56,9 @@ data by default is an error. To change that, add `policypeek.json` to the top of
 - `context`: `api_sdk`, `business_team`, `paid_personal` or `consumer_free`
 - `preset`: `strict-gdpr`, `api-zero-training` or `startup-default`
 
-The command-line tool reads the same file. With no `preset`, both use `startup-default`, which is more lenient, so add this
-file if you want the editor and CI to agree.
+The command-line tool reads the same file, and also uses `startup-default` when `preset` is missing. The PolicyPeek GitHub
+Action is stricter: without a preset it uses `api-zero-training`. Set `preset` in this file if you want the editor and the
+Action to agree.
 
 ## Limits
 

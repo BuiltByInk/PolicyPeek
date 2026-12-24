@@ -3,8 +3,8 @@ import { resolvePolicyRules } from "../../core/src/index.ts";
 import type { AuditOutput } from "../../cli/src/audit.ts";
 import { CONTEXT_LABEL, STATUS_LABEL, toolUrl, violationText } from "../../cli/src/labels.ts";
 
-/** Used when the folder has no policypeek.json. */
-export const DEFAULT_CONFIG: PolicyConfig = { version: "1", context: "api_sdk", preset: "api-zero-training" };
+/** Used when the folder has no policypeek.json. The same as the command-line tool, so the two agree. */
+export const DEFAULT_CONFIG: PolicyConfig = { version: "1", context: "api_sdk", preset: "startup-default" };
 
 /** One vendor on one line of one file. */
 export interface Finding {
