@@ -1,0 +1,14 @@
+Source: https://docs.granola.ai/help-center/consent-security-privacy/model-training
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none shown
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+## How Granola handles model training
+
+By default on Basic and Business plans, Granola may use anonymized data to improve our services. Your data is never used to train third-party models; our enterprise agreements with all model providers prohibit them from training on your data.
+
+You can opt out at any time.
+
+2. Open Settings > Preferences and find Use my data to improve models for everyone under Data & sharing.
+
+Enterprise workspaces: Enterprise customers are opted out by default. In Settings > Workspace > General, the setting is labeled Use my workspace data to improve models for everyone and is managed by contacting sales@granola.so.

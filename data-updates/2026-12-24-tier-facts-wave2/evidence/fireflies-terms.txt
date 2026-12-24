@@ -1,0 +1,10 @@
+Source: https://fireflies.ai/terms-of-service
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated 14 December 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+These Terms of Service (these “Terms”) apply to your access to and use of (i) the website located at fireflies.ai and all associated web pages, websites, and social media pages (the “Site”) provided by Fireflies.AI Corp. (“Fireflies”, “we”, “our” or “us”), (ii) our software applications that may be installed on your smartphone, tablet, computer or other devices (the “Software”), (iii) our application programming interfaces and model context protocol servers (the “APIs”), and (iv) our online services accessible through the Site, the Software, and the APIs (collectively with the Site, the Software, and the APIs, the “Services”).
+
+For information about how we collect, use, share, and otherwise process information about you, please see our Privacy Policy. If you are an organization, company, legal entity, or authorized user acting on behalf of such entity, these Terms incorporate by reference Fireflies' Data Processing Addendum (“DPA”).
+
+- (ii) will not use your User Content to train, retrain, fine-tune or otherwise improve any generative artificial intelligence models.

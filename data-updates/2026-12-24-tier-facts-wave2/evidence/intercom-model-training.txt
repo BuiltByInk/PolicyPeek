@@ -1,0 +1,8 @@
+Source: https://www.intercom.com/help/en/articles/11993352-ai-model-training-and-fine-tuning
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: 8 September 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+The Fin CX Models are trained using de-identified customer data (as described below) from production Fin conversation logs. Conversations between our customers’ human agents and their end-users are not used for training. All training data is anonymized and de-identified, meaning we remove direct and indirect identifiers of the end-user involved in the Fin conversation, as well as any customer-specific references or identifiers.
+
+We understand that some customers don't want their anonymized customer data used for Al training and fine-tuning. For this reason, we offer an opt-out which Customers can request at any time by following the process outlined below. If you want to opt out of AI model training and fine-tuning, you can request an opt-out through Settings > Workspace > Security > AI model training and fine-tuning.

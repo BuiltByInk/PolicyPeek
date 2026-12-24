@@ -1,0 +1,14 @@
+Source: https://help.figma.com/hc/en-us/articles/17725942479127-Manage-AI-settings-and-content-training-for-your-team-or-organization
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none shown
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+By default, content training is turned on for Starter teams.
+
+Admins of a Starter team can toggle off content training at any time in the team's settings.
+
+By default, content training is turned on for Professional teams.
+
+Admins of a Professional team can toggle off content training at any time in the team's settings.
+
+By default, content training is turned off on Organization and Enterprise plans. Content training does not affect access to AI features.

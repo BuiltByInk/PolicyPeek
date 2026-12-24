@@ -1,0 +1,10 @@
+Source: https://knowledge.hubspot.com/account-management/manage-your-ai-settings
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated 8 September 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+*    All products and plans
+
+Configure the AI model training settings to control if HubSpot may use your account's customer data to train HubSpot AI models. This setting applies at the account level, and covers all eligible customer data. It must be configured separately for each account if you manage multiple accounts. Toggle changes are logged for audit logs.
+
+1.  Toggle the AI Model Training switch on or off. By default, this setting will be toggled on.

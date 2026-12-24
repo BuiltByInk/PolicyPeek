@@ -1,0 +1,10 @@
+Source: https://elevenlabs.io/docs/help-center/legal/is-my-data-used-to-improve-eleven-labs-ai-models
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none shown
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+ElevenLabs uses certain data you provide to us to improve the quality of our audio models for everyone. We don’t use your data to clone your voice without your consent or create advertising profiles of you.
+
+By default, we don’t train on any data from our Enterprise customers, other than as may be necessary to provide services to such Enterprise customers. Anyone can opt out of data use at any time by following the instructions below.
+
+In the Data use menu, you’ll see a toggle called Improve the models for everyone. To stop sharing your data with us, disable the toggle as shown in the image below and click Update your choice. Once the toggle is disabled, new data you submit to us won’t be used to train our models.

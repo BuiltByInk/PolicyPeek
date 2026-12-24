@@ -1,0 +1,12 @@
+Source: https://lovable.dev/privacy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated 15 September 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+What we use. We use Customer Content and Usage Data — which may include Personal Data — to train, develop, fine-tune, and improve our AI models and AI-powered features, including models we operate within the Services and models we may make available to customers through Lovable products such as the AI Gateway. Trained members of our team may review this content to check model quality and diagnose failures, under the confidentiality and access safeguards described in Section 14.
+
+What we do not train on.
+
+*   Business and Enterprise Customer Content or Usage Data. We set out this prohibition in our Data Processing Agreement.
+
+Your opt-out. You can opt out of model training at any time in your account settings, on any plan, at no cost, and it does not affect your use of AI features. Opting out takes effect going forward: your content is excluded from all training data assembled after your opt-out takes effect. It does not retract content from training datasets assembled, or models trained, before you opted out.

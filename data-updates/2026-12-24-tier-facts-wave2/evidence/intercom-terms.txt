@@ -1,0 +1,6 @@
+Source: https://www.intercom.com/legal/terms-and-policies
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: effective 8 September 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+3.1.Data Processing by Intercom. All data processing activities carried out as part of the Services will be governed by the Data Processing Addendum (“DPA") incorporated by reference herein.

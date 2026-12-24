@@ -1,0 +1,6 @@
+Source: https://fireflies.ai/pricing
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none shown
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Fireflies does not use your meeting data to train AI models, and our AI vendors are contractually barred from training on it.

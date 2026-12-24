@@ -1,0 +1,6 @@
+Source: https://suno.com/privacy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last modified 23 June 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+6. To Develop and Improve our Products and Services. We use certain User Activity Information, Submissions, Interactive Chat Information, and other Content to improve our Services, product offerings, promotional activity, and business, including to train and enhance the models that power our Services as it is in our legitimate interests to improve our Services and provide effective Services to you.
