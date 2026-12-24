@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildAiPbomV1, generateEd25519KeyPair, type AuditV2Response } from "../../packages/core/src/index.ts";
+import { handleListApiKeys } from "./apiKeys";
 import { sha256Hex } from "./auth";
 import { json, readRepo, setup, type SqliteDb } from "./v2/testDb";
 
@@ -123,7 +124,12 @@ describe("making and listing keys", () => {
     expect(stored).toMatchObject({ key_hash: await sha256Hex(api_key), tier: "free", key_prefix: api_key.slice(0, 12) });
     expect(JSON.stringify(stored)).not.toContain(api_key.slice(12));
 
-    const listed = await (await u.as("GET")).text();
+    const list = await u.as("GET");
+    expect([list.status, list.headers.get("Cache-Control")]).toEqual([200, "no-store"]);
+    // Set by the handler itself, not only by the CORS wrapper around it.
+    const direct = await handleListApiKeys(new Request(`https://api.getpolicypeek.com${PATH}`, { headers: { Authorization: `Bearer ${u.token}` } }), s.env);
+    expect([direct.status, direct.headers.get("Cache-Control")]).toEqual([200, "no-store"]);
+    const listed = await list.text();
     expect(listed).toContain(key.masked_key);
     expect(listed).not.toContain(api_key.slice(12));
     expect(listed).not.toContain(stored.key_hash);

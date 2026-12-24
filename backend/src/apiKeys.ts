@@ -53,7 +53,7 @@ export async function handleListApiKeys(request: Request, env: Env): Promise<Res
   )
     .bind(user.id, MAX_LISTED)
     .all<KeyRow>();
-  return Response.json({ ok: true, max_active: MAX_ACTIVE_API_KEYS, keys: results.map(toPublic) });
+  return Response.json({ ok: true, max_active: MAX_ACTIVE_API_KEYS, keys: results.map(toPublic) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 /** The label, or null when the body is not usable. */
