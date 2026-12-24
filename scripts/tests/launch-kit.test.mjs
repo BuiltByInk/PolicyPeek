@@ -33,7 +33,7 @@ test("the directory copy lists every tool, and the Cursor files and link agree",
 test("the extension and Action answers match their manifests", () => {
   const manifest = json("extension/manifest.json");
   const doc = kit("extension-privacy.md");
-  assert.equal(manifest.version, "0.2.0");
+  assert.equal(manifest.version, "0.3.0");
   assert.deepEqual(manifest.permissions, ["activeTab", "storage", "alarms"]);
   assert.deepEqual(manifest.host_permissions, ["https://api.getpolicypeek.com/*"]);
   assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions, { required: ["browsingActivity"] });
