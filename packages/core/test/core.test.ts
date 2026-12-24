@@ -227,6 +227,16 @@ describe("AI-PBOM canonicalization & Ed25519 attestation", () => {
     const jwksOk = await verifyPbomWithJwks(signed, { keys: [kp.publicJwk] });
     assert.equal(jwksOk.valid, true);
 
+    // Only one spelling of the signature is accepted.
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_=";
+    const accepted: string[] = [];
+    for (const c of alphabet) {
+      const respelled = structuredClone(signed);
+      respelled.attestation!.signature = respelled.attestation!.signature.slice(0, -1) + c;
+      if ((await verifyPbomWithJwks(respelled, { keys: [kp.publicJwk] })).valid) accepted.push(c);
+    }
+    assert.deepEqual(accepted, [signed.attestation!.signature.at(-1)]);
+
     // Tamper check: mutating a single field must fail verification.
     const tampered = structuredClone(signed);
     tampered.payload.policy_passed = false;

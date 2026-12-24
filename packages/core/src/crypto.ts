@@ -221,5 +221,8 @@ function base64UrlToBytes(b64url: string): Uint8Array {
   for (let i = 0; i < binary.length; i++) {
     out[i] = binary.charCodeAt(i);
   }
+  // One value, one spelling. The last character of a 64-byte signature has four
+  // spare bits, so without this 16 different signature strings would all verify.
+  if (bytesToBase64Url(out) !== b64url) throw new Error("non-canonical base64url");
   return out;
 }
