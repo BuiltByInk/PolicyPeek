@@ -26,6 +26,8 @@ interface ChangelogRow {
   changed_at: string;
   old_status: ComplianceStatus | null;
   new_status: ComplianceStatus;
+  /** Matches before LIMIT, repeated on every row. */
+  total: number;
 }
 interface WatcherRow {
   id: number;
@@ -39,12 +41,14 @@ interface WatcherRow {
   new_excerpt: string | null;
   verdict_before: string | null;
   verdict_after: string | null;
+  total: number;
 }
 
 // One verdict change writes two rows (the table's trigger and admin.ts), moments
 // apart, so only the first is counted. `note` holds internal text (admin demotion
 // reasons, queue ids) and is deliberately not selected.
-const CHANGELOG_WHERE = `
+const CHANGELOG_SQL = `
+  SELECT c.id, t.domain, t.name AS tool_name, c.changed_at, c.old_status, c.new_status, COUNT(*) OVER () AS total
   FROM compliance_changelog c JOIN tools t ON t.id = c.tool_id
  WHERE c.old_status IS NOT c.new_status
    AND c.new_status <> 'not_ai_tool' AND coalesce(c.old_status, '') <> 'not_ai_tool'
@@ -55,16 +59,11 @@ const CHANGELOG_WHERE = `
         AND julianday(c.changed_at) - julianday(p.changed_at) BETWEEN 0 AND 10.0 / 86400
    )
    AND (?1 IS NULL OR t.domain = ?1)
-   AND (?2 IS NULL OR c.changed_at >= ?2)`;
+   AND (?2 IS NULL OR c.changed_at >= ?2)
+ ORDER BY c.changed_at DESC, c.id DESC LIMIT ?3`;
 
 async function fromChangelog(env: Env, domain: string | null, since: string | null, limit: number) {
-  const { results } = await env.DB.prepare(
-    `SELECT c.id, t.domain, t.name AS tool_name, c.changed_at, c.old_status, c.new_status
-     ${CHANGELOG_WHERE} ORDER BY c.changed_at DESC, c.id DESC LIMIT ?3`,
-  )
-    .bind(domain, since, limit)
-    .all<ChangelogRow>();
-  const count = await env.DB.prepare(`SELECT COUNT(*) AS n ${CHANGELOG_WHERE}`).bind(domain, since).first<{ n: number }>();
+  const { results } = await env.DB.prepare(CHANGELOG_SQL).bind(domain, since, limit).all<ChangelogRow>();
   const items = (results ?? []).map(
     (r): PolicyChangeV2Item => ({
       id: `catalog-${r.id}`,
@@ -77,25 +76,21 @@ async function fromChangelog(env: Env, domain: string | null, since: string | nu
       source: "compliance_changelog",
     }),
   );
-  return { items, total: count?.n ?? 0 };
+  return { items, total: results?.[0]?.total ?? 0 };
 }
 
-const WATCHER_WHERE = `
+const WATCHER_SQL = `
+  SELECT id, approved_at, tool_slug, tool_name, policy_url, summary, verdict_direction_changed,
+         old_excerpt, new_excerpt, verdict_before, verdict_after, COUNT(*) OVER () AS total
   FROM v_public_change_history
- WHERE approved_at IS NOT NULL AND (?1 IS NULL OR tool_slug = ?1) AND (?2 IS NULL OR approved_at >= ?2)`;
+ WHERE approved_at IS NOT NULL AND (?1 IS NULL OR tool_slug = ?1) AND (?2 IS NULL OR approved_at >= ?2)
+ ORDER BY approved_at DESC, id DESC LIMIT ?3`;
 
 async function fromWatcher(env: Env, domain: string | null, since: string | null, limit: number) {
   if (!env.WATCHER_DB) return { items: [], total: 0 };
   try {
-    const { results } = await env.WATCHER_DB.prepare(
-      `SELECT id, approved_at, tool_slug, tool_name, policy_url, summary, verdict_direction_changed,
-              old_excerpt, new_excerpt, verdict_before, verdict_after
-       ${WATCHER_WHERE} ORDER BY approved_at DESC, id DESC LIMIT ?3`,
-    )
-      .bind(domain, since, limit)
-      .all<WatcherRow>();
+    const { results } = await env.WATCHER_DB.prepare(WATCHER_SQL).bind(domain, since, limit).all<WatcherRow>();
     const rows = results ?? [];
-    const count = await env.WATCHER_DB.prepare(`SELECT COUNT(*) AS n ${WATCHER_WHERE}`).bind(domain, since).first<{ n: number }>();
     // A wording change that left the verdict alone may carry no verdict of its
     // own. The current published one is then the true one.
     const status = await currentStatuses(env, rows.map((r) => r.tool_slug));
@@ -117,7 +112,7 @@ async function fromWatcher(env: Env, domain: string | null, since: string | null
         source_url: r.policy_url,
       });
     }
-    return { items, total: (count?.n ?? 0) - (rows.length - items.length) };
+    return { items, total: (rows[0]?.total ?? 0) - (rows.length - items.length) };
   } catch (err) {
     // The view may not exist yet. The catalog's own history is still good.
     console.warn(`v2/changes: watcher history unavailable: ${String(err).slice(0, 200)}`);
@@ -126,18 +121,12 @@ async function fromWatcher(env: Env, domain: string | null, since: string | null
 }
 
 async function currentStatuses(env: Env, domains: string[]): Promise<Map<string, ComplianceStatus>> {
-  const unique = [...new Set(domains)];
-  const out = new Map<string, ComplianceStatus>();
-  for (let i = 0; i < unique.length; i += 90) {
-    const part = unique.slice(i, i + 90);
-    const { results } = await env.DB.prepare(
-      `SELECT domain, compliance_status FROM tools WHERE domain IN (${part.map(() => "?").join(",")})`,
-    )
-      .bind(...part)
-      .all<{ domain: string; compliance_status: ComplianceStatus }>();
-    for (const r of results ?? []) out.set(r.domain, r.compliance_status);
-  }
-  return out;
+  const { results } = await env.DB.prepare(
+    "SELECT domain, compliance_status FROM tools WHERE domain IN (SELECT value FROM json_each(?1))",
+  )
+    .bind(JSON.stringify([...new Set(domains)]))
+    .all<{ domain: string; compliance_status: ComplianceStatus }>();
+  return new Map((results ?? []).map((r) => [r.domain, r.compliance_status]));
 }
 
 /** GET /v2/changes?limit=<1..100>&domain=<optional>&since=<optional ISO date>. */

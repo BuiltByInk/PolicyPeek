@@ -12,8 +12,6 @@ import { isValidDomain, suffixCandidates } from "../lookup";
 // Read-only D1 access for the v2 API. Only SELECTs are issued here.
 
 export const MAX_BATCH_DOMAINS = 100;
-// D1 allows 100 bound parameters per statement.
-const CHUNK = 90;
 // No catalog domain is deeper than this. It bounds the work a caller can cause
 // with a.a.a.a....example.com, where every label is another candidate.
 const MAX_LABELS = 6;
@@ -65,25 +63,27 @@ function parseJson<T>(raw: string | null | undefined, fallback: T): T {
   }
 }
 
-/** SELECT ... WHERE <column> IN (values), in chunks D1 accepts. */
-async function selectIn<T>(env: Env, sql: string, values: (string | number)[]): Promise<T[]> {
-  const rows: T[] = [];
-  for (let i = 0; i < values.length; i += CHUNK) {
-    const part = values.slice(i, i + CHUNK);
-    const { results } = await env.DB.prepare(`${sql} IN (${part.map(() => "?").join(",")})`)
-      .bind(...part)
-      .all<T>();
-    rows.push(...(results ?? []));
-  }
-  return rows;
+// Every statement here is static. A list goes in as one JSON parameter, which also
+// keeps it clear of D1's limit of 100 bound parameters.
+const TOOLS_SQL = `
+  SELECT id, name, domain, compliance_status, summary, data_retention, trains_on_user_data, gdpr_mentioned,
+         opt_out_available, source_urls, auto_published, shared_domain, last_checked_at
+    FROM tools WHERE domain IN (SELECT value FROM json_each(?1))`;
+const POLICY_FACTS_SQL = "SELECT * FROM tool_policy_facts WHERE tool_id IN (SELECT value FROM json_each(?1))";
+const TIER_FACTS_SQL = "SELECT * FROM tool_tier_facts WHERE tool_id IN (SELECT value FROM json_each(?1))";
+
+async function selectList<T>(env: Env, sql: string, values: (string | number)[]): Promise<T[]> {
+  if (!values.length) return [];
+  const { results } = await env.DB.prepare(sql).bind(JSON.stringify(values)).all<T>();
+  return results ?? [];
 }
 
-/** Same, but a database that predates `table` answers with no rows. */
-async function selectOptional<T>(env: Env, table: string, ids: number[]): Promise<T[]> {
+/** Same, but a database that predates the table answers with no rows. */
+async function selectOptional<T>(env: Env, sql: string, ids: number[]): Promise<T[]> {
   try {
-    return await selectIn<T>(env, `SELECT * FROM ${table} WHERE tool_id`, ids);
+    return await selectList<T>(env, sql, ids);
   } catch (err) {
-    if (String(err).includes(`no such table: ${table}`)) return [];
+    if (/no such table: tool_(policy|tier)_facts/.test(String(err))) return [];
     throw err;
   }
 }
@@ -151,13 +151,7 @@ export async function loadTools(env: Env, hosts: string[]): Promise<Map<string, 
   if (unique.length > MAX_BATCH_DOMAINS) throw new RangeError(`at most ${MAX_BATCH_DOMAINS} domains`);
 
   const candidates = new Map(unique.map((h) => [h, candidatesFor(h)]));
-  const rows = await selectIn<ToolRow>(
-    env,
-    `SELECT id, name, domain, compliance_status, summary, data_retention, trains_on_user_data, gdpr_mentioned,
-            opt_out_available, source_urls, auto_published, shared_domain, last_checked_at
-       FROM tools WHERE domain`,
-    [...new Set([...candidates.values()].flat())],
-  );
+  const rows = await selectList<ToolRow>(env, TOOLS_SQL, [...new Set([...candidates.values()].flat())]);
   const byDomain = new Map(rows.map((r) => [r.domain, r]));
 
   const matched = new Map<string, ToolRow>();
@@ -168,8 +162,8 @@ export async function loadTools(env: Env, hosts: string[]): Promise<Map<string, 
 
   const ids = [...new Set([...matched.values()].map((r) => r.id))];
   const [facts, tiers] = await Promise.all([
-    selectOptional<PolicyFactsRow>(env, "tool_policy_facts", ids),
-    selectOptional<TierFactsRow>(env, "tool_tier_facts", ids),
+    selectOptional<PolicyFactsRow>(env, POLICY_FACTS_SQL, ids),
+    selectOptional<TierFactsRow>(env, TIER_FACTS_SQL, ids),
   ]);
 
   const out = new Map<string, ToolRecordV2>();
