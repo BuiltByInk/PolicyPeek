@@ -466,7 +466,7 @@
     "terms_of_service": "https://gamma.app/terms",
     "dpa": null,
     "security_trust_page": "https://gamma.app/docs/Privacy-and-Data-Governance-oiel9gmtci4njdn",
-    "notes": "AI presentation/document generator. TIER SPLIT, same pattern as DeepL/GitHub Copilot: on plans without privacy controls enabled (i.e. default/Free), Gamma may use content to train/improve/refine its models; Team and Business plans do not train on content and Business/Enterprise specifically guarantee zero data retention for training. FLAG: direct WebFetch verification failed with HTTP 403 on two separate attempts (both gamma.app/privacy); the tier-split language above is sourced from WebSearch's summary of the live page, not independently confirmed via raw fetch -- treat as secondary-sourced pending a successful direct fetch, same caveat as Perplexity Comet above."
+    "notes": "AI presentation/document generator. TIER SPLIT, same pattern as DeepL/GitHub Copilot: on plans without privacy controls enabled (i.e. default/Free), Gamma may use content to train/improve/refine its models; Team and Business plans do not train on content and Business/Enterprise specifically guarantee zero data retention for training. PARKED (2026-12-23): gamma.app/privacy, /terms, /legal/privacy, and /docs/Privacy-and-Data-Governance-oiel9gmtci4njdn all return HTTP 403 anti-bot blocks (live batch-submit returned 502 fetch_failed_403); held in scripts/batch-submit.mjs alongside box."
   },
   "recraft": {
     "name": "Recraft",

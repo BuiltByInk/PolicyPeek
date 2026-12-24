@@ -41,7 +41,7 @@ test("every non-HELD tool in PLAN resolves to a unique, clean apex domain matchi
 });
 
 test("known blocked, SPA, cross-domain, and shared-domain Wave-1 tools are explicitly HELD and subdomain overrides work", () => {
-  for (const slug of ["adobe-firefly", "devin", "suno", "character-ai", "salesforce", "coda", "loom", "box", "postman"]) {
+  for (const slug of ["adobe-firefly", "devin", "suno", "character-ai", "gamma", "salesforce", "coda", "loom", "box", "postman"]) {
     assert.ok(HELD[slug], `${slug} must be present in HELD`);
   }
   assert.equal(DOMAIN_OVERRIDES.make, "make.com");

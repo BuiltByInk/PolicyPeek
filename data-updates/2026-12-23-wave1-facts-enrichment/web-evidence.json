@@ -1,0 +1,38 @@
+{
+  "rows": [
+    {
+      "domain": "recraft.ai",
+      "url": [
+        "https://www.recraft.ai/legal/privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "web-fetch-2026-12-23",
+      "sentences": [
+        "Content submitted through a Group Workspace subscription, or through our API, is not used to train Recraft's models, and no opt-out is needed for that content."
+      ]
+    },
+    {
+      "domain": "supabase.com",
+      "url": [
+        "https://supabase.com/privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "web-fetch-2026-12-23",
+      "sentences": [
+        "(f) Contact information – if you have an account with us, we retain this for as long as you have an account on our services, and for 60 days after you close your account."
+      ]
+    },
+    {
+      "domain": "tealhq.com",
+      "url": [
+        "https://www.tealhq.com/privacy-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "web-fetch-2026-12-23",
+      "sentences": [
+        "When you delete your account, we delete or anonymize your personal information within 30 days, except where we are required to retain it for legal or legitimate business purposes.",
+        "The request goes through OpenRouter, an AI routing service, to Anthropic's Claude model running on Amazon Bedrock, on a route that requires zero data retention."
+      ]
+    }
+  ]
+}
