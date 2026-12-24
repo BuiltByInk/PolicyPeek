@@ -33,7 +33,6 @@ export function parseDockerfile(text: string, path: string): DetectionInput[] {
       parts.push(rows[i]!);
     }
     const body = parts.join("");
-    const lineAt = (offset: number) => starts.findLast(([from]) => from <= offset)![1];
 
     const instruction = start[1]!.toUpperCase();
     if (instruction === "FROM" || instruction === "COPY") {
@@ -45,9 +44,11 @@ export function parseDockerfile(text: string, path: string): DetectionInput[] {
     const words = [...body.matchAll(WORD)];
     // "ENV KEY some value" sets one key. Only the "=" form sets several.
     const legacy = instruction === "ENV" && !words[0]?.[0].includes("=");
+    let part = 0; // words come in order, so this only moves forward
     for (const word of legacy ? words.slice(0, 1) : words) {
+      while (part + 1 < starts.length && starts[part + 1]![0] <= word.index) part++;
       const name = /^["']?([A-Za-z_]\w{0,99})(?=["']?(?:=|$))/.exec(word[0])?.[1];
-      if (name) out.push({ ecosystem: "env", identifier: name, file_path: path, line: lineAt(word.index) });
+      if (name) out.push({ ecosystem: "env", identifier: name, file_path: path, line: starts[part]![1] });
     }
   }
   return out;

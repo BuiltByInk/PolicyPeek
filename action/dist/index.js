@@ -1299,7 +1299,22 @@ var CliError = class extends Error {
 
 // ../packages/cli/src/scanner/manifests.ts
 var rowsOf = (text) => text.split(/\r?\n/).map((row) => row.length > 4e3 ? "" : row);
-var lineAt = (text, index) => text.slice(0, index).split("\n").length;
+var indexed = { text: "", starts: [0] };
+function lineAt(text, index) {
+  if (indexed.text !== text) {
+    const starts = [0];
+    for (let at = text.indexOf("\n"); at !== -1; at = text.indexOf("\n", at + 1)) starts.push(at + 1);
+    indexed = { text, starts };
+  }
+  let low = 0;
+  let high = indexed.starts.length;
+  while (low < high) {
+    const mid = low + high >> 1;
+    if (indexed.starts[mid] <= index) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
 function stripJsonComments(text) {
   const out = [...text];
   const blank = (from, to) => {
@@ -6993,7 +7008,7 @@ function parseMcpConfig(text, path) {
   if (!isRecord(doc)) return scan;
   const lineOf = (needle) => {
     const at = text.indexOf(needle);
-    return at === -1 ? 1 : text.slice(0, at).split("\n").length;
+    return at === -1 ? 1 : lineAt(text, at);
   };
   const add = (ecosystem, identifier, needle) => scan.detections.push({ ecosystem, identifier, file_path: path, line: lineOf(needle) });
   const nested = isRecord(doc.mcp) ? doc.mcp.servers : void 0;
@@ -7170,7 +7185,6 @@ function parseDockerfile(text, path) {
       parts.push(rows[i]);
     }
     const body = parts.join("");
-    const lineAt2 = (offset) => starts.findLast(([from]) => from <= offset)[1];
     const instruction = start[1].toUpperCase();
     if (instruction === "FROM" || instruction === "COPY") {
       const ref = (instruction === "FROM" ? /^(?:--\S+\s+)*([^\s-]\S*)/ : /(?:^|\s)--from=(\S+)/).exec(body)?.[1];
@@ -7180,9 +7194,11 @@ function parseDockerfile(text, path) {
     }
     const words = [...body.matchAll(WORD)];
     const legacy = instruction === "ENV" && !words[0]?.[0].includes("=");
+    let part = 0;
     for (const word of legacy ? words.slice(0, 1) : words) {
+      while (part + 1 < starts.length && starts[part + 1][0] <= word.index) part++;
       const name = /^["']?([A-Za-z_]\w{0,99})(?=["']?(?:=|$))/.exec(word[0])?.[1];
-      if (name) out.push({ ecosystem: "env", identifier: name, file_path: path, line: lineAt2(word.index) });
+      if (name) out.push({ ecosystem: "env", identifier: name, file_path: path, line: starts[part][1] });
     }
   }
   return out;
@@ -7384,6 +7400,7 @@ function parseWorkflow(text, path) {
 // ../packages/cli/src/scanner/index.ts
 var MAX_SOURCE_BYTES = 256 * 1024;
 var MAX_CONFIG_BYTES = 2 * 1024 * 1024;
+var MAX_AGENT_CONFIG_BYTES = 256 * 1024;
 var MAX_FILES = 5e4;
 function scanDirectory(root, options = {}) {
   const registry = options.registry ?? CATALOG_REGISTRY;
@@ -7397,7 +7414,7 @@ function scanDirectory(root, options = {}) {
   let truncated = false;
   if (!statSync(root).isDirectory()) throw new Error(`Not a directory: ${root}`);
   const scanFile = (name, path) => {
-    if (/^\.env(\.|$)/i.test(name) && !isEnvFile(name)) return;
+    if (/^\.env/i.test(name) && !isEnvFile(name)) return;
     const source = isSourceFile(name);
     const config = isManifest(name) || isEnvFile(name) || isMcpConfig(name) || isAgentConfig(path) || isDockerfile(name) || isWorkflow(path) || isTerraform(name);
     if (!source && !config) return;
@@ -7406,8 +7423,9 @@ function scanDirectory(root, options = {}) {
       return;
     }
     const full = join2(root, path);
+    const limit = isMcpConfig(name) || isAgentConfig(path) ? MAX_AGENT_CONFIG_BYTES : config ? MAX_CONFIG_BYTES : MAX_SOURCE_BYTES;
     try {
-      if (statSync(full).size > (config ? MAX_CONFIG_BYTES : MAX_SOURCE_BYTES)) {
+      if (statSync(full).size > limit) {
         if (config) warnings.push(`${path}: too large, skipped`);
         return;
       }

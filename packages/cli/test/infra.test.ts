@@ -234,7 +234,7 @@ ENV HF_TOKEN="${secret("dockerunterminated")}
   "a/.claude/settings.json": `{"env": ${secret("claudebroken")}`,
   "a/.cline/mcp_settings.json": `{"x": ${secret("clinebroken")}`,
 };
-const REAL_ENV = [".env", ".env.local", ".env.production", "apps/web/.env", ".env.dockerfile", ".env.tf", ".env.py"];
+const REAL_ENV = [".env", ".env.local", ".env.production", "apps/web/.env", ".env.dockerfile", ".env.tf", ".env.py", ".env-prod.tf", ".env_prod.dockerfile"];
 for (const [i, path] of REAL_ENV.entries()) LEAKY[path] = `OPENAI_API_KEY=${secret(`realenv${i}`)}\n`;
 
 describe("secret values", () => {
@@ -293,5 +293,24 @@ describe("secret values", () => {
     const start = performance.now();
     scanDirectory(dir);
     assert.ok(performance.now() - start < 3000);
+  });
+
+  it("stays fast on very many keys, and still reports the right line", (t) => {
+    const lines = 100_000;
+    const models = Array.from({ length: 8000 }, () => `{"provider":"mistral"}`);
+    const env = Array.from({ length: 12_000 }, (_, i) => `"K${i}": ""`);
+    const dir = tempRepo(t, {
+      Dockerfile: `ENV A=1 \\\n${"B=1 \\\n".repeat(lines)}OPENAI_API_KEY=x\n`,
+      ".continue/config.json": `{"models": [\n${models.join(",\n")}\n]}`,
+      ".claude/settings.json": `{"env": {\n${env.join(",\n")},\n"ANTHROPIC_API_KEY": ""\n}}`,
+      ".mcp.json": `{"mcpServers": {}, "pad": "${"x".repeat(300_000)}"}`,
+    });
+    const start = performance.now();
+    const { vendors, warnings } = scanDirectory(dir);
+    assert.ok(performance.now() - start < 5000);
+    const lineOf = (key: string) => vendors.flatMap((v) => v.sources).find((s) => s.identifier === key)?.line;
+    assert.equal(lineOf("OPENAI_API_KEY"), lines + 2);
+    assert.equal(lineOf("ANTHROPIC_API_KEY"), env.length + 2);
+    assert.deepEqual(warnings, [".mcp.json: too large, skipped"]);
   });
 });

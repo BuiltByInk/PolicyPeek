@@ -20,6 +20,8 @@ import { isWorkflow, parseWorkflow } from "./workflows.ts";
 
 const MAX_SOURCE_BYTES = 256 * 1024;
 const MAX_CONFIG_BYTES = 2 * 1024 * 1024;
+/** Editor and MCP configs are written by hand and searched once per key. */
+const MAX_AGENT_CONFIG_BYTES = 256 * 1024;
 const MAX_FILES = 50_000;
 
 export interface ScanOptions {
@@ -56,8 +58,8 @@ export function scanDirectory(root: string, options: ScanOptions = {}): ScanResu
   if (!statSync(root).isDirectory()) throw new Error(`Not a directory: ${root}`);
 
   const scanFile = (name: string, path: string) => {
-    // Whatever else the name looks like (.env.dockerfile, .env.tf), a real .env stays closed.
-    if (/^\.env(\.|$)/i.test(name) && !isEnvFile(name)) return;
+    // Whatever else the name looks like (.env.dockerfile, .env-prod.tf), a real .env stays closed.
+    if (/^\.env/i.test(name) && !isEnvFile(name)) return;
     const source = isSourceFile(name);
     const config =
       isManifest(name) || isEnvFile(name) || isMcpConfig(name) || isAgentConfig(path) || isDockerfile(name) || isWorkflow(path) || isTerraform(name);
@@ -67,8 +69,9 @@ export function scanDirectory(root: string, options: ScanOptions = {}): ScanResu
       return;
     }
     const full = join(root, path);
+    const limit = isMcpConfig(name) || isAgentConfig(path) ? MAX_AGENT_CONFIG_BYTES : config ? MAX_CONFIG_BYTES : MAX_SOURCE_BYTES;
     try {
-      if (statSync(full).size > (config ? MAX_CONFIG_BYTES : MAX_SOURCE_BYTES)) {
+      if (statSync(full).size > limit) {
         if (config) warnings.push(`${path}: too large, skipped`);
         return;
       }

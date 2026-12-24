@@ -1,5 +1,5 @@
 import type { DetectionInput } from "../../../core/src/index.ts";
-import { isRecord, parseJsonc } from "./manifests.ts";
+import { isRecord, lineAt, parseJsonc } from "./manifests.ts";
 
 const NAMES = new Set([".mcp.json", "mcp.json", "claude_desktop_config.json", "mcp_config.json"]);
 export const isMcpConfig = (fileName: string) => NAMES.has(fileName);
@@ -21,7 +21,7 @@ export function parseMcpConfig(text: string, path: string): McpScan {
   if (!isRecord(doc)) return scan;
   const lineOf = (needle: string) => {
     const at = text.indexOf(needle);
-    return at === -1 ? 1 : text.slice(0, at).split("\n").length;
+    return at === -1 ? 1 : lineAt(text, at);
   };
   const add = (ecosystem: DetectionInput["ecosystem"], identifier: string, needle: string) =>
     scan.detections.push({ ecosystem, identifier, file_path: path, line: lineOf(needle) });
