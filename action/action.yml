@@ -1,0 +1,62 @@
+name: PolicyPeek AI vendor check
+description: Finds the AI vendors in a repo and fails the build when their published data policy breaks your rules.
+author: PolicyPeek
+branding:
+  icon: eye
+  color: green
+inputs:
+  path:
+    description: Directory to scan, relative to the workspace
+    default: "."
+  config:
+    description: Policy file, relative to the workspace. Optional unless you change this
+    default: policypeek.json
+  context:
+    description: "Plan you use: api_sdk, business_team, paid_personal or consumer_free. Default: the policy file's, else api_sdk"
+    default: ""
+  preset:
+    description: "startup-default, api-zero-training or strict-gdpr. Default: the policy file's, else api-zero-training"
+    default: ""
+  fail-on-violation:
+    description: Fail the step when the policy does not pass
+    default: "true"
+  comment-on-pr:
+    description: Post or update one comment on the pull request
+    default: "true"
+  sarif-file:
+    description: Where to write SARIF 2.1.0. Empty for none
+    default: policypeek.sarif
+  pbom-file:
+    description: Where to write the AI-PBOM. Empty for none
+    default: ai-pbom.json
+  offline:
+    description: Use the bundled catalog and contact no PolicyPeek server
+    default: "false"
+  api-base:
+    description: PolicyPeek API address
+    default: https://api.getpolicypeek.com
+  api-key:
+    description: Pro API key, from a secret. Needed only for sign-pbom
+    default: ""
+  sign-pbom:
+    description: Have PolicyPeek sign the AI-PBOM. Sends the document to PolicyPeek, file paths included
+    default: "false"
+  github-token:
+    description: Token for the pull request comment. Needs pull-requests write
+    default: ${{ github.token }}
+outputs:
+  passed:
+    description: "true or false"
+  vendor-count:
+    description: Number of AI vendors found
+  violation-count:
+    description: Number of policy violations that fail the check
+  sarif-path:
+    description: Path of the SARIF file, or empty
+  pbom-path:
+    description: Path of the AI-PBOM, or empty
+  new-vendors-json:
+    description: JSON array of vendor domains this pull request adds. Empty string when it could not be compared
+runs:
+  using: node22
+  main: dist/index.js

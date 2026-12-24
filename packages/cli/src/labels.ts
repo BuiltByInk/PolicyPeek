@@ -1,4 +1,4 @@
-import type { ComplianceStatus, DetectionSource, TierFeatureState, UsageContext } from "../../core/src/index.ts";
+import type { ComplianceStatus, DetectionSource, PolicyViolation, TierFeatureState, UsageContext } from "../../core/src/index.ts";
 
 /** The website's badge wording (frontend/src/verdicts.ts). */
 export const STATUS_LABEL: Record<ComplianceStatus | "unknown", string> = {
@@ -26,3 +26,11 @@ export const FEATURE_LABEL: Record<TierFeatureState, string> = {
 export const DISCLAIMER = "Based on what vendors publish. Informational only, not legal advice.";
 export const toolUrl = (domain: string) => `https://getpolicypeek.com/tools/${encodeURIComponent(domain)}/`;
 export const place = (s: DetectionSource) => (s.line ? `${s.file_path}:${s.line}` : s.file_path);
+
+/** The core message names raw status values. People get the badge wording instead. */
+export function violationText(v: PolicyViolation, context: UsageContext): string {
+  const status = v.rule_id.replace("policypeek/status-", "");
+  return Object.hasOwn(STATUS_LABEL, status)
+    ? `${v.tool_name} (${v.domain}): ${STATUS_LABEL[status as ComplianceStatus]}, on ${CONTEXT_LABEL[context]} terms.`
+    : v.message;
+}

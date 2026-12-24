@@ -1,4 +1,5 @@
 import type { AuditOutput } from "../audit.ts";
+import { violationText } from "../labels.ts";
 
 const RULE_TEXT: Record<string, string> = {
   "policypeek/deny-domain": "Vendor is on your deny list",
@@ -36,12 +37,13 @@ export function formatSarif({ result, vendors }: AuditOutput, version: string, p
           },
         },
         results: result.violations.map((v) => {
+          const text = violationText(v, result.context);
           const places = sources.get(v.domain) ?? [];
           return {
             ruleId: v.rule_id,
             ruleIndex: ruleIds.indexOf(v.rule_id),
             level: v.severity,
-            message: { text: v.remediation ? `${v.message} ${v.remediation}` : v.message },
+            message: { text: v.remediation ? `${text} ${v.remediation}` : text },
             locations: (places.length ? places : [{ file_path: "policypeek.json", line: 1 }]).slice(0, 10).map((s) => ({
               physicalLocation: {
                 artifactLocation: { uri: uri(s.file_path), uriBaseId: "%SRCROOT%" },

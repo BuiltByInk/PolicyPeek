@@ -16,7 +16,7 @@ export { cell, code, formatMarkdown, link } from "./formatters/markdown.ts";
 export { formatPretty } from "./formatters/pretty.ts";
 export { formatSarif } from "./formatters/sarif.ts";
 export { VERSION } from "./io.ts";
-export { CONTEXT_LABEL, DISCLAIMER, FEATURE_LABEL, place, STATUS_LABEL, toolUrl } from "./labels.ts";
+export { CONTEXT_LABEL, DISCLAIMER, FEATURE_LABEL, place, STATUS_LABEL, toolUrl, violationText } from "./labels.ts";
 export { CONTEXTS, parseContext, parsePreset, presetLabel, PRESETS, validateConfig } from "./policy.ts";
 export { resolveVendor } from "./resolve.ts";
 export { scanDirectory, type ScanOptions, type ScanResult } from "./scanner/index.ts";

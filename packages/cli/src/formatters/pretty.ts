@@ -1,6 +1,6 @@
 import type { ContextEvaluation } from "../../../core/src/index.ts";
 import type { AuditOutput } from "../audit.ts";
-import { CONTEXT_LABEL, DISCLAIMER, place, STATUS_LABEL, toolUrl } from "../labels.ts";
+import { CONTEXT_LABEL, DISCLAIMER, place, STATUS_LABEL, toolUrl, violationText } from "../labels.ts";
 
 export type Paint = (style: keyof typeof CODES, text: string) => string;
 const CODES = { red: 31, green: 32, yellow: 33, cyan: 36, gray: 90, bold: 1 };
@@ -48,7 +48,7 @@ export function formatPretty({ result, vendors, snapshotDate }: AuditOutput, pai
     lines.push("");
     for (const v of result.violations) {
       const mark = v.severity === "error" ? paint("red", "FAIL") : paint("yellow", "WARN");
-      lines.push(`  ${mark}  ${plain(v.message)}`);
+      lines.push(`  ${mark}  ${plain(violationText(v, result.context))}`);
       if (v.remediation) lines.push(paint("gray", `        ${plain(v.remediation)}`));
     }
   }
