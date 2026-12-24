@@ -46,6 +46,7 @@ export function hoverMarkdown(tool: ToolRecordV2, context: UsageContext): string
   return [
     `**${cell(tool.name)}** ${code(tool.domain)}`,
     `${ICON[judged.effective_status]} **${STATUS_LABEL[judged.effective_status]}** on ${CONTEXT_LABEL[context]} terms`,
+    links.join(" · "),
     [
       `| | ${plans.map((ev) => CONTEXT_LABEL[ev.context]).join(" | ")} |`,
       "|---|---|---|",
@@ -56,7 +57,6 @@ export function hoverMarkdown(tool: ToolRecordV2, context: UsageContext): string
       row("Zero retention", (ev) => FEATURE[ev.zero_data_retention]),
       row("Last checked", (ev) => ev.last_verified_at?.slice(0, 10) ?? NONE),
     ].join("\n"),
-    links.join(" · "),
     `*${DISCLAIMER}*`,
   ].join("\n\n");
 }
