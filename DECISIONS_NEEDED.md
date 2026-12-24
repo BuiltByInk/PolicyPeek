@@ -42,9 +42,8 @@ Built on `feat/vscode-extension`. Not published. Steps are in `packages/vscode-e
 - [ ] **Licence file.** The other packages say MIT but have no licence file. This one adds an MIT `LICENSE` in the name of
       PolicyPeek. Change the name if the owner should be a person or company.
 - [x] **Default policy.** With no `policypeek.json`, the extension and the CLI both use `startup-default` (Elliot, 2026-12-24).
-- [x] **The GitHub Action now matches too.** Without a preset it uses `startup-default` (Elliot, 2026-12-24). A vendor that
-      trains by default but has an opt-out is now a warning there, not a failed build. For the old behaviour, set
-      `preset: api-zero-training`.
+- [ ] **The GitHub Action still differs.** Without a preset it uses the stricter `api-zero-training`, so a pull request can fail
+      on a vendor the editor only warns about. Keep that, or use `startup-default` there too?
 
 ---
 
