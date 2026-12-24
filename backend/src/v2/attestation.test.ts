@@ -49,6 +49,27 @@ describe("AI-PBOM signing", () => {
     expect((await sign(p)).status).toBe(403);
   });
 
+  it("fails verification after any one-byte change to the document", async () => {
+    const { payload, sign, call } = await signingSetup();
+    const { document } = await json<{ document: AiPbomDocument }>(await sign(await payload()));
+    const jwks = await json<JwksDocument>(await call("/.well-known/policypeek-jwks.json"));
+    const text = JSON.stringify(document);
+    let checked = 0;
+    for (let i = 0; i < text.length; i++) {
+      const changed = text.slice(0, i) + (text[i] === "0" ? "1" : "0") + text.slice(i + 1);
+      let parsed: AiPbomDocument;
+      try {
+        parsed = JSON.parse(changed) as AiPbomDocument;
+      } catch {
+        continue; // no longer JSON
+      }
+      const valid = await verifyPbomWithJwks(parsed, jwks).then((r) => r.valid, () => false);
+      expect(valid, `byte ${i}: ${text.slice(i - 20, i + 20)}`).toBe(false);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(1000);
+  });
+
   it("signs a document that verifies offline, and stops verifying when changed", async () => {
     const { payload, sign, call } = await signingSetup();
     const res = await sign(await payload());

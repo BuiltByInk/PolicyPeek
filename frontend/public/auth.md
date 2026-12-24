@@ -15,7 +15,7 @@ Audience: AI agents and automated clients.
 - `GET https://api.getpolicypeek.com/health`: service health.
 - Website pages, as HTML or as Markdown (send `Accept: text/markdown`).
 
-One endpoint needs a key: `POST /v2/attestations/sign` takes a Pro customer's API key in `X-Api-Key`. Use one only when your user gives it to you for this.
+One API endpoint needs a key: `POST /v2/attestations/sign` takes a Pro customer's API key in `X-Api-Key`. The remote MCP server also needs one for `submit_tool_check`. Use one only when your user gives it to you for this.
 
 Machine-readable descriptions:
 
