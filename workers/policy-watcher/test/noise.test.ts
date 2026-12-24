@@ -187,8 +187,11 @@ describe("rollback files never sit in a migrations folder", () => {
   });
   it("the moved rollbacks exist in rollbacks/", () => {
     expect(readdirSync(new URL("../rollbacks", import.meta.url).pathname)).toContain("0004_public_change_history.rollback.sql");
-    const top = readdirSync(new URL("../../../backend/rollbacks", import.meta.url).pathname).filter((f) => f.endsWith(".rollback.sql"));
-    expect(top).toHaveLength(6); // 5 moved schema rollbacks + challenge_log (2 Dec 2026)
-    expect(top).toContain("2026-12-02-add-challenge-log.rollback.sql");
+  });
+  it("every backend migration has its rollback, and no rollback is orphaned", () => {
+    const list = (d: string, ext: string) => readdirSync(new URL(`../../../backend/${d}`, import.meta.url).pathname).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)).sort();
+    const migrations = list("migrations", ".sql");
+    expect(migrations.length).toBeGreaterThan(0);
+    expect(list("rollbacks", ".rollback.sql")).toEqual(migrations);
   });
 });

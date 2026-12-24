@@ -1,6 +1,6 @@
-// RSS 2.0 and Atom 1.0 bodies for /changes/ (Phase 2, 30 Nov 2026). Built
+// RSS 2.0, Atom 1.0 and JSON bodies for /changes/ (Phase 2, 30 Nov 2026). Built
 // from the same published records as the page; nothing is added here.
-import type { PolicyChange } from "./policyChanges";
+import { changeUrl, driftOf, driftPulse, type PolicyChange } from "./policyChanges";
 import { VERDICTS } from "./verdicts";
 import { toolUrl } from "./toolPaths.mjs";
 
@@ -73,4 +73,43 @@ export function atomBody(changes: PolicyChange[]): string {
 ${entries}
 </feed>
 `;
+}
+
+export const JSON_FEED_PATH = "/changes/index.json";
+/** Keyed on the catalog domain, also for a product card that lives at /tools/<parent>/<slug>/. */
+export const toolFeedPath = (domain: string) => `/changes/by-tool/${domain}.json`;
+
+/** Every tool has a feed, empty until it has a published change, so a poller never sees a 404. */
+export function jsonFeed(changes: PolicyChange[], tool?: { name: string; domain: string }): string {
+  const { total, counts } = driftPulse(changes);
+  const body = {
+    schema_version: "1",
+    title: tool ? `${FEED_TITLE}: ${tool.name}` : FEED_TITLE,
+    description: `${FEED_DESC} Published changes only. Not legal advice.`,
+    home_page_url: tool ? toolUrl(tool.domain) : `${SITE}/changes/`,
+    feed_url: `${SITE}${tool ? toolFeedPath(tool.domain) : JSON_FEED_PATH}`,
+    ...(tool ? { tool: { name: tool.name, domain: tool.domain } } : {}),
+    total,
+    counts,
+    changes: changes.map((c) => ({
+      id: c.id,
+      url: changeUrl(c.id),
+      published_at: c.date,
+      detected_at: c.detectedAt ?? null,
+      tool_name: c.toolName,
+      domain: c.toolDomain,
+      tool_page: toolUrl(c.toolDomain),
+      summary: c.summary,
+      source_url: c.sourceUrl,
+      old_excerpt: c.oldExcerpt ?? null,
+      new_excerpt: c.newExcerpt ?? null,
+      drift: driftOf(c),
+      verdict_changed: c.verdictDirectionChanged,
+      verdict_before: c.verdictBefore ?? null,
+      verdict_before_label: label(c.verdictBefore),
+      verdict_after: c.verdictAfter ?? null,
+      verdict_after_label: label(c.verdictAfter),
+    })),
+  };
+  return JSON.stringify(body, null, 2) + "\n";
 }

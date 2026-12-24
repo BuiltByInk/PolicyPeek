@@ -47,6 +47,7 @@ test("/privacy/ covers blocker 1: who, purpose, lawful basis, retention, recipie
     "IP address",
     "Information Commissioner's Office", "ico.org.uk/make-a-complaint",
     "Reply \"stop\"", "object",
+    "The use of information received from Chrome APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.",
   ]) assert.ok(t.includes(needle), `missing: ${needle}`);
 });
 

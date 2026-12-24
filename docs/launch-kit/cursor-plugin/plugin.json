@@ -1,0 +1,10 @@
+{
+  "name": "policypeek",
+  "version": "0.1.0",
+  "description": "What AI vendors' published policies say about training on your data, with quotes and sources.",
+  "author": {
+    "name": "PolicyPeek"
+  },
+  "homepage": "https://getpolicypeek.com/developers/",
+  "repository": "https://github.com/BuiltByInk/PolicyPeek"
+}
