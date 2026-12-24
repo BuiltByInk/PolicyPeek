@@ -12,6 +12,23 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-24: Rate limits in the Workers, consistency review and launch kit (nothing deployed, submitted or run on D1)
+
+- **Rate limits:** `/v2/lookup`, `/v2/audit`, `/v2/attestations/sign` and `/mcp` answer `429` with `Retry-After` over a
+  per-IP limit (`backend/src/clientRateLimit.ts`, `workers/mcp-server`). Without the binding they do nothing.
+- **MCP users are counted separately:** the MCP server now calls the backend through a Service Binding and passes on the
+  caller's IP. The backend believes it only with `INTERNAL_MCP_SECRET` (`backend/src/internalClient.ts`, runbook step 5).
+- **Fixed:** the MCP server's API client asked for `redirect: "error"`, which Cloudflare's runtime refuses. Every tool call
+  would have failed once deployed. Found by running both Workers in local workerd.
+- **Runbook step 5** now matches Workers Paid with a Free zone.
+- **Consistency:** all 21 findings reviewed in `research/2026-12-24-catalogue-consistency-triage.md`. A held package fixes
+  two (Figma, Meshy) and replaces the 22 December one. OpenAI and JetBrains came out: no stored quote shows their opt-out
+  from training on a free plan.
+- **Licence and privacy:** MIT `LICENSE` at the root, and Chrome's "Limited Use" sentence on `/privacy/`.
+- **Launch kit:** `docs/launch-kit/` has the MCP registry manifest, listing copy and store privacy answers.
+  `packages/mcp` gains the `mcpName` the registry needs.
+- **Fixed:** the MCP manifest said a Pro key was needed only for signing. The remote server also needs it for `submit_tool_check`.
+
 ## 2026-12-24: Policy diff time-machine and watcher test fixes (not deployed)
 
 - **`/changes/` and receipts:** a word-level redline shows the exact words removed and added. `frontend/src/wordDiff.ts`

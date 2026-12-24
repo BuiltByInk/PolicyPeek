@@ -1,0 +1,45 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.BuiltByInk/policypeek",
+  "title": "PolicyPeek",
+  "description": "What AI vendors' published policies say about training on your data, with quotes and sources.",
+  "version": "0.1.0",
+  "websiteUrl": "https://getpolicypeek.com/developers/",
+  "repository": {
+    "url": "https://github.com/BuiltByInk/PolicyPeek",
+    "source": "github",
+    "subfolder": "packages/mcp"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@policypeek/mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "POLICYPEEK_API_KEY",
+          "description": "Pro API key. Needed only for issue_pbom_attestation.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.getpolicypeek.com/mcp",
+      "headers": [
+        {
+          "name": "X-Api-Key",
+          "description": "Pro API key. Needed only for issue_pbom_attestation and submit_tool_check.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
