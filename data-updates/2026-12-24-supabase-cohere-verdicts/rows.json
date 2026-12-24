@@ -1,0 +1,184 @@
+{
+  "before": {
+    "cohere.com": {
+      "card": {
+        "compliance_status": "compliant",
+        "trains_on_user_data": false,
+        "opt_out_available": false,
+        "source_urls": [
+          "https://cohere.com/privacy"
+        ],
+        "last_checked_at": "2026-12-23T16:10:45.581Z",
+        "auto_published": false,
+        "manual_override": false,
+        "summary": "Policy states: \"Cohere does not have access to data processed in connection with the use of Cohere models or products in Private Deployments or Deployments on Third-Party Managed AI services (e.g. on AWS, Azure, or GCP). The data remains within the enterprise customer's or the third-party cloud provider's controlled environment and is never accessible to or used by Cohere (for example, we do not train our models on it).\""
+      },
+      "facts": {
+        "trains_by_default": "no",
+        "opt_out_method": "Not applicable (does not train by default)",
+        "opt_out_url": null,
+        "opt_out_available_on": "not_applicable",
+        "business_plan_differs": "unclear",
+        "business_plan_note": null,
+        "source_url": "https://cohere.com/privacy",
+        "last_verified_at": "2026-12-23"
+      },
+      "evidence": {
+        "trains_by_default": {
+          "quote": "Cohere does not have access to data processed in connection with the use of Cohere models or products in Private Deployments or Deployments on Third-Party Managed AI services (e.g. on AWS, Azure, or GCP). The data remains within the enterprise customer's or the third-party cloud provider's controlled environment and is never accessible to or used by Cohere (for example, we do not train our models on it).",
+          "url": [
+            "https://cohere.com/privacy"
+          ],
+          "checked": "2026-12-23",
+          "origin": "catalog-summary-quote"
+        }
+      }
+    },
+    "supabase.com": {
+      "card": {
+        "compliance_status": "not_compliant",
+        "trains_on_user_data": true,
+        "opt_out_available": false,
+        "source_urls": [
+          "https://supabase.com/privacy"
+        ],
+        "last_checked_at": "2026-12-21T21:50:34.684Z",
+        "auto_published": true,
+        "manual_override": false,
+        "summary": "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output."
+      },
+      "facts": {
+        "trains_by_default": "yes",
+        "opt_out_method": "None found",
+        "opt_out_url": null,
+        "opt_out_available_on": "none",
+        "business_plan_differs": "unclear",
+        "business_plan_note": null,
+        "source_url": "https://supabase.com/privacy",
+        "last_verified_at": "2026-12-21"
+      },
+      "evidence": {
+        "trains_by_default": {
+          "quote": "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output.",
+          "url": [
+            "https://supabase.com/privacy"
+          ],
+          "checked": "2026-12-21",
+          "origin": "d1-extraction-2026-12-21"
+        },
+        "opt_out_method": {
+          "quote": null,
+          "url": [
+            "https://supabase.com/privacy"
+          ],
+          "checked": "2026-12-21",
+          "origin": "catalog-fact:opt_out_available=false"
+        },
+        "opt_out_available_on": {
+          "quote": null,
+          "url": [
+            "https://supabase.com/privacy"
+          ],
+          "checked": "2026-12-21",
+          "origin": "catalog-fact:opt_out_available=false"
+        }
+      }
+    }
+  },
+  "after": {
+    "cohere.com": {
+      "card": {
+        "compliance_status": "not_compliant",
+        "trains_on_user_data": true,
+        "opt_out_available": false,
+        "source_urls": [
+          "https://cohere.com/privacy",
+          "https://cohere.com/enterprise-data-commitments"
+        ],
+        "last_checked_at": "2026-12-24T20:54:00.000Z",
+        "auto_published": false,
+        "manual_override": true,
+        "summary": "Rated on the free trial account. Cohere's privacy policy (last updated 1 May 2026) says of trial users' inputs and outputs: \"We may use this input and output data to conduct research and development. This includes analyzing usage trends and using inputs/outputs to improve the performance and safety of Cohere Products.\" Its legal bases table says: \"Analyzing usage patterns and using Trial or Research User Inputs/Outputs to improve the performance and safety of our AI models.\" No opt-out for trial accounts was found. Paid accounts differ: \"You can opt out from your prompts and generations being used to train Cohere models in your dashboard settings at any time.\" Private and third-party cloud deployments are not used, because Cohere has no access to that data."
+      },
+      "facts": {
+        "trains_by_default": "yes",
+        "opt_out_method": "Paid accounts only: Settings > Data Controls, set the toggle to Off",
+        "opt_out_url": null,
+        "opt_out_available_on": "paid",
+        "business_plan_differs": "yes",
+        "business_plan_note": "Paid accounts can opt out of training in the dashboard",
+        "source_url": "https://cohere.com/privacy",
+        "last_verified_at": "2026-12-24"
+      },
+      "evidence": {
+        "trains_by_default": {
+          "quote": "Analyzing usage patterns and using Trial or Research User Inputs/Outputs to improve the performance and safety of our AI models.",
+          "url": [
+            "https://cohere.com/privacy"
+          ],
+          "checked": "2026-12-24",
+          "origin": "web-fetch-2026-12-24"
+        },
+        "opt_out_method": {
+          "quote": "You can opt out from your prompts and generations being used to train Cohere models in your dashboard settings at any time.",
+          "url": [
+            "https://cohere.com/enterprise-data-commitments"
+          ],
+          "checked": "2026-12-24",
+          "origin": "web-fetch-2026-12-24"
+        },
+        "opt_out_available_on": {
+          "quote": "Enterprise customers can access opt out toggle in the Cohere dashboard settings.",
+          "url": [
+            "https://cohere.com/enterprise-data-commitments"
+          ],
+          "checked": "2026-12-24",
+          "origin": "web-fetch-2026-12-24"
+        },
+        "business_plan_differs": {
+          "quote": "Enterprise Users can control how we train on their data and can request a DPA if personal information will be processed in the course of using Cohere Products.",
+          "url": [
+            "https://cohere.com/privacy"
+          ],
+          "checked": "2026-12-24",
+          "origin": "web-fetch-2026-12-24"
+        }
+      }
+    },
+    "supabase.com": {
+      "card": {
+        "compliance_status": "compliant",
+        "trains_on_user_data": false,
+        "opt_out_available": false,
+        "source_urls": [
+          "https://supabase.com/terms",
+          "https://supabase.com/privacy"
+        ],
+        "last_checked_at": "2026-12-24T20:54:00.000Z",
+        "auto_published": false,
+        "manual_override": true,
+        "summary": "Rated on the Free plan. Supabase's Terms of Service, which set no plan limit on this, say: \"To the extent Supabase utilizes artificial intelligence to provide features to Customer via the Services, and in Supabase's provision of the AI Tools, Supabase will not use, nor allow any third-party to use, Customer Data, Customer's AI Input, or any AI Output to train, fine-tune, or otherwise improve any artificial intelligence or machine learning model, without Customer's prior written consent.\" The privacy notice says queries to its AI tool are collected to improve the service, and does not mention model training."
+      },
+      "facts": {
+        "trains_by_default": "no",
+        "opt_out_method": "Not applicable (does not train by default)",
+        "opt_out_url": null,
+        "opt_out_available_on": "not_applicable",
+        "business_plan_differs": "unclear",
+        "business_plan_note": null,
+        "source_url": "https://supabase.com/terms",
+        "last_verified_at": "2026-12-24"
+      },
+      "evidence": {
+        "trains_by_default": {
+          "quote": "To the extent Supabase utilizes artificial intelligence to provide features to Customer via the Services, and in Supabase's provision of the AI Tools, Supabase will not use, nor allow any third-party to use, Customer Data, Customer's AI Input, or any AI Output to train, fine-tune, or otherwise improve any artificial intelligence or machine learning model, without Customer's prior written consent.",
+          "url": [
+            "https://supabase.com/terms"
+          ],
+          "checked": "2026-12-24",
+          "origin": "web-fetch-2026-12-24"
+        }
+      }
+    }
+  }
+}

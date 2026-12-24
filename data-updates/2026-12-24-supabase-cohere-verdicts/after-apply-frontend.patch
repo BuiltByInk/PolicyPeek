@@ -1,0 +1,240 @@
+diff --git a/data-updates/2026-11-30-structured-facts/facts.source.mjs b/data-updates/2026-11-30-structured-facts/facts.source.mjs
+index 3746142..80091d7 100644
+--- a/data-updates/2026-11-30-structured-facts/facts.source.mjs
++++ b/data-updates/2026-11-30-structured-facts/facts.source.mjs
+@@ -279,7 +279,13 @@ export const SPEC = {
+     t: "When features powered by Asana AI are enabled in your domain, we use metadata related to your domain’s use of Asana to train machine learning models.",
+     m: ["Change settings in the Admin Console", "To opt out of data contributions for LLM analysis of usage patterns to improve our products and services, you may change your settings in the Admin Console."],
+   },
+-  "cohere.com": { t: "Cohere does not have access to data processed in connection with the use of Cohere models or products in Private Deployments or Deployments on Third-Party Managed AI services (e.g. on AWS, Azure, or GCP). The data remains within the enterprise customer's or the third-party cloud provider's controlled environment and is never accessible to or used by Cohere (for example, we do not train our models on it)." },
++  "cohere.com": {
++    // Rechecked 24 Dec 2026 (data-updates/2026-12-24-supabase-cohere-verdicts): rated on the free trial account.
++    t: "Analyzing usage patterns and using Trial or Research User Inputs/Outputs to improve the performance and safety of our AI models.",
++    m: ["Paid accounts only: Settings > Data Controls, set the toggle to Off", "You can opt out from your prompts and generations being used to train Cohere models in your dashboard settings at any time.", { url: null }],
++    a: ["paid", "Enterprise customers can access opt out toggle in the Cohere dashboard settings."],
++    b: ["yes", "Paid accounts can opt out of training in the dashboard", "Enterprise Users can control how we train on their data and can request a DPA if personal information will be processed in the course of using Cohere Products."],
++  },
+   "dust.tt": { t: "\"Internal Development\" means when Dust improves and better develops the Platform including testing, research, reporting, benchmarking, machine learning, performance analyses, predictions and trend analysis." },
+   "harvey.ai": { t: "We use publicly available information (for example, judgments, decisions, public filings, etc.,) to develop, train, and improve our AI platform (“ Publicly Available Information ”)." },
+   "raycast.com": {
+@@ -300,7 +306,8 @@ export const SPEC = {
+     r: ["Call recordings and transcripts kept for 12 months", 365, "We keep call recordings and transcripts for 12 months unless needed longer to resolve a dispute or comply with law."],
+   },
+   "spellbook.com": { t: "Email data is not used for any secondary purpose beyond provision of the Spellbook services and is not used to train generalized AI or machine learning models." },
+-  "supabase.com": { t: "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output." },
++  // Rechecked 24 Dec 2026 (data-updates/2026-12-24-supabase-cohere-verdicts): the terms rule out training on every plan.
++  "supabase.com": { t: "To the extent Supabase utilizes artificial intelligence to provide features to Customer via the Services, and in Supabase's provision of the AI Tools, Supabase will not use, nor allow any third-party to use, Customer Data, Customer's AI Input, or any AI Output to train, fine-tune, or otherwise improve any artificial intelligence or machine learning model, without Customer's prior written consent." },
+   "tealhq.com": { t: "Teal does not use your career content, such as resumes, cover letters, and job descriptions, to train AI models." },
+   "wordtune.com": { t: "developing, enhancing, training, improving and marketing new products and Services" },
+ };
+diff --git a/data-updates/2026-11-30-structured-facts/web-evidence.json b/data-updates/2026-11-30-structured-facts/web-evidence.json
+index 143d4d3..e7f8886 100644
+--- a/data-updates/2026-11-30-structured-facts/web-evidence.json
++++ b/data-updates/2026-11-30-structured-facts/web-evidence.json
+@@ -233,12 +233,12 @@
+     {
+       "domain": "supabase.com",
+       "url": [
+-        "https://supabase.com/privacy"
++        "https://supabase.com/terms"
+       ],
+-      "checked": "2026-12-21",
+-      "origin": "d1-extraction-2026-12-21",
++      "checked": "2026-12-24",
++      "origin": "web-fetch-2026-12-24",
+       "sentences": [
+-        "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output."
++        "To the extent Supabase utilizes artificial intelligence to provide features to Customer via the Services, and in Supabase's provision of the AI Tools, Supabase will not use, nor allow any third-party to use, Customer Data, Customer's AI Input, or any AI Output to train, fine-tune, or otherwise improve any artificial intelligence or machine learning model, without Customer's prior written consent."
+       ]
+     },
+     {
+@@ -251,6 +251,31 @@
+       "sentences": [
+         "developing, enhancing, training, improving and marketing new products and Services"
+       ]
++    },
++    {
++      "domain": "cohere.com",
++      "url": [
++        "https://cohere.com/privacy"
++      ],
++      "checked": "2026-12-24",
++      "origin": "web-fetch-2026-12-24",
++      "sentences": [
++        "Analyzing usage patterns and using Trial or Research User Inputs/Outputs to improve the performance and safety of our AI models.",
++        "We may use this input and output data to conduct research and development. This includes analyzing usage trends and using inputs/outputs to improve the performance and safety of Cohere Products.",
++        "Enterprise Users can control how we train on their data and can request a DPA if personal information will be processed in the course of using Cohere Products."
++      ]
++    },
++    {
++      "domain": "cohere.com",
++      "url": [
++        "https://cohere.com/enterprise-data-commitments"
++      ],
++      "checked": "2026-12-24",
++      "origin": "web-fetch-2026-12-24",
++      "sentences": [
++        "You can opt out from your prompts and generations being used to train Cohere models in your dashboard settings at any time.",
++        "Enterprise customers can access opt out toggle in the Cohere dashboard settings."
++      ]
+     }
+   ]
+ }
+diff --git a/frontend/src/guides.ts b/frontend/src/guides.ts
+index 0562276..fb42c30 100644
+--- a/frontend/src/guides.ts
++++ b/frontend/src/guides.ts
+@@ -48,7 +48,7 @@ const META: Meta[] = [
+   { slug: "does-jetbrains-ai-train-on-your-code", seoTitle: "Does JetBrains AI Train on Code? Opt-Out & GDPR", description: "See what JetBrains AI's terms say about code training, how to opt out in product settings, and how Copilot, Tabnine, and Cody compare. Checked Dec 2026.", published: "2026-12-23", modified: "2026-12-23" },
+   { slug: "does-venice-ai-train-on-your-data", seoTitle: "Does Venice AI Train on Your Data? Terms Check", description: "See what Venice AI's Terms of Service say about not training on prompts, Anonymous mode caveats, and how Duck.ai, You.com, and Kagi compare. Checked Dec 2026.", published: "2026-12-23", modified: "2026-12-23" },
+   { slug: "ai-meeting-note-takers-that-dont-train-on-your-data", seoTitle: "Do AI Note-Takers Train on Your Recordings?", description: "Which AI note-takers train on your recordings and how to opt out. Zoom, Fireflies and tl;dv say they don't; Granola and Otter let you opt out.", modified: "2026-11-04" },
+-  { slug: "which-ai-coding-tools-train-on-your-code", seoTitle: "Which AI Coding Tools Train on Your Code?", description: "15 AI coding tools checked: Windsurf Free, Base44 & Supabase train with no opt-out, Copilot lets you opt out, Cursor is unclear, Tabnine & Retool say no.", published: "2026-12-01", modified: "2026-12-23", csvTable: "The 15 AI coding tools at a glance" },
++  { slug: "which-ai-coding-tools-train-on-your-code", seoTitle: "Which AI Coding Tools Train on Your Code?", description: "15 AI coding tools checked: Windsurf Free & Base44 train with no opt-out, Copilot lets you opt out, Cursor is unclear, Tabnine & Supabase say no.", published: "2026-12-01", modified: "2026-12-24", csvTable: "The 15 AI coding tools at a glance" },
+   { slug: "how-to-opt-out-of-ai-training-image-video-music-tools", seoTitle: "How to Opt Out of AI Training: Creative Tools", description: "Which AI image, video, voice and music tools train on your uploads, which let you opt out, and how. Suno, Pika, ElevenLabs, Photoroom and more." },
+ ].map((m) => ({ published: "2026-10-24", modified: "2026-10-24", ...m }));
+ 
+diff --git a/frontend/src/guides/which-ai-coding-tools-train-on-your-code.md b/frontend/src/guides/which-ai-coding-tools-train-on-your-code.md
+index ac0cda9..8448ab3 100644
+--- a/frontend/src/guides/which-ai-coding-tools-train-on-your-code.md
++++ b/frontend/src/guides/which-ai-coding-tools-train-on-your-code.md
+@@ -1,8 +1,8 @@
+ # Which AI coding tools train on your code?
+ 
+-*Published 1 December 2026 · Sources checked 23 December 2026*
++*Published 1 December 2026 · Sources checked 24 December 2026*
+ 
+-Of the 15 AI coding tools PolicyPeek tracks, three train on your code with no opt-out on the rated plan (Windsurf Free, Base44 and Supabase), five train by default but let you opt out, and four (Tabnine, Sourcegraph Cody, Abacus.AI and Retool AI) say they don't. Cursor and Replit AI are unclear; Amazon Q Developer has a company-wide policy.
++Of the 15 AI coding tools PolicyPeek tracks, two train on your code with no opt-out on the rated plan (Windsurf Free and Base44), five train by default but let you opt out, and five (Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI and Supabase) say they don't. Cursor and Replit AI are unclear; Amazon Q Developer has a company-wide policy.
+ 
+ ## How we checked
+ 
+@@ -14,7 +14,6 @@ Every verdict comes from the vendor's own published privacy policy and terms, no
+ |---|---|---|---|---|---|
+ | [Windsurf (now Devin Desktop)](https://getpolicypeek.com/tools/windsurf.com/) | **Trains on your data, no opt-out** | Yes (rated on the Free plan) | None on the Free plan. Paid plans: Settings > General > Data controls & privacy > turn off Allow training (on Teams, admin only) | Paid plans can opt out. Enterprise: never trained on without express prior written consent | 2026-11-30 |
+ | [Base44](https://getpolicypeek.com/tools/base44.com/) | **Trains on your data, no opt-out** | Yes | None found | Not stated | 2026-10-24 |
+-| [Supabase](https://getpolicypeek.com/tools/supabase.com/) | **Trains on your data, no opt-out** | Yes | None found | Not stated | 2026-12-21 |
+ | [GitHub Copilot](https://getpolicypeek.com/tools/github.com/) | **Trains by default, you can opt out** | Yes (rated on Free, Pro and Pro+) | Opt out in your GitHub settings under "Privacy" | Copilot Business and Enterprise aren't affected | 2026-10-24 |
+ | [JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/) | **Trains by default, you can opt out** | Yes | In the product settings. Recorded for the free Non-commercial licence only | Not stated for other licences | 2026-10-28 |
+ | [Lovable](https://getpolicypeek.com/tools/lovable.dev/) | **Trains by default, you can opt out** | Yes | In account settings, on any plan, at no cost | The card says Business and Enterprise content isn't trained on; the structured business-plan field is unclear | 2026-10-24 |
+@@ -24,6 +23,7 @@ Every verdict comes from the vendor's own published privacy policy and terms, no
+ | [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) | **Doesn't train on your data** | No, unless you give permission | Not needed | The recorded notice names Cody Enterprise and Cody Pro teams only | 2026-11-30 |
+ | [Abacus.AI](https://getpolicypeek.com/tools/abacus.ai/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-11-04 |
+ | [Retool AI](https://getpolicypeek.com/tools/retool.com/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-12-23 |
++| [Supabase](https://getpolicypeek.com/tools/supabase.com/) | **Doesn't train on your data** | No, unless you give written consent | Not needed | Same terms on every plan | 2026-12-24 |
+ | [Cursor](https://getpolicypeek.com/tools/cursor.com/) | **Policy unclear** | Unclear for individual users: it may train if Privacy Mode is off, and the starting setting isn't stated | Turn Privacy Mode on in Grok Build Settings > General | Teams and Enterprise: Privacy Mode is on by default | 2026-12-15 |
+ | [Replit AI](https://getpolicypeek.com/tools/replit.com/) | **Policy unclear** | Unclear | Not stated | Not stated | 2026-09-03 |
+ | [Amazon Q Developer](https://getpolicypeek.com/tools/amazon.com/) | **Company-wide policy** | No product verdict | No product verdict | No product verdict | 2026-11-21 |
+@@ -36,8 +36,6 @@ Replit AI is rated Policy unclear because its published policy doesn't clearly s
+ 
+ **Base44**'s terms licence your Customer Data and Generated Output to, among other things, "(5) train Company software tools (e.g. artificial intelligence and machine learning models)". PolicyPeek found no training opt-out. ([Base44](https://getpolicypeek.com/tools/base44.com/))
+ 
+-**Supabase**'s privacy policy states: "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output." PolicyPeek found no training opt-out. ([Supabase](https://getpolicypeek.com/tools/supabase.com/))
+-
+ ## Trains by default but you can opt out
+ 
+ **GitHub Copilot** is rated on Copilot Free, Pro and Pro+. Since 24 April 2026 GitHub uses interaction data from those plans to train its models unless you opt out in your settings under "Privacy". GitHub says Copilot Business and Copilot Enterprise users aren't affected. ([GitHub Copilot](https://getpolicypeek.com/tools/github.com/))
+@@ -62,9 +60,13 @@ Replit AI is rated Policy unclear because its published policy doesn't clearly s
+ 
+ **Retool AI**'s privacy policy states: "With respect to Google Workspace APIs, Retool does not retain user data obtained through Google Workspace APIs to develop, improve, or train generalized AI and/or ML models." ([Retool AI](https://getpolicypeek.com/tools/retool.com/))
+ 
++**Supabase**'s terms say it "will not use, nor allow any third-party to use, Customer Data, Customer's AI Input, or any AI Output to train, fine-tune, or otherwise improve any artificial intelligence or machine learning model, without Customer's prior written consent." ([Supabase](https://getpolicypeek.com/tools/supabase.com/))
++
+ ## What changed recently
+ 
+-On 23 December 2026 PolicyPeek added Supabase (trains by default, no opt-out found) and Retool AI (says it does not train generalized AI/ML models on covered user data) to the coding category.
++On 24 December 2026 PolicyPeek corrected Supabase from "Trains on your data, no opt-out" to "Doesn't train on your data". The first rating relied on the privacy notice, which says Supabase collects queries to its AI tool. Its terms rule out using them to train AI models without written consent. Supabase's policy didn't change; our rating was wrong.
++
++On 23 December 2026 PolicyPeek added Supabase and Retool AI (says it does not train generalized AI/ML models on covered user data) to the coding category.
+ 
+ On 15 December 2026 PolicyPeek re-rated Cursor from "Trains by default, you can opt out" to "Policy unclear". Cursor's current pages say Privacy Mode stops training and that it may train with Privacy Mode off, but they don't say how Privacy Mode starts for individual users, so "trains by default" can't be sourced. Privacy Mode is still the opt-out. The details are on the [Cursor card](https://getpolicypeek.com/tools/cursor.com/).
+ 
+@@ -75,13 +77,13 @@ On 30 November 2026 PolicyPeek re-rated Windsurf (now Devin Desktop) from "Train
+ ## How to opt out
+ 
+ - **Windsurf (Devin Desktop):** paid plans only. Settings > General > Data controls & privacy > turn off Allow training. On Teams, an administrator does this. No opt-out on Free.
+-- **Base44 and Supabase:** no opt-out found.
++- **Base44:** no opt-out found.
+ - **Cursor:** Grok Build Settings > General > Privacy Mode on. Its starting setting for individual users isn't stated, so check it.
+ - **GitHub Copilot:** your GitHub settings, under "Privacy".
+ - **JetBrains AI Assistant:** in the product settings (recorded for the free Non-commercial licence).
+ - **Lovable:** account settings, on any plan.
+ - **Bolt.new:** an opt-out exists, but PolicyPeek hasn't recorded the steps. Check the [Bolt.new card](https://getpolicypeek.com/tools/bolt.new/) for the source.
+-- **Tabnine, Sourcegraph Cody, Abacus.AI and Retool AI:** nothing to opt out of; they say they don't train on your code.
++- **Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI and Supabase:** nothing to opt out of; they say they don't train on your code.
+ - **v0:** Team Settings, on the Hobby and trial Pro plans. Paid Pro isn't used unless you opt in.
+ - **Replit AI and Amazon Q Developer:** no training verdict, so no opt-out is listed.
+ 
+@@ -89,7 +91,7 @@ On 30 November 2026 PolicyPeek re-rated Windsurf (now Devin Desktop) from "Train
+ 
+ ### Which AI coding tools train on your code?
+ 
+-Of the 15 AI coding tools PolicyPeek tracks, Windsurf (Free plan), Base44 and Supabase train on your code with no opt-out. GitHub Copilot, JetBrains AI Assistant, Lovable, Bolt.new and v0 train by default but let you opt out. Tabnine, Sourcegraph Cody, Abacus.AI and Retool AI say they don't. Cursor and Replit AI are unclear, and Amazon Q Developer only has a company-wide policy.
++Of the 15 AI coding tools PolicyPeek tracks, Windsurf (Free plan) and Base44 train on your code with no opt-out. GitHub Copilot, JetBrains AI Assistant, Lovable, Bolt.new and v0 train by default but let you opt out. Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI and Supabase say they don't. Cursor and Replit AI are unclear, and Amazon Q Developer only has a company-wide policy.
+ 
+ ### Does Cursor train on my code?
+ 
+@@ -121,11 +123,11 @@ No. StackBlitz's policy, which Bolt.new links to, says it doesn't use Bolt conte
+ 
+ ### Which AI coding tools don't train on your code?
+ 
+-Tabnine, Sourcegraph Cody, Abacus.AI and Retool AI say they don't. For Sourcegraph Cody, the notice PolicyPeek recorded covers Cody Enterprise and Cody Pro teams.
++Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI and Supabase say they don't. For Sourcegraph Cody, the notice PolicyPeek recorded covers Cody Enterprise and Cody Pro teams.
+ 
+ ### How do I stop an AI coding tool training on my code?
+ 
+-Use the tool's own setting: Privacy Mode in Cursor, the "Privacy" section of your GitHub settings for Copilot, the product settings in JetBrains (free Non-commercial licence), account settings in Lovable, and, for Windsurf on paid plans, turn off Allow training in settings. Windsurf Free, Base44 and Supabase have no opt-out.
++Use the tool's own setting: Privacy Mode in Cursor, the "Privacy" section of your GitHub settings for Copilot, the product settings in JetBrains (free Non-commercial licence), account settings in Lovable, and, for Windsurf on paid plans, turn off Allow training in settings. Windsurf Free and Base44 have no opt-out.
+ 
+ ## How to cite
+ 
+@@ -136,4 +138,4 @@ The data on this page comes from PolicyPeek's [open dataset](https://getpolicype
+ - [Policy changes](https://getpolicypeek.com/changes/)
+ - [All AI coding tools](https://getpolicypeek.com/categories/coding/)
+ 
+-*Published 1 December 2026 · Sources checked 23 December 2026*
++*Published 1 December 2026 · Sources checked 24 December 2026*
+diff --git a/frontend/tests/coding-tools-guide.test.mjs b/frontend/tests/coding-tools-guide.test.mjs
+index d22e985..9aaa957 100644
+--- a/frontend/tests/coding-tools-guide.test.mjs
++++ b/frontend/tests/coding-tools-guide.test.mjs
+@@ -17,18 +17,18 @@ const SLUG = "which-ai-coding-tools-train-on-your-code";
+ const URL_ = `https://getpolicypeek.com/guides/${SLUG}/`;
+ const SRC = readFileSync(join(FRONTEND, `src/guides/${SLUG}.md`), "utf8").replace(/\r\n/g, "\n");
+ const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
+-const DATELINE = "Published 1 December 2026 · Sources checked 23 December 2026";
++const DATELINE = "Published 1 December 2026 · Sources checked 24 December 2026";
+ const ANSWER =
+-  "Of the 15 AI coding tools PolicyPeek tracks, three train on your code with no opt-out on the rated plan (Windsurf Free, Base44 and Supabase), five train by default but let you opt out, and four (Tabnine, Sourcegraph Cody, Abacus.AI and Retool AI) say they don't. Cursor and Replit AI are unclear; Amazon Q Developer has a company-wide policy.";
++  "Of the 15 AI coding tools PolicyPeek tracks, two train on your code with no opt-out on the rated plan (Windsurf Free and Base44), five train by default but let you opt out, and five (Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI and Supabase) say they don't. Cursor and Replit AI are unclear; Amazon Q Developer has a company-wide policy.";
+ 
+ // The coding category's domain list, read from src/categories.ts.
+ const catSrc = readFileSync(join(FRONTEND, "src/categories.ts"), "utf8");
+ const CODING = [...catSrc.split('slug: "coding"')[1].split("domains: [")[1].split("]")[0].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+ 
+ const EXPECTED = {
+-  not_compliant: ["windsurf.com", "base44.com", "supabase.com"],
++  not_compliant: ["windsurf.com", "base44.com"],
+   compliant_with_caveats: ["github.com", "jetbrains.com", "lovable.dev", "bolt.new", "v0.app"],
+-  compliant: ["tabnine.com", "sourcegraph.com", "abacus.ai", "retool.com"],
++  compliant: ["tabnine.com", "sourcegraph.com", "abacus.ai", "retool.com", "supabase.com"],
+   unrated: ["cursor.com", "replit.com"], // Cursor: Policy unclear from 15 Dec 2026
+   shared_domain_unverified: ["amazon.com"],
+ };
+@@ -139,7 +139,7 @@ test("JSON-LD: Article (1 Dec 2026) and FAQPage matching the visible FAQ", () =>
+   const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1])].flat());
+   const article = ld.find((x) => x["@type"] === "Article");
+   assert.equal(article.datePublished, "2026-12-01");
+-  assert.equal(article.dateModified, "2026-12-23"); // Added Supabase and Retool AI, 23 Dec 2026
++  assert.equal(article.dateModified, "2026-12-24"); // Supabase corrected, 24 Dec 2026
+   assert.equal(article.mainEntityOfPage, URL_);
+   const faq = ld.find((x) => x["@type"] === "FAQPage");
+   assert.deepEqual(faq.mainEntity.map((q) => q.name), [
+@@ -158,7 +158,7 @@ test("JSON-LD: Article (1 Dec 2026) and FAQPage matching the visible FAQ", () =>
+ 
+ test("guides index, sitemap, llms.txt and the dataset's JSON-LD", () => {
+   assert.ok(read("guides/index.html").includes(`href="/guides/${SLUG}/"`));
+-  assert.ok(read("sitemap-0.xml").includes(`<loc>${URL_}</loc><lastmod>2026-12-23T00:00:00.000Z</lastmod>`));
++  assert.ok(read("sitemap-0.xml").includes(`<loc>${URL_}</loc><lastmod>2026-12-24T00:00:00.000Z</lastmod>`));
+   assert.match(read("llms.txt"), new RegExp(`- \\[Which AI coding tools train on your code\\?\\]\\(https://getpolicypeek\\.com/guides/${SLUG}\\.md\\): `));
+   const data = read("data/index.html");
+   assert.match(data, /"@type":"Dataset"/);
