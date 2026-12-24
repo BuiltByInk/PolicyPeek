@@ -1,7 +1,12 @@
 # Publishes @policypeek/core, policypeek and @policypeek/mcp to npm.
 # Runs only on a v* tag, or by hand, where it is a dry run unless you turn that off.
-# Needs an NPM_TOKEN secret in the "npm" environment. Give that environment a
-# required reviewer, so a pushed tag still waits for a person.
+#
+# Signs in to npm with Trusted Publishing: a short-lived OIDC identity, no stored
+# token. npm can only trust a package that already exists, so the first release of
+# each package needs "first_publish" and a temporary NPM_TOKEN secret.
+# Setup: DEPLOY_RUNBOOK_2026-12-24_PRIVACY_AS_CODE.md, step 9. npm checks this
+# file's name and the "npm" environment, so renaming either breaks publishing.
+# Give that environment a required reviewer, so a pushed tag still waits for a person.
 name: publish-packages
 
 on:
@@ -13,6 +18,10 @@ on:
         description: Build, test and pack, but do not publish
         type: boolean
         default: true
+      first_publish:
+        description: First release of a package only. Use the NPM_TOKEN secret
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -68,21 +77,34 @@ jobs:
     environment: npm
     permissions:
       contents: read
-      id-token: write # npm provenance
+      id-token: write # npm Trusted Publishing and provenance
     steps:
+      # Trusted Publishing needs npm 11.5.1 or later. Node 22 comes with npm 10.
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
       - uses: actions/download-artifact@v4
         with:
           name: tarballs
           path: tarballs
-      # Exactly the tarballs that were tested. Core goes first.
+      # Exactly the tarballs that were tested. Core goes first. A version that is
+      # already on npm is skipped, so a run that stopped part way can be repeated.
       - name: Publish
+        env:
+          FIRST_PUBLISH: ${{ inputs.first_publish == true }}
+          # Empty unless first_publish is on, so a token left behind is never used.
+          NODE_AUTH_TOKEN: ${{ inputs.first_publish == true && secrets.NPM_TOKEN || '' }}
         run: |
+          if [ "$FIRST_PUBLISH" = true ] && [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::first_publish needs an NPM_TOKEN secret in the npm environment"
+            exit 1
+          fi
           for file in tarballs/policypeek-core-*.tgz tarballs/policypeek-[0-9]*.tgz tarballs/policypeek-mcp-*.tgz; do
+            spec=$(tar -xOf "$file" package/package.json | node -p 'const p = JSON.parse(require("fs").readFileSync(0, "utf8")); `${p.name}@${p.version}`')
+            if [ -n "$(npm view "$spec" version 2>/dev/null)" ]; then
+              echo "::notice::$spec is already on npm, skipped"
+              continue
+            fi
             npm publish "./$file" --provenance --access public
           done
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -26,6 +26,10 @@ jobs:
 
 For a fixed version, use a commit SHA in place of `main`.
 
+With no `policypeek.json` it uses `startup-default`, the same as the CLI and the editor extension: it
+fails on vendors that train on your data with no opt-out, and warns when there is one. To fail on
+those too, set `preset: api-zero-training`.
+
 ## Strict rules with code scanning
 
 ```yaml
@@ -76,7 +80,7 @@ Check it later with `npx policypeek verify ai-pbom.json`.
 | `path` | `.` | Directory to scan |
 | `config` | `policypeek.json` | Policy file. Optional |
 | `context` | policy file, else `api_sdk` | Plan you use |
-| `preset` | policy file, else `api-zero-training` | `startup-default`, `api-zero-training` or `strict-gdpr` |
+| `preset` | policy file, else `startup-default` | `startup-default`, `api-zero-training` or `strict-gdpr` |
 | `fail-on-violation` | `true` | |
 | `comment-on-pr` | `true` | One comment, updated on each run |
 | `sarif-file` | `policypeek.sarif` | Empty for none |

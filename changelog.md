@@ -12,6 +12,15 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-24: One default policy, frontend tests in CI, npm Trusted Publishing (nothing deployed or published)
+
+- **GitHub Action:** with no preset it now uses `startup-default`, like the CLI and the editor extension. It was
+  `api-zero-training`.
+- **CI:** `ci.yml` builds the site and runs every frontend test, browser tests included, on each push and pull request.
+- **npm:** `publish-packages.yml` signs in with Trusted Publishing instead of a stored token. The first release still needs
+  a temporary token, because npm can only trust a package that exists. Versions already on npm are skipped.
+- **Fixed before it could fail a release:** `packages/core` had no `repository` field, which npm provenance requires.
+
 ## 2026-12-24: VS Code, Cursor and Windsurf extension (built and tested locally; not published)
 
 - **New package:** `packages/vscode-extension`. Underlines AI SDKs, key names and MCP servers, with hover cards, quick

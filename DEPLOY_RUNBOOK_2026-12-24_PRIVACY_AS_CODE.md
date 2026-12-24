@@ -285,30 +285,77 @@ node extension/scripts/sync-manifest-matches.mjs
 
 ## 9. Publish to npm (prod, cannot be undone)
 
-A published version number can never be reused. In GitHub > Settings > Environments:
+A published version number can never be reused.
 
-1. Create an environment called `npm` and make yourself a required reviewer.
-2. Add an `NPM_TOKEN` secret to it: a granular npm token that can publish new packages, and
-   packages in the `policypeek` organisation.
+`publish-packages.yml` uses npm **Trusted Publishing**: GitHub proves to npm which workflow is
+running, so no npm token is stored. npm can only trust a package that already exists, so the
+first release uses a temporary token once.
 
-Do a dry run first: GitHub > Actions > `publish-packages` > Run workflow, with "dry run" on.
-Then, from an up-to-date `main` with green checks:
+### 9a. One-time GitHub setup
+
+In GitHub > Settings > Environments, create an environment called `npm`:
+
+- Make yourself a required reviewer.
+- Under "Deployment branches and tags", allow only `main` and tags matching `v*`.
+
+### 9b. First release only (v0.1.0)
+
+1. On npm, create a granular token that can publish new packages, and packages in the
+   `policypeek` organisation. Give it the shortest expiry offered. CI can't answer a 2FA prompt, so
+   the token must be allowed to skip it.
+2. Add it to the `npm` environment as a secret called `NPM_TOKEN`.
+3. Do a dry run: GitHub > Actions > `publish-packages` > Run workflow on `main`, with "dry run" on.
+4. Run it again on `main` with "dry run" **off** and "first_publish" **on**. Approve the waiting job.
+5. **Delete the `NPM_TOKEN` secret, and revoke the token on npm.**
+6. Check from an empty folder:
+
+   ```bash
+   cd "$(mktemp -d)"
+   npx -y policypeek@0.1.0 lookup openai.com
+   npx -y @policypeek/mcp@0.1.0 --help
+   ```
+
+7. Tag the release: `git tag v0.1.0 && git push origin v0.1.0`. The tag starts the workflow again.
+   Reject the waiting job. If you approve it by mistake, it skips versions already on npm.
+
+### 9c. Turn on Trusted Publishing (once, just before the second release)
+
+Don't do this early. npm's website says a new setup expires if nothing is published with it within
+2 days (seen in search results on 2026-12-24, not confirmed on the page itself).
+
+You need npm 11.15 or later, two-factor sign-in on your npm account, and `npm login`:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+for package in @policypeek/core policypeek @policypeek/mcp; do
+  npx -y npm@^11.15.0 trust github "$package" \
+    --file publish-packages.yml --repo BuiltByInk/PolicyPeek --env npm --allow-publish
+  sleep 2
+done
+npx -y npm@^11.15.0 trust list policypeek        # shows the workflow, repo and environment
 ```
 
-Approve the waiting `npm` job. Then check from an empty folder:
+You can do the same on npmjs.com, in each package's settings under "Trusted Publisher". After the
+next release works, set each package's publishing access there to disallow tokens.
 
-```bash
-cd "$(mktemp -d)"
-npx -y policypeek@0.1.0 lookup openai.com
-npx -y @policypeek/mcp@0.1.0 --help
-```
+### 9d. Every later release
 
-If it stops part way, the packages already published stay published. Publish the remaining
-tarballs from the workflow run by hand. Don't re-run the job.
+1. Set the same new version in `package.json` for `packages/core`, `packages/cli` and `packages/mcp`,
+   and merge it.
+2. From an up-to-date `main` with green checks, using the new version:
+
+   ```bash
+   git tag v0.1.1
+   git push origin v0.1.1
+   ```
+
+3. Approve the waiting `npm` job, then check as in 9b.
+
+**If it fails:**
+
+- **It stops part way:** re-run the failed job. Packages already on npm are skipped.
+- **`ENEEDAUTH`, 401, 403 or 404 when publishing:** npm didn't accept the workflow. The file name, repo and
+  environment in `npm trust list` must match exactly, capitals included.
+- **`E422` about provenance:** `repository.url` in that `package.json` must be this repo.
 
 **Way back:** `npm deprecate <package>@0.1.0 "<reason>"`, then publish a fixed version.
 
