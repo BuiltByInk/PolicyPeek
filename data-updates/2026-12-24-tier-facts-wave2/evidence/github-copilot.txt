@@ -1,0 +1,14 @@
+Source: https://github.com/features/copilot (also served with the same wording at https://github.com/features/copilot/plans)
+Read: 2026-12-24, live page, FAQ > Privacy, through the WebFetch tool.
+Fragments are capped at 125 characters by that tool, so long sentences are stored in consecutive pieces, one per line.
+This is not a full page capture. Re-read the live page before release.
+
+Heading: How does GitHub use the Copilot data from Individual (Free/Pro/Pro+) Subscribers?
+
+In addition, for Individual subscribers only: GitHub may use Copilot interaction data — including prompts (inputs),
+suggestions (outputs), and code snippets generated during Copilot sessions — to train and improve AI models.
+
+Individual subscribers can opt out of having their data used for AI model training at any time through
+[link on the page: https://github.com/settings/copilot/features]
+
+Opting out does not affect your access to Copilot features.
