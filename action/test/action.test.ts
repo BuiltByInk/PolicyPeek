@@ -113,7 +113,7 @@ describe("gate", () => {
 
   it("uses the policy file, lets inputs win, and says when a pull request edits it", async (t) => {
     const policy = (preset: string) => ({ "policypeek.json": JSON.stringify({ version: "1", preset }) });
-    const files = { "package.json": `{"dependencies":{"openai":"4"}}` };
+    const files = { "package.json": `{"dependencies":{"elevenlabs":"1"}}` };
     const r = repo(t, { ...files, ...policy("api-zero-training") }, policy("startup-default"));
     const relaxed = await action(r);
     assert.equal(relaxed.code, 0);

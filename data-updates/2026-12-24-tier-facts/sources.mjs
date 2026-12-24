@@ -15,7 +15,7 @@
  * tier facts in the CLI/MCP/extension/website data only when it is "approved".
  * Elliot flips it at the same time as apply.sql is run on production.
  */
-export const STATUS = "held";
+export const STATUS = "approved";
 export const PACKAGE_ID = "tier-facts-2026-12-24";
 
 const QA = "research/qa-sources";

@@ -25,10 +25,10 @@ test("explains files it can't use", () => {
 });
 
 test("exports an AI-PBOM v1 that marks unchecked plans", () => {
-  const { payload } = exportPbom(["claude.com"], "api_sdk", data);
+  const { payload } = exportPbom(["claude.com", "elevenlabs.io"], "api_sdk", data);
   assert.equal(payload.spec_version, "policypeek.ai-pbom/v1");
   assert.equal(payload.evaluation_context, "api_sdk");
-  assert.deepEqual(payload.vendors.map((v) => [v.domain, v.tier_verified]), [["claude.com", false]]);
+  assert.deepEqual(payload.vendors.map((v) => [v.domain, v.tier_verified]), [["claude.com", true], ["elevenlabs.io", false]]);
 });
 
 test("verifies a signature, and tells tampering, an unknown key and a missing signature apart", async () => {

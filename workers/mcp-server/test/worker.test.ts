@@ -38,6 +38,11 @@ beforeEach(() => {
       if (new Headers(init.headers).get("X-Api-Key") !== "pro") return Response.json({ error: "pro_key_required" }, { status: 403 });
       return Response.json({ document: { ...(JSON.parse(String(init.body)) as object), attestation: { kid: "k" } } });
     }
+    if (url.pathname === "/v1/check") {
+      const h = new Headers(init.headers);
+      if (h.get("X-Require-Pro") === "1" && h.get("X-Api-Key") !== "pro") return Response.json({ error: "pro_key_required" }, { status: 403 });
+      return Response.json({ status: "pending" }, { status: 202 });
+    }
     return Response.json({ error: "not_found" }, { status: 404 });
   });
 });
@@ -107,6 +112,22 @@ describe("MCP over HTTP", () => {
       expect(spy).not.toHaveBeenCalled();
       spy.mockRestore();
     }
+  });
+
+  it("takes a check only with an active Pro key, and never falls back to the free limit", async () => {
+    const args = { domain: "new.example", policy_url: "https://new.example/privacy" };
+    const none = await tool("submit_tool_check", args);
+    expect([none.isError, none.content[0].text]).toEqual([true, expect.stringMatching(/needs a Pro API key.*local server/)]);
+    expect(upstream).toHaveLength(0);
+
+    const wrong = await tool("submit_tool_check", args, { "X-Api-Key": "made-up" });
+    expect([wrong.isError, wrong.content[0].text]).toEqual([true, expect.stringMatching(/not an active Pro key/)]);
+    expect(JSON.stringify(wrong)).not.toContain("made-up");
+
+    for (const headers of [{ "X-Api-Key": "pro" }, { Authorization: "Bearer pro" }] as Record<string, string>[]) {
+      expect((await tool("submit_tool_check", args, headers)).structuredContent.status).toBe("queued");
+    }
+    for (const u of upstream) expect(u.headers.get("X-Require-Pro")).toBe("1");
   });
 
   it("caps body size and batch length, and rejects bad JSON", async () => {

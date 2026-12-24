@@ -14,7 +14,7 @@ npm run dev                         # local only
 - `scan_local_repo` is never offered here. It exists only in the stdio server.
 - `X-Api-Key` or `Authorization: Bearer` is passed to the API for signing and check
   submissions, then dropped. Answers fetched with a key are never cached.
-- `submit_tool_check` counts against the caller's one free check a day by IP address.
-  Before deploying, confirm on a preview that the API sees the caller's address through
-  this Worker. If it sees a shared one, all remote callers share a single daily check.
+- `submit_tool_check` needs a Pro key here. The Worker sends `X-Require-Pro: 1`, and the API
+  refuses a key that is not an active Pro key before it touches the free daily limit. The
+  local server still offers it without a key.
 - Needs `/v2/*` live on `API_BASE_URL` first.

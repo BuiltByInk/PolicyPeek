@@ -5,78 +5,10 @@ import type {
   FingerprintEntry,
   RegistryDocument,
 } from "./types.ts";
+import { CATALOG_REGISTRY } from "./registry/index.ts";
 
-/**
- * Starter seed fingerprints for core contract tests.
- * Track B populates the complete 87-tool catalog registry in
- * `packages/core/src/registry/catalog-fingerprints.json` (and exports it here).
- */
-export const STARTER_FINGERPRINTS: FingerprintEntry[] = [
-  {
-    domain: "openai.com",
-    name: "OpenAI",
-    category: "llm-api",
-    default_context: "api_sdk",
-    npm: ["openai", "@ai-sdk/openai", "@langchain/openai"],
-    pypi: ["openai", "langchain-openai"],
-    go: ["github.com/openai/openai-go", "github.com/sashabaranov/go-openai"],
-    cargo: ["async-openai"],
-    env_keys: ["OPENAI_API_KEY", "OPENAI_ORG_ID"],
-    api_hosts: ["api.openai.com"],
-    mcp_servers: ["@openai/mcp-server", "openai-mcp"],
-  },
-  {
-    domain: "claude.com",
-    name: "Anthropic Claude",
-    category: "llm-api",
-    default_context: "api_sdk",
-    npm: ["@anthropic-ai/sdk", "@ai-sdk/anthropic", "@langchain/anthropic"],
-    pypi: ["anthropic", "langchain-anthropic"],
-    go: ["github.com/anthropics/anthropic-sdk-go"],
-    cargo: ["anthropic-sdk"],
-    env_keys: ["ANTHROPIC_API_KEY"],
-    api_hosts: ["api.anthropic.com"],
-    mcp_servers: ["@anthropic-ai/mcp-server"],
-  },
-  {
-    domain: "deepl.com",
-    name: "DeepL",
-    category: "translation",
-    default_context: "api_sdk",
-    npm: ["deepl-node"],
-    pypi: ["deepl"],
-    env_keys: ["DEEPL_AUTH_KEY", "DEEPL_API_KEY"],
-    api_hosts: ["api.deepl.com", "api-free.deepl.com"],
-  },
-  {
-    domain: "elevenlabs.io",
-    name: "ElevenLabs",
-    category: "audio-voice",
-    default_context: "api_sdk",
-    npm: ["elevenlabs", "@elevenlabs/elevenlabs-js"],
-    pypi: ["elevenlabs"],
-    env_keys: ["ELEVENLABS_API_KEY", "XI_API_KEY"],
-    api_hosts: ["api.elevenlabs.io"],
-    mcp_servers: ["elevenlabs-mcp"],
-  },
-  {
-    domain: "supabase.com",
-    name: "Supabase",
-    category: "developer-platform",
-    default_context: "api_sdk",
-    npm: ["@supabase/supabase-js"],
-    pypi: ["supabase"],
-    env_keys: ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"],
-    api_hosts: ["api.supabase.com"],
-    mcp_servers: ["@supabase/mcp-server-supabase"],
-  },
-];
-
-export const DEFAULT_REGISTRY: RegistryDocument = {
-  schema_version: "1.0.0",
-  generated_at: "2026-12-24T00:00:00.000Z",
-  entries: STARTER_FINGERPRINTS,
-};
+/** Used when no registry is passed: the checked, complete catalog registry. */
+export const DEFAULT_REGISTRY: RegistryDocument = CATALOG_REGISTRY;
 
 export interface DetectionInput {
   ecosystem: FingerprintEcosystem;

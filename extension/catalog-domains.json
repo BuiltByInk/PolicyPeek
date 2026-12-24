@@ -60,7 +60,14 @@
    "source_url": "https://asana.com/terms/privacy-statement",
    "checked": "2026-12-23",
    "business_note": null,
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant_with_caveats",
+     "quote": "When features powered by Asana AI are enabled in your domain, we use metadata related to your domain’s use of Asana to train machine learning models.",
+     "source_url": "https://asana.com/terms/privacy-statement",
+     "checked": "2026-12-23"
+    }
+   }
   },
   "base44.com": {
    "name": "Base44",
@@ -120,7 +127,20 @@
    "source_url": "https://www.anthropic.com/legal/privacy",
    "checked": "2026-10-28",
    "business_note": "Commercial Terms: no training on Customer Content",
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant",
+     "quote": "Anthropic may not train models on Customer Content from Services.",
+     "source_url": "https://www.anthropic.com/legal/commercial-terms",
+     "checked": "2026-11-18"
+    },
+    "api_sdk": {
+     "status": "compliant",
+     "quote": "Anthropic may not train models on Customer Content from Services.",
+     "source_url": "https://www.anthropic.com/legal/commercial-terms",
+     "checked": "2026-11-18"
+    }
+   }
   },
   "cohere.com": {
    "name": "Cohere",
@@ -156,7 +176,14 @@
    "source_url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
    "checked": "2026-12-15",
    "business_note": null,
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant",
+     "quote": "Privacy Mode ensures your code is never used for training by Grok Build or other AI model providers. […] For teams, Privacy Mode is enabled by default for all team members.",
+     "source_url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+     "checked": "2026-12-15"
+    }
+   }
   },
   "deepl.com": {
    "name": "DeepL",
@@ -168,7 +195,14 @@
    "source_url": "https://www.deepl.com/en/privacy",
    "checked": "2026-10-15",
    "business_note": "DeepL Pro, API Pro and Write Pro: texts not used to improve services",
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant",
+     "quote": "your texts will not be used to improve the quality of our services.",
+     "source_url": "https://www.deepl.com/en/privacy",
+     "checked": "2026-10-15"
+    }
+   }
   },
   "deepseek.com": {
    "name": "DeepSeek",
@@ -312,7 +346,14 @@
    "source_url": "https://support.grammarly.com/hc/en-us/articles/25555503115277-Product-Improvement-and-Training-Control",
    "checked": "2026-11-09",
    "business_note": null,
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant_with_caveats",
+     "quote": "For multi-user team accounts purchased directly through our website, Product Improvement and Training will initially be on, and an admin can opt out for their entire organization.",
+     "source_url": "https://support.grammarly.com/hc/en-us/articles/25555503115277-Product-Improvement-and-Training-Control",
+     "checked": "2026-10-28"
+    }
+   }
   },
   "granola.ai": {
    "name": "Granola",
@@ -420,7 +461,20 @@
    "source_url": "https://www.jetbrains.com/legal/docs/terms/jetbrains-ai-service/",
    "checked": "2026-10-28",
    "business_note": null,
-   "tiers": {}
+   "tiers": {
+    "paid_personal": {
+     "status": "compliant",
+     "quote": "We do not collect Detailed code-related data from our commercial users unless explicit, informed consent has been obtained in advance.",
+     "source_url": "https://www.jetbrains.com/legal/docs/terms/product_data_collection/",
+     "checked": "2026-10-28"
+    },
+    "business_team": {
+     "status": "compliant",
+     "quote": "Detailed code-related data can be used for product improvement and training AI models. […] Additionally, collecting Detailed code-related data is disallowed by default and can only be enabled by a company admin.",
+     "source_url": "https://www.jetbrains.com/legal/docs/terms/product_data_collection/",
+     "checked": "2026-10-28"
+    }
+   }
   },
   "kagi.com": {
    "name": "Kagi",
@@ -444,7 +498,14 @@
    "source_url": "https://www.kimi.com/en/help/others/data-usage",
    "checked": "2026-10-24",
    "business_note": "Kimi Business (enterprise) data does not enter the training pipeline",
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant",
+     "quote": "A core commitment of Kimi Business (the enterprise plan) is that enterprise data does not enter the model training pipeline, and personal and enterprise workspaces are fully isolated.",
+     "source_url": "https://www.kimi.com/en/help/others/data-usage",
+     "checked": "2026-10-24"
+    }
+   }
   },
   "kling.ai": {
    "name": "Kling AI",
@@ -552,7 +613,20 @@
    "source_url": "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training",
    "checked": "2026-10-24",
    "business_note": "Vibe Enterprise is opted out of training by default",
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant_with_caveats",
+     "quote": "Vibe: users are not opted out by default and can opt out at any time in their settings. […] Vibe (Teams): Administrators can disable data training usage for the entire organization.",
+     "source_url": "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training",
+     "checked": "2026-10-28"
+    },
+    "api_sdk": {
+     "status": "unrated",
+     "quote": null,
+     "source_url": "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training",
+     "checked": "2026-10-28"
+    }
+   }
   },
   "moises.ai": {
    "name": "Moises",
@@ -600,7 +674,14 @@
    "source_url": "https://www.notion.com/help/notion-ai-security-practices",
    "checked": "2026-10-28",
    "business_note": "Training is the same on every plan; AI-provider retention differs (Enterprise: mostly zero data retention)",
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant",
+     "quote": "By default, neither Notion nor our AI providers use your Customer Data to train any models.",
+     "source_url": "https://www.notion.com/help/notion-ai-security-practices",
+     "checked": "2026-10-28"
+    }
+   }
   },
   "openai.com": {
    "name": "ChatGPT",
@@ -612,7 +693,20 @@
    "source_url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
    "checked": "2026-10-28",
    "business_note": "Business, Enterprise, Edu and API inputs and outputs are not used to improve models by default",
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant",
+     "quote": "By default, we don't use inputs or outputs from ChatGPT Business, ChatGPT Enterprise, ChatGPT Edu, or our API to improve our models.",
+     "source_url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+     "checked": "2026-10-28"
+    },
+    "api_sdk": {
+     "status": "compliant",
+     "quote": "By default, we don't use inputs or outputs from ChatGPT Business, ChatGPT Enterprise, ChatGPT Edu, or our API to improve our models.",
+     "source_url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+     "checked": "2026-10-28"
+    }
+   }
   },
   "otter.ai": {
    "name": "Otter.ai",
@@ -636,7 +730,14 @@
    "source_url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
    "checked": "2026-10-28",
    "business_note": "Enterprise data is never used for AI training",
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant",
+     "quote": "As a Perplexity Enterprise user, your data is never used for AI training purposes.",
+     "source_url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
+     "checked": "2026-10-28"
+    }
+   }
   },
   "photoroom.com": {
    "name": "Photoroom",
@@ -720,7 +821,20 @@
    "source_url": "https://www.recraft.ai/legal/privacy",
    "checked": "2026-12-23",
    "business_note": null,
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant",
+     "quote": "Content submitted through a Group Workspace subscription, or through our API, is not used to train Recraft's models, and no opt-out is needed for that content.",
+     "source_url": "https://www.recraft.ai/legal/privacy",
+     "checked": "2026-12-23"
+    },
+    "api_sdk": {
+     "status": "compliant",
+     "quote": "Content submitted through a Group Workspace subscription, or through our API, is not used to train Recraft's models, and no opt-out is needed for that content.",
+     "source_url": "https://www.recraft.ai/legal/privacy",
+     "checked": "2026-12-23"
+    }
+   }
   },
   "remove.bg": {
    "name": "Remove.bg",
@@ -804,7 +918,14 @@
    "source_url": "https://slack.com/intl/en-gb/trust/data-management/privacy-principles",
    "checked": "2026-11-09",
    "business_note": null,
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant_with_caveats",
+     "quote": "To develop predictive models for features such as emoji and channel recommendations, our systems analyse Customer Data (e.g. messages, content and files) submitted to Slack […] If you want to exclude your Customer Data from helping to train Slack global models, you can opt out.",
+     "source_url": "https://slack.com/intl/en-gb/trust/data-management/privacy-principles",
+     "checked": "2026-11-09"
+    }
+   }
   },
   "sourcegraph.com": {
    "name": "Sourcegraph Cody",
@@ -816,7 +937,14 @@
    "source_url": "https://sourcegraph.com/terms/cody-notice",
    "checked": "2026-11-30",
    "business_note": null,
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant",
+     "quote": "No, Cody does not train on your code unless you provide permission.",
+     "source_url": "https://sourcegraph.com/terms/cody-notice",
+     "checked": "2026-11-30"
+    }
+   }
   },
   "spellbook.com": {
    "name": "Spellbook",
@@ -888,7 +1016,14 @@
    "source_url": "https://docs.tabnine.com/main/welcome/readme/privacy.md",
    "checked": "2026-10-24",
    "business_note": null,
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant",
+     "quote": "Tabnine does not train on your code.",
+     "source_url": "https://docs.tabnine.com/main/welcome/readme/privacy.md",
+     "checked": "2026-10-24"
+    }
+   }
   },
   "tealhq.com": {
    "name": "Teal",
@@ -924,7 +1059,14 @@
    "source_url": "https://v0.app/policy",
    "checked": "2026-12-02",
    "business_note": "Paid Pro: not used unless you opt in. Enterprise: never used for Model Training",
-   "tiers": {}
+   "tiers": {
+    "paid_personal": {
+     "status": "compliant",
+     "quote": "(b) on a paid Pro plan and have not opted in to Model Training as described in Section 3 of our Terms of Service, we will not use or share the content you input and output through our AI products for Model Training",
+     "source_url": "https://v0.app/policy",
+     "checked": "2026-12-02"
+    }
+   }
   },
   "veed.io": {
    "name": "VEED",
@@ -960,7 +1102,20 @@
    "source_url": "https://cognition.com/legal/platform-terms-of-service",
    "checked": "2026-12-12",
    "business_note": "Enterprise: never trained on without express prior written consent",
-   "tiers": {}
+   "tiers": {
+    "paid_personal": {
+     "status": "compliant_with_caveats",
+     "quote": "By default, we may use your data for model training purposes to improve and enhance the Services.",
+     "source_url": "https://docs.devin.ai/admin/security",
+     "checked": "2026-12-12"
+    },
+    "business_team": {
+     "status": "compliant_with_caveats",
+     "quote": "By default, we may use your data for model training purposes to improve and enhance the Services.",
+     "source_url": "https://docs.devin.ai/admin/security",
+     "checked": "2026-12-12"
+    }
+   }
   },
   "wordtune.com": {
    "name": "Wordtune",
@@ -1008,7 +1163,14 @@
    "source_url": "https://zapier.com/legal/automation-platform-information",
    "checked": "2026-10-24",
    "business_note": "Enterprise customers are opted out automatically",
-   "tiers": {}
+   "tiers": {
+    "business_team": {
+     "status": "compliant_with_caveats",
+     "quote": "Enterprise customers are automatically opted out of Zapier using their content for model training and improvement purposes. All other customers may opt out at any time.",
+     "source_url": "https://zapier.com/legal/automation-platform-information",
+     "checked": "2026-10-24"
+    }
+   }
   },
   "zendesk.com": {
    "name": "Zendesk AI",

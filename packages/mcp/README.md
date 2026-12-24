@@ -20,7 +20,7 @@ training on your data, with quotes and sources.
 | `search_safe_alternatives` | Vendors in the same category that say they don't train on your data |
 | `get_policy_changes` | Recent published changes |
 | `scan_local_repo` | AI vendors in a local repo. This server only, never the remote one |
-| `submit_tool_check` | Ask for an unrated vendor to be checked |
+| `submit_tool_check` | Ask for an unrated vendor to be checked (the remote server needs a Pro key) |
 | `issue_pbom_attestation` | A signed AI-PBOM. Needs a Pro API key |
 
 Resources: `policypeek://catalog/summary`, `policypeek://tool/{domain}`,

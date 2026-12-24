@@ -47,6 +47,8 @@ function ok(data: Record<string, unknown>): CallToolResult {
   const body = { ...data, disclaimer: DISCLAIMER };
   return { content: [text(JSON.stringify(body, null, 1))], structuredContent: body };
 }
+const SUBMIT_NEEDS_PRO =
+  "Submitting a check through the remote server needs a Pro API key in X-Api-Key or Authorization: Bearer. See https://getpolicypeek.com/pricing/. Without one, use the local server (npx -y @policypeek/mcp) or https://getpolicypeek.com/tools/.";
 const problem = (message: string): CallToolResult => ({ isError: true, content: [text(message)] });
 
 /** Known problems are explained. Anything else is not echoed: it may hold internals. */
@@ -206,7 +208,8 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
     ({ tool: query }) =>
       guard(async () => {
         const tool = await load(query);
-        const plans = CONTEXTS.map((c) => ({ c, ev: evaluateContext(tool, c) }))
+        // Consumer first: that is the plan people usually have to opt out of.
+        const plans = (["consumer_free", "paid_personal", "business_team", "api_sdk"] as const).map((c) => ({ c, ev: evaluateContext(tool, c) }))
           .filter(({ ev }) => ev.tier_verified)
           .map(({ c, ev }) => ({
             plan: CONTEXT_LABEL[c],
@@ -290,7 +293,9 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
       "submit_tool_check",
       {
         title: "Ask PolicyPeek to check a vendor",
-        description: "Submits an unrated vendor's own privacy policy URL for checking. Without a Pro key there is one check a day. Returns a status, never a verdict.",
+        description: "Submits an unrated vendor's own privacy policy URL for checking. " +
+          (adapter.submitNeedsPro ? "Needs a Pro API key here." : "Without a Pro key there is one check a day.") +
+          " Returns a status, never a verdict.",
         inputSchema: {
           domain: z.string().trim().min(4).max(253),
           policy_url: z.url({ protocol: /^https$/ }).max(2000).describe("The vendor's privacy policy, on the vendor's own site"),
@@ -299,8 +304,10 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
       },
       ({ domain, policy_url }) =>
         guard(async () => {
+          if (adapter.submitNeedsPro && !adapter.hasKey) return problem(SUBMIT_NEEDS_PRO);
           const { status, body } = await adapter.submitCheck(domain.toLowerCase(), policy_url);
           const data = isRecord(body) ? body : {};
+          if (data.error === "pro_key_required") return problem(`That key is not an active Pro key. ${SUBMIT_NEEDS_PRO}`);
           if (status === 202) {
             return ok({
               status: data.already_queued ? "already_queued" : "queued",

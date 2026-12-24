@@ -7,7 +7,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
 import { SNAPSHOT_DATE } from "../../cli/src/catalog.ts";
-import { offlineAdapter, type PolicyPeekAdapter } from "../src/adapter.ts";
+import { apiAdapter, offlineAdapter, type PolicyPeekAdapter } from "../src/adapter.ts";
 import { localScanner } from "../src/local.ts";
 import { createPolicyPeekMcpServer, type ServerOptions } from "../src/server.ts";
 
@@ -65,8 +65,10 @@ describe("read tools", () => {
     expect(free.evidence.trains_by_default.quote).toMatch(/unless you opt out/);
     expect(free.disclaimer).toMatch(/not legal advice/);
     const api = (await call(c, "lookup_tool", { tool: "ANTHROPIC_API_KEY", context: "api_sdk" })).structuredContent;
-    expect(api.verified_for_this_plan).toBe(false);
-    expect(api.warnings.join()).toMatch(/No separately verified/);
+    expect(api).toMatchObject({ verdict: "Doesn't train on your data", verified_for_this_plan: true });
+    const unchecked = (await call(c, "lookup_tool", { tool: "elevenlabs", context: "api_sdk" })).structuredContent;
+    expect(unchecked.verified_for_this_plan).toBe(false);
+    expect(unchecked.warnings.join()).toMatch(/No separately verified/);
   });
 
   it("never invents a verdict for an unknown vendor", async () => {
@@ -134,6 +136,19 @@ describe("submitting and signing", () => {
     const limited = await submit(429, { error: "daily_check_limit_reached", resets_at: "2026-12-25T00:00:00.000Z" });
     expect([limited.isError, limited.content[0].text]).toEqual([true, "Today's free check has been used. It resets at 2026-12-25T00:00:00.000Z."]);
     expect((await submit(400, { error: "source_url_domain_mismatch" })).content[0].text).toMatch(/source_url_domain_mismatch.*No verdict/);
+  });
+
+  it("still takes a check without a key on the local server", async () => {
+    let headers = new Headers();
+    const local = apiAdapter({
+      fetch: async (_url, init) => {
+        headers = new Headers(init?.headers);
+        return Response.json({ status: "pending" }, { status: 202 });
+      },
+    });
+    const r = await call(await connect(local), "submit_tool_check", { domain: "new.example", policy_url: "https://new.example/privacy" });
+    expect(r.structuredContent.status).toBe("queued");
+    expect([headers.has("X-Require-Pro"), headers.has("X-Api-Key")]).toEqual([false, false]);
   });
 
   it("refuses a policy URL that is not https", async () => {

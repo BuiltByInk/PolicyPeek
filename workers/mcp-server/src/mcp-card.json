@@ -34,7 +34,7 @@
     { "name": "get_opt_out_guide", "description": "How to opt out of training" },
     { "name": "search_safe_alternatives", "description": "Vendors in the same category that say they don't train on your data" },
     { "name": "get_policy_changes", "description": "Recent published policy and verdict changes" },
-    { "name": "submit_tool_check", "description": "Ask PolicyPeek to check an unrated vendor" },
+    { "name": "submit_tool_check", "description": "Ask PolicyPeek to check an unrated vendor (Pro API key needed over HTTP)" },
     { "name": "issue_pbom_attestation", "description": "Sign an AI-PBOM (Pro API key)" },
     { "name": "scan_local_repo", "description": "Find AI vendors in a local repo. Local server only.", "transports": ["stdio"] }
   ],

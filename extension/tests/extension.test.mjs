@@ -77,7 +77,8 @@ describe("visiting a page", () => {
     const info = await page("https://www.claude.com/some/path?q=private");
     assert.equal(info.entry.domain, "claude.com");
     assert.equal(info.badge.label, "Trains by default, you can opt out");
-    assert.equal(info.api, "Not checked separately");
+    assert.equal(info.api, "Doesn't train on your data");
+    assert.equal((await page("https://elevenlabs.io/")).api, "Not checked separately");
     assert.deepEqual([icons[0].tabId, icons[0].path[16]], [5, "icons/compliant_with_caveats-16.png"]);
     assert.deepEqual(requests, []);
     assert.deepEqual(store, {}, "no visit is recorded");
@@ -137,9 +138,11 @@ describe("popup details", () => {
   it("quotes the evidence, and gives no verdict for an unchecked plan", () => {
     const [consumer] = planBlocks(entry, "consumer");
     assert.ok(consumer.quote && consumer.source.startsWith("https://"));
-    assert.deepEqual(planBlocks(entry, "api").map((b) => b.label), ["Not checked separately", "Not checked separately"]);
-    const checked = planBlocks({ ...entry, tiers: { api_sdk: { status: "compliant", quote: "q", source_url: "https://a.example", checked: "2026-12-01" } } }, "api");
-    assert.equal(checked[1].label, "Doesn't train on your data");
+    const unchecked = findEntry(catalog.domains, "elevenlabs.io");
+    assert.deepEqual(planBlocks(unchecked, "api").map((b) => b.label), ["Not checked separately", "Not checked separately"]);
+    const checked = planBlocks(entry, "api")[1];
+    assert.equal(checked.label, "Doesn't train on your data");
+    assert.ok(checked.quote && checked.source.startsWith("https://"));
   });
   it("builds the snippet and stack link", () => {
     assert.match(snippetFor("claude.com"), /^npx policypeek lookup claude\.com\n/);

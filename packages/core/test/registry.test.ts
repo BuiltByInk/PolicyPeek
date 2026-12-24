@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { matchDetections } from "../src/index.ts";
+import { DEFAULT_REGISTRY, matchDetections } from "../src/index.ts";
 import { CATALOG_REGISTRY, validateRegistry } from "../src/registry/index.ts";
 
 interface CatalogRow {
@@ -19,6 +19,12 @@ describe("catalog fingerprint registry", () => {
   it("covers every AI tool in tools.json exactly once, with no unknown or conflicting entry", () => {
     assert.deepEqual(validateRegistry(CATALOG_REGISTRY, aiDomains), []);
     assert.equal(CATALOG_REGISTRY.entries.length, aiTools.length);
+  });
+
+  it("is the default registry, so names that were never the vendor's do not match", () => {
+    assert.equal(DEFAULT_REGISTRY, CATALOG_REGISTRY);
+    const guessed = ["@anthropic-ai/mcp-server", "@openai/mcp-server", "openai-mcp"];
+    assert.deepEqual(matchDetections(guessed.map((identifier) => ({ ecosystem: "mcp", identifier, file_path: "x" }))), []);
   });
 
   it("uses the catalog's own names and leaves not_ai_tool rows out", () => {

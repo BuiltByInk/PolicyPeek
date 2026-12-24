@@ -67,7 +67,7 @@
     },
     {
       "name": "submit_tool_check",
-      "description": "Ask PolicyPeek to check an unrated vendor"
+      "description": "Ask PolicyPeek to check an unrated vendor (Pro API key needed over HTTP)"
     },
     {
       "name": "issue_pbom_attestation",

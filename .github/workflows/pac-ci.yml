@@ -37,10 +37,7 @@ jobs:
         run: npm ci
         working-directory: packages/mcp
       - run: npm run typecheck
-      - if: matrix.dir == 'packages/core'
-        run: node --test test/*.test.ts
-      - if: matrix.dir != 'packages/core'
-        run: npm test
+      - run: npm test
       - if: startsWith(matrix.dir, 'packages/')
         run: |
           npm run build

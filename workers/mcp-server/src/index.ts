@@ -77,6 +77,7 @@ async function handleMcp(request: Request, env: Env, ctx: Pick<ExecutionContext,
   const adapter = apiAdapter({
     base: env.API_BASE_URL,
     apiKey: callerKey(request),
+    submitNeedsPro: true,
     offlineHint: " Try again later.",
     fetch: cachedFetch(caches.default as unknown as EdgeCache, (p) => ctx.waitUntil(p), (...a) => fetch(...a)),
   });

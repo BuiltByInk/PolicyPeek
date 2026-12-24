@@ -488,6 +488,12 @@ export async function handleCheck(request: Request, env: Env, ctx: ExecutionCont
   // caller -- the daily cap below is what actually protects the costly
   // path (fetch + LLM extraction) now, not key possession.
   const tier = await resolveTier(request, env);
+  // The remote MCP server asks for Pro only (Elliot's ruling, 2026-12-24), so its
+  // users never draw on a daily slot. Opt-in, so it can only refuse more. Checked
+  // before the slot is reserved.
+  if (tier !== "paid" && request.headers.get("X-Require-Pro") === "1") {
+    return Response.json({ error: "pro_key_required" }, { status: 403 });
+  }
   const clientIp = getClientIp(request);
 
   // Reserve BEFORE any costly work, same as before -- but the reservation

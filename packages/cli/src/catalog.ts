@@ -89,7 +89,8 @@ export class PolicyPeekApi implements Catalog {
 
   /** The key goes only to `sign`, the one call that needs it. */
   async request(path: string, init: RequestInit = {}, withKey = false): Promise<{ status: number; body: unknown }> {
-    const headers = new Headers({ Accept: "application/json" });
+    const headers = new Headers(init.headers);
+    headers.set("Accept", "application/json");
     if (init.body) headers.set("Content-Type", "application/json");
     if (withKey && this.#key) headers.set("X-Api-Key", this.#key);
     let res: Response;

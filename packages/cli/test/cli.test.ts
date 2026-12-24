@@ -229,7 +229,8 @@ describe("lookup", () => {
     const r = await run(tempRepo(t, {}), ["lookup", "@anthropic-ai/sdk", "--offline"]);
     assert.equal(r.code, 0);
     assert.match(r.out, /unless you opt out/);
-    assert.match(r.out, /API \/ SDK\s+not separately verified/);
+    assert.match(r.out, /API \/ SDK\s+Doesn't train on your data/);
+    assert.match(r.out, /Paid personal\s+not separately verified/);
     assert.equal((await run(".", ["lookup", "never-rated.example", "--offline"])).code, 1);
     const tool = await offlineCatalog.lookup("openai.com");
     const live = await run(".", ["lookup", "openai.com", "--format", "json"], { api: () => ({ body: { tool } }) });
