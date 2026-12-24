@@ -10,10 +10,10 @@ const COMPARISON: { feature: string; free: string; starter: string; pro: string;
   { feature: "Catalog lookups, sources and quotes", free: "Unlimited", starter: "Unlimited", pro: "Unlimited" },
   { feature: "Public policy change history, with word-by-word diffs", free: "Yes", starter: "Yes", pro: "Yes" },
   { feature: "AI Privacy Trust Report, to print or share", free: "Unsigned", starter: "Unsigned", pro: "Unsigned" },
-  { feature: "Email and Slack alerts for your own tools", free: "No", starter: "Yes", pro: "Yes" },
+  { feature: "Email and Slack alerts when a tool's published verdict changes", free: "No", starter: "Yes", pro: "Yes" },
   { feature: "Monitored tools", free: "None", starter: "Up to 15", pro: "Up to 75" },
   { feature: "Watchlists (one per client or team)", free: "None", starter: "1", pro: "Up to 25" },
-  { feature: "Private DPA and policy URLs", free: "No", starter: "No", pro: "Yes" },
+  { feature: "Save private DPA links (not monitored)", free: "No", starter: "No", pro: "Yes" },
   { feature: "Self-serve API keys, revoked instantly", free: "No", starter: "No", pro: "Up to 5 active", atLaunch: true },
   { feature: "Signed AI-PBOM certificates (Ed25519)", free: "No", starter: "No", pro: "Yes", atLaunch: true },
   { feature: "Verified Trust Report, from a signed AI-PBOM", free: "No", starter: "No", pro: "Yes", atLaunch: true },
@@ -25,19 +25,19 @@ const jsonLd = {
   "@type": "WebPage",
   name: "PolicyPeek Monitoring Plans & Pricing",
   url: "https://getpolicypeek.com/pricing/",
-  description: "AI stack policy-change monitoring, monthly all-clear attestations, archived policy snapshots, and audit-ready evidence packs.",
+  description: "Alerts when a tool's published verdict changes, monthly all-clear attestations, archived policy snapshots, and audit-ready evidence packs.",
 };
 ---
 <Layout
   title="Monitoring plans & pricing"
-  description="Continuous AI & SaaS privacy-policy monitoring, instant change alerts with clause diffs, monthly all-clear records, and audit-ready evidence packs."
+  description="Watchlists for your AI & SaaS tools, email and Slack alerts when a tool's published verdict changes, monthly all-clear records, and audit-ready evidence packs."
   jsonLd={jsonLd}
 >
   <div data-pricing-root data-api-base={apiBase}>
     <p class="eyebrow">AI Stack Watchlist · Change Alerts · Audit Trail</p>
     <h1>Never get caught by a silent AI policy change</h1>
     <p class="lead">
-      The public catalog stays free forever. Upgrade when your IT, security, privacy, or legal team needs continuous monitoring across your exact AI stack, instant alerts when training terms shift, and dated evidence for audits.
+      The public catalog stays free forever. Upgrade when your IT, security, privacy, or legal team needs a watchlist for your exact AI stack, alerts when a tool's published verdict changes, and dated evidence for audits.
     </p>
 
     <div class="status-banner" data-checkout-banner hidden role="status">
@@ -80,8 +80,8 @@ const jsonLd = {
         <p class="tier-desc">For IT, ops, security, and privacy leads monitoring one company's AI stack.</p>
         <ul>
           <li><strong>Up to 15 monitored tools</strong> in your watchlist</li>
-          <li>Nightly checks via PolicyPeek's policy watcher</li>
-          <li>Instant <strong>Email &amp; Slack alerts</strong> with exact clause diffs</li>
+          <li>Rechecks by PolicyPeek: up to 3 catalog tools a day, longest overdue first</li>
+          <li><strong>Email &amp; Slack alerts</strong> when a tool's published verdict changes</li>
           <li>Monthly <strong>"All-Clear" attestation</strong> email when nothing changes</li>
           <li>Archived policy snapshots &amp; dated <strong>CSV/PDF audit packs</strong></li>
           <li>Self-serve Stripe billing &amp; VAT invoices</li>
@@ -96,11 +96,11 @@ const jsonLd = {
           <span class="amount" data-price-monthly="$89" data-price-annual="$71">$89</span>
           <span class="per" data-per-monthly="/ month" data-per-annual="/ month (billed $854/yr)">/ month</span>
         </p>
-        <p class="tier-desc">For larger stacks, custom enterprise DPAs, and consultancies managing multiple clients.</p>
+        <p class="tier-desc">For larger stacks, and consultancies managing multiple clients.</p>
         <ul>
           <li><strong>Up to 75 monitored tools</strong> across watchlists</li>
           <li>Everything in Starter (Email/Slack alerts, monthly all-clear, audit packs)</li>
-          <li><strong>Custom &amp; private DPA URL</strong> monitoring (not published publicly)</li>
+          <li><strong>Save private DPA links</strong> (not monitored, and never published)</li>
           <li><strong>Multi-client workspaces</strong> &amp; per-client audit exports</li>
           <li>Priority rechecks when you need a fresh review fast</li>
         </ul>
@@ -109,7 +109,7 @@ const jsonLd = {
           <li><strong>Signed AI-PBOM certificates</strong>: a dated, tamper-evident record of your AI vendors for audits and security questionnaires {!DEV_TOOLS_RELEASED && <span class="soon">At launch</span>}</li>
           <li><strong>Verified Trust Report</strong> your customers can check for themselves {!DEV_TOOLS_RELEASED && <span class="soon">At launch</span>}</li>
           <li><strong>Self-serve API keys</strong>: up to 5 active, revoked instantly {!DEV_TOOLS_RELEASED && <span class="soon">At launch</span>}</li>
-          <li><strong>Policy Time Machine alerts</strong>: the exact words that changed, across up to 75 tools and 25 watchlists</li>
+          <li><strong>Verdict-change alerts</strong> across up to 75 tools and 25 watchlists</li>
         </ul>
         <button type="button" class="tier-btn primary" data-select-plan="pro">Start Pro monitoring</button>
       </article>
@@ -205,7 +205,7 @@ const jsonLd = {
       <dl>
         <div>
           <dt>Why pay when the public catalog and /changes/ are free?</dt>
-          <dd>The public catalog is built for quick lookups and open citations. Paid plans filter out the noise to watch <em>your</em> exact stack, push instant Email/Slack alerts with before/after clause diffs, send a monthly "all-clear" record even when nothing changes, and package timestamped snapshots into audit-ready CSV/PDF evidence.</dd>
+          <dd>The public catalog is built for quick lookups and open citations. Paid plans filter out the noise to watch <em>your</em> exact stack, send Email/Slack alerts when a tool's published verdict changes, send a monthly "all-clear" record even when nothing changes, and package timestamped snapshots into audit-ready CSV/PDF evidence.</dd>
         </div>
         <div>
           <dt>How do billing, VAT invoices, and cancellation work?</dt>
@@ -217,7 +217,7 @@ const jsonLd = {
         </div>
         <div>
           <dt>What if a tool we use isn't in the public catalog yet?</dt>
-          <dd>You can submit any public tool through the free checker on <a href="/tools/">/tools/</a>. On the Pro / Agency plan, you can also add private or enterprise DPA URLs directly to your watchlist without publishing them.</dd>
+          <dd>You can submit any public tool through the free checker on <a href="/tools/">/tools/</a>. On the Pro / Agency plan, you can also save private or enterprise DPA links in your watchlist. They are not published, and we don't monitor them.</dd>
         </div>
       </dl>
     </section>

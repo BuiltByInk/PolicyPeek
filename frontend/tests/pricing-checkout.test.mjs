@@ -36,7 +36,7 @@ test("pricing page source wires /v1/billing/checkout without unsafe innerHTML si
 
 test("pricing lists the Privacy-as-Code features and tags the unreleased ones", () => {
   const html = readFileSync(DIST_PRICING, "utf8");
-  for (const s of ["For Security &amp; Legal Teams", "Compare plans", "Signed AI-PBOM certificates", "Verified Trust Report", "Self-serve API keys", "Policy Time Machine alerts", "Up to 5 active", "Up to 25"]) assert.ok(html.includes(s), s);
+  for (const s of ["For Security &amp; Legal Teams", "Compare plans", "Signed AI-PBOM certificates", "Verified Trust Report", "Self-serve API keys", "Verdict-change alerts", "Save private DPA links", "not monitored", "published verdict changes", "Up to 5 active", "Up to 25"]) assert.ok(html.includes(s), s);
   const rows = [...html.matchAll(/<tr[^>]*>[\s\S]*?<\/tr>/g)].map((m) => m[0]);
   for (const feature of ["Self-serve API keys", "Signed AI-PBOM", "Verified Trust Report"]) {
     assert.equal(rows.find((r) => r.includes(feature)).includes("At launch"), !DEV_TOOLS_RELEASED, feature);
@@ -44,6 +44,13 @@ test("pricing lists the Privacy-as-Code features and tags the unreleased ones", 
   assert.equal(html.includes("At launch"), !DEV_TOOLS_RELEASED);
   // A signature shows that a file was changed. It can't prevent the change.
   assert.doesNotMatch(html, /tamper-?proof/i);
+});
+
+// watchlistAlerts.ts sends the old and new verdict only, and watchlist.ts just stores the DPA link.
+test("pricing doesn't promise clause diffs, nightly checks or DPA monitoring", () => {
+  const html = readFileSync(DIST_PRICING, "utf8");
+  assert.doesNotMatch(html, /clause diff|exact (?:clause|words)|nightly|time machine alert|instant (?:<strong>)?(?:change |email|alert)/i);
+  assert.doesNotMatch(html, /DPA (?:URL|link)s?(?:<\/strong>)? monitoring/i);
 });
 
 test("the plan limits shown match the backend", () => {
