@@ -11,7 +11,7 @@ export const MAX_FILE_BYTES = 256 * 1024;
 export const TOO_LARGE = "Too large. The limit is 256 KB.";
 export const SUPPORTED = "package.json, requirements.txt, pyproject.toml, go.mod, Cargo.toml, .env.example, Dockerfile, .mcp.json or ai-pbom.json";
 export const ENV_REFUSED = "Refused and not opened. Files like .env can hold real passwords and API keys. Use .env.example instead, which lists only the key names.";
-export const SECRETS_REFUSED = "That looks like a real .env file with secret values, so it was not scanned. Paste .env.example instead, which lists only the key names.";
+export const SECRETS_REFUSED = "That looks like it holds real passwords or API keys, so it was not scanned. Take the values out first, or paste .env.example, which lists only the key names.";
 
 export type ManifestKind = "package.json" | "requirements.txt" | "pyproject.toml" | "go.mod" | "Cargo.toml" | ".env.example" | "Dockerfile";
 
@@ -64,15 +64,32 @@ export function kindFromContent(raw: string): ManifestKind | null {
 
 const PLACEHOLDER = /your|example|change|replace|placeholder|insert|dummy|todo|xxx|\*\*\*|\.\.\.|[<{]/i;
 
+const SECRET_NAME = /(?:key|token|secret|pass|password|passwd|passphrase|pwd|credential|authorization)s?(?:$|[\d_.-])/i;
+// Key formats that give themselves away without a name in front of them.
+const KNOWN_KEY = /(?<![\w-])(?:sk-|[sr]k_live_|gh[pousr]_|github_pat_|glpat-|xox[abprs]-|hf_|AKIA|AIza)[\w-]{16,}/g;
+
+const looksRandom = (v: string) => v.length >= 16 && /\d/.test(v) && /[a-z]/i.test(v) && !PLACEHOLDER.test(v);
+
+function isSecretPair(name: string, value: string): boolean {
+  if (PLACEHOLDER.test(value)) return false;
+  if (/^[a-z][\w+.-]*:\/\/[^/@:]*:[^/@]+@/i.test(value)) return true;
+  // apiKeyId reads as api_Key_Id, so camelCase names match too.
+  return SECRET_NAME.test(name.replace(/([a-z\d])([A-Z])/g, "$1_$2")) && looksRandom(value);
+}
+
 /** A guess, for text that came without a file name: does it hold real secret values? */
-export function hasSecretValues(text: string): boolean {
-  if (/-----BEGIN [A-Z ]*PRIVATE KEY/.test(text)) return true;
-  return squeeze(text).split("\n").some((row) => {
-    const m = /^ ?(?:export )?([A-Za-z_]\w*) ?= ?["']?([^\s"'#]+)/.exec(row);
-    if (!m || PLACEHOLDER.test(m[2]!)) return false;
-    const [, name, value] = m as unknown as [string, string, string];
-    if (/^[a-z][\w+.-]*:\/\/[^/@:]*:[^/@]+@/i.test(value)) return true;
-    return /KEY|TOKEN|SECRET|PASS|PWD/i.test(name) && value.length >= 16 && /\d/.test(value) && /[a-z]/i.test(value);
+export function hasSecretValues(raw: string): boolean {
+  if (/-----BEGIN [A-Z ]*PRIVATE KEY/.test(raw)) return true;
+  const text = squeeze(raw);
+  for (const [key] of text.matchAll(KNOWN_KEY)) if (looksRandom(key)) return true;
+  // "NAME": "value" anywhere, because JSON can be all on one line. Package specs have a ":" or "@", keys don't.
+  for (const [, name, value] of text.replace(/\s+/g, " ").matchAll(/"([\w.-]{1,100})" ?: ?(?="(?:Bearer |Basic )?([^"\s]{1,4000})")/g)) {
+    if (isSecretPair(name!, value!) && (value!.includes("://") || !/[:@]/.test(value!))) return true;
+  }
+  // NAME=value and NAME: value, also commented out, in a YAML list or in a Dockerfile.
+  return text.split("\n").some((row) => {
+    const m = /^ ?(?:[#-] ?)?(?:(?:export|ENV|ARG) )?([A-Za-z_][\w.-]*) ?[:=](?!=) ?["']?(?:Bearer |Basic )?([^\s"'#]+)/.exec(row);
+    return m !== null && isSecretPair(m[1]!, m[2]!);
   });
 }
 

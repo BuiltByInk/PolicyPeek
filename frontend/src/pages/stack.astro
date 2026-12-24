@@ -890,7 +890,8 @@ const jsonLd = {
           }
           const result = importStackFile(text, file?.name);
           if (!result.ok) {
-            if (result.secret && !file) textEl.value = "";
+            // Whatever the reason: a refused paste may hold a secret the check missed.
+            if (!file) textEl.value = "";
             say(from + result.error, true);
             continue;
           }

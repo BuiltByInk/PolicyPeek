@@ -46,6 +46,45 @@ test("refuses pasted text with real secret values, not placeholders", () => {
   for (const ok of ["OPENAI_API_KEY=", "OPENAI_API_KEY=your-openai-api-key-1234", "API_TOKEN=<token from step 12 of setup>", "PORT=3000", "SITE_URL=https://a.com/v1/x"]) assert.equal(hasSecretValues(ok), false, ok);
 });
 
+test("finds pasted secrets before working out the file type", () => {
+  const value = "a1b2c3d4".repeat(4);
+  const pem = `-----BEGIN ${"PRIVATE"} KEY-----`;
+  for (const bad of [
+    `${pem}\nMIIE+/${value}==\n`,
+    `sk-${"proj"}-${value}`,
+    `flask\nsk-${value}`,
+    `OPENAI_API_KEY: ${value}`,
+    `my-key: "${value}"`,
+    `=== prod ===\nOPENAI_API_KEY=${value}`,
+    `A=1\n# OPENAI_API_KEY=${value}`,
+    `FROM node\nENV OPENAI_API_KEY=${value}`,
+    `{"OPENAI_API_KEY":"${value}"}`,
+    `{"a":1,"aws":{"secretAccessKey"\n:\n"${value}"}}`,
+    `{"private_key":"${pem}\\nMIIE"}`,
+    `{"mcpServers":{"a":{"command":"npx","env":{"OPENAI_API_KEY":"${value}"}}}}`,
+    `{"mcpServers":{"a":{"url":"https://a.com","headers":{"Authorization":"Bearer ${value}"}}}}`,
+    `{"broken": "OPENAI_API_KEY": "${value}"`,
+  ]) {
+    const r = importStackFile(bad);
+    assert.deepEqual([r.ok, r.secret], [false, true], bad);
+    assert.ok(!r.error.includes("a1b2"));
+  }
+});
+
+test("dependency names, placeholders and signed AI-PBOMs are not taken for secrets", () => {
+  const hex = "a1b2c3d4".repeat(8);
+  for (const fine of [
+    '{"dependencies":{"openai":"4","jsonwebtoken":"npm:@acme/jsonwebtoken@9.0.0","monkey":"github:acme/monkey1234567890"}}',
+    "openai==1.0\ntokenizers==0.19.1.post20240101 --hash=sha256:" + hex,
+    "[package]\nname = \"x\"\n[dependencies]\nasync-openai = \"0.27\"\njsonwebtoken = \"9\"\n",
+    '{"mcpServers":{"n":{"command":"npx","args":["-y","@notionhq/notion-mcp-server"],"env":{"NOTION_TOKEN":"${NOTION_TOKEN_V2_2025}"}}}}',
+    "OPENAI_API_KEY=sk-your-openai-api-key-1234",
+    JSON.stringify({ payload: { vendors: [{ domain: "openai.com" }] }, attestation: { kid: "policypeek-2026-12-key-1", payload_sha256: hex, signature: hex } }),
+  ]) assert.equal(importStackFile(fine).ok, true, fine);
+  // A dropped .mcp.json is still read: only its key names are used.
+  assert.equal(importStackFile(`{"mcpServers":{"a":{"command":"npx","env":{"OPENAI_API_KEY":"${hex}"}}}}`, ".mcp.json").ok, true);
+});
+
 test("never returns a value, or a name that isn't in the registry", () => {
   for (const [name, text] of [
     [".env.example", "OPENAI_API_KEY=s3cret\nMY_S3CRET_THING=s3cret"],

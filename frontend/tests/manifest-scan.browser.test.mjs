@@ -141,14 +141,31 @@ test("a .env or an oversized file is refused without being opened", { skip }, as
   assert.doesNotMatch((await page.content()) + JSON.stringify(requests), /s3cret/);
 });
 
-test("a pasted real .env is refused and wiped from the box", { skip }, async () => {
-  const { page } = await open();
+test("any refused paste is wiped from the box", { skip }, async () => {
+  const { page, errors, requests } = await open();
   const value = "a1b2c3d4".repeat(4);
-  await page.fill("[data-import-text]", `OPENAI_API_KEY=${value}`);
-  await page.click("[data-import-run]");
-  assert.ok(!(await message(page, /real \.env file/)).includes(value));
-  assert.equal(await page.inputValue("[data-import-text]"), "");
+  const secret = /real passwords or API keys/;
+  for (const [text, why] of [
+    [`OPENAI_API_KEY=${value}`, secret],
+    [`-----BEGIN ${"PRIVATE"} KEY-----\nMIIE+/${value}==`, secret],
+    [`sk-${"proj"}-${value}`, secret],
+    [`OPENAI_API_KEY: ${value}`, secret],
+    [`{"OPENAI_API_KEY":"${value}"}`, secret],
+    ["hunter2 is my password!", /Not a file we can read/],
+    ['{"password":"hunter2"', /isn't valid JSON/],
+    ['{"password":"hunter2"}', /No dependencies/],
+    [`${value}\n`.repeat(9000), /Too large/],
+  ]) {
+    // Not fill(), which takes over 30 s on the large one.
+    await page.$eval("[data-import-text]", (box, t) => (box.value = t), text);
+    await page.click("[data-import-run]");
+    const msg = await message(page, why);
+    assert.ok(!msg.includes("a1b2") && !msg.includes("hunter2"));
+    assert.equal(await page.inputValue("[data-import-text]"), "", text.slice(0, 60));
+  }
   assert.deepEqual(await stack(page), []);
+  assert.doesNotMatch(JSON.stringify(requests), /a1b2|hunter2/);
+  assert.deepEqual(errors, []);
 });
 
 test("hostile names and content show as text and run nothing", { skip }, async () => {

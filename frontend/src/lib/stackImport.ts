@@ -45,6 +45,8 @@ export type ImportResult = { ok: true; value: StackImport } | { ok: false; error
 export function importStackFile(text: string, fileName = ""): ImportResult {
   if (isSecretEnvName(fileName)) return { ok: false, error: ENV_REFUSED, secret: true };
   if (isTooLarge(text)) return { ok: false, error: TOO_LARGE };
+  // Before the type is worked out, so a paste we can't identify is checked too.
+  if (!fileName && hasSecretValues(text)) return { ok: false, error: SECRETS_REFUSED, secret: true };
 
   const named = kindFromName(fileName);
   if (named !== "package.json" && (named || !/^\s*[{/]/.test(text.replace(/^\uFEFF/, "")))) {
