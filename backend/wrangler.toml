@@ -75,3 +75,28 @@ database_id = "1c15b227-8642-4642-9301-b1e8598a966a"
 #   PBOM_SIGNING_PRIVATE_JWK   Ed25519 private JWK
 #   PBOM_SIGNING_KID           id of that key
 #   PBOM_SIGNING_PUBLIC_JWKS   JSON array of public JWKs, current key first
+
+# Per-client limits for API v2 (src/clientRateLimit.ts). Counted per IP (IPv6: per
+# /64) in each Cloudflare location, and approximate by design. They replace no
+# other limit: /v1/check keeps its own daily cap. period must be 10 or 60, and
+# RETRY_AFTER_SECONDS must match it. Each namespace_id must be unique in the
+# account; workers/mcp-server uses 2404 and 2405.
+#
+# The MCP server calls this Worker through a Service Binding and forwards its users'
+# addresses. They are believed only with INTERNAL_MCP_SECRET, a Worker secret Elliot
+# sets on both Workers (runbook step 5), never here. Without it, all MCP users share
+# one count.
+[[ratelimits]]
+name = "RL_V2_LOOKUP"
+namespace_id = "2401"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "RL_V2_AUDIT"
+namespace_id = "2402"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "RL_V2_SIGN"
+namespace_id = "2403"
+simple = { limit = 20, period = 60 }

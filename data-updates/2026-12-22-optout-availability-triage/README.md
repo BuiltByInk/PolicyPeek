@@ -1,5 +1,8 @@
 # 22–23 Dec 2026: Complete 19-Tool Triage of `opt_out_available_on = "unclear"`
 
+> **Replaced on 24 December 2026** by `data-updates/2026-12-24-consistency-cleanup/`, which keeps two of these ten tools.
+> Don't run both. That README starts with a check of whether this package is already live.
+
 **Held proposal only (`CT-02` complete 19/19 audit).** Nothing here has been run against `policypeek-db` (local or remote), and `frontend/data/tools.json` + the immutable `2026-12-02` open dataset snapshot are intentionally unchanged until remote D1 apply + snapshot regen are approved.
 
 ## Why

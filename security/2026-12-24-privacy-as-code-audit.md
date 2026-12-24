@@ -127,7 +127,7 @@ advice". Plans without their own facts show "not checked separately". `/develope
 |---|---|---|---|
 | 1 | With custom rules, a Pro customer writes the project name and the violation messages, and PolicyPeek signs them. Vendor facts are still checked | Low | Say in the docs that the signature covers vendor facts, not the customer's own text |
 | 2 | The docs show the Action as `@main`, so a bad commit there would reach users at once | Low | Use a version tag in the example after `v0.1.0` |
-| 3 | `/v2/audit` has no limit in code, so it depends on the dashboard rule | Low | Runbook step 5, before the deploy |
+| 3 | `/v2/audit` has no limit in code, so it depends on the dashboard rule | Low | **Fixed 24 December:** the Workers now limit `/v2/*` and `/mcp` themselves. Runbook step 5 |
 | 4 | npm names are not claimed yet | Medium until claimed | Runbook steps 0 and 9 |
 | 5 | `workers/` has 11 advisories in development tools (1 critical, 7 high, 3 moderate) and none in production dependencies. Already on `main`; the pre-deploy check doesn't cover that folder | Low | Update the tools in a separate change |
 | 6 | Two `workers/policy-watcher` tests fail (`noise.test.ts`, `watcher.test.ts`). They already failed before this work | Low | Fix separately. One checks that model calls stay in one file, so don't leave it red |

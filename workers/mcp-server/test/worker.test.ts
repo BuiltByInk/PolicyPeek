@@ -21,8 +21,16 @@ beforeEach(() => {
       put: async (k: string, r: Response) => void store.set(k, r),
     },
   });
-  vi.stubGlobal("fetch", async (input: string, init: RequestInit = {}) => {
+  // The API must be reached through the binding only.
+  vi.stubGlobal("fetch", () => {
+    throw new Error("public fetch");
+  });
+});
+
+const BACKEND = {
+  async fetch(input: string, init: RequestInit = {}) {
     const url = new URL(input);
+    if (init.redirect === "error") throw new TypeError("workerd refuses this value");
     upstream.push({ url: input, headers: new Headers(init.headers) });
     if (failUpstream) return new Response("oops", { status: 500 });
     if (url.pathname === "/v2/lookup") {
@@ -44,12 +52,12 @@ beforeEach(() => {
       return Response.json({ status: "pending" }, { status: 202 });
     }
     return Response.json({ error: "not_found" }, { status: 404 });
-  });
-});
+  },
+} as unknown as entry.Env["BACKEND"];
 
 const pending: Promise<unknown>[] = [];
-const call = async (path: string, init: RequestInit = {}) => {
-  const res = await worker.fetch(new Request(`https://mcp.getpolicypeek.com${path}`, init), {}, { waitUntil: (p) => void pending.push(p) });
+const call = async (path: string, init: RequestInit = {}, env: Partial<entry.Env> = {}) => {
+  const res = await worker.fetch(new Request(`https://mcp.getpolicypeek.com${path}`, init), { BACKEND, ...env }, { waitUntil: (p) => void pending.push(p) });
   await Promise.all(pending.splice(0));
   return res;
 };
@@ -148,6 +156,60 @@ describe("MCP over HTTP", () => {
       const res = await call("/mcp", { method });
       expect([res.status, res.headers.get("Allow")]).toEqual([405, "POST, OPTIONS"]);
     }
+  });
+});
+
+describe("rate limit", () => {
+  const ping = (ip: string): RequestInit => ({
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "CF-Connecting-IP": ip },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
+  });
+
+  it("answers 429 as a JSON-RPC error with Retry-After, per client", async () => {
+    const seen = new Set<string>();
+    const env: Partial<entry.Env> = {
+      RL_MCP: { limit: async ({ key }) => ({ success: !seen.has(key) && Boolean(seen.add(key)) }) },
+    };
+    expect((await call("/mcp", ping("2001:db8:1:2::1"), env)).status).toBe(200);
+    const res = await call("/mcp", ping("2001:db8:1:2::2"), env);
+    expect([res.status, res.headers.get("Retry-After")]).toEqual([429, "60"]);
+    expect(res.headers.get("Access-Control-Expose-Headers")).toContain("retry-after");
+    expect(await res.json()).toEqual({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Too many requests. Try again in 60 seconds." } });
+    expect((await call("/mcp", ping("203.0.113.5"), env)).status).toBe(200);
+    expect([...seen]).toEqual(["2001:db8:1:2::/64", "203.0.113.5"]);
+    expect((await call("/health", {}, env)).status).toBe(200);
+  });
+
+  it("lets requests through when the limiter fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect((await call("/mcp", ping("203.0.113.5"), { RL_MCP: { limit: () => Promise.reject(new Error("down")) } })).status).toBe(200);
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+});
+
+describe("caller's address", () => {
+  const lookup = (tool: string, headers: Record<string, string>): RequestInit => ({
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "lookup_tool", arguments: { tool } } }),
+  });
+  const forwarded = () => upstream.map((u) => [u.headers.get("X-PP-Client-IP"), u.headers.get("X-PP-Internal-Secret")]);
+
+  it("goes to the backend with the secret, and can't be chosen by the caller", async () => {
+    const env = { INTERNAL_MCP_SECRET: "s3cret" };
+    await call("/mcp", lookup("openai", { "CF-Connecting-IP": "203.0.113.5", "X-PP-Client-IP": "198.51.100.1", "X-PP-Internal-Secret": "guess" }), env);
+    await call("/mcp", lookup("deepl", { "CF-Connecting-IP": "2001:db8:1:2::1" }), env);
+    expect(forwarded()).toEqual([["203.0.113.5", "s3cret"], ["2001:db8:1:2::1", "s3cret"]]);
+    // Cached answers are shared between callers, so neither value may reach the cache.
+    for (const [key, res] of store) expect(key + JSON.stringify([...res.headers]) + (await res.text())).not.toMatch(/s3cret|203\.0\.113\.5/);
+  });
+
+  it("is not sent without the secret or without an address", async () => {
+    await call("/mcp", lookup("openai", { "CF-Connecting-IP": "203.0.113.5", "X-PP-Client-IP": "198.51.100.1" }));
+    await call("/mcp", lookup("deepl", { "X-PP-Client-IP": "198.51.100.1" }), { INTERNAL_MCP_SECRET: "s3cret" });
+    expect(forwarded()).toEqual([[null, null], [null, null]]);
   });
 });
 

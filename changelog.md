@@ -22,6 +22,50 @@ real record, not an empty log.
   the built bundle, record every file it opens, and fail if one is a real `.env`.
 - **CI:** `pac-ci.yml` tests it and builds the `.vsix`. Nothing publishes it.
 
+## 2026-12-24: Pro API keys and Trust Report (built and tested locally; nothing deployed)
+
+- **API keys:** Pro customers can create, list and revoke keys (`/v1/account/api-keys`, `backend/src/apiKeys.ts`). A key is
+  shown once and stored as a SHA-256 hash. Limit: five active keys each.
+- **Access follows the subscription:** checked on every request, so revoking or cancelling takes effect at once. Customer
+  keys are stored as `free`, so an older or rolled-back backend never treats them as paid.
+- **Migration:** `2026-12-24-link-api-keys-to-users.sql`, with a rollback. Apply it before deploying the backend.
+- **`/watchlist/`:** new "API & MCP Keys" section for Pro, with CLI and MCP snippets. Table cells there are now styled.
+- **`/stack/`:** new Trust Report view to print or share, with signature status, DPA, retention and EU residency. A signed
+  report's link carries the document in the `#fragment`, and the reader's browser checks the signature again.
+- **Unchanged:** `rules.ts`, `autoPublish.ts`, `frontend/data/tools.json`.
+
+## 2026-12-24: Rate limits in the Workers, consistency review and launch kit (nothing deployed, submitted or run on D1)
+
+- **Rate limits:** `/v2/lookup`, `/v2/audit`, `/v2/attestations/sign` and `/mcp` answer `429` with `Retry-After` over a
+  per-IP limit (`backend/src/clientRateLimit.ts`, `workers/mcp-server`). Without the binding they do nothing.
+- **MCP users are counted separately:** the MCP server now calls the backend through a Service Binding and passes on the
+  caller's IP. The backend believes it only with `INTERNAL_MCP_SECRET` (`backend/src/internalClient.ts`, runbook step 5).
+- **Fixed:** the MCP server's API client asked for `redirect: "error"`, which Cloudflare's runtime refuses. Every tool call
+  would have failed once deployed. Found by running both Workers in local workerd.
+- **Runbook step 5** now matches Workers Paid with a Free zone.
+- **Consistency:** all 21 findings reviewed in `research/2026-12-24-catalogue-consistency-triage.md`. A held package fixes
+  two (Figma, Meshy) and replaces the 22 December one. OpenAI and JetBrains came out: no stored quote shows their opt-out
+  from training on a free plan.
+- **Licence and privacy:** MIT `LICENSE` at the root, and Chrome's "Limited Use" sentence on `/privacy/`.
+- **Launch kit:** `docs/launch-kit/` has the MCP registry manifest, listing copy and store privacy answers.
+  `packages/mcp` gains the `mcpName` the registry needs.
+- **Fixed:** the MCP manifest said a Pro key was needed only for signing. The remote server also needs it for `submit_tool_check`.
+
+## 2026-12-24: Policy diff time-machine and watcher test fixes (not deployed)
+
+- **`/changes/` and receipts:** a word-level redline shows the exact words removed and added. `frontend/src/wordDiff.ts`
+  returns plain-text segments and `RedlineDiff.astro` renders them escaped. Receipts gain a per-tool timeline.
+- **AI Privacy Drift Pulse:** counts verdicts that tightened or loosened, wording-only changes, and recently updated
+  tools, from published changes only. The direction rule is in `DECISIONS_NEEDED.md`.
+- **JSON feeds:** `/changes/index.json` and `/changes/by-tool/<domain>.json` (one per catalog tool, empty until it has a
+  published change), linked from tool pages, `/developers/` and `llms.txt`.
+- **Stricter publish check:** a row whose verdicts differ but isn't flagged as a verdict change is no longer shown.
+- **Watcher tests:** two stale assertions fixed (a fixed rollback count, and the Gemini endpoint missing from the allowed
+  model hosts). `src/model.test.ts` now runs too. No watcher runtime code changed.
+- **CI:** `ci.yml` now runs the `workers/` type check and tests on every push and pull request.
+- **Unchanged:** `rules.ts`, `autoPublish.ts`, `frontend/data/tools.json`. `policy-changes.json` is still empty, so the
+  live page would show zeros.
+
 ## 2026-12-24: Privacy-as-Code, Phase 2 (Elliot's rulings, audit and runbook; nothing deployed or published)
 
 - **Tier facts approved:** the bundled CLI, MCP, Action, extension and website data now include the 24 rows.

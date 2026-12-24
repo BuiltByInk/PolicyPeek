@@ -25,6 +25,9 @@ const decode = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/
 export function toMarkdown(html, path) {
   const td = new TurndownService({ headingStyle: "atx", bulletListMarker: "-", codeBlockStyle: "fenced" });
   td.remove(["script", "style", "noscript", "form", "button", "svg", "template", "input", "select", "label"]);
+  // Keep the /changes/ redline readable: without these, old and new words run together.
+  td.addRule("removed", { filter: "del", replacement: (s) => `~~${s}~~` });
+  td.addRule("added", { filter: "ins", replacement: (s) => `**${s}**` });
   const main = html.match(/<main[\s\S]*?<\/main>/)?.[0];
   if (!main) throw new Error(`page-markdown: no <main> in ${path}`);
   const title = decode(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "PolicyPeek").trim();

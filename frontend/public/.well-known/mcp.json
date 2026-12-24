@@ -14,7 +14,7 @@
       "optionalHeaders": [
         {
           "name": "X-Api-Key",
-          "description": "Pro API key. Needed only for issue_pbom_attestation.",
+          "description": "Pro API key. Needed only for issue_pbom_attestation and submit_tool_check.",
           "secret": true
         }
       ]

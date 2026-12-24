@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "policypeek": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@policypeek/mcp"
+      ]
+    }
+  }
+}

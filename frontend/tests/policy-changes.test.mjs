@@ -70,6 +70,8 @@ test("approve helper validates, and only prints SQL for change_log", () => {
 const FIXTURE = [
   rowToChange(row(), DOMAINS).change,
   rowToChange(row({ id: 9, tool_slug: "claude.com", tool_name: "Claude", policy_url: "https://www.anthropic.com/legal/privacy", approved_at: "2026-12-03T10:00:00Z", summary: "Training default changed.", verdict_direction_changed: 1, verdict_before: "trains_opt_out", verdict_after: "trains_no_opt_out", old_excerpt: "unless you opt out through your account settings.", new_excerpt: "to train and improve Anthropic AI models." }), DOMAINS).change,
+  // Hostile vendor wording: must reach every page as text.
+  rowToChange(row({ id: 5, tool_slug: "claude.com", tool_name: "Claude", policy_url: "https://www.anthropic.com/legal/privacy", approved_at: "2026-12-01T10:00:00Z", summary: "Markup <b>test</b>.", old_excerpt: "Read the terms today.", new_excerpt: `Read <script>alert("pp")</script> <img src=x onerror=alert(1)> today.` }), DOMAINS).change,
   // Must never appear: a direction change without Elliot's approval, and an over-long excerpt.
   { id: "proposal-1", date: "2026-12-04", toolName: "Cursor", toolDomain: "cursor.com", summary: "PROPOSAL-NOT-APPROVED", sourceUrl: "https://cursor.com/data-use", verdictDirectionChanged: true, elliotApproved: false, verdictBefore: "compliant_with_caveats", verdictAfter: "not_compliant" },
   { id: "too-long-1", date: "2026-12-04", toolName: "Figma", toolDomain: "figma.com", summary: "TOO-LONG-EXCERPT", sourceUrl: "https://www.figma.com/legal/privacy/", verdictDirectionChanged: false, oldExcerpt: "a", newExcerpt: "x".repeat(301) },
@@ -100,7 +102,7 @@ test("real data: no history sections, empty but valid feeds, feed autodiscovery 
 test("fixture: /changes/ lists only published entries with before/after wording, verdicts and source", () => {
   const h = read(fxDist, "changes/index.html");
   const ids = [...h.matchAll(/data-change-id="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ["watcher-change-9", "watcher-change-7"], "newest first, proposals and over-long excerpts dropped");
+  assert.deepEqual(ids, ["watcher-change-9", "watcher-change-7", "watcher-change-5"], "newest first, proposals and over-long excerpts dropped");
   assert.doesNotMatch(h, /PROPOSAL-NOT-APPROVED|TOO-LONG-EXCERPT/);
   const claude = h.match(/<article[^>]*data-change-id="watcher-change-9"[\s\S]*?<\/article>/)[0];
   assert.ok(text(claude).includes("Before unless you opt out through your account settings."));
@@ -115,7 +117,7 @@ test("fixture: /changes/ lists only published entries with before/after wording,
 test("fixture: tool pages get a Policy history section only for their own published changes", () => {
   const c = read(fxDist, "tools/claude.com/index.html");
   const sec = c.match(/<section class="history" id="policy-history"[\s\S]*?<\/section>/)[0];
-  assert.deepEqual([...sec.matchAll(/data-change-id="([^"]+)"/g)].map((m) => m[1]), ["watcher-change-9"]);
+  assert.deepEqual([...sec.matchAll(/data-change-id="([^"]+)"/g)].map((m) => m[1]), ["watcher-change-9", "watcher-change-5"]);
   assert.doesNotMatch(sec, /<blockquote|<table/);
   assert.doesNotMatch(read(fxDist, "tools/cursor.com/index.html"), /id="policy-history"/, "unapproved proposal never shows");
   assert.doesNotMatch(read(fxDist, "tools/figma.com/index.html"), /id="policy-history"/);
@@ -124,12 +126,12 @@ test("fixture: tool pages get a Policy history section only for their own publis
 
 test("fixture: RSS and Atom carry the same published entries with before/after text", () => {
   const rss = read(fxDist, "changes/rss.xml");
-  assert.deepEqual([...rss.matchAll(/<guid isPermaLink="false">([^<]+)<\/guid>/g)].map((m) => m[1]), ["watcher-change-9", "watcher-change-7"]);
+  assert.deepEqual([...rss.matchAll(/<guid isPermaLink="false">([^<]+)<\/guid>/g)].map((m) => m[1]), ["watcher-change-9", "watcher-change-7", "watcher-change-5"]);
   assert.match(rss, /Before: &quot;unless you opt out through your account settings.&quot;/);
   assert.doesNotMatch(rss, /PROPOSAL-NOT-APPROVED|TOO-LONG-EXCERPT/);
   const atom = read(fxDist, "changes/atom.xml");
   const entries = [...atom.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
-  assert.equal(entries.length, 2);
+  assert.equal(entries.length, 3);
   assert.match(atom, /<updated>2026-12-03T00:00:00Z<\/updated>/);
   for (const e of entries) {
     assert.match(e, /<id>https:\/\/getpolicypeek.com\/changes\/#watcher-change-\d+<\/id>/);
@@ -205,4 +207,68 @@ test("fixture: PolicyChangeEntry includes Share receipt permalink on /changes/ a
   const sec = toolHtml.match(/<section class="history" id="policy-history"[\s\S]*?<\/section>/)[0];
   assert.ok(sec.includes('href="/changes/watcher-change-9/"'));
   assert.ok(sec.includes("Share receipt →"));
+});
+
+const json = (dist, p) => JSON.parse(read(dist, p));
+
+test("redline: only the changed words are marked, on the log, the receipt and the Markdown copy", () => {
+  for (const p of ["changes/index.html", "changes/watcher-change-7/index.html", "tools/openai.com/index.html"]) {
+    const h = read(fxDist, p);
+    assert.match(h, /<del[^>]*>turn<\/del><ins[^>]*>switch<\/ins>/, p);
+  }
+  assert.ok(read(fxDist, "changes/watcher-change-7.md").includes("~~turn~~**switch**"));
+});
+
+test("XSS: markup in vendor wording is escaped wherever the change appears", () => {
+  for (const p of ["changes/index.html", "changes/watcher-change-5/index.html", "tools/claude.com/index.html"]) {
+    const h = read(fxDist, p);
+    // Quoted attributes (meta description) may hold a literal "<"; the page body may not.
+    assert.doesNotMatch(h.match(/<main[\s\S]*<\/main>/)[0], /<script>alert|<img src=x|<b>test/, p);
+    const redline = [...h.matchAll(/<p class="redline"[\s\S]*?<\/p>/g)].map((m) => m[0]).find((r) => r.includes("onerror"));
+    assert.ok(redline.includes("&lt;"), p);
+    assert.deepEqual([...new Set([...redline.matchAll(/<\/?([a-z]+)/g)].map((m) => m[1]))].sort(), ["del", "ins", "p", "span"], p);
+  }
+  const src = ["components/RedlineDiff.astro", "components/PolicyChangeEntry.astro", "components/DriftPulse.astro", "pages/changes/index.astro", "pages/changes/[id].astro"];
+  for (const f of src) assert.doesNotMatch(readFileSync(join(FRONTEND, "src", f), "utf8"), /set:html=|innerHTML/, f);
+});
+
+test("pulse: counts come from published changes only", () => {
+  const count = (h, k) => Number(h.match(new RegExp(`data-drift="${k}"[\\s\\S]*?class="n"[^>]*>(\\d+)<`))[1]);
+  const fx = read(fxDist, "changes/index.html");
+  assert.deepEqual(["tightening", "loosening", "wording_only"].map((k) => count(fx, k)), [0, 1, 2], "the unapproved flip is not counted");
+  const pulse = fx.match(/<section class="pulse"[\s\S]*?<\/section>/)[0];
+  assert.deepEqual([...pulse.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ["/tools/claude.com/#policy-history", "/tools/openai.com/#policy-history"]);
+  const real = read(realDist, "changes/index.html");
+  assert.deepEqual(["tightening", "loosening", "wording_only"].map((k) => count(real, k)), [0, 0, 0]);
+  assert.doesNotMatch(real, /Recently updated/);
+});
+
+test("JSON feeds: one overall, one for every catalog tool, published changes only", () => {
+  const all = json(fxDist, "changes/index.json");
+  assert.deepEqual(all.changes.map((c) => c.id), ["watcher-change-9", "watcher-change-7", "watcher-change-5"]);
+  assert.deepEqual(all.counts, { tightening: 0, loosening: 1, undirected: 0, wording_only: 2 });
+  const claude = json(fxDist, "changes/by-tool/claude.com.json");
+  assert.deepEqual(claude.changes.map((c) => c.id), ["watcher-change-9", "watcher-change-5"]);
+  assert.equal(claude.changes[0].drift, "loosening");
+  assert.equal(claude.changes[0].verdict_after_label, "Trains on your data, no opt-out");
+  assert.deepEqual(json(fxDist, "changes/by-tool/cursor.com.json").changes, []);
+  assert.deepEqual(readdirSync(join(realDist, "changes/by-tool")).sort(), tools.map((t) => `${t.domain}.json`).sort());
+  assert.deepEqual(json(realDist, "changes/index.json").changes, []);
+  for (const t of tools) assert.equal(json(realDist, `changes/by-tool/${t.domain}.json`).tool.domain, t.domain);
+});
+
+test("feeds and history are linked from tool pages and /developers/", () => {
+  assert.ok(read(realDist, "tools/claude.com/index.html").includes('href="/changes/by-tool/claude.com.json"'));
+  assert.doesNotMatch(read(realDist, "tools/claude.com/index.html"), /href="#policy-history"/, "no link to a section that isn't there");
+  assert.match(read(fxDist, "tools/claude.com/index.html"), /<a href="#policy-history"[^>]*>2 published changes<\/a>/);
+  const dev = read(realDist, "developers/index.html");
+  assert.ok(dev.includes('href="/changes/index.json"') && dev.includes('href="/changes/by-tool/openai.com.json"'));
+  assert.match(read(realDist, "_headers"), /^\/changes\/\*\.json\n  Content-Type: application\/json; charset=utf-8\n  Access-Control-Allow-Origin: \*$/m);
+});
+
+test("receipt timeline lists the tool's own changes, oldest first, only when there are several", () => {
+  const nav = read(fxDist, "changes/watcher-change-9/index.html").match(/<nav class="timeline"[\s\S]*?<\/nav>/)[0];
+  assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ["/changes/watcher-change-5/", "/changes/watcher-change-9/"]);
+  assert.match(nav, /href="\/changes\/watcher-change-9\/" aria-current="page"/);
+  assert.doesNotMatch(read(fxDist, "changes/watcher-change-7/index.html"), /class="timeline"/);
 });

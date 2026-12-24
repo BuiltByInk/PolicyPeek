@@ -47,6 +47,53 @@ Built on `feat/vscode-extension`. Not published. Steps are in `packages/vscode-e
 
 ---
 
+## Open (2026-12-24): Pro API keys and Trust Report
+
+Built on `feat/pro-api-keys-and-trust-center`. Not deployed; the migration is not applied (runbook step 2b).
+
+- [ ] **The privacy notice is out of date, and must be fixed before accounts go live.** `/privacy/` says "There are no
+      accounts" and "the site sets no cookies". Sign-in, already on `main`, stores email addresses, sessions, billing ids and
+      watchlists, and sets a `pp_session` cookie. This change adds key names and when each key was last used. The new wording needs your decision
+      on how long each is kept, because nothing deletes them today.
+- [ ] **The Trust Report is mostly gaps for now.** DPA status is on file for 1 to 3 of 87 tools per plan, and retention days
+      for 6 or 7. The report says "Not on file" and counts the gaps. Sourcing DPA and retention facts for the most-used tools
+      would make it worth paying for.
+- [ ] **Security review of the new key endpoints** (the charter requires one after an endpoint milestone).
+
+How it behaves, in case you want it changed:
+
+- Lapsed customers can't list or revoke keys (403), but their keys unlock nothing until they pay again.
+- A revoked key gets 403 where Pro is required. On a plain `/v1/check` it counts as no key: the free daily check applies, as
+  the charter says.
+- "Verified" appears only for a document signed by PolicyPeek. Other reports say "Not signed".
+
+---
+
+## Open (2026-12-24): rate limits, consistency package and launch kit
+
+Built on `feat/workers-ratelimit-and-directory-kit`. Nothing is deployed, submitted or run on D1.
+
+- [ ] **Is the 22 December opt-out package live?** Row 1 says yes, the package says no. Run the read-only check in
+      `data-updates/2026-12-24-consistency-cleanup/README.md`. If it is live, decide whether to keep the eight values the new
+      review found too weak: OpenAI, JetBrains, Granola, Claude, Kimi, Mistral, Kling and Photoroom.
+- [ ] **Approve the two-tool package** (Figma, Meshy) if the check shows `unclear`.
+- [ ] **Signing limit:** 20 a minute per IP was the agent's choice. The others follow your ruling (60) and row 3 (120).
+- [ ] **Row 3:** one Free-zone rule now has to cover its paths, at a looser rate. Confirm, or upgrade the zone.
+- [ ] **GitHub Marketplace needs a separate public repository** with `action.yml` at its root. Create one?
+- [x] **Licence:** MIT, with a `LICENSE` file at the root (Elliot, 2026-12-24).
+- [ ] **Privacy page:** the "Limited Use" sentence Chrome needs is on `/privacy/` (not deployed). Still open: the page
+      could also say that the API counts requests per IP address for a minute to enforce limits.
+
+---
+
+## Open (2026-12-24): how the Drift Pulse decides "tightened" and "loosened"
+
+Elliot asked for the counts; the rule below is the agent's choice and needs his OK before deploy, because it is a public claim
+about vendors. It doesn't touch `rules.ts`. Code: `driftOf` in `frontend/src/policyChanges.ts`.
+
+- Direction uses only the approved before and after verdicts, in the order "no opt-out", "opt-out available", "doesn't train".
+- A move to or from "Policy unclear", "Company-wide policy" or "Not an AI tool" gets no direction and its own count.
+- Same verdict before and after counts as "Wording only", even if the new wording reads as stricter or looser.
 ## Ruled (2026-12-24): Privacy-as-Code release
 
 Elliot ruled on all seven questions. Tracks A to F and Phase 2 are built on `claude/eloquent-turing-a9a7u9`; nothing is
@@ -67,8 +114,8 @@ deployed or published. Audit: `security/2026-12-24-privacy-as-code-audit.md`. Re
 
 **Still open, for Elliot:**
 
-- [ ] **Which Cloudflare plan is the zone on?** Free allows one rate limiting rule with a 10-second period. This rule and
-      the three in row 3 would then have to share it (runbook step 5).
+- [x] **Which Cloudflare plan is the zone on?** Free zone with Workers Paid (Elliot, 2026-12-24). The limits now run inside
+      the Workers, with one Free-zone WAF rule as a second layer (runbook step 5).
 - [ ] **Independent review.** The same agent wrote and audited this code. Decide whether the Security agent or a person
       should review it before the deploy.
 - [ ] **Two failing `workers/policy-watcher` tests and 11 development-tool advisories in `workers/`**, both older than this

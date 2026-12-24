@@ -12,7 +12,7 @@ export interface Props {
   /** Path of a plain-Markdown copy of this page (advertised as rel="alternate" for AI agents). */
   markdownAlt?: string;
   /** Feed autodiscovery links (rel="alternate"), e.g. /changes/'s RSS and Atom feeds. */
-  feeds?: { type: "application/rss+xml" | "application/atom+xml"; href: string; title: string }[];
+  feeds?: { type: "application/rss+xml" | "application/atom+xml" | "application/json"; href: string; title: string }[];
   /** Append " · PolicyPeek" to the title (default). Tool pages turn it off when
    *  the answer-first title only fits in 60 characters without it. */
   titleSuffix?: boolean;
