@@ -105,6 +105,8 @@ To keep the file somewhere else, point to it:
 | `startup-default` | Vendors that train on your data with no opt-out |
 | `api-zero-training` | Any vendor that trains by default, even with an opt-out |
 | `strict-gdpr` | Also unclear, unrated or unverified vendors, no DPA, or over 30 days' retention |
+| `dpa-required` | Any default training, or no verified DPA on `business_team` and `api_sdk` |
+| `enterprise-audit` | Any default training, plan terms not verified, or vendors not rated yet |
 
 `context` is the plan you use: `api_sdk`, `business_team`, `paid_personal` or `consumer_free`. When a vendor's terms for
 that plan have not been checked separately, the result says so and shows the consumer verdict.
@@ -118,7 +120,7 @@ Preset names describe strictness. Passing one is not a legal finding.
 | `path` | `.` | Directory to scan |
 | `config` | `policypeek.json` | Policy file. Optional |
 | `context` | policy file, else `api_sdk` | Plan you use |
-| `preset` | policy file, else `startup-default` | `startup-default`, `api-zero-training` or `strict-gdpr` |
+| `preset` | policy file, else `startup-default` | `startup-default`, `api-zero-training`, `strict-gdpr`, `dpa-required` or `enterprise-audit` |
 | `fail-on-violation` | `true` | Set `false` to report without failing |
 | `comment-on-pr` | `true` | One comment, updated on each run |
 | `sarif-file` | `policypeek.sarif` | Empty for none |

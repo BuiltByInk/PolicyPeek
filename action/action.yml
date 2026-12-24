@@ -15,7 +15,7 @@ inputs:
     description: "Plan you use: api_sdk, business_team, paid_personal or consumer_free. Default: the policy file's, else api_sdk"
     default: ""
   preset:
-    description: "startup-default, api-zero-training or strict-gdpr. Default: the policy file's, else startup-default"
+    description: "startup-default, api-zero-training, strict-gdpr, dpa-required or enterprise-audit. Default: the policy file's, else startup-default"
     default: ""
   fail-on-violation:
     description: Fail the step when the policy does not pass
