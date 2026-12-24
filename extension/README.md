@@ -20,11 +20,13 @@ the code does now.
 | Site | Source | Request |
 |---|---|---|
 | In the bundled list | `catalog-domains.json`, on the device | None. The list has no DPA facts, so a button offers them and says it sends that tool's domain |
-| Not in the list | `/v2/lookup?domain=`, or `/v1/lookup` if v2 is missing, fails or takes over 8 seconds | The site's domain, when the popup opens |
+| Not in the list | `/v1/lookup?domain=`, then `/v2/lookup` for a tool v1 found | The site's domain, when the popup opens |
 
-One v2 answer covers every plan, so the plan you look at is never sent. `/v1/lookup` only knows
-the consumer verdict, so the other plans then say "Not checked separately". Answers are reused
-for five minutes.
+`/v2/lookup` counts domains it doesn't know, so it is never asked about a site that `/v1/lookup`
+hasn't matched: the extension's lookups aren't counted. One v2 answer covers every plan, so the
+plan you look at is never sent. If v2 is missing, fails or takes over 8 seconds, the v1 answer is
+shown. It only has the consumer verdict, so the other plans say "Not checked separately". Answers
+are reused for five minutes.
 
 ## Team policy
 

@@ -6,24 +6,24 @@ const get = (path, domain) =>
   fetch(`${API_BASE_URL}${path}?domain=${encodeURIComponent(domain)}`, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(8000) });
 
 /**
- * The result for a domain, or null when it isn't in the catalog. Uses /v2/lookup,
- * and /v1/lookup when v2 is missing, failing, slow or answers something else.
- * Throws when neither answers.
+ * The result for a domain, or null when it isn't in the catalog. Throws when the
+ * API doesn't answer.
+ *
+ * The site's own address only ever goes to /v1/lookup, which stores nothing.
+ * /v2/lookup counts domains it doesn't know, and the privacy notice promises that
+ * the extension's lookups aren't counted, so it is asked only about the catalog
+ * domain that v1 has just matched. Without a v2 answer the v1 result stands.
  */
 export async function lookUp(domain) {
-  try {
-    const res = await get("/v2/lookup", domain);
-    const body = await res.json();
-    // An API without v2 also answers 404 not_found, but doesn't name the domain.
-    if (res.status === 404 && body?.error === "not_found" && body.domain) return null;
-    const result = res.ok ? fromV2(body) : null;
-    if (result) return result;
-  } catch {
-    // Try v1.
-  }
   const res = await get("/v1/lookup", domain);
   if (res.status === 404) return null;
-  const result = res.ok ? fromV1(await res.json()) : null;
-  if (!result) throw new Error(`Lookup failed (${res.status})`);
-  return result;
+  const basic = res.ok ? fromV1(await res.json()) : null;
+  if (!basic) throw new Error(`Lookup failed (${res.status})`);
+  if (!basic.domain) return basic;
+  try {
+    const full = await get("/v2/lookup", basic.domain);
+    return (full.ok && fromV2(await full.json())) || basic;
+  } catch {
+    return basic;
+  }
 }

@@ -47,6 +47,8 @@ test("/privacy/ covers blocker 1: who, purpose, lawful basis, retention, recipie
     "IP address",
     // Domain counts: backend/src/v2/unknownDemand.ts.
     "We don't record who asked", "about 14 days after", "about 90 days after the last request", "The extension's lookups aren't counted",
+    // Extension 0.3.0: the button on listed tools, and the team policy (extension/popup.js, policy.js).
+    'press "Get DPA and latest facts", which sends that tool\'s domain name', "it is stored on your device only and never sent to us",
     "Information Commissioner's Office", "ico.org.uk/make-a-complaint",
     "Reply \"stop\"", "object",
     "The use of information received from Chrome APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.",

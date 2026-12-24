@@ -29,15 +29,15 @@ beforeEach(() => {
 
 describe("lookup", () => {
   const v1 = () => Response.json({ domain: "www.claude.com", matched_domain: "claude.com", name: "Claude", compliance_status: "compliant_with_caveats", last_checked_at: "2026-10-28T00:00:00Z" });
+  const sent = () => requests.map((r) => r.url.pathname + r.url.search);
 
-  it("uses v2, once, and sends only the domain", async () => {
-    routes = { "/v2/lookup": () => Response.json(v2Body(tool("claude.com"), "www.claude.com")) };
+  it("asks v1 about the site, then v2 about the catalog domain only", async () => {
+    routes = { "/v1/lookup": v1, "/v2/lookup": () => Response.json(v2Body(tool("claude.com"))) };
     const result = await lookUp("www.claude.com");
     assert.deepEqual([result.via, result.domain], ["v2", "claude.com"]);
     assert.equal(result.views.api_sdk.status, "compliant");
-    assert.equal(requests.length, 1);
-    assert.equal(requests[0].url.href, "https://api.getpolicypeek.com/v2/lookup?domain=www.claude.com");
-    assert.equal(requests[0].init.credentials, "omit");
+    assert.deepEqual(sent(), ["/v1/lookup?domain=www.claude.com", "/v2/lookup?domain=claude.com"]);
+    for (const { init } of requests) assert.deepEqual([init.credentials, init.headers, init.method], ["omit", undefined, undefined], "a simple request, so no preflight");
   });
   const broken = {
     "has no v2 route": () => Response.json({ error: "not_found" }, { status: 404 }),
@@ -50,23 +50,22 @@ describe("lookup", () => {
     "answers null": () => Response.json(null),
   };
   for (const [name, v2] of Object.entries(broken)) {
-    it(`falls back to v1 when the API ${name}`, async () => {
+    it(`keeps the v1 result when v2 ${name}`, async () => {
       routes = { "/v2/lookup": v2, "/v1/lookup": v1 };
       const result = await lookUp("www.claude.com");
       assert.equal(result.via, "v1");
-      assert.deepEqual(requests.map((r) => r.url.pathname), ["/v2/lookup", "/v1/lookup"]);
       assert.equal(describePlan(result, "consumer_free").badge.label, "Trains by default, you can opt out");
       assert.equal(describePlan(result, "api_sdk").badge.label, "Not checked separately");
     });
   }
-  it("trusts v2 when it says the domain isn't in the catalog", async () => {
-    routes = { "/v2/lookup": () => Response.json({ error: "not_found", domain: "example.com" }, { status: 404 }) };
+  it("never asks v2 about a site v1 doesn't know, or when v1 doesn't answer", async () => {
+    routes = { "/v1/lookup": () => Response.json({ error: "not_found", domain: "example.com" }, { status: 404 }) };
     assert.equal(await lookUp("example.com"), null);
-    assert.equal(requests.length, 1);
-  });
-  it("throws when neither answers", async () => {
-    routes = { "/v2/lookup": broken.fails, "/v1/lookup": broken.fails };
-    await assert.rejects(lookUp("example.com"));
+    for (const fails of [broken.fails, broken["is unreachable"], broken["is rate limited"], broken["answers null"]]) {
+      routes = { "/v1/lookup": fails };
+      await assert.rejects(lookUp("example.com"));
+    }
+    assert.deepEqual(new Set(sent()), new Set(["/v1/lookup?domain=example.com"]));
   });
 });
 
@@ -126,6 +125,9 @@ describe("team policy file", () => {
     assert.deepEqual(uncheckedRules(parse({ version: "1", rules: { require_dpa: true, max_retention_days: 0 } })), ["DPA", "retention limit"]);
     assert.deepEqual(uncheckedRules(parse({ version: "1", preset: "strict-gdpr" })), ["vendors PolicyPeek hasn't rated", "DPA", "retention limit"]);
     assert.deepEqual(uncheckedRules(parse({ version: "1", preset: "strict-gdpr", rules: { max_retention_days: null, fail_on_unknown: false } })), ["DPA"]);
+    assert.deepEqual(uncheckedRules(parse({ version: "1", preset: "dpa-required" })), ["DPA"]);
+    assert.deepEqual(uncheckedRules(parse({ version: "1", preset: "dpa-required", context: "paid_personal" })), []);
+    assert.deepEqual(uncheckedRules(parse({ version: "1", preset: "enterprise-audit" })), ["vendors PolicyPeek hasn't rated"]);
   });
 });
 
@@ -158,8 +160,9 @@ describe("team policy matching", () => {
   });
   it("agrees with the CLI for every tool, preset and plan", () => {
     const checkable = /deny-domain|status-|unverified-tier/;
-    for (const [preset, own] of Object.entries(PRESETS)) {
-      const core = POLICY_PRESETS[preset];
+    for (const [preset, core] of Object.entries(POLICY_PRESETS)) {
+      const own = PRESETS[preset];
+      assert.ok(own, `the extension doesn't know ${preset}`);
       assert.deepEqual(own, { fail_on_status: core.fail_on_status, fail_on_unverified_tier: core.fail_on_unverified_tier });
       for (const context of CONTEXTS) {
         for (const t of tools.filter((x) => !x.shared_domain && domains[x.domain])) {
@@ -169,6 +172,8 @@ describe("team policy matching", () => {
         }
       }
     }
-    assert.deepEqual(Object.keys(PRESETS).sort(), Object.keys(POLICY_PRESETS).sort());
+    // These two reach packages/core with PR #165. Once they are there, the loop above compares them too.
+    const extra = Object.keys(PRESETS).filter((p) => !Object.hasOwn(POLICY_PRESETS, p));
+    assert.ok(extra.every((p) => ["dpa-required", "enterprise-audit"].includes(p)), extra.join());
   });
 });

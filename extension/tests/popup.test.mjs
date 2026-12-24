@@ -55,6 +55,7 @@ async function open(url, { store = {}, api = {} } = {}) {
   return { byId, store, requests, badges, click, plan: (p) => click(byId.plans.children.find((t) => t.id === `tab-${p}`)) };
 }
 const answer = (t, host) => ({ body: { tool: { ...t, domain: host, matched_domain: t.domain }, evaluation: evaluateContext(t) } });
+const known = (domain) => ({ body: { matched_domain: domain, name: "New", compliance_status: "not_compliant" } });
 const claude = tools.find((t) => t.domain === "claude.com");
 
 describe("popup", () => {
@@ -73,22 +74,22 @@ describe("popup", () => {
   it("asks for more facts on a listed site only when clicked, and keeps the plan", async () => {
     const t = structuredClone(claude);
     t.tier_facts.business_team.dpa_available = "yes";
-    const p = await open("https://www.claude.com/x", { api: { "/v2/lookup": answer(t, "claude.com") } });
+    const p = await open("https://www.claude.com/x", { api: { "/v1/lookup": known("claude.com"), "/v2/lookup": answer(t, "claude.com") } });
     await p.plan("business_team");
     const button = p.byId.links.children[0];
     assert.match(button.textContent, /sends "claude\.com" to PolicyPeek/);
     await p.click(button);
-    assert.deepEqual(p.requests, ["https://api.getpolicypeek.com/v2/lookup?domain=claude.com"]);
+    assert.deepEqual(p.requests, ["v1", "v2"].map((v) => `https://api.getpolicypeek.com/${v}/lookup?domain=claude.com`));
     assert.match(p.byId.plan.textContent, /DPA Yes/);
     assert.equal(p.byId.plans.children[2].getAttribute("aria-selected"), "true");
   });
-  it("looks up an unlisted site with v2, then v1, and offers a check when unknown", async () => {
-    const v1 = await open("https://new.example/", { api: { "/v1/lookup": { body: { matched_domain: "new.example", name: "New", compliance_status: "not_compliant" } } } });
+  it("looks up an unlisted site, and offers a check when it is unknown, without asking v2", async () => {
+    const v1 = await open("https://app.new.example/", { api: { "/v1/lookup": known("new.example") } });
     assert.equal(v1.byId.badge.textContent, "Trains on your data, no opt-out");
-    assert.equal(v1.requests.length, 2);
-    const none = await open("https://new.example/", { api: { "/v2/lookup": { status: 404, body: { error: "not_found", domain: "new.example" } } } });
+    assert.deepEqual(v1.requests.map((r) => r.slice(29)), ["/v1/lookup?domain=app.new.example", "/v2/lookup?domain=new.example"]);
+    const none = await open("https://new.example/", { api: { "/v1/lookup": { status: 404, body: { error: "not_found", domain: "new.example" } } } });
     assert.match(none.byId.actions.textContent, /Check this site/);
-    assert.equal(none.requests.length, 1);
+    assert.deepEqual(none.requests, ["https://api.getpolicypeek.com/v1/lookup?domain=new.example"]);
   });
   it("saves, applies and removes a team policy on the device", async () => {
     const p = await open("https://claude.com/");
@@ -127,7 +128,7 @@ describe("popup", () => {
     Object.assign(t.tier_facts.api_sdk, { dpa_available: "yes", dpa_url: "javascript:alert(1)", source_url: " javascript:alert(1)" });
     t.tier_facts.api_sdk.evidence = { trains_by_default: { quote: evil } };
     t.tier_facts.business_team = undefined;
-    const p = await open("https://evil.example/", { api: { "/v2/lookup": answer(t, "evil.example") } });
+    const p = await open("https://evil.example/", { api: { "/v1/lookup": known("evil.example"), "/v2/lookup": answer(t, "evil.example") } });
     assert.ok(p.byId.status.textContent.startsWith(evil));
     let seen = "";
     for (const plan of ["consumer_free", "paid_personal", "business_team", "api_sdk"]) {

@@ -12,6 +12,8 @@ export const PRESETS = {
   "strict-gdpr": { fail_on_status: ["not_compliant", "compliant_with_caveats", "unrated", "shared_domain_unverified"], fail_on_unverified_tier: true },
   "api-zero-training": { fail_on_status: ["not_compliant", "compliant_with_caveats"], fail_on_unverified_tier: false },
   "startup-default": { fail_on_status: ["not_compliant"], fail_on_unverified_tier: false },
+  "dpa-required": { fail_on_status: ["not_compliant", "compliant_with_caveats"], fail_on_unverified_tier: false },
+  "enterprise-audit": { fail_on_status: ["not_compliant", "compliant_with_caveats"], fail_on_unverified_tier: true },
 };
 
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
@@ -70,10 +72,12 @@ export async function loadPolicy() {
 export function uncheckedRules(policy) {
   const rules = policy.rules ?? {};
   const strict = policy.preset === "strict-gdpr";
+  // As in packages/core, dpa-required wants a DPA on business and API plans only.
+  const dpa = strict || (policy.preset === "dpa-required" && ["business_team", "api_sdk"].includes(policy.context));
   return [
-    (rules.fail_on_unknown ?? strict) && "vendors PolicyPeek hasn't rated",
+    (rules.fail_on_unknown ?? (strict || policy.preset === "enterprise-audit")) && "vendors PolicyPeek hasn't rated",
     rules.require_zero_data_retention && "zero data retention",
-    (rules.require_dpa ?? strict) && "DPA",
+    (rules.require_dpa ?? dpa) && "DPA",
     rules.require_eu_data_residency && "EU data residency",
     typeof (rules.max_retention_days === undefined && strict ? 30 : rules.max_retention_days) === "number" && "retention limit",
   ].filter(Boolean);
