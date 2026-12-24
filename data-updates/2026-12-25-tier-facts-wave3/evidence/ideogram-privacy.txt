@@ -1,0 +1,6 @@
+Source: https://ideogram.ai/legal/privacy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last revised: January 15, 2025
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Any information received from outside sources will be treated in accordance with this Privacy Policy. We are not responsible for the accuracy of the information provided to us by third parties and are not responsible for any third party’s policies or practices. In addition to the specific uses described above, we may use any of the information described in this section to provide and improve the Services and our products offerings and to maintain our business relationship, as a matter of our legitimate interests, including by enhancing the safety and security of our Services (e.g., troubleshooting, data analysis, testing, system maintenance, reporting), training the models that power our Services, providing customer support, sending service and other communications, monitoring and analyzing trends, conducting internal research and development, complying with applicable legal obligations, enforcing any applicable terms of service, and protecting the Services, our rights, and the rights of our employees, users or other individuals.

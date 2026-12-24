@@ -1,0 +1,6 @@
+Source: https://venice.ai/legal/tos
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last updated: November 15, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+10.2 Notwithstanding anything to the contrary, Venice.ai agrees that it shall not use, and shall require that third-party large language model providers (“Third-Party LLM Providers”) do not use, any User Content to train any machine learning, deep learning, or statistical learning algorithms, LLMs, neural networks, or models.

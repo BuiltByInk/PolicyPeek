@@ -1,0 +1,8 @@
+Source: https://www.jasper.ai/legal/terms
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: posted May 30, 2025
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Jasper uses Customer Property, including Input and Output, to provide, maintain, and improve the Services, including for the purpose of developing and enhancing Jasper’s artificial intelligence models. For more information about how Jasper uses your data, please review our Privacy Policy. If you are located in the EU or UK, you may have the right to object to certain uses of your data as described above. See Section 12 for details on how to exercise this right.
+
+If you are located in the European Union or United Kingdom, you may have the right to object to the use of your Customer Property for the purpose of improving the artificial intelligence models. To exercise this right, submit a request by contacting legal@jasper.ai. Upon verification, Jasper will cease using your Customer Property for model training and improvement, subject to applicable law.

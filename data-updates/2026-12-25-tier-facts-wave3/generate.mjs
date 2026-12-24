@@ -1,0 +1,260 @@
+#!/usr/bin/env node
+/**
+ * Generates apply.sql, verify.sql, rollback.sql and README.md from sources.mjs.
+ * Usage: node data-updates/2026-12-25-tier-facts-wave3/generate.mjs [--check]
+ * Reads repo files only. Never touches D1 or the network.
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { evaluateContext } from "../../packages/core/src/index.ts";
+import { CHECKED, NOTES, OMITTED, PACKAGE_ID, STATUS, TIER_FACTS } from "./sources.mjs";
+
+const root = new URL("../../", import.meta.url);
+const here = new URL("./", import.meta.url);
+const read = (p) => readFileSync(new URL(p, root), "utf8");
+const catalog = new Map(JSON.parse(read("frontend/data/tools.json")).map((t) => [t.domain, t]));
+
+const ENUMS = {
+  trains_by_default: ["yes", "no", "not_applicable", "unclear"],
+  opt_out_available: ["yes", "no", "not_applicable", "unclear"],
+  zero_data_retention: ["yes", "no", "enterprise_only", "not_applicable", "unclear"],
+  dpa_available: ["yes", "no", "enterprise_only", "not_applicable", "unclear"],
+  eu_data_residency: ["yes", "no", "enterprise_only", "not_applicable", "unclear"],
+};
+const FREE = ["opt_out_method", "opt_out_url", "retention_days", "retention_note", "dpa_url"];
+const FIELDS = [...Object.keys(ENUMS), ...FREE];
+
+const normalize = (s) => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
+const haystacks = new Map();
+/** JSON evidence is searched through its decoded strings, so escapes never matter. */
+function haystack(file) {
+  if (!haystacks.has(file)) {
+    const raw = read(file);
+    const strings = [];
+    const walk = (v) => {
+      if (typeof v === "string") strings.push(v);
+      else if (v && typeof v === "object") Object.values(v).forEach(walk);
+    };
+    if (file.endsWith(".json")) walk(JSON.parse(raw));
+    haystacks.set(file, normalize(file.endsWith(".json") ? strings.join("\n") : raw));
+  }
+  return haystacks.get(file);
+}
+
+/** The page URL is the first one on the evidence file's "Source:" line. */
+function sourceUrl(file) {
+  const url = read(file).match(/^Source: (https:\/\/\S+)/)?.[1];
+  if (!url) throw new Error(`${file}: no "Source: https://..." line`);
+  return url;
+}
+
+const evaluate = (tool, row) =>
+  evaluateContext({ ...tool, matched_domain: tool.domain, summary: null, tier_facts: { [row.tier]: row } }, row.tier);
+
+/** Checks every claim and returns DB-shaped rows. Throws on the first unsourced one. */
+export function buildRows() {
+  const seen = new Set();
+  return TIER_FACTS.map((entry) => {
+    const id = `${entry.domain}/${entry.tier}`;
+    if (seen.has(id)) throw new Error(`${id}: listed twice`);
+    seen.add(id);
+    const tool = catalog.get(entry.domain);
+    if (!tool) throw new Error(`${id}: domain is not in the catalog`);
+    if (tool.shared_domain) throw new Error(`${id}: shared-domain tools cannot carry tier facts`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.checked)) throw new Error(`${id}: bad checked date`);
+
+    const source_url = sourceUrl(Object.values(entry.claims)[0].file);
+    const row = { domain: entry.domain, tier: entry.tier, source_url, last_verified_at: entry.checked, evidence: {} };
+    for (const f of Object.keys(ENUMS)) row[f] = "unclear";
+    for (const f of FREE) row[f] = null;
+    for (const [field, c] of Object.entries(entry.claims)) {
+      if (!FIELDS.includes(field)) throw new Error(`${id}: unknown field ${field}`);
+      if (ENUMS[field] && !ENUMS[field].includes(c.value)) throw new Error(`${id}: bad ${field}`);
+      const parts = [c.quote].flat();
+      for (const part of parts) {
+        if (!part || !haystack(c.file).includes(normalize(part))) {
+          throw new Error(`${id}.${field}: quote not found verbatim in ${c.file}: ${part}`);
+        }
+      }
+      row[field] = c.value;
+      row.evidence[field] = {
+        quote: parts.join(" […] "),
+        url: [sourceUrl(c.file)],
+        checked: entry.checked,
+        origin: `${PACKAGE_ID}:${c.file}`,
+      };
+    }
+    if (row.tier === "consumer_free") {
+      const { effective_status } = evaluate(tool, row);
+      if (effective_status !== tool.compliance_status) {
+        throw new Error(`${id}: would change the published verdict ${tool.compliance_status} to ${effective_status}`);
+      }
+    }
+    return row;
+  });
+}
+
+const q = (v) => (v === null ? "NULL" : typeof v === "number" ? String(v) : `'${v.replaceAll("'", "''")}'`);
+const COLS = ["trains_by_default", "opt_out_available", "opt_out_method", "opt_out_url", "zero_data_retention", "retention_days", "retention_note", "dpa_available", "dpa_url", "eu_data_residency", "source_url", "last_verified_at"];
+
+function render(rows) {
+  const n = rows.length;
+  const domains = [...new Set(rows.map((r) => r.domain))].sort();
+  const keys = rows.map((r) => `(${q(r.domain)}, ${q(r.tier)})`).join(",\n    ");
+  const ours = `EXISTS (SELECT 1 FROM json_each(f.evidence) e WHERE json_extract(e.value, '$.origin') LIKE '${PACKAGE_ID}:%')`;
+  const head = (what) => `-- ${what}
+-- Generated by generate.mjs from sources.mjs. Do not edit by hand.
+-- TARGET: policypeek-db. ${STATUS === "approved" ? "APPROVED by Elliot. Elliot runs it by hand; agents never do." : "HELD: do not run until Elliot's explicit approval."}
+`;
+
+  const apply = `${head(`25 Dec 2026, wave 3: seed ${n} tool_tier_facts rows for ${domains.length} tool${domains.length === 1 ? "" : "s"}.`)}-- NEEDS: backend/migrations/2026-12-24-add-tool-tier-facts.sql applied first.
+-- Leaves \`tools\`, \`compliance_status\` and \`tool_policy_facts\` untouched.
+-- GUARD: every target domain must exist, and no target row may already hold facts
+-- from another package. On mismatch json('GUARD FAILED ...') aborts the batch.
+-- Safe to run twice. AFTER: verify.sql (read-only). ROLLBACK: rollback.sql.
+
+SELECT CASE
+  WHEN (SELECT COUNT(*) FROM tools WHERE domain IN (${domains.map(q).join(", ")})) = ${domains.length}
+  THEN 'ok' ELSE json('GUARD FAILED: a target tool is missing') END AS guard_tools;
+
+WITH target (domain, tier) AS (VALUES
+    ${keys})
+SELECT CASE
+  WHEN (
+    SELECT COUNT(*) FROM target
+    JOIN tools t ON t.domain = target.domain
+    JOIN tool_tier_facts f ON f.tool_id = t.id AND f.tier = target.tier
+    WHERE NOT ${ours}
+  ) = 0
+  THEN 'ok' ELSE json('GUARD FAILED: a target row already holds other facts') END AS guard_rows;
+
+${rows
+  .map(
+    (r) => `-- ${r.domain} / ${r.tier}
+INSERT INTO tool_tier_facts (tool_id, tier, ${COLS.join(", ")}, evidence)
+SELECT id, ${q(r.tier)}, ${COLS.map((c) => q(r[c])).join(", ")},
+  ${q(JSON.stringify(r.evidence))}
+FROM tools WHERE domain = ${q(r.domain)}
+ON CONFLICT (tool_id, tier) DO UPDATE SET
+  ${COLS.map((c) => `${c} = excluded.${c}`).join(",\n  ")},
+  evidence = excluded.evidence,
+  updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now');
+`,
+  )
+  .join("\n")}`;
+
+  const unsourced = [
+    ...Object.keys(ENUMS).map((f) => [f, `f.${f} <> 'unclear'`]),
+    ...FREE.map((f) => [f, `f.${f} IS NOT NULL`]),
+  ]
+    .map(
+      ([f, cond]) => `(${cond} AND NOT (
+      length(coalesce(json_extract(f.evidence, '$.${f}.quote'), '')) > 0
+      AND coalesce(json_extract(f.evidence, '$.${f}.url[0]'), '') LIKE 'https://%'
+      AND coalesce(json_extract(f.evidence, '$.${f}.checked'), '') GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'))`,
+    )
+    .join("\n    OR ");
+  const check = (name, sql, want) => `SELECT '${name}' AS check_name, (${sql}) AS actual, ${want} AS expected,
+  CASE WHEN (${sql}) = ${want} THEN 'ok' ELSE 'FAIL' END AS result`;
+  const verify = `${head("Read-only checks for the 2026-12-25 tier facts wave 3 package. Every result must be 'ok'.")}
+${[
+  check("tier_rows", `SELECT COUNT(*) FROM tool_tier_facts f WHERE ${ours}`, n),
+  check("tier_tools", `SELECT COUNT(DISTINCT f.tool_id) FROM tool_tier_facts f WHERE ${ours}`, domains.length),
+  check("invalid_json", "SELECT COUNT(*) FROM tool_tier_facts f WHERE NOT json_valid(f.evidence)", 0),
+  check("broken_urls", "SELECT COUNT(*) FROM tool_tier_facts f WHERE f.source_url NOT LIKE 'https://%' OR coalesce(f.opt_out_url, 'https://') NOT LIKE 'https://%' OR coalesce(f.dpa_url, 'https://') NOT LIKE 'https://%'", 0),
+  check("bad_dates", "SELECT COUNT(*) FROM tool_tier_facts f WHERE f.last_verified_at NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'", 0),
+  check("unsourced_claims", `SELECT COUNT(*) FROM tool_tier_facts f WHERE ${unsourced}`, 0),
+].join(";\n\n")};
+`;
+
+  const rollback = `${head("Rollback for the 2026-12-25 tier facts wave 3 package.")}-- Deletes only rows whose evidence was written by this package.
+
+DELETE FROM tool_tier_facts
+WHERE EXISTS (
+  SELECT 1 FROM json_each(tool_tier_facts.evidence) e
+  WHERE json_extract(e.value, '$.origin') LIKE '${PACKAGE_ID}:%'
+);
+
+SELECT COUNT(*) AS rows_left_from_package FROM tool_tier_facts f WHERE ${ours};
+`;
+
+  const table = rows
+    .map((r) => {
+      const t = catalog.get(r.domain);
+      const ev = evaluate(t, r);
+      const diff = ev.differs_from_baseline ? `\`${ev.baseline_status}\` → \`${ev.effective_status}\`` : `\`${ev.effective_status}\` (same)`;
+      const extra = [r.retention_days !== null ? `${r.retention_days} days` : null, r.dpa_available === "yes" ? "DPA" : null, r.zero_data_retention === "enterprise_only" ? "zero retention (enterprise only)" : null].filter(Boolean).join(", ");
+      return `| ${t.name} (${r.domain}) | \`${r.tier}\` | ${r.trains_by_default} | ${r.opt_out_available} | ${extra || "–"} | ${diff} | ${r.last_verified_at} | [source](${r.source_url}) |`;
+    })
+    .join("\n");
+  const quotes = rows
+    .map((r) => `- **${r.domain} / \`${r.tier}\`**\n${Object.entries(r.evidence).map(([f, e]) => `  - \`${f}\`: "${e.quote}" ([page](${e.url[0]}))`).join("\n")}`)
+    .join("\n");
+  const readme = `# Tier facts wave 3, 25 December 2026
+
+**Status: ${STATUS}.** Do not run until Elliot approves. Nothing here has been run
+on production D1. Generated by \`generate.mjs\` from \`sources.mjs\`; edit the
+source, not this file.
+
+Seeds ${n} rows in \`tool_tier_facts\` for ${domains.length} of the 48 remaining tools. It does not
+change any published verdict in \`tools\`. The rest are listed under "Left out".
+
+## Where the quotes come from
+
+Live vendor pages, all read on ${CHECKED} (UTC) with the WebFetch tool. The package
+keeps its requested name, but every row carries the real read date. Each quoted
+paragraph was copied by script from the raw page text, never from a model summary,
+and is stored in \`evidence/\` with its URL and the date shown on the page. The
+generator matches every quote against it word for word. Links and bold were removed.
+The files hold the quoted paragraphs only, not full pages.
+
+## Rows
+
+| Tool | Tier | Trains by default | Opt-out | Other facts | Verdict vs consumer baseline | Last read | Source |
+|---|---|---|---|---|---|---|---|
+${table}
+
+## Worth a second look
+
+${NOTES.map(([d, why]) => `- **${d}**: ${why}`).join("\n")}
+
+## Left out
+
+${OMITTED.map(([d, why]) => `- **${d}**: ${why}`).join("\n")}
+
+A DPA, zero data retention or retention period is recorded only where the table
+shows it. A blank means it was not recorded, not that the vendor lacks it. EU
+residency is \`unclear\` on every row.
+
+## Quotes
+
+${quotes}
+
+## To release (Elliot)
+
+1. Approve the rows, set \`STATUS\` to \`"approved"\` in \`sources.mjs\` and run \`generate.mjs\`.
+2. Apply \`backend/migrations/2026-12-24-add-tool-tier-facts.sql\` if it is not applied yet.
+3. Run \`apply.sql\`, then \`verify.sql\` (every row must say \`ok\`).
+4. The bundled snapshots do not read this package. Add this package to
+   \`scripts/generate-registry-snapshot.mjs\` to include it in the CLI, MCP, Action,
+   extension and website.
+
+To undo: \`rollback.sql\`. It leaves wave 1 and wave 2 rows alone.
+`;
+  return { "apply.sql": apply, "verify.sql": verify, "rollback.sql": rollback, "README.md": readme };
+}
+
+if (import.meta.main ?? process.argv[1]?.endsWith("2026-12-25-tier-facts-wave3/generate.mjs")) {
+  const check = process.argv.includes("--check");
+  const rows = buildRows();
+  const stale = [];
+  for (const [name, body] of Object.entries(render(rows))) {
+    const url = new URL(name, here);
+    if (!check) writeFileSync(url, body);
+    else if (readFileSync(url, "utf8") !== body) stale.push(name);
+  }
+  if (stale.length) {
+    console.error(`Out of date: ${stale.join(", ")}. Run generate.mjs.`);
+    process.exit(1);
+  }
+  console.log(`${rows.length} tier rows, every quote found verbatim in the repo.`);
+}

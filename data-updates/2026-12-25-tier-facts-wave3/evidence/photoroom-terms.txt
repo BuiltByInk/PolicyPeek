@@ -1,0 +1,6 @@
+Source: https://www.photoroom.com/legal/terms-and-conditions
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Effective date: July 29, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+By using the Services, you acknowledge and expressly authorize Photoroom to use User Content to improve, train and develop Photoroom’s products and services. You can opt-out of this at any time by changing the settings on your account in the app under Data Control. Note that in some cases opting-out as described above may limit the ability of the Services to better address your specific use case. To the extent permitted under applicable law, we take no responsibility and assume no liability for any User Content that Customer or any Authorized User or third-party submits, posts, or otherwise makes available through the Services. As between Customer and us, Customer shall be fully responsible for the User Content and the consequences of submitting, posting, or otherwise making it available via the Services, and Customer acknowledges and agrees that we are acting only as a passive conduit for Customer’s and its Authorized Users’ online distribution of such User Content.

@@ -1,0 +1,8 @@
+Source: https://www.freshworks.com/terms/supplemental-terms/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: effective December 14, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+b. Consent. Unless the Customer opts out, as further set forth below, Customer expressly consents to its Customer Data being used and processed by or on behalf of Freshworks for purposes of: (i) providing the Services and performing obligations under the Agreement; (ii) de-identification in order to train Custom Models; (iii) de-identification and aggregation in order to train Collaborative Models and/or create Synthetic Data. Freshworks will not use or permit Customer Data to train third-party hosted generative AI models, including those of its third party subprocessors. For avoidance of doubt, as between Customer and Freshworks, Freshworks retains all ownership in and to all service performance data, machine learning algorithms, results of any AI Training, and Synthetic Data. As between Customer and Freshworks, Customer owns and shall continue to own Customer Data as set forth in the Agreement as well as AI Output.
+
+ii. Opt Out of All AI Training. Customers who wish to opt out of their Customer Data being used to train both Collaborative Models and Custom Models may do so by emailing support@freshworks.com and indicating they wish to opt out of all AI Training.

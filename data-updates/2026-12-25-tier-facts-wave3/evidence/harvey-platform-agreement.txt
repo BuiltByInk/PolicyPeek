@@ -1,0 +1,8 @@
+Source: https://www.harvey.ai/legal/platform-agreement
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last updated: January 9, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+8. No Training. Harvey will not train any AI models using Your Content or Customer Data. Subprocessors will not train any AI models using Your Content or Customer Data. Subprocessors, except for cloud storage providers, will not retain or log for human review Your Content or Customer Data.
+
+10. Data Processing Addendum. Harvey will at all times abide by the Terms as well as the Data Processing Addendum with respect to the handling and processing of Your Customer Data and Content. To the extent of any conflict between the Terms and the Data Processing Addendum, as to the subject matter covered by the Data Processing Addendum, the Data Processing Addendum controls.

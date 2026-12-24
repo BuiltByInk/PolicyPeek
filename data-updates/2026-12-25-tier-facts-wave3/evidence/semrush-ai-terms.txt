@@ -1,0 +1,6 @@
+Source: https://www.semrush.com/company/legal/semrush-artificial-intelligence-services-terms/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none found
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+1. Semrush does not train or develop its models, and does not allow its third-party providers to train or develop its models on User Input.

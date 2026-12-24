@@ -1,0 +1,6 @@
+Source: https://www.photoroom.com/legal/privacy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none found
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+For clarity, our model improvement does not apply to the images processed through our Application Programming Interface (API).

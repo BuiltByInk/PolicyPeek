@@ -1,0 +1,6 @@
+Source: https://www.veed.io/terms-of-use
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: terms last updated 28th August, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Where you use our Applications under a ‘Free’ subscription, you grant us a right to use any content you upload our Applications to improve those Applications and any of our related products and services (including to train and develop any AI models that power our Applications). This does not apply if you have a paid-for subscription (e.g., ‘Basic’, ‘Pro’ or ‘Business’); nor does it apply to our enterprise customers nor any of the content they provide us.

@@ -1,0 +1,6 @@
+Source: https://monday.com/l/legal/ai/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated May 05, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+6. Monitoring and Improvement. monday.com does not use Customer Data and/or Content to train artificial intelligence models and does not allow others to do so. Notwithstanding anything to the contrary in the Agreement, we may access and use data of your interaction with, and your use of monday AI in order to monitor and improve the Services, for example, to ensure that features work as intended, to comply with legal obligations, monitor, prevent, or debug abusive, unlawful or harmful activities, and to adapt our Services to better meet user needs. Such data will not be shared with third parties and may be retained by us for up to 60 days. Your Admin(s) can opt-out your Account from use of Customer Data and/or Content to improve our Services, by contacting our Support here or via email protected. To clarify, regardless of whether your Admin(s) opts-out, such data will not be used to train models.
