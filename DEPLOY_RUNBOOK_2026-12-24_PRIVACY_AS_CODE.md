@@ -7,7 +7,7 @@ Use Bash (Git Bash on Windows) and Node 22.18 or newer. Each block starts from t
 repo root. If a check fails, stop there and use that step's way back.
 
 What ships: API v2, 24 approved tier facts, the remote MCP server, the new website
-pages, then the npm packages. Audit: `security/2026-12-24-privacy-as-code-audit.md`.
+pages, the unknown-domain counter, the policy watcher update, then the npm packages. Audit: `security/2026-12-24-privacy-as-code-audit.md`.
 
 ## 0. Before you start
 
@@ -282,6 +282,68 @@ node extension/scripts/sync-manifest-matches.mjs
 ```
 
 **Way back:** Cloudflare dashboard > Workers & Pages > policypeek-frontend > Deployments > roll back.
+If step 8a is done, run its way back first, so nothing is counted without the notice.
+
+### 8a. Start counting unknown domains (prod, only after step 8)
+
+Needs PR 154 (the counter) and PR 157 (the privacy notice) on `main`, and both deployed by steps 6 and 8.
+
+**Don't run this earlier.** The backend from step 6 starts counting as soon as this table exists, and the privacy
+notice has to be live first. Until then, the API works as normal and nothing is counted.
+
+1. Open <https://getpolicypeek.com/privacy/> and find "We don't record who asked". If it isn't there, stop.
+2. Add the table:
+
+   ```bash
+   cd backend
+   npx wrangler d1 execute policypeek-db --remote --file migrations/2026-12-24-add-unknown-tool-demand.sql
+   ```
+
+3. Check it. The columns must be exactly `domain`, `hit_count`, `first_seen_at` and `last_seen_at`:
+
+   ```bash
+   cd backend
+   npx wrangler d1 execute policypeek-db --remote \
+     --command "SELECT name FROM pragma_table_info('unknown_tool_demand')"
+   ```
+
+**Way back:** this deletes the counts and stops counting. It is safe with the backend still deployed:
+`npx wrangler d1 execute policypeek-db --remote --file rollbacks/2026-12-24-add-unknown-tool-demand.rollback.sql`
+
+### 8b. Policy watcher: URL health (prod)
+
+Needs PR 155 on `main`. It doesn't depend on the other steps. This is the watcher's **own** database,
+`policypeek-watcher`, not `policypeek-db`. Apply the migration before you deploy the code.
+
+1. Check that the earlier watcher migrations are live. This must show `1` and `1`. If not, stop:
+
+   ```bash
+   cd workers && npm ci
+   npx wrangler d1 execute policypeek-watcher --remote --env production -c policy-watcher/wrangler.jsonc \
+     --command "SELECT (SELECT COUNT(*) FROM pragma_table_info('snapshots') WHERE name='raw_r2_key') AS m0005, (SELECT COUNT(*) FROM pragma_table_info('runs') WHERE name='alert_sent_at') AS m0006"
+   ```
+
+2. Add the two tables, then deploy the watcher:
+
+   ```bash
+   cd workers
+   npx wrangler d1 execute policypeek-watcher --remote --env production -c policy-watcher/wrangler.jsonc \
+     --file policy-watcher/migrations/0007_url_health.sql
+   npx wrangler deploy --env production -c policy-watcher/wrangler.jsonc
+   ```
+
+3. After the next nightly run (02:00 UTC), the watcher's logs must not contain `url_health_failed`.
+
+Without `--env production`, these commands use the dev watcher.
+
+**Way back** (from `workers/`): roll the watcher back, then drop the two tables. This deletes the alert history:
+
+```bash
+cd workers
+npx wrangler rollback --env production -c policy-watcher/wrangler.jsonc
+npx wrangler d1 execute policypeek-watcher --remote --env production -c policy-watcher/wrangler.jsonc \
+  --file policy-watcher/rollbacks/0007_url_health.rollback.sql
+```
 
 ## 9. Publish to npm (prod, cannot be undone)
 
