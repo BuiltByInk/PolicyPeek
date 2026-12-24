@@ -416,9 +416,10 @@ describe("F2 and isolation", () => {
   const read = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
   it("fetch/normalise/robots code makes no model calls; model calls live only in model.ts", () => {
     const core = ["watch.ts", "normalise.ts", "robots.ts", "health.ts"].map(read).join("\n");
-    expect(core).not.toMatch(/anthropic|openai|ModelClient|extractFacts|extraction/i);
+    expect(core).not.toMatch(/anthropic|openai|gemini|generativelanguage|ModelClient|extractFacts|extraction/i);
     const urls = (read("model.ts").match(/https:\/\/[^\s"'`]+/g) ?? []);
-    expect(urls).toEqual(["https://api.anthropic.com/v1/messages"]);
+    // Two fixed hosts: Gemini when GEMINI_API_KEY is set, otherwise Anthropic (index.ts modelsFromEnv).
+    expect(urls).toEqual(["https://api.anthropic.com/v1/messages", "https://generativelanguage.googleapis.com/v1beta/models"]);
   });
   it("email only from alert.ts via ALERT_EMAIL (production only, no address in code/config, no Telegram); no AI binding, no other DB; only watcher tables are ever written", () => {
     const files = ["watch.ts", "index.ts", "normalise.ts", "robots.ts", "health.ts", "evaluateChange.ts", "evaluatePending.ts", "gate.ts", "verdict.ts", "model.ts", "heldLists.ts"];

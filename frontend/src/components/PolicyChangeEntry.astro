@@ -1,10 +1,11 @@
 ---
-// One published policy change: date, (tool), neutral summary, old vs new
-// wording side by side (short word-for-word excerpts), verdict before and
+// One published policy change: date, (tool), neutral summary, a redline of the
+// wording with both short word-for-word excerpts underneath, verdict before and
 // after, and the vendor source. Used by /changes/ and the tool page's
 // "Policy history". No <table> or <blockquote>: tool pages reserve those
 // for catalog quotes (see tests/tool-template-v2.test.mjs).
-import { changePath, type PolicyChange } from "../policyChanges";
+import RedlineDiff from "./RedlineDiff.astro";
+import { changePath, driftOf, DRIFT_LABEL, type PolicyChange } from "../policyChanges";
 import { VERDICTS } from "../verdicts";
 import { toolPath } from "../toolPaths.mjs";
 
@@ -19,13 +20,18 @@ const hasDiff = Boolean(c.oldExcerpt && c.newExcerpt);
   <p class="chg-meta">
     <time datetime={c.date}>{c.date}</time>
     {showTool && <> · <a href={toolPath(c.toolDomain)}>{c.toolName}</a></>}
+    {" · "}{DRIFT_LABEL[driftOf(c)]}
   </p>
   <p class="chg-sum">{c.summary}</p>
   {hasDiff && (
-    <div class="chg-diff">
-      <div class="chg-old"><p class="chg-k">Before</p><q>{c.oldExcerpt}</q></div>
-      <div class="chg-new"><p class="chg-k">After</p><q>{c.newExcerpt}</q></div>
-    </div>
+    <RedlineDiff before={c.oldExcerpt!} after={c.newExcerpt!} />
+    <details>
+      <summary>Before and after in full</summary>
+      <div class="chg-diff">
+        <div class="chg-old"><p class="chg-k">Before</p><q>{c.oldExcerpt}</q></div>
+        <div class="chg-new"><p class="chg-k">After</p><q>{c.newExcerpt}</q></div>
+      </div>
+    </details>
   )}
   {before && after && (
     <p class="chg-verdict">

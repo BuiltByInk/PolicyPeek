@@ -1,7 +1,8 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import PolicyChangeEntry from "../../components/PolicyChangeEntry.astro";
-import { loadChanges } from "../../policyChanges";
+import DriftPulse from "../../components/DriftPulse.astro";
+import { driftPulse, loadChanges } from "../../policyChanges";
 
 const changes = loadChanges();
 const jsonLd = {
@@ -14,13 +15,15 @@ const jsonLd = {
 const feeds = [
   { type: "application/rss+xml" as const, href: "/changes/rss.xml", title: "PolicyPeek policy changes (RSS)" },
   { type: "application/atom+xml" as const, href: "/changes/atom.xml", title: "PolicyPeek policy changes (Atom)" },
+  { type: "application/json" as const, href: "/changes/index.json", title: "PolicyPeek policy changes (JSON)" },
 ];
 ---
 <Layout title="Policy changes" description="A dated log of real policy-text changes found when PolicyPeek re-reads a vendor's own published page." jsonLd={jsonLd} feeds={feeds}>
   <a class="back" href="/tools/">← All tools</a>
   <h1>Policy changes</h1>
-  <p>When PolicyPeek re-reads a vendor's published policy and the wording has changed, the change can appear here once it has been checked and published. Each entry shows a short excerpt of the old and new wording, copied word for word, and the verdict before and after. Entries are written in neutral terms. A change that would move a badge needs a manual OK before it is listed.</p>
-  <p><a href="/changes/rss.xml">RSS feed</a> · <a href="/changes/atom.xml">Atom feed</a></p>
+  <p>When PolicyPeek re-reads a vendor's published policy and the wording has changed, the change can appear here once it has been checked and published. Each entry marks the exact words removed and added, using short excerpts copied word for word, and shows the verdict before and after. Entries are written in neutral terms. A change that would move a badge needs a manual OK before it is listed.</p>
+  <p><a href="/changes/rss.xml">RSS feed</a> · <a href="/changes/atom.xml">Atom feed</a> · <a href="/changes/index.json">JSON feed</a></p>
+  <DriftPulse pulse={driftPulse(changes)} />
   {changes.length === 0 ? (
     <p>No published policy changes yet.</p>
   ) : (
