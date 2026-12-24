@@ -12,12 +12,21 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-24: Privacy-as-Code, Phase 2 (Elliot's rulings, audit and runbook; nothing deployed or published)
+
+- **Tier facts approved:** the bundled CLI, MCP, Action, extension and website data now include the 24 rows.
+- **Remote MCP server:** `submit_tool_check` needs an active Pro key, confirmed by the API (`X-Require-Pro`).
+- **Registry:** the Phase 0 starter list is gone. `packages/core` defaults to the checked 86-vendor registry.
+- **Audit fixes:** only one spelling of a signature verifies (16 did); every v2 SQL statement is static.
+- **New:** `scripts/pbom-signing-keys.mjs` makes the signing key without showing or saving it.
+- **Docs:** `security/2026-12-24-privacy-as-code-audit.md` and `DEPLOY_RUNBOOK_2026-12-24_PRIVACY_AS_CODE.md`.
+
 ## 2026-12-24: Privacy-as-Code, Tracks A to F (built and tested locally; nothing deployed or published)
 
 - **API v2** (`backend/src/v2/`): `/v2/lookup`, `/v2/audit`, `/v2/registry`, `/v2/changes`, the public key set, and
   signing for Pro keys. Signing recomputes vendor facts from the catalog and refuses a mismatch (409).
 - **Registry and tier facts:** `packages/core/src/registry/` maps packages, key names, hosts and MCP servers to 86 vendors.
-  `data-updates/2026-12-24-tier-facts/` holds 24 rows for 18 tools. Its status is **held** until Elliot approves it.
+  `data-updates/2026-12-24-tier-facts/` holds 24 rows for 18 tools. Held at first; approved in Phase 2 above.
 - **CLI** (`packages/cli`): `scan`, `init`, `lookup`, `report`, `verify`. Never opens `.env`; sends vendor domains only.
 - **MCP** (`packages/mcp`, `workers/mcp-server`): nine tools. The repo scanner exists only in the local server.
 - **GitHub Action** (`action/`), `pac-ci.yml`, and `publish-packages.yml` (`v*` tags, or by hand as a dry run by default).
@@ -26,7 +35,6 @@ real record, not an empty log.
 - **Extension 0.2.0:** matches a bundled list on the device and shows a pill on 83 named domains. No request on page load.
   The privacy notice is updated to match.
 - **Unchanged:** `rules.ts`, `autoPublish.ts`, `frontend/data/tools.json`.
-- Open questions: top entry of `DECISIONS_NEEDED.md`.
 
 ## 2026-12-15: Two-tier cards and tool pages, behind a flag (Elliot's request; off, not deployed)
 
