@@ -1,0 +1,149 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { offlineCatalog } from "../../../packages/cli/src/catalog.ts";
+import type { UsageContext } from "../../../packages/core/src/index.ts";
+import card from "../src/mcp-card.json" with { type: "json" };
+import * as entry from "../src/index.ts";
+import { MAX_BODY_BYTES } from "../src/limits.ts";
+
+const worker = entry.default;
+
+const store = new Map<string, Response>();
+const upstream: { url: string; headers: Headers }[] = [];
+let failUpstream = false;
+
+beforeEach(() => {
+  store.clear();
+  upstream.length = 0;
+  failUpstream = false;
+  vi.stubGlobal("caches", {
+    default: {
+      match: async (k: string) => store.get(k)?.clone(),
+      put: async (k: string, r: Response) => void store.set(k, r),
+    },
+  });
+  vi.stubGlobal("fetch", async (input: string, init: RequestInit = {}) => {
+    const url = new URL(input);
+    upstream.push({ url: input, headers: new Headers(init.headers) });
+    if (failUpstream) return new Response("oops", { status: 500 });
+    if (url.pathname === "/v2/lookup") {
+      const tool = await offlineCatalog.lookup(url.searchParams.get("domain")!);
+      return tool ? Response.json({ tool, evaluation: {} }) : Response.json({ error: "not_found", domain: "x" }, { status: 404 });
+    }
+    if (url.pathname === "/v2/audit") {
+      const { domains, context } = JSON.parse(String(init.body)) as { domains: string[]; context: UsageContext };
+      const r = await offlineCatalog.evaluate(domains, context);
+      return Response.json({ result: { evaluations: r.evaluations, unknown_domains: r.unknownDomains }, catalog_snapshot_date: r.snapshotDate });
+    }
+    if (url.pathname === "/v2/attestations/sign") {
+      if (new Headers(init.headers).get("X-Api-Key") !== "pro") return Response.json({ error: "pro_key_required" }, { status: 403 });
+      return Response.json({ document: { ...(JSON.parse(String(init.body)) as object), attestation: { kid: "k" } } });
+    }
+    return Response.json({ error: "not_found" }, { status: 404 });
+  });
+});
+
+const pending: Promise<unknown>[] = [];
+const call = async (path: string, init: RequestInit = {}) => {
+  const res = await worker.fetch(new Request(`https://mcp.getpolicypeek.com${path}`, init), {}, { waitUntil: (p) => void pending.push(p) });
+  await Promise.all(pending.splice(0));
+  return res;
+};
+const post = (body: unknown, headers: Record<string, string> = {}) =>
+  call("/mcp", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+type Rpc = { result: { tools: { name: string }[]; isError?: boolean; content: { text: string }[]; structuredContent: Record<string, any>; serverInfo: { name: string } } };
+const rpc = async (method: string, params: object = {}, headers?: Record<string, string>) =>
+  (await (await post({ jsonrpc: "2.0", id: 1, method, params }, headers)).json()) as Rpc;
+const tool = async (name: string, args: object, headers?: Record<string, string>) => (await rpc("tools/call", { name, arguments: args }, headers)).result;
+
+describe("MCP over HTTP", () => {
+  it("initializes and lists exactly the tools its card advertises for HTTP", async () => {
+    const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } });
+    expect(init.result.serverInfo.name).toBe("policypeek");
+    const names = (await rpc("tools/list")).result.tools.map((t) => t.name).sort();
+    expect(names).toEqual(card.tools.filter((t) => !("transports" in t)).map((t) => t.name).sort());
+    expect(names).not.toContain("scan_local_repo");
+    expect((await tool("scan_local_repo", { path: "/" })).isError).toBe(true);
+  });
+
+  it("answers lookups and audits from the API, and caches both", async () => {
+    for (let i = 0; i < 2; i++) {
+      expect((await tool("lookup_tool", { tool: "@anthropic-ai/sdk", context: "api_sdk" })).structuredContent.domain).toBe("claude.com");
+      expect((await tool("audit_stack", { tools: ["openai", "deepl"] })).structuredContent.passed).toBe(false);
+    }
+    expect(upstream.map((u) => new URL(u.url).pathname)).toEqual(["/v2/lookup", "/v2/audit"]);
+    await tool("audit_stack", { tools: ["openai"] });
+    expect(upstream).toHaveLength(3);
+  });
+
+  it("does not cache failures", async () => {
+    failUpstream = true;
+    expect((await tool("lookup_tool", { tool: "openai" })).isError).toBe(true);
+    failUpstream = false;
+    expect((await tool("lookup_tool", { tool: "openai" })).isError).toBeUndefined();
+  });
+
+  it("passes a caller's key on for signing only, and never stores or logs it", async () => {
+    const logs = (["log", "warn", "error"] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
+    const none = await tool("issue_pbom_attestation", { tools: ["openai"] });
+    expect(none.isError).toBe(true);
+    expect(none.content[0].text).toMatch(/Pro API key/);
+    for (const headers of [{ "X-Api-Key": "pro" }, { Authorization: "Bearer pro" }] as Record<string, string>[]) {
+      const signed = await tool("issue_pbom_attestation", { tools: ["openai"] }, headers);
+      expect(signed.structuredContent.document.attestation.kid).toBe("k");
+    }
+    const wrong = await tool("issue_pbom_attestation", { tools: ["openai"] }, { "X-Api-Key": "not-a-pro-key" });
+    expect(wrong.isError).toBe(true);
+    expect(JSON.stringify(wrong)).not.toContain("not-a-pro-key");
+    for (const u of upstream) {
+      expect(u.headers.has("X-Api-Key")).toBe(u.url.endsWith("/sign"));
+      expect(u.headers.has("Authorization")).toBe(false);
+    }
+    expect([...store.keys()].join()).not.toContain("pro");
+    for (const spy of logs) {
+      expect(spy).not.toHaveBeenCalled();
+      spy.mockRestore();
+    }
+  });
+
+  it("caps body size and batch length, and rejects bad JSON", async () => {
+    expect((await post("x".repeat(MAX_BODY_BYTES + 1))).status).toBe(413);
+    const stream = new ReadableStream({
+      pull(c) {
+        c.enqueue(new Uint8Array(64 * 1024));
+      },
+    });
+    const streamed = await call("/mcp", { method: "POST", body: stream, duplex: "half" } as RequestInit);
+    expect(streamed.status).toBe(413);
+    expect((await post("{")).status).toBe(400);
+    expect((await post(Array.from({ length: 11 }, (_, id) => ({ jsonrpc: "2.0", id, method: "ping" })))).status).toBe(400);
+  });
+
+  it("answers 405 for GET and DELETE, as a stateless server should", async () => {
+    for (const method of ["GET", "DELETE"]) {
+      const res = await call("/mcp", { method });
+      expect([res.status, res.headers.get("Allow")]).toEqual([405, "POST, OPTIONS"]);
+    }
+  });
+});
+
+describe("other routes", () => {
+  it("exports only a handler, or workerd will not start it", () => {
+    expect(Object.keys(entry)).toEqual(["default"]);
+  });
+
+  it("serves health, the card, CORS and security headers", async () => {
+    expect(await (await call("/health")).json()).toEqual({ ok: true, service: "policypeek-mcp-server" });
+    const res = await call("/.well-known/mcp.json");
+    expect(await res.json()).toEqual(card);
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    const preflight = await call("/mcp", { method: "OPTIONS" });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("Access-Control-Allow-Headers")).toContain("mcp-protocol-version");
+    expect((await call("/nope")).status).toBe(404);
+  });
+});

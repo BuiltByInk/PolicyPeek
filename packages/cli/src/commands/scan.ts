@@ -2,11 +2,12 @@ import { basename, resolve } from "node:path";
 import { statSync } from "node:fs";
 import { auditVendors, type AuditOutput } from "../audit.ts";
 import { offlineCatalog, PolicyPeekApi } from "../catalog.ts";
-import { loadConfig, parseContext, parsePreset } from "../config.ts";
+import { loadConfig } from "../config.ts";
 import { CliError } from "../errors.ts";
 import { formatMarkdown } from "../formatters/markdown.ts";
 import { formatPretty } from "../formatters/pretty.ts";
 import { formatSarif } from "../formatters/sarif.ts";
+import { parseContext, parsePreset } from "../policy.ts";
 import { scanDirectory } from "../scanner/index.ts";
 import { VERSION, type Io } from "../io.ts";
 

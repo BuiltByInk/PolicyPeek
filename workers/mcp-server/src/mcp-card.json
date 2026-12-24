@@ -1,0 +1,51 @@
+{
+  "name": "policypeek",
+  "title": "PolicyPeek",
+  "version": "0.1.0",
+  "description": "What AI vendors' published policies say about training on your data, with quotes and sources.",
+  "homepage": "https://getpolicypeek.com/developers/",
+  "documentation": "https://getpolicypeek.com/developers/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.getpolicypeek.com/mcp",
+      "authentication": "none",
+      "optionalHeaders": [
+        { "name": "X-Api-Key", "description": "Pro API key. Needed only for issue_pbom_attestation.", "secret": true }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registry": "npm",
+      "name": "@policypeek/mcp",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@policypeek/mcp"],
+      "environment": [
+        { "name": "POLICYPEEK_API_KEY", "description": "Pro API key. Needed only for issue_pbom_attestation.", "required": false, "secret": true }
+      ]
+    }
+  ],
+  "tools": [
+    { "name": "lookup_tool", "description": "Look up one AI vendor" },
+    { "name": "audit_stack", "description": "Check a list of vendors against a policy" },
+    { "name": "compare_tools", "description": "Compare 2 to 6 vendors on one plan" },
+    { "name": "get_opt_out_guide", "description": "How to opt out of training" },
+    { "name": "search_safe_alternatives", "description": "Vendors in the same category that say they don't train on your data" },
+    { "name": "get_policy_changes", "description": "Recent published policy and verdict changes" },
+    { "name": "submit_tool_check", "description": "Ask PolicyPeek to check an unrated vendor" },
+    { "name": "issue_pbom_attestation", "description": "Sign an AI-PBOM (Pro API key)" },
+    { "name": "scan_local_repo", "description": "Find AI vendors in a local repo. Local server only.", "transports": ["stdio"] }
+  ],
+  "resources": [
+    { "uri": "policypeek://catalog/summary", "name": "Catalog summary" },
+    { "uriTemplate": "policypeek://tool/{domain}", "name": "One tool" },
+    { "uri": "policypeek://registry/fingerprints", "name": "Fingerprint registry" }
+  ],
+  "prompts": [
+    { "name": "audit-before-installing", "description": "Check a vendor before installing it" },
+    { "name": "generate-ai-privacy-disclosure", "description": "Write an AI-PRIVACY.md" }
+  ],
+  "disclaimer": "Based on what vendors publish. Informational only, not legal advice."
+}

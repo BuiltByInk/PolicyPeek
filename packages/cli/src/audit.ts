@@ -8,7 +8,7 @@ import {
 } from "../../core/src/index.ts";
 import { CATALOG_REGISTRY } from "../../core/src/registry/index.ts";
 import type { Catalog } from "./catalog.ts";
-import { presetLabel } from "./config.ts";
+import { presetLabel } from "./policy.ts";
 
 export interface AuditInput {
   vendors: DetectedVendor[];
@@ -16,6 +16,8 @@ export interface AuditInput {
   catalog: Catalog;
   project: { name: string; repository?: string | null; commitSha?: string | null };
   generatedAt?: string;
+  /** The caller typed the domains in, so all of them may be looked up. */
+  askAll?: boolean;
 }
 export interface AuditOutput {
   result: PolicyEvaluationResult;
@@ -34,7 +36,7 @@ const REGISTRY_DOMAINS = new Set(CATALOG_REGISTRY.entries.map((e) => e.domain));
 export async function auditVendors(input: AuditInput): Promise<AuditOutput> {
   const { vendors, config, catalog } = input;
   const mapped = new Set(Object.values(config.custom_mappings ?? {}).map((d) => d.toLowerCase()));
-  const askable = vendors.map((v) => v.domain).filter((d) => REGISTRY_DOMAINS.has(d) || mapped.has(d));
+  const askable = vendors.map((v) => v.domain).filter((d) => input.askAll || REGISTRY_DOMAINS.has(d) || mapped.has(d));
   const local = vendors.map((v) => v.domain).filter((d) => !askable.includes(d));
 
   const { evaluations, unknownDomains, snapshotDate } = askable.length

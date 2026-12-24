@@ -60,6 +60,8 @@ export interface ApiOptions {
   apiKey?: string;
   fetch?: typeof fetch;
   timeoutMs?: number;
+  /** What to suggest when the API cannot answer. */
+  offlineHint?: string;
 }
 
 export class PolicyPeekApi implements Catalog {
@@ -67,6 +69,7 @@ export class PolicyPeekApi implements Catalog {
   readonly #key: string | undefined;
   readonly #fetch: typeof fetch;
   readonly #timeout: number;
+  readonly #hint: string;
 
   constructor(options: ApiOptions = {}) {
     let url: URL;
@@ -81,6 +84,7 @@ export class PolicyPeekApi implements Catalog {
     this.#key = options.apiKey || undefined;
     this.#fetch = options.fetch ?? ((...a) => fetch(...a));
     this.#timeout = options.timeoutMs ?? 15_000;
+    this.#hint = options.offlineHint ?? ` Use --offline to check against the bundled catalog (${SNAPSHOT_DATE}).`;
   }
 
   /** The key goes only to `sign`, the one call that needs it. */
@@ -94,7 +98,7 @@ export class PolicyPeekApi implements Catalog {
       res = await this.#fetch(`${this.base}${path}`, { ...init, headers, redirect: "error", signal: AbortSignal.timeout(this.#timeout) });
       text = await res.text();
     } catch {
-      throw new CliError(`Could not reach ${this.base}. Use --offline to check against the bundled catalog (${SNAPSHOT_DATE}).`);
+      throw new CliError(`Could not reach ${this.base}.${this.#hint}`);
     }
     let body: unknown = null;
     try {
@@ -107,7 +111,7 @@ export class PolicyPeekApi implements Catalog {
 
   #fail(path: string, status: number, body: unknown): never {
     const code = isRecord(body) && typeof body.error === "string" ? ` (${body.error.slice(0, 80)})` : "";
-    const hint = status === 404 || status >= 500 ? " Use --offline to check against the bundled catalog." : "";
+    const hint = status === 404 || status >= 500 ? this.#hint : "";
     throw new CliError(`${this.base}${path} answered ${status}${code}.${hint}`);
   }
 
@@ -155,7 +159,7 @@ export class PolicyPeekApi implements Catalog {
     );
     if (status === 401 || status === 403) throw new CliError("Signing refused: this is not an active Pro API key.");
     if (status === 503) throw new CliError("Signing is not available on this API yet.");
-    if (status === 409) throw new CliError("Signing refused: the scan does not match the live catalog. Scan again without --offline.");
+    if (status === 409) throw new CliError("Signing refused: the scan does not match the live catalog.");
     if (status !== 200) this.#fail("/v2/attestations/sign", status, body);
     return (body as SignAttestationResponse).document;
   }

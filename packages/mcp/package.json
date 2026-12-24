@@ -1,0 +1,45 @@
+{
+  "name": "@policypeek/mcp",
+  "version": "0.1.0",
+  "description": "MCP server for checking what AI vendors' published policies say about training on your data.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "policypeek-mcp": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "homepage": "https://getpolicypeek.com/developers/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BuiltByInk/PolicyPeek.git",
+    "directory": "packages/mcp"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@cfworker/json-schema": "^4.1.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.1",
+    "typescript": "^5.7.0",
+    "vitest": "^4.1.10",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { CONFIG_FILE, CONTEXTS, parseContext, parsePreset, PRESETS } from "../config.ts";
+import { CONFIG_FILE, CONTEXTS, parseContext, parsePreset, PRESETS } from "../policy.ts";
 import { CliError } from "../errors.ts";
 import type { Io } from "../io.ts";
 import { CONTEXT_LABEL } from "../labels.ts";
