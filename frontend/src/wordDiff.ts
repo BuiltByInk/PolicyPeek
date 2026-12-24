@@ -1,7 +1,7 @@
 // Word-level diff of two short policy excerpts, for the redline on /changes/.
 // Pure and deterministic. It returns plain-text segments, never HTML: vendor
 // wording is untrusted, so RedlineDiff.astro renders each segment as an
-// escaped text node. Nothing here may be passed to set:html.
+// escaped text node. Never render it as raw HTML.
 
 export type DiffType = "equal" | "removed" | "added";
 export interface DiffSegment { type: DiffType; text: string }
