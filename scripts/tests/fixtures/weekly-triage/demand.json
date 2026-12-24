@@ -1,0 +1,121 @@
+{
+ "domains": [
+  {
+   "domain": "chatwidget.example",
+   "hit_count": 60,
+   "first_seen_at": "2026-12-01",
+   "last_seen_at": "2026-12-27"
+  },
+  {
+   "domain": "promptforge.example",
+   "hit_count": 57,
+   "first_seen_at": "2026-12-02",
+   "last_seen_at": "2026-12-26"
+  },
+  {
+   "domain": "in-catalog.example",
+   "hit_count": 58,
+   "first_seen_at": "2026-12-01",
+   "last_seen_at": "2026-12-26"
+  },
+  {
+   "domain": "voicebench.example",
+   "hit_count": 54,
+   "first_seen_at": "2026-12-03",
+   "last_seen_at": "2026-12-25"
+  },
+  {
+   "domain": "sketchmind.example",
+   "hit_count": 51,
+   "first_seen_at": "2026-12-04",
+   "last_seen_at": "2026-12-24"
+  },
+  {
+   "domain": "agentdock.example",
+   "hit_count": 48,
+   "first_seen_at": "2026-12-05",
+   "last_seen_at": "2026-12-23"
+  },
+  {
+   "domain": "summarly.example",
+   "hit_count": 45,
+   "first_seen_at": "2026-12-06",
+   "last_seen_at": "2026-12-22"
+  },
+  {
+   "domain": "codepilotish.example",
+   "hit_count": 42,
+   "first_seen_at": "2026-12-07",
+   "last_seen_at": "2026-12-21"
+  },
+  {
+   "domain": "mailmuse.example",
+   "hit_count": 39,
+   "first_seen_at": "2026-12-08",
+   "last_seen_at": "2026-12-27"
+  },
+  {
+   "domain": "datawhisper.example",
+   "hit_count": 36,
+   "first_seen_at": "2026-12-09",
+   "last_seen_at": "2026-12-26"
+  },
+  {
+   "domain": "notetaker.example",
+   "hit_count": 33,
+   "first_seen_at": "2026-12-01",
+   "last_seen_at": "2026-12-25"
+  },
+  {
+   "domain": "imagesmith.example",
+   "hit_count": 30,
+   "first_seen_at": "2026-12-02",
+   "last_seen_at": "2026-12-24"
+  },
+  {
+   "domain": "ragstack.example",
+   "hit_count": 27,
+   "first_seen_at": "2026-12-03",
+   "last_seen_at": "2026-12-23"
+  },
+  {
+   "domain": "botbuilder.example",
+   "hit_count": 24,
+   "first_seen_at": "2026-12-04",
+   "last_seen_at": "2026-12-22"
+  },
+  {
+   "domain": "transcribely.example",
+   "hit_count": 21,
+   "first_seen_at": "2026-12-05",
+   "last_seen_at": "2026-12-21"
+  },
+  {
+   "domain": "copyhelper.example",
+   "hit_count": 18,
+   "first_seen_at": "2026-12-06",
+   "last_seen_at": "2026-12-27"
+  },
+  {
+   "domain": "slidegenie.example",
+   "hit_count": 15,
+   "first_seen_at": "2026-12-07",
+   "last_seen_at": "2026-12-26"
+  },
+  {
+   "domain": "formfiller.example",
+   "hit_count": 12,
+   "first_seen_at": "2026-12-08",
+   "last_seen_at": "2026-12-25"
+  },
+  {
+   "domain": "bad|row`.example\n# Injected heading",
+   "hit_count": 999,
+   "first_seen_at": "2026-12-01",
+   "last_seen_at": "2026-12-26"
+  },
+  {
+   "domain": "no-count.example"
+  }
+ ]
+}

@@ -11,7 +11,7 @@ import { handleRegistryV2 } from "./registryV2";
 
 interface Route {
   method: "GET" | "POST";
-  handle: (request: Request, env: Env) => Response | Promise<Response>;
+  handle: (request: Request, env: Env, ctx: ExecutionContext) => Response | Promise<Response>;
   limiter?: (env: Env) => RateLimit | undefined;
 }
 
@@ -34,12 +34,12 @@ const tooManyRequests = () =>
   );
 
 /** Null when the path or method isn't a v2 route, so the caller's 404 applies. */
-export async function routeV2(request: Request, env: Env, pathname: string): Promise<Response | null> {
+export async function routeV2(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
   if (!Object.hasOwn(ROUTES, pathname)) return null;
   const route = ROUTES[pathname];
   if (request.method === "OPTIONS") return corsPreflightResponse();
   if (request.method !== route.method) return null;
   // Before the handler, so a refused call reads no body, D1 row or key.
   if (await isRateLimited(route.limiter?.(env), await getTrustedClientIp(request, env))) return withCors(tooManyRequests());
-  return withCors(await route.handle(request, env));
+  return withCors(await route.handle(request, env, ctx));
 }

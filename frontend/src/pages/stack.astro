@@ -74,6 +74,7 @@ const jsonLd = {
   <h1 class="no-print">Check your company's AI stack</h1>
   <p class="lead no-print">
     Pick the AI and workplace SaaS tools your team uses. You get an instant risk summary from each vendor's published policy — no account needed. Share a live audit link, copy a Markdown summary for Slack or Jira, or print a clean 1-page PDF report.
+    <span data-scan-link hidden>Have the code? <a href="#scan">Scan your <code>package.json</code> or another project file</a>.</span>
   </p>
 
   <section class="summary-panel" aria-labelledby="sum-h" data-summary-panel>
@@ -144,7 +145,7 @@ const jsonLd = {
     <div class="pack-box free upgrade-box" data-upgrade-box>
       <p class="pack-box-title">Keep this stack monitored automatically</p>
       <p>
-        Vendors periodically update AI training terms. Monitor this stack with nightly policy-change alerts, monthly "all-clear" records, and CSV/PDF audit packs — or follow public diffs in the change log.
+        Vendors periodically update AI training terms. Get an alert when a tool's published verdict changes, plus monthly "all-clear" records, and CSV/PDF audit packs — or follow public diffs in the change log.
       </p>
       <p class="pack-box-go">
         <a class="btn" href="/pricing/">Activate stack monitoring →</a>
@@ -181,26 +182,49 @@ const jsonLd = {
     <p class="sr-only" role="status" data-badge-status></p>
   </section>
 
-  <section class="import no-print" aria-labelledby="imp-h" data-import data-api={import.meta.env.PUBLIC_API_BASE_URL} hidden>
-    <h2 id="imp-h">Import from code or check an AI-PBOM</h2>
+  <section class="import no-print" id="scan" aria-labelledby="imp-h" data-import data-api={import.meta.env.PUBLIC_API_BASE_URL} hidden>
+    <h2 id="imp-h">Drop or paste a project file</h2>
+    <p class="local-badge">Parsed locally in your browser — nothing is uploaded</p>
     <p>
-      Drop a <code>package.json</code>, <code>.mcp.json</code> or <code>ai-pbom.json</code> here, or paste it.
-      The file is read in your browser and never uploaded.
+      We find the AI vendors in your project and add them to your stack. Works with <code>package.json</code>, <code>requirements.txt</code>, <code>pyproject.toml</code>, <code>go.mod</code>, <code>Cargo.toml</code>, <code>.env.example</code>, <code>Dockerfile</code>, <code>.mcp.json</code> and <code>ai-pbom.json</code>, up to 256 KB each. Never use a real <code>.env</code>: we refuse to open it.
     </p>
     <div class="drop" data-drop>
-      <label for="stack-import-text">File content</label>
+      <label for="stack-import-text">Drop files here, or paste the content of one</label>
       <textarea id="stack-import-text" rows="5" spellcheck="false" autocomplete="off" data-import-text></textarea>
       <div class="import-actions">
-        <button type="button" class="btn-secondary" data-import-run>Import</button>
-        <label class="btn-secondary file-btn">Choose a file<input type="file" class="sr-only" accept=".json,application/json" data-import-file /></label>
+        <button type="button" class="btn-secondary" data-import-run>Find AI vendors</button>
+        <label class="btn-secondary file-btn">Choose files<input type="file" class="sr-only" multiple data-import-file /></label>
       </div>
       <details>
-        <summary>Check the signature with my own public key</summary>
+        <summary>Check an AI-PBOM signature with my own public key</summary>
         <label for="stack-import-key">Public JWK or JWKS. Leave empty to use PolicyPeek's published keys</label>
         <textarea id="stack-import-key" rows="3" spellcheck="false" autocomplete="off" data-import-key></textarea>
       </details>
     </div>
-    <p class="import-msg" data-import-msg role="status" hidden></p>
+    <div class="import-msg" data-import-msg role="status"></div>
+    <div data-found hidden>
+      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="found-h">
+        <table class="stack-table found-table">
+          <caption id="found-h">AI vendors found, judged on each plan's terms</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Found as</th>
+              <th scope="col">Consumer / free</th>
+              <th scope="col">Business / team</th>
+              <th scope="col">API / SDK</th>
+            </tr>
+          </thead>
+          <tbody data-found-body></tbody>
+        </table>
+      </div>
+      <p class="report-note" data-found-star hidden>* This plan's terms were not checked separately. The consumer verdict is shown.</p>
+      <div class="import-actions">
+        <a class="btn-secondary" href="#sum-h">See stack summary</a>
+        <button type="button" class="btn-secondary" data-found-report>Open Trust Report</button>
+        <a class="btn-secondary" href="#embed-h">Get the badge</a>
+      </div>
+    </div>
     <div class="verify" data-verify role="status" hidden>
       <strong data-verify-title></strong>
       <span data-verify-detail></span>
@@ -598,8 +622,10 @@ const jsonLd = {
       window.print();
     });
 
+    let planChosen = false;
     for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="stack-context"]')) {
       radio.addEventListener("change", async () => {
+        planChosen = true;
         try {
           await loadEvaluations();
           context = radio.value as UsageContext;
@@ -761,11 +787,17 @@ const jsonLd = {
       const msgEl = el<HTMLElement>("[data-import-msg]");
       const verifyEl = el<HTMLElement>("[data-verify]");
       const drop = el<HTMLElement>("[data-drop]");
+      const foundEl = el<HTMLElement>("[data-found]");
+      const MAX_FILES = 10;
       importBox.hidden = false;
+      document.querySelector<HTMLElement>("[data-scan-link]")!.hidden = false;
 
-      const say = (text: string) => {
-        msgEl.textContent = text;
-        msgEl.hidden = false;
+      // File content and names are untrusted: they only reach the page through textContent.
+      const say = (text: string, warn = false) => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        if (warn) p.className = "warn";
+        msgEl.append(p);
       };
       const showVerify = (state: string, title: string, detail: string) => {
         verifyEl.dataset.state = state;
@@ -774,24 +806,45 @@ const jsonLd = {
         verifyEl.hidden = false;
       };
 
-      const run = async (text: string) => {
-        verifyEl.hidden = true;
-        setSigned(null);
-        const { importStackFile, parsePublicKeys, verifyStackPbom } = await import("../lib/stackImport");
-        const result = importStackFile(text);
-        if (!result.ok) return say(result.error);
-        const { vendors, unknown, pbom } = result.value;
-        const found = vendors.map((v) => v.domain).filter((d) => byDomain.has(d));
-        if (found.length) {
-          imported = vendors;
-          setStack([...getStack(), ...found]);
-        }
-        say(
-          (found.length ? `Added ${found.map((d) => byDomain.get(d)!.name).join(", ")}.` : "No AI vendors we know were found.") +
-            (unknown.length ? ` Not rated yet: ${unknown.slice(0, 10).join(", ")}${unknown.length > 10 ? " and more" : ""}.` : ""),
+      async function showFound(vendors: DetectedVendor[]) {
+        const data = await loadEvaluations().catch(() => null);
+        let star = false;
+        el("[data-found-body]").replaceChildren(
+          ...vendors.map((v) => {
+            const t = byDomain.get(v.domain)!;
+            const tr = document.createElement("tr");
+            const name = document.createElement("th");
+            name.scope = "row";
+            const a = document.createElement("a");
+            a.href = t.href;
+            a.textContent = t.name;
+            name.append(a);
+            const via = document.createElement("td");
+            via.textContent = v.sources.slice(0, 3).map((s) => `${s.identifier} (${s.file_path}${s.line ? `, line ${s.line}` : ""})`).join("; ") || "Listed in the AI-PBOM";
+            if (v.sources.length > 3) via.append(` and ${v.sources.length - 3} more`);
+            tr.append(name, via);
+            for (const plan of ["consumer_free", "business_team", "api_sdk"]) {
+              const td = document.createElement("td");
+              const ev = data?.contexts[plan]?.find((e) => e.domain === v.domain);
+              if (ev) {
+                const unchecked = plan !== "consumer_free" && !ev.tier_verified;
+                star ||= unchecked;
+                const pill = document.createElement("span");
+                pill.className = `tc-pill tc-${ev.effective_status}`;
+                pill.textContent = (labels[ev.effective_status] ?? "Unclear") + (unchecked ? " *" : "");
+                td.append(pill);
+              } else td.textContent = "Couldn't load";
+              tr.append(td);
+            }
+            return tr;
+          }),
         );
-        if (!pbom) return;
+        el("[data-found-star]").hidden = !star;
+        foundEl.hidden = false;
+      }
 
+      async function verify(pbom: AiPbomDocument) {
+        const { parsePublicKeys, verifyStackPbom } = await import("../lib/stackImport");
         const pasted = keyEl.value.trim();
         let keys = pasted ? parsePublicKeys(pasted) : { keys: [] };
         if (!keys) return showVerify("unknown_key", "Key not readable", "Paste an Ed25519 public JWK or a JWKS. Never paste a private key.");
@@ -805,35 +858,120 @@ const jsonLd = {
         const v = await verifyStackPbom(pbom, keys, Boolean(pasted));
         showVerify(v.state, v.title, v.detail);
         if (v.state === "verified" && !pasted) setSigned({ doc: pbom, detail: v.detail });
-      };
-      const readFile = async (file: File | undefined) => {
-        if (!file) return;
-        if (file.size > 2_000_000) return say("That file is too large. The limit is 2 MB.");
-        textEl.value = await file.text();
-        await run(textEl.value);
+      }
+
+      /** Reads each source in turn. A File is only opened once its name and size are allowed. */
+      async function scan(sources: (File | string)[]) {
+        msgEl.replaceChildren();
+        verifyEl.hidden = true;
+        foundEl.hidden = true;
+        setSigned(null);
+        const [{ importStackFile }, lib] = await Promise.all([import("../lib/stackImport"), import("../lib/manifestScan")]);
+        let found: DetectedVendor[] = [];
+        let pbom: AiPbomDocument | null = null;
+        let code = false;
+        for (const source of sources.slice(0, MAX_FILES)) {
+          const file = typeof source === "string" ? null : source;
+          const from = file ? `${lib.cleanText(file.name, 80)}: ` : "";
+          if (file && lib.isSecretEnvName(file.name)) {
+            say(from + lib.ENV_REFUSED, true);
+            continue;
+          }
+          if (file && file.size > lib.MAX_FILE_BYTES) {
+            say(from + lib.TOO_LARGE, true);
+            continue;
+          }
+          let text: string;
+          try {
+            text = file ? await file.text() : (source as string);
+          } catch {
+            say(`${from}Couldn't be read. Folders don't work: drop the files inside.`, true);
+            continue;
+          }
+          const result = importStackFile(text, file?.name);
+          if (!result.ok) {
+            // Whatever the reason: a refused paste may hold a secret the check missed.
+            if (!file) textEl.value = "";
+            say(from + result.error, true);
+            continue;
+          }
+          const { vendors, unknown } = result.value;
+          const known = vendors.filter((v) => byDomain.has(v.domain));
+          const unrated = [...vendors.filter((v) => !byDomain.has(v.domain)).map((v) => v.inferred_name), ...unknown];
+          found = lib.mergeVendors(found, known);
+          if (result.value.pbom) {
+            pbom = result.value.pbom;
+            // Kept, so it can be checked again with a pasted key.
+            textEl.value = text;
+          } else code = true;
+          say(
+            from +
+              (known.length ? `Added ${known.map((v) => byDomain.get(v.domain)!.name).join(", ")}.` : "No AI vendors we know were found.") +
+              (unrated.length ? ` Not rated yet: ${unrated.slice(0, 10).join(", ")}${unrated.length > 10 ? " and more" : ""}.` : ""),
+          );
+        }
+        if (sources.length > MAX_FILES) say(`Only the first ${MAX_FILES} files were read.`, true);
+
+        if (found.length) {
+          const wasEmpty = getStack().length === 0;
+          imported = lib.mergeVendors(imported, found);
+          setStack([...getStack(), ...found.map((v) => v.domain)]);
+          await showFound(found);
+          // Code uses a vendor's API, so start from those terms unless a plan or tools were picked by hand.
+          const api = document.querySelector<HTMLInputElement>('input[name="stack-context"][value="api_sdk"]');
+          if (code && wasEmpty && !planChosen && evaluations && api) {
+            api.checked = true;
+            context = "api_sdk";
+            render();
+            say("Your stack is judged on API / SDK terms, because these came from code. You can change that in the stack summary.");
+          }
+        }
+        if (pbom) await verify(pbom);
+      }
+      // One at a time, so a second drop can't mix its results into the first.
+      let queue: Promise<void> = Promise.resolve();
+      const start = (sources: (File | string)[]) => {
+        if (!sources.length) return;
+        queue = queue.then(() => scan(sources)).catch(() => say("Something went wrong. Reload the page and try again.", true));
       };
 
-      el<HTMLButtonElement>("[data-import-run]").addEventListener("click", () => run(textEl.value));
-      fileEl.addEventListener("change", async () => {
-        await readFile(fileEl.files?.[0]);
+      el<HTMLButtonElement>("[data-import-run]").addEventListener("click", () => start([textEl.value]));
+      el<HTMLButtonElement>("[data-found-report]").addEventListener("click", () => openReportBtn?.click());
+      fileEl.addEventListener("change", () => {
+        start([...(fileEl.files ?? [])]);
         fileEl.value = "";
       });
-      drop.addEventListener("dragover", (e) => {
+      textEl.addEventListener("paste", (e) => {
+        const files = [...(e.clipboardData?.files ?? [])];
+        if (!files.length) return;
+        e.preventDefault();
+        start(files);
+      });
+      // The whole page takes the drop: a near miss would make the browser open the file instead.
+      const hasFiles = (e: DragEvent) => Boolean(e.dataTransfer?.types.includes("Files"));
+      window.addEventListener("dragover", (e) => {
+        if (!hasFiles(e)) return;
         e.preventDefault();
         drop.classList.add("is-over");
       });
-      drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
-      drop.addEventListener("drop", (e) => {
+      window.addEventListener("dragleave", (e) => {
+        if (!e.relatedTarget) drop.classList.remove("is-over");
+      });
+      window.addEventListener("drop", (e) => {
         drop.classList.remove("is-over");
-        if (!e.dataTransfer?.files.length) return;
+        if (!hasFiles(e)) return;
         e.preventDefault();
-        void readFile(e.dataTransfer.files[0]);
+        if (mainEl.hidden) return;
+        start([...e.dataTransfer!.files]);
+        importBox.scrollIntoView({ block: "nearest" });
       });
     }
 
     clearBtn?.addEventListener("click", () => {
       clearStack();
       imported = [];
+      document.querySelector<HTMLElement>("[data-found]")!.hidden = true;
+      document.querySelector("[data-import-msg]")!.replaceChildren();
       if (sharedBannerEl) sharedBannerEl.hidden = true;
       if (window.location.search) {
         try {
@@ -1020,7 +1158,12 @@ const jsonLd = {
   .drop summary { cursor: pointer; font-size: 0.9rem; margin-bottom: 0.5rem; }
   .import-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
   .file-btn:focus-within { outline: 3px solid var(--id); outline-offset: 2px; }
-  .import-msg { overflow-wrap: anywhere; }
+  .import-msg { overflow-wrap: anywhere; margin: 0.75rem 0; }
+  .import-msg :global(p) { margin: 0 0 0.4rem; }
+  .import-msg :global(.warn) { border-left: 4px solid var(--red-fg); padding-left: 0.6rem; font-weight: 700; }
+  .local-badge { display: inline-block; border: 2px solid var(--green-fg); background: var(--green-bg); color: var(--green-fg); padding: 0.3rem 0.65rem; font-weight: 700; font-size: 0.88rem; }
+  .import caption { text-align: left; font-weight: 700; padding: 0.5rem 0.65rem; }
+  .import-actions a { text-decoration: none; }
   .verify { border: 2px solid currentColor; padding: 0.75rem 1rem; background: var(--amber-bg); color: var(--amber-fg); overflow-wrap: anywhere; }
   .verify strong { display: block; }
   .verify[data-state="verified"] { background: var(--green-bg); color: var(--green-fg); }
@@ -1033,11 +1176,12 @@ const jsonLd = {
   .report-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0 0 1rem; }
   .report-meta :global(dt) { font-size: 0.82rem; color: var(--muted); }
   .report-meta :global(dd) { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
-  .report-table :global(th), .report-table :global(td) { text-align: left; vertical-align: top; padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--line-soft); }
+  .found-table :global(.tc-pill) { display: inline-block; white-space: normal; }
+  .found-table :global(th), .found-table :global(td), .report-table :global(th), .report-table :global(td) { text-align: left; vertical-align: top; padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--line-soft); }
   .report-table :global(.when) { display: block; white-space: nowrap; color: var(--muted); }
   .report-note { font-size: 0.88rem; color: var(--muted); }
   .empty-msg { color: var(--muted); margin: 0.5rem 0 1rem; }
-  .tablewrap { overflow-x: auto; margin-bottom: 1rem; }
+  .tablewrap { position: relative; overflow-x: auto; margin-bottom: 1rem; }
   .stack-table {
     width: 100%;
     border-collapse: collapse;
@@ -1124,7 +1268,7 @@ const jsonLd = {
   .tc-main { flex: 1 1 auto; min-width: 0; }
   .tc-name { display: block; font-weight: 700; font-size: 0.95rem; line-height: 1.2; }
   .tc-domain { display: block; font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
-  .tc-pill {
+  :global(.tc-pill) {
     flex: 0 0 auto;
     font-size: 0.74rem;
     font-weight: 700;
@@ -1132,10 +1276,10 @@ const jsonLd = {
     border: 1px solid currentColor;
     white-space: nowrap;
   }
-  .tc-compliant { background: var(--green-bg); color: var(--green-fg); }
-  .tc-compliant_with_caveats { background: var(--caveat-bg); color: var(--caveat-fg); }
-  .tc-not_compliant { background: var(--red-bg); color: var(--red-fg); }
-  .tc-unrated, .tc-shared_domain_unverified { background: var(--amber-bg); color: var(--amber-fg); }
+  :global(.tc-compliant) { background: var(--green-bg); color: var(--green-fg); }
+  :global(.tc-compliant_with_caveats) { background: var(--caveat-bg); color: var(--caveat-fg); }
+  :global(.tc-not_compliant) { background: var(--red-bg); color: var(--red-fg); }
+  :global(.tc-unrated), :global(.tc-shared_domain_unverified) { background: var(--amber-bg); color: var(--amber-fg); }
   .missing-note { margin-top: 1.25rem; font-size: 0.92rem; color: var(--muted); }
 
   @media print {
@@ -1200,7 +1344,7 @@ const jsonLd = {
     }
     .report .verify { background: #fff; color: #000; border-color: #000; }
     .report-meta :global(dt), .report-note { color: #333; }
-    .tc-pill {
+    :global(.tc-pill) {
       background: #fff;
       color: #000;
       border: 1px solid #000;

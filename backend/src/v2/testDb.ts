@@ -78,12 +78,15 @@ export async function setup(opts: { env?: Partial<Env>; schema?: (sql: string) =
   }
   const log: string[] = [];
   const env = { DB: d1Over(db, log), ...opts.env } as Env;
-  const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;
+  const pending: Promise<unknown>[] = [];
+  /** Waits for the work handed to ctx.waitUntil. */
+  const settle = () => Promise.all(pending.splice(0));
+  const ctx = { waitUntil: (p: Promise<unknown>) => void pending.push(p), passThroughOnException() {} } as unknown as ExecutionContext;
   const call = (path: string, init: RequestInit = {}) =>
     worker.fetch(new Request(`https://api.getpolicypeek.com${path}`, init), env, ctx) as Promise<Response>;
   const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
     call(path, { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) });
-  return { db, env, log, call, post };
+  return { db, env, ctx, log, call, post, settle };
 }
 
 export function seedTier(db: SqliteDb, domain: string, tier: ToolTierFacts["tier"], over: Partial<ToolTierFacts> = {}) {
