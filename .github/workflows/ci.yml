@@ -32,6 +32,39 @@ jobs:
         # until the known cases are fixed (list: node scripts/check-catalogue-consistency.mjs). Every other check still fails the build.
         run: node scripts/predeploy-check.mjs --warn
 
+  # Every frontend test, against a fresh build. Some of them drive a real browser.
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_VERSION: 1.63.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      # One frontend test runs the backend's real lookup code.
+      - run: npm ci
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      # Not a frontend dependency, so it goes outside the repo and is found through NODE_PATH.
+      - name: Install Playwright
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      # The browser tests skip themselves without Playwright, so make sure it loads.
+      - run: node -e 'require("playwright")'
+      - run: npm test
+        working-directory: frontend
+
   # policy-watcher. The remote MCP server in workers/mcp-server has its own job in pac-ci.yml.
   workers:
     runs-on: ubuntu-latest

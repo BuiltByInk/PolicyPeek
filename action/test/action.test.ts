@@ -84,7 +84,7 @@ async function action(
 describe("gate", () => {
   it("fails, writes both files and every output", async (t) => {
     const r = repo(t);
-    const a = await action(r);
+    const a = await action(r, { preset: "api-zero-training" });
     assert.equal(a.code, 1);
     assert.deepEqual(a.outputs, {
       passed: "false",
@@ -109,6 +109,14 @@ describe("gate", () => {
     const clean = await action(repo(t, BASE, {}));
     assert.deepEqual([clean.code, clean.outputs.passed, clean.outputs["new-vendors-json"]], [0, "true", "[]"]);
     assert.match(clean.comment, /check passed[\s\S]*pull request\n\nNone\./);
+  });
+
+  it("defaults to startup-default, like the CLI: a vendor with an opt-out warns but passes", async (t) => {
+    const files = { "package.json": `{"dependencies":{"elevenlabs":"1"}}` };
+    const byDefault = await action(repo(t, BASE, files));
+    assert.deepEqual([byDefault.code, byDefault.outputs.passed, byDefault.outputs["violation-count"]], [0, "true", "0"]);
+    assert.match(byDefault.comment, /you can opt out/);
+    assert.equal((await action(repo(t, BASE, files), { preset: "startup-default" })).comment, byDefault.comment);
   });
 
   it("uses the policy file, lets inputs win, and says when a pull request edits it", async (t) => {
@@ -147,7 +155,7 @@ describe("gate", () => {
 
 describe("pull request comment", () => {
   it("creates one with the new vendors first, evidence and fixes", async (t) => {
-    const { posted, comment } = await action(repo(t));
+    const { posted, comment } = await action(repo(t), { preset: "api-zero-training" });
     assert.deepEqual([posted!.method, posted!.path], ["POST", "/repos/acme/app/issues/7/comments"]);
     assert.ok(comment.startsWith(MARKER));
     assert.match(comment, /### New AI vendors in this pull request\n\n- \*\*DeepSeek/);
@@ -174,11 +182,11 @@ describe("pull request comment", () => {
 
   it("keeps the result when it cannot comment, and is silent when told to be", async (t) => {
     const r = repo(t);
-    const denied = await action(r, {}, { denied: true });
+    const denied = await action(r, { preset: "api-zero-training" }, { denied: true });
     assert.deepEqual([denied.code, /pull-requests: write/.test(denied.log)], [1, true]);
     assert.ok(readFileSync(join(r.dir, "summary"), "utf8").includes("PolicyPeek"));
     assert.equal((await action(r, { "comment-on-pr": "false" })).calls.length, 0);
-    const push = await action(r, {}, { pr: false });
+    const push = await action(r, { preset: "api-zero-training" }, { pr: false });
     assert.deepEqual([push.calls.length, push.outputs["new-vendors-json"]], [0, ""]);
   });
 
@@ -272,6 +280,7 @@ describe("committed bundle", () => {
       GITHUB_OUTPUT: join(r.dir, "output"),
       GITHUB_API_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
       INPUT_OFFLINE: "true",
+      INPUT_PRESET: "api-zero-training",
       "INPUT_SARIF-FILE": "policypeek.sarif",
       "INPUT_GITHUB-TOKEN": "ghs_x",
     };

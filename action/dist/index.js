@@ -7450,7 +7450,7 @@ async function runAction(io) {
   if (!hasConfig && inputs.config !== DEFAULT_CONFIG) throw new CliError(`Config file not found: ${inputs.config}`);
   const config = hasConfig ? loadConfig(dir, configPath) : { version: "1", context: "api_sdk" };
   if (inputs.context) config.context = inputs.context;
-  config.preset = inputs.preset ?? config.preset ?? "api-zero-training";
+  config.preset = inputs.preset ?? config.preset ?? "startup-default";
   const scan = (root) => scanDirectory(root, { ignorePaths: config.ignore_paths, customMappings: config.custom_mappings });
   const { vendors: found, warnings } = scan(dir);
   for (const w of warnings) warn(w);
