@@ -230,7 +230,7 @@ export const PRESET_NOTICE =
 /**
  * Named rule sets. They describe how strict the check is, not a legal finding.
  *
- * - `gdpr-strict`: no default training, and a DPA on business/API plans (see
+ * - `dpa-required`: no default training, and a DPA on business/API plans (see
  *   `resolvePolicyRules`). A DPA nobody has verified counts as missing. Unrated
  *   and unknown vendors only warn.
  * - `enterprise-audit`: no default training, no unverified plan, no unknown vendor.
@@ -284,7 +284,7 @@ export const POLICY_PRESETS: Record<PolicyRulePreset, PolicyRules> = {
     allow_domains: [],
     deny_domains: [],
   },
-  "gdpr-strict": {
+  "dpa-required": {
     fail_on_status: ["not_compliant", "compliant_with_caveats"],
     warn_on_status: ["unrated", "shared_domain_unverified"],
     fail_on_unknown: false,
@@ -314,13 +314,13 @@ export const POLICY_PRESETS: Record<PolicyRulePreset, PolicyRules> = {
 /** Vendors publish DPAs for business and API customers, not for personal plans. */
 const DPA_CONTEXTS: readonly UsageContext[] = ["business_team", "api_sdk"];
 
-/** Without a `context`, `gdpr-strict` keeps its DPA rule. */
+/** Without a `context`, `dpa-required` keeps its DPA rule. */
 export function resolvePolicyRules(
   config: Pick<PolicyConfig, "preset" | "rules"> & Partial<Pick<PolicyConfig, "context">>,
 ): PolicyRules {
   const preset = config.preset ?? "startup-default";
   const base = { ...POLICY_PRESETS[preset] };
-  if (preset === "gdpr-strict" && config.context && !DPA_CONTEXTS.includes(config.context)) {
+  if (preset === "dpa-required" && config.context && !DPA_CONTEXTS.includes(config.context)) {
     base.require_dpa = false;
   }
   return {

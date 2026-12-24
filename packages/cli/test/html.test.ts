@@ -51,10 +51,10 @@ describe("HTML report", () => {
   });
 
   it("does not present an approved exception as a clean pass", async (t) => {
-    const { out } = await html(tempRepo(t, { ...openai, ...config({ preset: "gdpr-strict", rules: { allow_domains: ["OpenAI.com"] }, ignore_paths: ["private-area/"] }) }));
+    const { out } = await html(tempRepo(t, { ...openai, ...config({ preset: "dpa-required", rules: { allow_domains: ["OpenAI.com"] }, ignore_paths: ["private-area/"] }) }));
     assert.match(out, /class="posture warn"/);
     assert.match(out, /Approved exception to the policy/);
-    assert.match(out, /gdpr-strict, customised/);
+    assert.match(out, /dpa-required, customised/);
     assert.match(out, /1 path pattern excluded/);
     assert.ok(!out.includes("private-area"), "the page is for outsiders, so paths stay out");
   });
@@ -64,7 +64,7 @@ describe("HTML report", () => {
     assert.match(out, /Not verified, consumer terms shown/);
     const audit = await html(tempRepo(t, openai), "--context", "paid_personal", "--preset", "enterprise-audit");
     assert.match(audit.out, /Paid personal terms not verified by PolicyPeek/);
-    const gdpr = await html(tempRepo(t, openai), "--preset", "gdpr-strict");
+    const gdpr = await html(tempRepo(t, openai), "--preset", "dpa-required");
     assert.match(gdpr.out, /DPA not verified, on API \/ SDK terms/);
   });
 
@@ -102,7 +102,7 @@ describe("HTML report", () => {
         const result = evaluatePolicyRules([evil as never, { ...evil, effective_status: bad } as never], [bad], { context });
         return { body: { result, catalog_snapshot_date: bad } };
       };
-      const r = await run(tempRepo(t, openai), ["report", "--format", "html", "--preset", "gdpr-strict"], {
+      const r = await run(tempRepo(t, openai), ["report", "--format", "html", "--preset", "dpa-required"], {
         api,
         env: { GITHUB_REPOSITORY: `x/${bad}`, GITHUB_SHA: bad },
       });
@@ -136,7 +136,7 @@ describe("HTML report", () => {
 
 describe("new presets", () => {
   it("init writes them, and says they are not legal certification", async (t) => {
-    for (const preset of ["gdpr-strict", "enterprise-audit"]) {
+    for (const preset of ["dpa-required", "enterprise-audit"]) {
       const dir = tempRepo(t, openai);
       const r = await run(dir, ["init", "--yes", "--preset", preset]);
       assert.equal(r.code, 0, r.err);

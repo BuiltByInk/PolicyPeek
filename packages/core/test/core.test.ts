@@ -182,7 +182,7 @@ describe("evaluatePolicyRules", () => {
   });
 });
 
-describe("gdpr-strict and enterprise-audit", () => {
+describe("dpa-required and enterprise-audit", () => {
   const openAi = (change: Partial<ContextEvaluation> = {}, context: UsageContext = "api_sdk") => ({
     ...evaluateContext(makeOpenAiFixture(), "api_sdk"),
     context,
@@ -194,37 +194,37 @@ describe("gdpr-strict and enterprise-audit", () => {
       .map((v) => v.rule_id.replace("policypeek/", ""));
 
   it("both pass a verified vendor that does not train and has a DPA", () => {
-    assert.deepEqual(failures("gdpr-strict", [openAi()]), []);
+    assert.deepEqual(failures("dpa-required", [openAi()]), []);
     assert.deepEqual(failures("enterprise-audit", [openAi()]), []);
   });
 
   it("both fail on default training, with or without an opt-out", () => {
-    for (const preset of ["gdpr-strict", "enterprise-audit"] as const) {
+    for (const preset of ["dpa-required", "enterprise-audit"] as const) {
       for (const effective_status of ["not_compliant", "compliant_with_caveats"] as const) {
         assert.deepEqual(failures(preset, [openAi({ effective_status })]), [`status-${effective_status}`]);
       }
     }
   });
 
-  it("gdpr-strict needs a DPA on business and API plans only", () => {
+  it("dpa-required needs a DPA on business and API plans only", () => {
     for (const dpa_available of ["no", "unclear"] as const) {
       for (const context of ["api_sdk", "business_team"] as const) {
-        assert.deepEqual(failures("gdpr-strict", [openAi({ dpa_available }, context)], [], context), ["require-dpa"]);
+        assert.deepEqual(failures("dpa-required", [openAi({ dpa_available }, context)], [], context), ["require-dpa"]);
       }
       for (const context of ["consumer_free", "paid_personal"] as const) {
-        assert.deepEqual(failures("gdpr-strict", [openAi({ dpa_available }, context)], [], context), []);
+        assert.deepEqual(failures("dpa-required", [openAi({ dpa_available }, context)], [], context), []);
       }
     }
-    assert.deepEqual(failures("gdpr-strict", [openAi({ dpa_available: "enterprise_only" })]), []);
-    assert.equal(resolvePolicyRules({ preset: "gdpr-strict", context: "consumer_free", rules: { require_dpa: true } }).require_dpa, true);
-    assert.equal(POLICY_PRESETS["gdpr-strict"].require_dpa, true, "the shared preset is not mutated");
+    assert.deepEqual(failures("dpa-required", [openAi({ dpa_available: "enterprise_only" })]), []);
+    assert.equal(resolvePolicyRules({ preset: "dpa-required", context: "consumer_free", rules: { require_dpa: true } }).require_dpa, true);
+    assert.equal(POLICY_PRESETS["dpa-required"].require_dpa, true, "the shared preset is not mutated");
   });
 
-  it("enterprise-audit fails on unverified plans and unknown vendors, gdpr-strict only warns about unknown ones", () => {
+  it("enterprise-audit fails on unverified plans and unknown vendors, dpa-required only warns about unknown ones", () => {
     assert.deepEqual(failures("enterprise-audit", [openAi({ tier_verified: false })]), ["unverified-tier"]);
     assert.deepEqual(failures("enterprise-audit", [], ["shadow.example"]), ["unknown-vendor"]);
     assert.deepEqual(failures("enterprise-audit", [openAi({ dpa_available: "no" })]), []);
-    assert.deepEqual(failures("gdpr-strict", [], ["shadow.example"]), []);
+    assert.deepEqual(failures("dpa-required", [], ["shadow.example"]), []);
   });
 
   it("leaves startup-default and api-zero-training as they were", () => {

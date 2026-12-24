@@ -85,6 +85,17 @@ describe("AI-PBOM signing", () => {
     expect((await verifyPbomWithJwks(tampered, jwks)).valid).toBe(false);
   });
 
+  it("signs the dpa-required and enterprise-audit presets, but not a made-up one", async () => {
+    const { payload, sign } = await signingSetup();
+    for (const preset of ["dpa-required", "enterprise-audit"] as const) {
+      const p = await payload(preset);
+      expect(p.policy_preset).toBe(preset);
+      expect((await sign(p)).status).toBe(200);
+      expect((await sign({ ...p, policy_passed: !p.policy_passed })).status).toBe(409);
+    }
+    expect((await sign({ ...(await payload()), policy_preset: "gdpr-certified" as never })).status).toBe(400);
+  });
+
   it("will not vouch for a verdict the catalog does not give", async () => {
     const { payload, sign } = await signingSetup();
     const forge = async (change: (p: AiPbomPayload) => void) => {

@@ -13,7 +13,7 @@ export const PRESET_TEXT: Record<PolicyRulePreset, string> = {
   "startup-default": "fail only on vendors that train on your data with no opt-out",
   "api-zero-training": "fail on any vendor that trains by default, even with an opt-out",
   "strict-gdpr": "also fail on unclear, unrated or unverified vendors, and require a DPA",
-  "gdpr-strict": "fail on any default training, and on a missing or unverified DPA on business and API plans",
+  "dpa-required": "fail on any default training, and on a missing or unverified DPA on business and API plans",
   "enterprise-audit": "fail on any default training, unverified plan terms, and vendors PolicyPeek has not rated",
 };
 

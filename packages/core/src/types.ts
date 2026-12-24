@@ -126,13 +126,13 @@ export interface ContextEvaluation {
 
 /**
  * Presets are PolicyPeek training-policy guardrails, not legal certification.
- * `strict-gdpr` and `gdpr-strict` are different presets: see POLICY_PRESETS.
+ * `strict-gdpr` and `dpa-required` are different presets: see POLICY_PRESETS.
  */
 export type PolicyRulePreset =
   | "strict-gdpr"
   | "api-zero-training"
   | "startup-default"
-  | "gdpr-strict"
+  | "dpa-required"
   | "enterprise-audit";
 
 export type ViolationSeverity = "error" | "warning";

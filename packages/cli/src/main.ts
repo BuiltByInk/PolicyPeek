@@ -22,7 +22,7 @@ scan, report, diff
   --config <path>     policy file (default: policypeek.json in the scanned dir)
   --context <plan>    api_sdk, consumer_free, paid_personal, business_team
   --preset <name>     startup-default, api-zero-training, strict-gdpr,
-                      gdpr-strict, enterprise-audit
+                      dpa-required, enterprise-audit
                       (training-policy guardrails, not legal certification)
   --offline           use the bundled catalog, no network
   --api-base <url>    another PolicyPeek API

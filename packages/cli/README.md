@@ -112,12 +112,12 @@ in the catalog is reported locally by host name as not rated, and is not sent.
 | `startup-default` | Vendors that train on your data with no opt-out |
 | `api-zero-training` | Any vendor that trains by default, even with an opt-out |
 | `strict-gdpr` | Also unclear, unrated or unverified vendors, no DPA, or over 30 days' retention |
-| `gdpr-strict` | Any default training, or no verified DPA on `business_team` and `api_sdk` |
+| `dpa-required` | Any default training, or no verified DPA on `business_team` and `api_sdk` |
 | `enterprise-audit` | Any default training, plan terms not verified, or vendors not rated yet |
 
-`gdpr-strict` and `strict-gdpr` are different. `gdpr-strict` only warns about unclear and
+`dpa-required` and `strict-gdpr` are different. `dpa-required` only warns about unclear and
 unrated vendors, and has no retention limit. A DPA offered on enterprise plans only counts as
-available in both. PolicyPeek has verified few DPAs so far, so expect `gdpr-strict` to
+available in both. PolicyPeek has verified few DPAs so far, so expect `dpa-required` to
 fail for many vendors until you check them and add them to `allow_domains`.
 
 `context` is the plan you use: `api_sdk`, `business_team`, `paid_personal` or
