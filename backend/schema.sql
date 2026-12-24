@@ -330,3 +330,12 @@ CREATE TABLE IF NOT EXISTS tool_tier_facts (
 
 CREATE INDEX IF NOT EXISTS idx_tool_tier_facts_tier ON tool_tier_facts (tier);
 
+
+-- Demand for domains the catalog doesn't have: domain, count and dates only
+-- (24 Dec 2026; migrations/2026-12-24-add-unknown-tool-demand.sql).
+CREATE TABLE IF NOT EXISTS unknown_tool_demand (
+  domain TEXT PRIMARY KEY,
+  hit_count INTEGER NOT NULL DEFAULT 1,
+  first_seen_at TEXT NOT NULL,
+  last_seen_at TEXT NOT NULL
+);

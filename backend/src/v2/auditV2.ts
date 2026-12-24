@@ -3,12 +3,13 @@ import type { AuditV2Response, ToolRecordV2 } from "../../../packages/core/src/t
 import { readBodyLimited } from "../check";
 import type { Env } from "../index";
 import { catalogSnapshotDate, loadTools, MAX_BATCH_DOMAINS, normalizeHost } from "./tierFactsDb";
+import { recordUnknownDemand } from "./unknownDemand";
 import { badRequest, CONTEXTS, isContext, isObject, isPreset, parseRules, PRESETS } from "./validate";
 
 export const MAX_AUDIT_BYTES = 32_768;
 
 /** POST /v2/audit. Public, no key. Domain names in, deterministic result out. */
-export async function handleAuditV2(request: Request, env: Env): Promise<Response> {
+export async function handleAuditV2(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const text = await readBodyLimited(request, MAX_AUDIT_BYTES);
   if (text === null) return Response.json({ error: "payload_too_large", max_bytes: MAX_AUDIT_BYTES }, { status: 413 });
   let body: unknown;
@@ -36,12 +37,14 @@ export async function handleAuditV2(request: Request, env: Env): Promise<Respons
   if ("message" in parsed) return badRequest("invalid_rules", parsed.message);
 
   const [found, snapshot] = await Promise.all([loadTools(env, [...hosts]), catalogSnapshotDate(env)]);
+  const unknown = [...hosts].filter((h) => !found.has(h));
+  if (unknown.length) ctx.waitUntil(recordUnknownDemand(env, unknown));
   // app.example.com and example.com are one vendor.
   const tools = new Map<string, ToolRecordV2>([...found.values()].map((t) => [t.domain, t]));
   const response: AuditV2Response = {
     result: evaluatePolicyRules(
       [...tools.values()].sort((a, b) => (a.domain < b.domain ? -1 : 1)).map((t) => evaluateContext(t, context)),
-      [...hosts].filter((h) => !found.has(h)).sort(),
+      unknown.sort(),
       { context, preset, rules: parsed.rules },
     ),
     catalog_snapshot_date: snapshot,

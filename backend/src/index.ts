@@ -15,6 +15,7 @@ import {
 } from "./cors";
 import { withSecurityHeaders } from "./securityHeaders";
 import { routeV2 } from "./v2/routes";
+import { handleUnknownDemand, pruneUnknownDemand } from "./v2/unknownDemand";
 import {
   handleGetMe,
   handleLogout,
@@ -115,7 +116,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return withCors(await handleCheck(request, env, ctx));
     }
 
-    const v2 = await routeV2(request, env, url.pathname);
+    const v2 = await routeV2(request, env, ctx, url.pathname);
     if (v2) return v2;
 
     // Authenticated customer routes: magic-link auth, Stripe checkout/portal,
@@ -220,6 +221,14 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return handleDemote(request, env, Number(demoteMatch[1]));
     }
 
+    // Domains people ask /v2 about that the catalog doesn't have, for weekly triage.
+    if (url.pathname === "/v1/admin/unknown-demand" && request.method === "GET") {
+      if (!(await requireAdminToken(request, env))) {
+        return Response.json({ error: "unauthorized" }, { status: 401 });
+      }
+      return handleUnknownDemand(request, env);
+    }
+
     // Fixed test message only: the body is ignored, and D1 is not touched.
     if (url.pathname === "/v1/admin/alerts/test" && request.method === "POST") {
       if (!(await requireAdminToken(request, env))) {
@@ -285,6 +294,7 @@ export default {
         return;
       case "purge-ips":
         ctx.waitUntil(purgeOldAnonymousChecks(env));
+        ctx.waitUntil(pruneUnknownDemand(env));
         return;
       case "stuck-check":
         ctx.waitUntil(checkStuckPending(env));
