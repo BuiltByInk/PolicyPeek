@@ -1,0 +1,102 @@
+{
+ "open_alerts": [
+  {
+   "id": 1,
+   "tool_slug": "example.com",
+   "policy_url": "https://www.example.com/privacy",
+   "alert_type": "permanent_redirect",
+   "candidate_url": "https://legal.example.com/privacy?a=1|2",
+   "http_status": 301,
+   "candidate_http_status": null,
+   "consecutive_runs": 4,
+   "created_at": "2026-12-25T02:00:00Z",
+   "updated_at": "2026-12-28T02:00:00Z"
+  },
+  {
+   "id": 2,
+   "tool_slug": "example.org",
+   "policy_url": "https://example.org/privacy",
+   "alert_type": "permanent_redirect",
+   "candidate_url": "https://example.org/legal/privacy",
+   "http_status": 308,
+   "candidate_http_status": 200,
+   "consecutive_runs": 2,
+   "created_at": "2026-12-25T02:00:00Z",
+   "updated_at": "2026-12-28T02:00:00Z"
+  },
+  {
+   "id": 3,
+   "tool_slug": "example.net",
+   "policy_url": "https://example.net/old-policy",
+   "alert_type": "gone",
+   "candidate_url": null,
+   "http_status": 404,
+   "candidate_http_status": null,
+   "consecutive_runs": 5,
+   "created_at": "2026-12-25T02:00:00Z",
+   "updated_at": "2026-12-28T02:00:00Z"
+  },
+  {
+   "id": 4,
+   "tool_slug": "evil|tool* <img src=x>",
+   "policy_url": "https://example.edu/privacy",
+   "alert_type": "permanent_redirect",
+   "candidate_url": "https://169.254.169.254/latest/meta-data",
+   "http_status": 301,
+   "candidate_http_status": null,
+   "consecutive_runs": 1,
+   "created_at": "2026-12-25T02:00:00Z",
+   "updated_at": "2026-12-28T02:00:00Z"
+  },
+  {
+   "id": 5,
+   "tool_slug": "moved-away",
+   "policy_url": "https://example.com/terms",
+   "alert_type": "permanent_redirect",
+   "candidate_url": "https://example.org/terms",
+   "http_status": 301,
+   "candidate_http_status": null,
+   "consecutive_runs": 1,
+   "created_at": "2026-12-25T02:00:00Z",
+   "updated_at": "2026-12-28T02:00:00Z"
+  },
+  {
+   "id": 6,
+   "tool_slug": "broken-row",
+   "policy_url": "javascript:alert(1)",
+   "alert_type": "gone"
+  }
+ ],
+ "troubled_urls": [
+  {
+   "tool_slug": "example.net",
+   "policy_url": "https://example.net/old-policy",
+   "kind": "not_found",
+   "consecutive_runs": 5,
+   "http_status": 404,
+   "candidate_url": null,
+   "first_seen_at": "2026-12-25T02:00:00Z",
+   "last_seen_at": "2026-12-28T02:00:00Z"
+  },
+  {
+   "tool_slug": "dead-host",
+   "policy_url": "https://policy.example.com/",
+   "kind": "dns_tls",
+   "consecutive_runs": 3,
+   "http_status": 530,
+   "candidate_url": null,
+   "first_seen_at": "2026-12-25T02:00:00Z",
+   "last_seen_at": "2026-12-28T02:00:00Z"
+  },
+  {
+   "tool_slug": "new-blip",
+   "policy_url": "https://example.org/dpa",
+   "kind": "not_found",
+   "consecutive_runs": 1,
+   "http_status": 404,
+   "candidate_url": null,
+   "first_seen_at": "2026-12-25T02:00:00Z",
+   "last_seen_at": "2026-12-28T02:00:00Z"
+  }
+ ]
+}
