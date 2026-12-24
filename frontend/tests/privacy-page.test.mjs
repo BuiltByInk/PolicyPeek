@@ -45,6 +45,8 @@ test("/privacy/ covers blocker 1: who, purpose, lawful basis, retention, recipie
     "SPF, DKIM and DMARC",
     "PolicyPeek-PolicyWatch/1.0", "robots.txt", "latest 10 versions",
     "IP address",
+    // Domain counts: backend/src/v2/unknownDemand.ts.
+    "We don't record who asked", "about 14 days after", "about 90 days after the last request", "The extension's lookups aren't counted",
     "Information Commissioner's Office", "ico.org.uk/make-a-complaint",
     "Reply \"stop\"", "object",
     "The use of information received from Chrome APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.",

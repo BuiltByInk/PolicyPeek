@@ -3,7 +3,8 @@
 // wording fixes from Security's 11:20 branch review applied).
 // Every statement mirrors what the code does today, or is worded as a future
 // plan ("When we start ...") where the code hasn't shipped. Keep it in step
-// with backend/src/rateLimit.ts (IP purge at 03:30 UTC), backend/wrangler.toml
+// with backend/src/rateLimit.ts (IP purge at 03:30 UTC),
+// backend/src/v2/unknownDemand.ts (domain counts and their purge), backend/wrangler.toml
 // (invocation_logs = false), the Cloudflare Web Analytics beacon in
 // layouts/Layout.astro, and, once they ship, workers/outreach (emails, replies,
 // suppression, retention purge) and workers/policy-watcher (policy snapshots).
@@ -70,6 +71,16 @@ const updated = "24 December 2026";
       the next day (UTC); we never keep them longer than about a day. The check
       itself (the tool's domain, its policy address and what we found) isn't
       linked to you.
+    </li>
+    <li>
+      When our developer API (also used by our command-line tool, GitHub Action
+      and MCP server) is asked about a domain that isn't in our
+      catalog, we count the request so we know which tools to add next. We keep
+      only the main domain (<code>example.com</code>, not
+      <code>app.example.com</code>), how many times it was asked about, and the
+      first and last dates. We don't record who asked. We delete a domain about
+      14 days after it was asked about if that happened only once, and otherwise
+      about 90 days after the last request. The extension's lookups aren't counted.
     </li>
     <li>
       Our own application logs don't record IP addresses. Cloudflare, which hosts
