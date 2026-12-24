@@ -1,0 +1,72 @@
+# Checks for the Privacy-as-Code packages. No secrets, never publishes or deploys.
+name: pac-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pac-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    name: ${{ matrix.dir }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [packages/core, packages/cli, packages/mcp, workers/mcp-server, action]
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # packages/core has no lockfile and one dev dependency.
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-package-lock; fi
+      # The Worker's source imports packages/mcp, which brings the MCP SDK.
+      - if: matrix.dir == 'workers/mcp-server'
+        run: npm ci
+        working-directory: packages/mcp
+      - run: npm run typecheck
+      - run: npm test
+      - if: startsWith(matrix.dir, 'packages/')
+        run: |
+          npm run build
+          npm pack --dry-run
+      # GitHub runs the committed bundle, so it has to match the source.
+      - if: matrix.dir == 'action'
+        run: npm run check
+
+  repo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - name: Extension
+        run: |
+          node extension/scripts/sync-manifest-matches.mjs --check
+          node --test extension/tests/*.test.mjs
+      # The catalog changes more often than releases do, so an older snapshot is
+      # not a failure. Regenerate it before a release.
+      - run: node scripts/generate-registry-snapshot.mjs --check || echo "::warning::The bundled catalog snapshot is out of date"
+      - run: node scripts/predeploy-check.mjs --warn

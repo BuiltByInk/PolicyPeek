@@ -1,18 +1,201 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { ACTION_WORKFLOW, API_V2, CLI_QUICKSTART, CONFIG_EXAMPLE, DEV_TOOLS_RELEASED, MCP_SETUPS, PRESETS, UNRELEASED_NOTE } from "../devtools";
+const API = import.meta.env.PUBLIC_API_BASE_URL;
 ---
-<Layout title="API for developers and agents" description="PolicyPeek's free, read-only lookup API: get the AI-training verdict for a tool's domain. OpenAPI spec and API catalog included.">
-  <h1>API for developers and agents</h1>
-  <p>PolicyPeek has one public, read-only endpoint. No key or sign-up is needed. Please keep usage reasonable; requests may be rate limited. Verdicts are not legal advice.</p>
-  <h2>Look up a tool</h2>
-  <pre><code>GET https://api.getpolicypeek.com/v1/lookup?domain=ahrefs.com</code></pre>
+<Layout title="MCP server, CLI and API for developers" description="Check what AI vendors' published policies say about training on your data, from your coding agent, terminal, CI or code. MCP server, CLI, GitHub Action and API.">
+  <h1>Check AI vendors from your agent, terminal or CI</h1>
+  <p class="lead">Get the published data-training policy behind an SDK, API or MCP server, with the quote and source, before you add it. No sign-up. Not legal advice.</p>
+
+  {!DEV_TOOLS_RELEASED && <p class="notice" role="note"><strong>Preview.</strong> {UNRELEASED_NOTE}</p>}
+
+  <nav aria-label="On this page" class="toc">
+    <a href="#mcp">MCP server</a> <a href="#cli">CLI</a> <a href="#action">GitHub Action</a> <a href="#api">API</a> <a href="#machine">Machine-readable</a>
+  </nav>
+
+  <h2 id="mcp">MCP server</h2>
+  <p>Lets a coding agent look up a vendor, compare options, find the opt-out and audit a repo. The local server scans your repo on your machine and never reads secret values.</p>
+  <div class="tabs" data-tabs>
+    <div class="tablist" data-tablist aria-label="MCP client" hidden>
+      {MCP_SETUPS.map((s) => <button type="button" data-tab={s.id} id={`tab-${s.id}`} aria-controls={`mcp-${s.id}`}>{s.label}</button>)}
+    </div>
+    {MCP_SETUPS.map((s) => (
+      <section id={`mcp-${s.id}`} data-panel={s.id} aria-labelledby={`h-${s.id}`}>
+        <h3 id={`h-${s.id}`}>{s.label}</h3>
+        <p>{s.where}</p>
+        <div class="snippet"><pre tabindex="0"><code>{s.code}</code></pre><button type="button" data-copy hidden>Copy</button></div>
+      </section>
+    ))}
+  </div>
+
+  <h2 id="cli">Command line</h2>
+  <div class="snippet"><pre tabindex="0"><code>{CLI_QUICKSTART}</code></pre><button type="button" data-copy hidden>Copy</button></div>
+  <p>Reads manifests, env templates, MCP configs and API hosts. It sends only the vendors' domain names, or nothing with <code>--offline</code>.</p>
+  <h3>policypeek.json</h3>
+  <div class="snippet"><pre tabindex="0"><code>{CONFIG_EXAMPLE}</code></pre><button type="button" data-copy hidden>Copy</button></div>
+  <dl class="presets">
+    {PRESETS.map((p) => <><dt><code>{p.id}</code></dt><dd>{p.text}</dd></>)}
+  </dl>
+  <p>Preset names describe how strict a check is. Passing one is not a legal finding.</p>
+
+  <h2 id="action">GitHub Action</h2>
+  <p>Marks the AI vendors a pull request adds, comments with the evidence, and fails the build when one breaks your policy.</p>
+  <div class="snippet"><pre tabindex="0"><code>{ACTION_WORKFLOW}</code></pre><button type="button" data-copy hidden>Copy</button></div>
+
+  <h2 id="api">API</h2>
+  <p>Read-only, and no key is needed. Please keep usage reasonable; requests may be rate limited.</p>
+  <h3>v1: one verdict per domain</h3>
+  <pre tabindex="0"><code>GET https://api.getpolicypeek.com/v1/lookup?domain=ahrefs.com</code></pre>
   <p>Returns JSON with <code>name</code>, <code>compliance_status</code>, <code>summary</code>, <code>shared_domain</code> and <code>last_checked_at</code>. Unknown domains return 404.</p>
-  <p>The status values and their meanings are listed in the OpenAPI spec below, matching the badges on the site: doesn't train, opt-out available, no opt-out, policy unclear, company-wide policy, not an AI tool.</p>
-  <h2>Machine-readable</h2>
+  <h3>v2: by plan, with evidence</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th scope="col">Endpoint</th><th scope="col">What it returns</th></tr></thead>
+      <tbody>{API_V2.map((e) => <tr><td><code>{e.method} {e.path}</code></td><td>{e.text}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p>The <code>context</code> is the plan: <code>consumer_free</code>, <code>paid_personal</code>, <code>business_team</code> or <code>api_sdk</code>. When <code>tier_verified</code> is false, that plan was not checked separately and the consumer verdict is shown.</p>
+
+  <form class="tester" data-tester data-api={API} hidden>
+    <h3>Try it</h3>
+    <p>Sends the request from your browser to our API.</p>
+    <label>Endpoint
+      <select name="endpoint">
+        <option value="/v1/lookup">GET /v1/lookup</option>
+        {API_V2.map((e) => <option value={e.path}>{e.method} {e.path}</option>)}
+      </select>
+    </label>
+    <label data-for="domain">Domain <input name="domain" value="claude.com" autocomplete="off" spellcheck="false" /></label>
+    <label data-for="context">Plan
+      <select name="context"><option>consumer_free</option><option>paid_personal</option><option>business_team</option><option selected>api_sdk</option></select>
+    </label>
+    <button type="submit">Send</button>
+    <p class="mono" data-request></p>
+    <pre tabindex="0" aria-live="polite" data-response hidden></pre>
+  </form>
+
+  <h2 id="machine">Machine-readable</h2>
   <ul>
     <li><a href="/openapi.json">OpenAPI 3.1 spec</a></li>
+    <li><a href="/.well-known/mcp.json">MCP manifest</a> and <a href="/.well-known/agent.json">agent card</a></li>
     <li><a href="/.well-known/api-catalog">API catalog (RFC 9727)</a></li>
+    <li><a href="/policypeek.schema.json">JSON Schema for policypeek.json</a></li>
     <li><a href="https://api.getpolicypeek.com/health">Health check</a></li>
     <li>Every page is also available as Markdown: send <code>Accept: text/markdown</code>, or see <a href="/llms.txt">llms.txt</a>.</li>
   </ul>
+
+  <script>
+    import { buildTesterRequest } from "../lib/apiTester";
+
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+      btn.hidden = false;
+      btn.addEventListener("click", async () => {
+        const text = btn.parentElement?.querySelector("code")?.textContent ?? "";
+        let done = "Copied";
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          done = "Copy failed";
+        }
+        btn.textContent = done;
+        window.setTimeout(() => (btn.textContent = "Copy"), 2000);
+      });
+    }
+
+    // Without JavaScript every client's setup is simply listed.
+    const list = document.querySelector<HTMLElement>("[data-tablist]");
+    if (list) {
+      const tabs = [...list.querySelectorAll<HTMLButtonElement>("[data-tab]")];
+      const show = (id: string, focus = false) => {
+        for (const tab of tabs) {
+          const on = tab.dataset.tab === id;
+          tab.setAttribute("aria-selected", String(on));
+          tab.tabIndex = on ? 0 : -1;
+          if (on && focus) tab.focus();
+          const panel = document.querySelector<HTMLElement>(`[data-panel="${tab.dataset.tab}"]`);
+          if (panel) panel.hidden = !on;
+        }
+      };
+      list.hidden = false;
+      list.setAttribute("role", "tablist");
+      for (const [i, tab] of tabs.entries()) {
+        tab.setAttribute("role", "tab");
+        const panel = document.querySelector<HTMLElement>(`[data-panel="${tab.dataset.tab}"]`);
+        panel?.setAttribute("role", "tabpanel");
+        panel?.setAttribute("aria-labelledby", tab.id);
+        panel?.querySelector("h3")?.setAttribute("hidden", "");
+        tab.addEventListener("click", () => show(tab.dataset.tab!));
+        tab.addEventListener("keydown", (e) => {
+          const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+          if (to === undefined) return;
+          e.preventDefault();
+          show(tabs[(to + tabs.length) % tabs.length].dataset.tab!, true);
+        });
+      }
+      show(tabs[0].dataset.tab!);
+    }
+
+    const form = document.querySelector<HTMLFormElement>("[data-tester]");
+    if (form) {
+      const out = form.querySelector<HTMLElement>("[data-response]")!;
+      const line = form.querySelector<HTMLElement>("[data-request]")!;
+      const read = () => {
+        const d = new FormData(form);
+        return buildTesterRequest(form.dataset.api ?? "", String(d.get("endpoint")), String(d.get("domain") ?? ""), String(d.get("context") ?? ""));
+      };
+      const sync = () => {
+        const r = read();
+        line.textContent = `${r.method} ${r.url}${r.body ? `  ${r.body}` : ""}`;
+        for (const l of form.querySelectorAll<HTMLElement>("[data-for]")) l.hidden = !r.uses.includes(l.dataset.for as "domain" | "context");
+      };
+      form.hidden = false;
+      form.addEventListener("input", sync);
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const r = read();
+        out.hidden = false;
+        out.textContent = "Sending…";
+        try {
+          const res = await fetch(r.url, r.body ? { method: r.method, headers: { "Content-Type": "application/json" }, body: r.body } : {});
+          const text = await res.text();
+          let shown = text;
+          try {
+            shown = JSON.stringify(JSON.parse(text), null, 2);
+          } catch {
+            // Not JSON: show it as it came.
+          }
+          out.textContent = `${res.status}\n${shown.slice(0, 20000)}${shown.length > 20000 ? "\n… cut" : ""}`;
+        } catch {
+          out.textContent = "Couldn't reach the API.";
+        }
+      });
+      sync();
+    }
+  </script>
 </Layout>
+
+<style>
+  .lead { max-width: 62ch; }
+  .notice { border: 2px solid var(--line); border-left: 6px solid var(--amber-fg); background: var(--amber-bg); color: var(--amber-fg); padding: 0.75rem 1rem; }
+  .toc { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-weight: 700; margin: 1.25rem 0; }
+  .tablist { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .tablist[hidden] { display: none; }
+  button { appearance: none; cursor: pointer; background: var(--bg); color: var(--fg); border: 2px solid var(--line); padding: 0.4rem 0.75rem; font-weight: 700; font-size: 0.9rem; }
+  button:hover, button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+  .snippet { position: relative; margin: 0.6rem 0 1rem; }
+  .snippet button { position: absolute; top: 0.5rem; right: 0.5rem; font-size: 0.78rem; padding: 0.2rem 0.5rem; }
+  pre { overflow-x: auto; margin: 0.6rem 0 1rem; padding: 0.9rem 1rem; background: var(--panel); border: 2px solid var(--line); font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.5; }
+  .snippet pre { margin: 0; padding-right: 5rem; }
+  .presets dt { margin-top: 0.5rem; }
+  .presets dd { margin: 0.1rem 0 0; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.5rem 0.65rem 0.5rem 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  .tester { border: 3px solid var(--line); background: var(--panel); padding: 1rem 1.25rem; margin: 1.25rem 0; }
+  .tester h3 { margin-top: 0; }
+  .tester label { display: inline-block; font-weight: 700; margin: 0 1rem 0.75rem 0; }
+  .tester label[hidden] { display: none; }
+  .tester input, .tester select { display: block; font: inherit; font-weight: 400; padding: 0.4rem 0.5rem; border: 2px solid var(--line); background: var(--bg); color: var(--fg); max-width: 100%; }
+  .tester pre { max-height: 26rem; background: var(--bg); }
+  .mono { font-family: var(--font-mono); font-size: 0.82rem; overflow-wrap: anywhere; }
+</style>

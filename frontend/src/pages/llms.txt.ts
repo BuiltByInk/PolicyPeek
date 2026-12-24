@@ -4,6 +4,7 @@ import { COMPARISONS } from "../comparisons";
 import toolsData from "../../data/tools.json";
 import { PUBLISHED_QA } from "../qa";
 import { VERDICTS } from "../verdicts";
+import { developerSection } from "../devtools";
 import { tokensFrom, breakdownPhrase, excludedPhrase } from "../../integrations/catalog-counts-core.mjs";
 import { catalogueNote, datasetRows, datasetVersion, datasetStats, suggestedCitation, snapshotPath, JSON_PATH, CSV_PATH, DICTIONARY_PATH, LICENSE_NAME } from "../openDataset";
 
@@ -89,6 +90,7 @@ ${GUIDES.map((g) => `- [${g.title}](${SITE}/guides/${g.slug}.md): ${g.descriptio
 - [Data dictionary](${SITE}${DICTIONARY_PATH}): every column, allowed values and meaning
 - Cite the dataset as: ${suggestedCitation(dsVersion)}${catalogueNote() ? `\n- ${catalogueNote()}` : ""}
 
+${developerSection(SITE)}
 ## Changes
 - [Policy changes](${SITE}/changes/): dated wording changes we found in tools' policies
 - [Changes feed (RSS)](${SITE}/changes/rss.xml)

@@ -1,0 +1,77 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "PolicyPeek",
+  "version": "0.1.0",
+  "status": "unreleased",
+  "description": "Reports what AI vendors' own published policies say about training on user data, with verbatim quotes and source links. Facts are turned into verdicts by fixed rules, not by a model. Reached over MCP; there is no A2A task endpoint. Not legal advice.",
+  "url": "https://mcp.getpolicypeek.com/mcp",
+  "preferredTransport": "MCP",
+  "provider": {
+    "organization": "PolicyPeek",
+    "url": "https://getpolicypeek.com/"
+  },
+  "documentationUrl": "https://getpolicypeek.com/developers/",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "lookup_tool",
+      "name": "Look up an AI vendor",
+      "description": "What one vendor's policy says about training on user data, by plan, with quotes.",
+      "tags": [
+        "privacy",
+        "ai-vendor"
+      ],
+      "examples": [
+        "Does the OpenAI API train on my data?",
+        "Check @anthropic-ai/sdk before I install it"
+      ]
+    },
+    {
+      "id": "audit_stack",
+      "name": "Audit a set of vendors",
+      "description": "Checks a list of vendors, packages or MCP servers against a policy and returns an AI-PBOM.",
+      "tags": [
+        "privacy",
+        "ci",
+        "sbom"
+      ],
+      "examples": [
+        "Do any of these packages train on our data by default?"
+      ]
+    },
+    {
+      "id": "compare_tools",
+      "name": "Compare vendors",
+      "description": "Compares 2 to 6 vendors on one plan.",
+      "tags": [
+        "privacy",
+        "comparison"
+      ],
+      "examples": [
+        "Compare Cursor and Windsurf on data training"
+      ]
+    },
+    {
+      "id": "get_opt_out_guide",
+      "name": "Find the training opt-out",
+      "description": "Opt-out steps and the vendor's own link.",
+      "tags": [
+        "privacy",
+        "opt-out"
+      ],
+      "examples": [
+        "How do I stop ChatGPT training on my chats?"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+// Remote MCP server. NOT deployed. Holds no secrets and no bindings: callers may
+// send their own Pro key, which is passed to the API and never stored or logged.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "policypeek-mcp-server-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "vars": { "API_BASE_URL": "https://api.getpolicypeek.com" },
+  // Worker log lines only. Invocation logs would record request metadata.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "limits": { "cpu_ms": 10000 },
+  "env": {
+    "production": {
+      "name": "policypeek-mcp-server",
+      "workers_dev": false,
+      "vars": { "API_BASE_URL": "https://api.getpolicypeek.com" },
+      // Takes effect only when Elliot deploys (DEPLOY_RUNBOOK_2026-12-24_PRIVACY_AS_CODE.md).
+      "routes": [{ "pattern": "mcp.getpolicypeek.com", "custom_domain": true }]
+    }
+  }
+}

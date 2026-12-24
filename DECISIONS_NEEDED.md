@@ -32,6 +32,37 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 
 ---
 
+## Ruled (2026-12-24): Privacy-as-Code release
+
+Elliot ruled on all seven questions. Tracks A to F and Phase 2 are built on `claude/eloquent-turing-a9a7u9`; nothing is
+deployed or published. Audit: `security/2026-12-24-privacy-as-code-audit.md`. Release steps:
+`DEPLOY_RUNBOOK_2026-12-24_PRIVACY_AS_CODE.md`.
+
+1. **Tier facts: approved.** `STATUS` is `"approved"`, and the bundled snapshots include the 24 rows. The quotes come from
+   evidence stored in the repo; vendor pages were not re-read. Production D1 still needs runbook steps 2 and 3.
+2. **npm names:** `DEV_TOOLS_RELEASED` stays `false` until Elliot claims `policypeek` and `@policypeek` and publishes `v0.1.0`.
+3. **`/v2/audit` rate limit:** a Cloudflare rule at 60 requests per minute per IP (runbook step 5). The rule also covers
+   `/mcp`, which would otherwise be a way round it.
+4. **API v2 free fields: intentional.** Public facts stay free so the MCP server, CLI and Action get used. Pro covers
+   signed AI-PBOMs, watchlists and alerts, and higher limits.
+5. **`submit_tool_check` on the remote MCP server needs a Pro key.** The API confirms the key is active. The local server
+   still offers it without one.
+6. **Extension 0.2.0 with 83 named sites: approved as is.**
+7. **Starter registry: replaced** by the checked 86-vendor registry, now the default in `packages/core`.
+
+**Still open, for Elliot:**
+
+- [ ] **Which Cloudflare plan is the zone on?** Free allows one rate limiting rule with a 10-second period. This rule and
+      the three in row 3 would then have to share it (runbook step 5).
+- [ ] **Independent review.** The same agent wrote and audited this code. Decide whether the Security agent or a person
+      should review it before the deploy.
+- [ ] **Two failing `workers/policy-watcher` tests and 11 development-tool advisories in `workers/`**, both older than this
+      work. Suggest one separate fix.
+- [ ] **Row 1 is out of date:** PRs #128 and #129 are merged, so the next backend deploy also ships billing and watchlists.
+      Runbook step 0 checks that their migrations are live.
+
+---
+
 ## Ruled (2026-10-09): submit-flow reliability pass, questions for Elliot
 
 Branch `claude/submit-flow`, not merged, not deployed. The submit flow

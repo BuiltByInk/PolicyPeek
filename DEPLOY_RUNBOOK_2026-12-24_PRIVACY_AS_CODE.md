@@ -1,0 +1,268 @@
+# Deploy runbook: Privacy-as-Code (24 December 2026)
+
+For Elliot to run by hand, in order. Agents never run these. Nothing here has been
+run on production. **(prod)** marks a step that changes something live.
+
+Use Bash (Git Bash on Windows) and Node 22.18 or newer. Each block starts from the
+repo root. If a check fails, stop there and use that step's way back.
+
+What ships: API v2, 24 approved tier facts, the remote MCP server, the new website
+pages, then the npm packages. Audit: `security/2026-12-24-privacy-as-code-audit.md`.
+
+## 0. Before you start
+
+1. Review and merge the pull request, then:
+
+   ```bash
+   git checkout main && git pull
+   (cd backend && npm ci) && (cd frontend && npm ci)
+   (cd packages/mcp && npm ci) && (cd workers/mcp-server && npm ci)
+   node scripts/predeploy-check.mjs --warn      # must end with "No failures"
+   ```
+
+2. Check that earlier migrations are live. The backend deploy in step 6 also ships
+   everything already merged on `main` (billing, watchlists). Read-only:
+
+   ```bash
+   cd backend
+   npx wrangler d1 execute policypeek-db --remote \
+     --command "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
+   ```
+
+   The list must include `alert_deliveries`, `api_keys`, `challenge_log`, `magic_link_tokens`,
+   `sessions`, `stripe_webhook_events`, `tool_policy_facts`, `users`, `watchlist_items` and
+   `watchlists`. If one is missing, stop and finish row 1 of `DECISIONS_NEEDED.md` first.
+
+3. Create the free npm organisation `policypeek`, which gives you the `@policypeek`
+   scope. The unscoped name `policypeek` is only yours once step 9 publishes it.
+
+## 1. Back up the database
+
+```bash
+cd backend
+npx wrangler d1 export policypeek-db --remote --output ../backups/policypeek-db-pre-tier-facts-2026-12-24.sql
+```
+
+Check that the file is not empty. Do not commit it.
+
+## 2. Add the tier facts table (prod)
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file migrations/2026-12-24-add-tool-tier-facts.sql
+```
+
+It only adds a table. The backend that is live now ignores it.
+
+**Way back** (after step 3's rollback, if step 3 was run):
+`npx wrangler d1 execute policypeek-db --remote --file rollbacks/2026-12-24-add-tool-tier-facts.rollback.sql`
+
+## 3. Add the 24 tier facts (prod)
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24-tier-facts/apply.sql
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24-tier-facts/verify.sql
+```
+
+For a remote file, Wrangler may print only a summary and not each result. If you don't see
+the six `ok` rows, run this instead. It must show 24 rows and 18 tools:
+
+```bash
+npx wrangler d1 execute policypeek-db --remote \
+  --command "SELECT COUNT(*) AS facts, COUNT(DISTINCT tool_id) AS tools FROM tool_tier_facts"
+```
+
+`malformed JSON` means a guard stopped the package: a tool is missing, or a row from
+somewhere else is already there. Nothing was written. Applying twice is safe.
+
+**Way back:**
+`npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24-tier-facts/rollback.sql`
+
+## 4. Create the signing key (prod)
+
+Run all of this in one terminal. The private key goes straight to Cloudflare. It is never
+shown, saved to a file or added to your shell history.
+
+```bash
+KEYS="$(node scripts/pbom-signing-keys.mjs new)"
+cd backend
+for name in PBOM_SIGNING_PRIVATE_JWK PBOM_SIGNING_KID PBOM_SIGNING_PUBLIC_JWKS; do
+  printf '%s' "$KEYS" | node ../scripts/pbom-signing-keys.mjs pick "$name" | npx wrangler secret put "$name"
+done
+printf '%s' "$KEYS" | node ../scripts/pbom-signing-keys.mjs pick PBOM_SIGNING_PUBLIC_JWKS; echo
+unset KEYS
+```
+
+- Each `secret put` redeploys the backend code that is already live. That code ignores these
+  names, so nothing changes for visitors.
+- Save the last line it prints (the public key) in your password manager. It is not a secret.
+  You need it when you change keys: put the new public key first and keep the old one after
+  it, so documents signed earlier still verify.
+- There is no copy of the private key. If it is lost, make a new pair the same way.
+
+**Way back:** `npx wrangler secret delete PBOM_SIGNING_PRIVATE_JWK`. Signing then answers 503.
+
+## 5. Add the rate limit (prod)
+
+Cloudflare dashboard > getpolicypeek.com > Security > Security rules > Create rule > Rate
+limiting rules.
+
+| Setting | Value |
+|---|---|
+| Name | `v2 audit and MCP` |
+| Expression | `(http.request.uri.path eq "/v2/audit") or (http.request.uri.path eq "/mcp")` |
+| Same characteristics | IP |
+| Rate | **60 requests per 1 minute** |
+| Action | Block, for 1 minute |
+
+- **Why `/mcp` is there too:** the MCP server calls the API from inside the same Cloudflare
+  zone. Cloudflare says custom and managed WAF rules on the target are not applied to such
+  calls, so assume rate limits are not either. A rule for `/v2/audit` alone would leave `/mcp`
+  as a way round it.
+- **On the Free plan** the period is fixed at 10 seconds. Use **10 requests per 10 seconds**,
+  blocked for 10 seconds: the same average rate, but with less room for bursts.
+- **The Free plan also allows only one rate limiting rule** (Pro allows two). Row 3 of
+  `DECISIONS_NEEDED.md` recommends three others. On Free, either upgrade or put the most
+  important paths in one rule, for example by adding
+  `or (http.request.uri.path eq "/v1/check") or (starts_with(http.request.uri.path, "/v1/admin/"))`.
+
+Limits are from Cloudflare's rate limiting docs, read 24 December 2026.
+
+**Way back:** switch the rule off.
+
+## 6. Deploy the backend (prod)
+
+```bash
+cd backend
+npx wrangler deploy
+```
+
+Check:
+
+```bash
+curl -s https://api.getpolicypeek.com/health
+curl -s "https://api.getpolicypeek.com/v2/lookup?domain=claude.com&context=api_sdk"   # tier_verified is true
+curl -s https://api.getpolicypeek.com/.well-known/policypeek-jwks.json                # your key id, and no "d" field
+curl -s -o /dev/null -w "%{http_code}\n" -X POST https://api.getpolicypeek.com/v2/attestations/sign   # 401
+curl -s "https://api.getpolicypeek.com/v1/lookup?domain=claude.com"                   # v1 still works
+```
+
+With a Pro key, this checks the key and the signing setup. `invalid_payload` is the right
+answer. `signing_not_configured` means step 4 is incomplete:
+
+```bash
+read -rs PP_KEY   # paste the key, press Enter; nothing is shown
+printf 'X-Api-Key: %s' "$PP_KEY" | curl -s -X POST https://api.getpolicypeek.com/v2/attestations/sign -H @- -d '{}'
+unset PP_KEY
+```
+
+Leave `WATCHER_DB` commented out in `backend/wrangler.toml`. Without it, `/v2/changes` shows
+only published verdict changes. Switching it on needs its own review.
+
+**Way back:** `npx wrangler rollback`
+
+## 7. Deploy the MCP server (prod)
+
+Only after step 6: the Pro check for `submit_tool_check` lives in the backend. An older
+backend would ignore it.
+
+```bash
+cd workers/mcp-server
+npx wrangler deploy --env production
+```
+
+Check:
+
+```bash
+curl -s https://mcp.getpolicypeek.com/health
+curl -s -X POST https://mcp.getpolicypeek.com/mcp \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"lookup_tool","arguments":{"tool":"openai","context":"api_sdk"}}}'
+curl -s -X POST https://mcp.getpolicypeek.com/mcp \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "X-Api-Key: made-up" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"submit_tool_check","arguments":{"domain":"example.com","policy_url":"https://example.com/privacy"}}}'
+```
+
+The second returns a verdict. The third must say the key "is not an active Pro key".
+
+**Way back:** `npx wrangler rollback --env production`, or on a first deploy
+`npx wrangler delete --env production`.
+
+## 8. Deploy the website, still marked "Not released yet" (prod)
+
+```bash
+node scripts/refresh-site.mjs --deploy
+```
+
+If it says **"No differences"** it stops without deploying, even though the pages are new. Then
+run the same build and deploy yourself:
+
+```bash
+cd frontend
+npm run build
+npx wrangler pages deploy dist --project-name=policypeek-frontend
+```
+
+Check `/developers/`, `/stack/` and `/privacy/` on the live site.
+
+If `tools.json` changed, refresh the bundled data before you tag, then commit it through a
+pull request:
+
+```bash
+node scripts/generate-registry-snapshot.mjs        # fails if a new tool has no registry entry yet
+node extension/scripts/sync-manifest-matches.mjs
+(cd action && npm ci && npm run build)
+```
+
+**Way back:** Cloudflare dashboard > Workers & Pages > policypeek-frontend > Deployments > roll back.
+
+## 9. Publish to npm (prod, cannot be undone)
+
+A published version number can never be reused. In GitHub > Settings > Environments:
+
+1. Create an environment called `npm` and make yourself a required reviewer.
+2. Add an `NPM_TOKEN` secret to it: a granular npm token that can publish new packages, and
+   packages in the `policypeek` organisation.
+
+Do a dry run first: GitHub > Actions > `publish-packages` > Run workflow, with "dry run" on.
+Then, from an up-to-date `main` with green checks:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Approve the waiting `npm` job. Then check from an empty folder:
+
+```bash
+cd "$(mktemp -d)"
+npx -y policypeek@0.1.0 lookup openai.com
+npx -y @policypeek/mcp@0.1.0 --help
+```
+
+If it stops part way, the packages already published stay published. Publish the remaining
+tarballs from the workflow run by hand. Don't re-run the job.
+
+**Way back:** `npm deprecate <package>@0.1.0 "<reason>"`, then publish a fixed version.
+
+## 10. Remove the "Not released yet" notice (prod)
+
+Only after step 9 works, so the site never shows a command that doesn't run. (This puts the tag
+before the flag. Doing it the other way round would show those commands too early.)
+
+```bash
+git checkout -b release/dev-tools-live
+perl -pi -e 's/DEV_TOOLS_RELEASED = false/DEV_TOOLS_RELEASED = true/' frontend/src/devtools.ts
+perl -pi -e 's/(status": )"unreleased"/$1"released"/' frontend/public/openapi.json frontend/public/.well-known/mcp.json frontend/public/.well-known/agent.json
+(cd frontend && node --test tests/developers.test.mjs)      # 8 pass: every file agrees
+git commit -am "feat(site): developer tools are released" && git push -u origin release/dev-tools-live
+```
+
+Merge that, pull `main`, and deploy the website as in step 8.
+
+## 11. Extension 0.2.0 (when you are ready)
+
+Submit the `extension/` folder to the stores without `tests/`, `scripts/` and `SCOPE.md`. The
+install prompt lists 83 sites. In the data disclosure, say that a site's domain is sent only
+when someone opens the popup on a site outside the list, or presses "Check this site".

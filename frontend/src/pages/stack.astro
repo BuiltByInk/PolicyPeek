@@ -81,11 +81,20 @@ const jsonLd = {
         <button type="button" class="btn-secondary" data-copy-share-link hidden>Copy share link</button>
         <button type="button" class="btn-secondary" data-copy-summary hidden>Copy summary</button>
         <button type="button" class="btn-secondary" data-print-report hidden>Print / Save PDF</button>
+        <button type="button" class="btn-secondary" data-export-pbom hidden>Export AI-PBOM</button>
         <button type="button" class="btn-secondary" data-clear-stack hidden>Clear stack</button>
       </div>
     </div>
 
     <p class="shared-banner no-print" data-shared-banner role="status" hidden></p>
+
+    <fieldset class="ctx no-print" data-context-toggle hidden>
+      <legend>Judge on the terms for</legend>
+      <label><input type="radio" name="stack-context" value="consumer_free" checked /> Consumer / free</label>
+      <label><input type="radio" name="stack-context" value="business_team" /> Business / team</label>
+      <label><input type="radio" name="stack-context" value="api_sdk" /> API / SDK</label>
+    </fieldset>
+    <p class="biz-note" data-context-note role="status" hidden></p>
 
     <div class="stat-grid" aria-live="polite">
       <div class="stat stat-red">
@@ -142,6 +151,32 @@ const jsonLd = {
     </div>
   </section>
 
+  <section class="import no-print" aria-labelledby="imp-h" data-import data-api={import.meta.env.PUBLIC_API_BASE_URL} hidden>
+    <h2 id="imp-h">Import from code or check an AI-PBOM</h2>
+    <p>
+      Drop a <code>package.json</code>, <code>.mcp.json</code> or <code>ai-pbom.json</code> here, or paste it.
+      The file is read in your browser and never uploaded.
+    </p>
+    <div class="drop" data-drop>
+      <label for="stack-import-text">File content</label>
+      <textarea id="stack-import-text" rows="5" spellcheck="false" autocomplete="off" data-import-text></textarea>
+      <div class="import-actions">
+        <button type="button" class="btn-secondary" data-import-run>Import</button>
+        <label class="btn-secondary file-btn">Choose a file<input type="file" class="sr-only" accept=".json,application/json" data-import-file /></label>
+      </div>
+      <details>
+        <summary>Check the signature with my own public key</summary>
+        <label for="stack-import-key">Public JWK or JWKS. Leave empty to use PolicyPeek's published keys</label>
+        <textarea id="stack-import-key" rows="3" spellcheck="false" autocomplete="off" data-import-key></textarea>
+      </details>
+    </div>
+    <p class="import-msg" data-import-msg role="status" hidden></p>
+    <div class="verify" data-verify role="status" hidden>
+      <strong data-verify-title></strong>
+      <span data-verify-detail></span>
+    </div>
+  </section>
+
   <section class="picker" aria-labelledby="pick-h">
     <h2 id="pick-h">Select tools in your stack</h2>
     <div class="presets">
@@ -187,9 +222,12 @@ const jsonLd = {
   </section>
 
   <script type="application/json" id="stack-catalog" set:html={catalogJson} />
+  <script type="application/json" id="stack-labels" set:html={escJson(Object.fromEntries(VERDICTS.map((v) => [v.status, v.label])))} />
   <script>
     import { getStack, setStack, toggleInStack, clearStack, STACK_EVENT } from "../lib/stackStore";
     import { encodeStackParam, parseStackParam, buildShareUrl, buildStackMarkdownSummary } from "../lib/stackShare";
+    import type { DetectedVendor, UsageContext } from "../../../packages/core/src/index.ts";
+    import type { EvaluationData } from "../lib/stackImport";
 
     interface CatalogTool {
       name: string;
@@ -224,6 +262,32 @@ const jsonLd = {
     const printReportBtn = document.querySelector<HTMLButtonElement>("[data-print-report]");
     const clearBtn = document.querySelector<HTMLButtonElement>("[data-clear-stack]");
     const searchInput = document.querySelector<HTMLInputElement>("[data-stack-search]");
+
+    const exportBtn = document.querySelector<HTMLButtonElement>("[data-export-pbom]");
+    const contextToggle = document.querySelector<HTMLElement>("[data-context-toggle]");
+    const contextNote = document.querySelector<HTMLElement>("[data-context-note]");
+    const labels: Record<string, string> = JSON.parse(document.getElementById("stack-labels")?.textContent || "{}");
+    const PLAN: Record<string, string> = { consumer_free: "consumer", business_team: "business", api_sdk: "API" };
+
+    // Per-plan verdicts are fetched on first use, so the page stays light.
+    let context: UsageContext = "consumer_free";
+    let evaluations: EvaluationData | null = null;
+    let imported: DetectedVendor[] = [];
+    async function loadEvaluations(): Promise<EvaluationData> {
+      if (!evaluations) {
+        const res = await fetch("/stack/evaluations.json");
+        if (!res.ok) throw new Error("evaluations");
+        evaluations = (await res.json()) as EvaluationData;
+      }
+      return evaluations;
+    }
+
+    /** The tool as judged on the chosen plan. Unchecked plans keep the consumer verdict and say so. */
+    function onPlan(t: CatalogTool): CatalogTool & { unverified: boolean } {
+      const ev = context === "consumer_free" ? null : evaluations?.contexts[context]?.find((e) => e.domain === t.domain);
+      if (!ev) return { ...t, unverified: false };
+      return { ...t, status: ev.effective_status, label: labels[ev.effective_status] ?? t.label, unverified: !ev.tier_verified };
+    }
 
     const labelTimers = new WeakMap<HTMLButtonElement, number>();
 
@@ -271,12 +335,13 @@ const jsonLd = {
     function getSelectedTools(): CatalogTool[] {
       return getStack()
         .map((d) => byDomain.get(d))
-        .filter((t): t is CatalogTool => Boolean(t));
+        .filter((t): t is CatalogTool => Boolean(t))
+        .map(onPlan);
     }
 
     function render() {
       const domains = getStack();
-      const selected = domains.map((d) => byDomain.get(d)).filter((t): t is CatalogTool => Boolean(t));
+      const selected = domains.map((d) => byDomain.get(d)).filter((t): t is CatalogTool => Boolean(t)).map(onPlan);
       const n = selected.length;
 
       let red = 0, caveat = 0, green = 0, amber = 0, bizDiff = 0;
@@ -297,6 +362,15 @@ const jsonLd = {
       if (copySummaryBtn) copySummaryBtn.hidden = n === 0;
       if (printReportBtn) printReportBtn.hidden = n === 0;
       if (clearBtn) clearBtn.hidden = n === 0;
+      if (exportBtn) exportBtn.hidden = n === 0;
+      if (contextToggle) contextToggle.hidden = n === 0;
+      if (contextNote) {
+        const unverified = selected.filter((t) => t.unverified).length;
+        contextNote.hidden = context === "consumer_free" || n === 0;
+        contextNote.textContent = unverified
+          ? `We haven't checked the ${PLAN[context]} terms of ${unverified} of these ${n} tools separately. They show the consumer verdict, marked with *.`
+          : `All ${n} verdicts are for ${PLAN[context]} terms.`;
+      }
       if (emptyMsg) emptyMsg.hidden = n > 0;
       if (selectedWrap) selectedWrap.hidden = n === 0;
 
@@ -323,7 +397,7 @@ const jsonLd = {
           const tdVerdict = document.createElement("td");
           const pill = document.createElement("span");
           pill.className = `tc-pill tc-${t.status}`;
-          pill.textContent = t.label;
+          pill.textContent = t.unverified ? `${t.label} *` : t.label;
           tdVerdict.appendChild(pill);
 
           const tdBiz = document.createElement("td");
@@ -399,8 +473,117 @@ const jsonLd = {
       window.print();
     });
 
+    for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="stack-context"]')) {
+      radio.addEventListener("change", async () => {
+        try {
+          await loadEvaluations();
+          context = radio.value as UsageContext;
+        } catch {
+          const first = document.querySelector<HTMLInputElement>('input[name="stack-context"][value="consumer_free"]');
+          if (first) first.checked = true;
+          context = "consumer_free";
+        }
+        render();
+      });
+    }
+
+    exportBtn?.addEventListener("click", async () => {
+      try {
+        const [data, { exportPbom }] = await Promise.all([loadEvaluations(), import("../lib/stackImport")]);
+        const doc = exportPbom(getSelectedTools().map((t) => t.domain), context, data, imported);
+        const url = URL.createObjectURL(new Blob([`${JSON.stringify(doc, null, 2)}\n`], { type: "application/json" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ai-pbom.json";
+        a.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch {
+        flashButtonLabel(exportBtn, "Export failed", "Export AI-PBOM");
+      }
+    });
+
+    const importBox = document.querySelector<HTMLElement>("[data-import]");
+    if (importBox) {
+      const el = <T extends HTMLElement>(s: string) => importBox.querySelector<T>(s)!;
+      const textEl = el<HTMLTextAreaElement>("[data-import-text]");
+      const keyEl = el<HTMLTextAreaElement>("[data-import-key]");
+      const fileEl = el<HTMLInputElement>("[data-import-file]");
+      const msgEl = el<HTMLElement>("[data-import-msg]");
+      const verifyEl = el<HTMLElement>("[data-verify]");
+      const drop = el<HTMLElement>("[data-drop]");
+      importBox.hidden = false;
+
+      const say = (text: string) => {
+        msgEl.textContent = text;
+        msgEl.hidden = false;
+      };
+      const showVerify = (state: string, title: string, detail: string) => {
+        verifyEl.dataset.state = state;
+        el("[data-verify-title]").textContent = title;
+        el("[data-verify-detail]").textContent = detail;
+        verifyEl.hidden = false;
+      };
+
+      const run = async (text: string) => {
+        verifyEl.hidden = true;
+        const { importStackFile, parsePublicKeys, verifyStackPbom } = await import("../lib/stackImport");
+        const result = importStackFile(text);
+        if (!result.ok) return say(result.error);
+        const { vendors, unknown, pbom } = result.value;
+        const found = vendors.map((v) => v.domain).filter((d) => byDomain.has(d));
+        if (found.length) {
+          imported = vendors;
+          setStack([...getStack(), ...found]);
+        }
+        say(
+          (found.length ? `Added ${found.map((d) => byDomain.get(d)!.name).join(", ")}.` : "No AI vendors we know were found.") +
+            (unknown.length ? ` Not rated yet: ${unknown.slice(0, 10).join(", ")}${unknown.length > 10 ? " and more" : ""}.` : ""),
+        );
+        if (!pbom) return;
+
+        const pasted = keyEl.value.trim();
+        let keys = pasted ? parsePublicKeys(pasted) : { keys: [] };
+        if (!keys) return showVerify("unknown_key", "Key not readable", "Paste an Ed25519 public JWK or a JWKS. Never paste a private key.");
+        if (!pasted && pbom.attestation) {
+          try {
+            const res = await fetch(`${importBox.dataset.api}/.well-known/policypeek-jwks.json`);
+            if (!res.ok) throw new Error("jwks");
+            keys = parsePublicKeys(await res.text()) ?? { keys: [] };
+          } catch {
+            return showVerify("unknown_key", "Can't check right now", "PolicyPeek's public keys couldn't be loaded. Try again later, or paste the key.");
+          }
+        }
+        const v = await verifyStackPbom(pbom, keys, Boolean(pasted));
+        showVerify(v.state, v.title, v.detail);
+      };
+      const readFile = async (file: File | undefined) => {
+        if (!file) return;
+        if (file.size > 2_000_000) return say("That file is too large. The limit is 2 MB.");
+        textEl.value = await file.text();
+        await run(textEl.value);
+      };
+
+      el<HTMLButtonElement>("[data-import-run]").addEventListener("click", () => run(textEl.value));
+      fileEl.addEventListener("change", async () => {
+        await readFile(fileEl.files?.[0]);
+        fileEl.value = "";
+      });
+      drop.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        drop.classList.add("is-over");
+      });
+      drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
+      drop.addEventListener("drop", (e) => {
+        drop.classList.remove("is-over");
+        if (!e.dataTransfer?.files.length) return;
+        e.preventDefault();
+        void readFile(e.dataTransfer.files[0]);
+      });
+    }
+
     clearBtn?.addEventListener("click", () => {
       clearStack();
+      imported = [];
       if (sharedBannerEl) sharedBannerEl.hidden = true;
       if (window.location.search) {
         try {
@@ -428,6 +611,10 @@ const jsonLd = {
         sharedBannerEl.hidden = false;
       }
     }
+
+    // ?add= keeps the saved stack. The browser extension links here with it.
+    const added = parseStackParam(`?tools=${encodeURIComponent(new URLSearchParams(window.location.search).get("add") ?? "")}`, allowedDomains);
+    if (added.length > 0) setStack([...getStack(), ...added]);
 
     window.addEventListener(STACK_EVENT, render);
     render();
@@ -529,6 +716,22 @@ const jsonLd = {
     border-left: 4px solid var(--id);
     font-size: 0.92rem;
   }
+  .ctx { border: 1px solid var(--line-soft); padding: 0.5rem 0.75rem; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; font-size: 0.9rem; }
+  .ctx[hidden] { display: none; }
+  .ctx legend { font-weight: 700; padding: 0 0.3rem; }
+  .import { margin-bottom: 2.25rem; }
+  .drop { border: 2px dashed var(--line); padding: 1rem; background: var(--panel); }
+  .drop.is-over { border-style: solid; background: var(--bg); }
+  .drop label:not(.btn-secondary) { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.3rem; }
+  .drop textarea { width: 100%; font-family: var(--font-mono); font-size: 0.82rem; padding: 0.5rem; border: 2px solid var(--line); background: var(--bg); color: var(--fg); }
+  .drop summary { cursor: pointer; font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .import-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+  .file-btn:focus-within { outline: 3px solid var(--id); outline-offset: 2px; }
+  .import-msg { overflow-wrap: anywhere; }
+  .verify { border: 2px solid currentColor; padding: 0.75rem 1rem; background: var(--amber-bg); color: var(--amber-fg); overflow-wrap: anywhere; }
+  .verify strong { display: block; }
+  .verify[data-state="verified"] { background: var(--green-bg); color: var(--green-fg); }
+  .verify[data-state="invalid"] { background: var(--red-bg); color: var(--red-fg); }
   .empty-msg { color: var(--muted); margin: 0.5rem 0 1rem; }
   .tablewrap { overflow-x: auto; margin-bottom: 1rem; }
   .stack-table {
@@ -597,7 +800,7 @@ const jsonLd = {
     gap: 0.55rem;
   }
   @media (max-width: 640px) {
-    .tool-grid { grid-template-columns: 1fr; }
+    .tool-grid { grid-template-columns: minmax(0, 1fr); }
   }
   .tool-card {
     display: flex;

@@ -11,7 +11,7 @@
 import Layout from "../layouts/Layout.astro";
 const title = "Privacy notice";
 const description = "What personal data PolicyPeek handles (site, extension, emails to companies' privacy teams and policy-page snapshots), why, how long it's kept, and your rights.";
-const updated = "10 November 2026";
+const updated = "24 December 2026";
 ---
 <Layout title={title} description={description}>
   <h1>Privacy notice</h1>
@@ -41,11 +41,23 @@ const updated = "10 November 2026";
       cookies and doesn't build a profile of you.
     </li>
     <li>
-      The extension only reads the address of the tab you're on when you click
-      its icon. To look up a badge it sends that site's domain name (for example
-      <code>example.com</code>) to <code>api.getpolicypeek.com</code>. If you
-      press "Check this site", it also sends that page's address without its
-      query string. Recent results are stored on your device only.
+      The extension carries a list of the AI tools in our catalog. On those tools'
+      own sites it shows a small label with our verdict, worked out on your
+      device from that list. It doesn't run on any other site by itself, and it
+      never tells us which sites you visit.
+    </li>
+    <li>
+      Once a day the extension downloads the latest public list from
+      <code>getpolicypeek.com</code>. The request is the same for everyone and
+      says nothing about you or your browsing. You can turn it off in the popup.
+    </li>
+    <li>
+      When you click its icon, the extension reads the address of the tab you're
+      on. If the site isn't in the list, it sends that site's domain name (for
+      example <code>example.com</code>) to <code>api.getpolicypeek.com</code> to
+      look it up. If you press "Check this site", it also sends that page's
+      address without its query string. Recent results, and sites where you've
+      hidden the label, are stored on your device only.
     </li>
     <li>
       When you ask us to check a new tool (on the site or in the extension), we

@@ -16,3 +16,6 @@ scripts/.indexnow-state.json
 # ProDesk headless triage trigger watermark and lockfile (scripts/prodesk-triage-trigger.mjs). Local, per machine.
 scripts/.prodesk-triage-state.json
 scripts/.prodesk-triage.lock
+
+# GitHub runs the action from its committed bundle, so this one build output is tracked.
+!action/dist/

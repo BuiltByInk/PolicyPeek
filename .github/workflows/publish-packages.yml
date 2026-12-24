@@ -1,0 +1,88 @@
+# Publishes @policypeek/core, policypeek and @policypeek/mcp to npm.
+# Runs only on a v* tag, or by hand, where it is a dry run unless you turn that off.
+# Needs an NPM_TOKEN secret in the "npm" environment. Give that environment a
+# required reviewer, so a pushed tag still waits for a person.
+name: publish-packages
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build, test and pack, but do not publish
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-packages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The tag matches every package version
+        if: github.event_name == 'push'
+        run: |
+          for dir in core cli mcp; do
+            version=$(node -p "require('./packages/$dir/package.json').version")
+            if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::packages/$dir is $version, the tag is $GITHUB_REF_NAME"
+              exit 1
+            fi
+          done
+      - name: Build, test and pack
+        run: |
+          mkdir -p tarballs
+          for dir in core cli mcp; do
+            (
+              cd "packages/$dir"
+              if [ -f package-lock.json ]; then npm ci; else npm install --no-package-lock; fi
+              npm run typecheck
+              npm test
+              npm run build
+              npm pack --ignore-scripts --pack-destination ../../tarballs
+            )
+          done
+          ls -l tarballs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tarballs
+          path: tarballs/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' || inputs.dry_run == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm provenance
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: tarballs
+          path: tarballs
+      # Exactly the tarballs that were tested. Core goes first.
+      - name: Publish
+        run: |
+          for file in tarballs/policypeek-core-*.tgz tarballs/policypeek-[0-9]*.tgz tarballs/policypeek-mcp-*.tgz; do
+            npm publish "./$file" --provenance --access public
+          done
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

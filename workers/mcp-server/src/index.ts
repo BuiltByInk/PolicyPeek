@@ -1,0 +1,105 @@
+import { apiAdapter } from "../../../packages/mcp/src/adapter.ts";
+import { handleMcpPost } from "../../../packages/mcp/src/http.ts";
+import { cachedFetch, type EdgeCache } from "./cachedFetch.ts";
+import { MAX_BODY_BYTES } from "./limits.ts";
+import card from "./mcp-card.json" with { type: "json" };
+
+export interface Env {
+  API_BASE_URL?: string;
+}
+
+const MAX_BATCH = 10;
+
+const HEADERS: Record<string, string> = {
+  // No cookies or other ambient credentials exist here, so any origin may call.
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "content-type, accept, authorization, x-api-key, mcp-protocol-version, mcp-session-id, last-event-id",
+  "Access-Control-Expose-Headers": "mcp-protocol-version, mcp-session-id",
+  "Strict-Transport-Security": "max-age=86400; includeSubDomains",
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "X-Robots-Tag": "noindex",
+};
+
+function secure(res: Response): Response {
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(HEADERS)) headers.set(k, v);
+  if (!headers.has("Cache-Control")) headers.set("Cache-Control", "no-store");
+  return new Response(res.body, { status: res.status, headers });
+}
+
+const rpcError = (status: number, code: number, message: string, headers: Record<string, string> = {}) =>
+  Response.json({ jsonrpc: "2.0", error: { code, message }, id: null }, { status, headers });
+
+/** A Pro key from X-Api-Key or Authorization: Bearer. Used for this request only. */
+function callerKey(request: Request): string | undefined {
+  const key = request.headers.get("X-Api-Key") ?? /^Bearer\s+(\S+)$/i.exec(request.headers.get("Authorization") ?? "")?.[1];
+  return key && key.length <= 512 ? key : undefined;
+}
+
+/** Null when the body is over the cap. A missing or false Content-Length does not help a caller. */
+async function readLimited(request: Request): Promise<string | null> {
+  if (Number(request.headers.get("Content-Length")) > MAX_BODY_BYTES) return null;
+  if (!request.body) return "";
+  const decoder = new TextDecoder();
+  let text = "";
+  let size = 0;
+  const reader = request.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+async function handleMcp(request: Request, env: Env, ctx: Pick<ExecutionContext, "waitUntil">): Promise<Response> {
+  // Stateless: there is no event stream to open and no session to end. The MCP
+  // spec has servers answer 405 for both.
+  if (request.method !== "POST") return rpcError(405, -32000, "Use POST. This server keeps no sessions or streams.", { Allow: "POST, OPTIONS" });
+
+  const text = await readLimited(request);
+  if (text === null) return rpcError(413, -32600, `Request is larger than ${MAX_BODY_BYTES} bytes`);
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return rpcError(400, -32700, "Parse error");
+  }
+  if (Array.isArray(body) && body.length > MAX_BATCH) return rpcError(400, -32600, `At most ${MAX_BATCH} messages per batch`);
+
+  const adapter = apiAdapter({
+    base: env.API_BASE_URL,
+    apiKey: callerKey(request),
+    submitNeedsPro: true,
+    offlineHint: " Try again later.",
+    fetch: cachedFetch(caches.default as unknown as EdgeCache, (p) => ctx.waitUntil(p), (...a) => fetch(...a)),
+  });
+  // The body is already read, so the transport gets the headers and the parsed value.
+  return handleMcpPost(new Request(request.url, { method: "POST", headers: request.headers }), body, adapter);
+}
+
+export default {
+  async fetch(request: Request, env: Env, ctx: Pick<ExecutionContext, "waitUntil">): Promise<Response> {
+    const { pathname } = new URL(request.url);
+    if (request.method === "OPTIONS") return secure(new Response(null, { status: 204 }));
+    try {
+      if (pathname === "/mcp") return secure(await handleMcp(request, env, ctx));
+      if (request.method === "GET") {
+        if (pathname === "/" || pathname === "/health") return secure(Response.json({ ok: true, service: "policypeek-mcp-server" }));
+        if (pathname === "/.well-known/mcp.json") return secure(Response.json(card, { headers: { "Cache-Control": "public, max-age=3600" } }));
+      }
+      return secure(Response.json({ error: "not_found" }, { status: 404 }));
+    } catch {
+      // Headers can hold a key, so nothing about the request is logged.
+      console.error("mcp-server: unhandled error");
+      return secure(rpcError(500, -32603, "Internal error"));
+    }
+  },
+};

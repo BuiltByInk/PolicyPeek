@@ -17,14 +17,17 @@ const build = (cwd, out) => {
   runAstroBuild(out, { cwd, env, stdio: "pipe" });
 };
 
-let dist, onDir, onDist;
+let dist, tmpRoot, onDir, onDist;
 before(() => {
   dist = mkdtempSync(join(tmpdir(), "pp-vf-off-"));
   build(FRONTEND, dist);
   // A throwaway copy of the site with the flag ON and a fixture feedback file,
   // to check the line renders as specified. Never touches the real files.
   // Created inside FRONTEND so Node/Vite resolves ../node_modules without a symlink (Windows/sandbox safe).
-  onDir = mkdtempSync(join(FRONTEND, ".tmp-vf-on-src-"));
+  // The site imports ../packages, so the copy gets those sources beside it.
+  tmpRoot = mkdtempSync(join(FRONTEND, ".tmp-vf-on-src-"));
+  onDir = join(tmpRoot, "frontend");
+  for (const p of ["core/src", "cli/src"]) cpSync(join(FRONTEND, "../packages", p), join(tmpRoot, "packages", p), { recursive: true });
   for (const f of readdirSync(FRONTEND)) if (!["node_modules", "dist", ".astro"].includes(f) && !f.startsWith(".tmp-")) cpSync(join(FRONTEND, f), join(onDir, f), { recursive: true });
   const vf = join(onDir, "src/vendorFeedback.ts");
   writeFileSync(vf, readFileSync(vf, "utf8").replace("export const SHOW_VENDOR_FEEDBACK = false;", "export const SHOW_VENDOR_FEEDBACK = true;"));
@@ -33,7 +36,7 @@ before(() => {
   build(onDir, onDist);
 });
 after(() => {
-  for (const d of [dist, onDir, onDist]) if (d) rmSync(d, { recursive: true, force: true });
+  for (const d of [dist, tmpRoot, onDist]) if (d) rmSync(d, { recursive: true, force: true });
 });
 
 test("the flag is off by default and the feedback file is empty", () => {

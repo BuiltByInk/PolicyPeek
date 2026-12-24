@@ -59,3 +59,19 @@ allowed_sender_addresses = ["privacy@mail.getpolicypeek.com"]
 binding = "OUTREACH_DB"
 database_name = "policypeek-outreach"
 database_id = "1c15b227-8642-4642-9301-b1e8598a966a"
+
+# API v2 (24 Dec 2026). Both parts are optional: without them /v2/changes shows
+# only the catalog's own history, and attestation signing answers 503.
+#
+# Published policy-watcher changes, read-only use (v2/changesV2.ts SELECTs from
+# v_public_change_history only). Needs Security review before it is switched on,
+# because D1 bindings cannot be made read-only.
+# [[d1_databases]]
+# binding = "WATCHER_DB"
+# database_name = "policypeek-watcher"
+# database_id = "<policypeek-watcher id, see workers/policy-watcher/wrangler.jsonc>"
+#
+# AI-PBOM signing. Elliot sets these as Worker secrets, never here:
+#   PBOM_SIGNING_PRIVATE_JWK   Ed25519 private JWK
+#   PBOM_SIGNING_KID           id of that key
+#   PBOM_SIGNING_PUBLIC_JWKS   JSON array of public JWKs, current key first

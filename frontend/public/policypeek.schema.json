@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getpolicypeek.com/policypeek.schema.json",
+  "title": "policypeek.json",
+  "description": "Policy for the PolicyPeek CLI, MCP server and GitHub Action.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": "1"
+    },
+    "context": {
+      "type": "string",
+      "enum": [
+        "api_sdk",
+        "consumer_free",
+        "paid_personal",
+        "business_team"
+      ],
+      "default": "api_sdk",
+      "description": "The plan you use the vendors on."
+    },
+    "preset": {
+      "type": "string",
+      "enum": [
+        "startup-default",
+        "api-zero-training",
+        "strict-gdpr"
+      ],
+      "description": "startup-default fails on training with no opt-out. api-zero-training fails on any default training. strict-gdpr also fails on unclear, unrated or unverified vendors, no DPA, or retention over 30 days."
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Overrides for the preset.",
+      "properties": {
+        "fail_on_status": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "not_compliant",
+              "compliant",
+              "compliant_with_caveats",
+              "unrated",
+              "shared_domain_unverified",
+              "not_ai_tool"
+            ]
+          },
+          "description": "Verdicts that fail the check."
+        },
+        "warn_on_status": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "not_compliant",
+              "compliant",
+              "compliant_with_caveats",
+              "unrated",
+              "shared_domain_unverified",
+              "not_ai_tool"
+            ]
+          },
+          "description": "Verdicts that only warn."
+        },
+        "fail_on_unknown": {
+          "type": "boolean",
+          "description": "Fail on vendors PolicyPeek has not rated."
+        },
+        "fail_on_unverified_tier": {
+          "type": "boolean",
+          "description": "Fail when the vendor's terms for your plan were not checked separately."
+        },
+        "require_zero_data_retention": {
+          "type": "boolean",
+          "description": "Require zero data retention."
+        },
+        "allow_enterprise_only_zdr": {
+          "type": "boolean",
+          "description": "Accept zero data retention offered on enterprise plans only."
+        },
+        "require_dpa": {
+          "type": "boolean",
+          "description": "Require a data processing addendum."
+        },
+        "allow_enterprise_only_dpa": {
+          "type": "boolean",
+          "description": "Accept a DPA offered on enterprise plans only."
+        },
+        "require_eu_data_residency": {
+          "type": "boolean",
+          "description": "Require EU data residency."
+        },
+        "allow_enterprise_only_eu_residency": {
+          "type": "boolean",
+          "description": "Accept EU residency offered on enterprise plans only."
+        },
+        "max_retention_days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Longest stated retention you accept."
+        },
+        "allow_domains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$"
+          },
+          "description": "Vendors you have approved. Never fail."
+        },
+        "deny_domains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$"
+          },
+          "description": "Vendors that always fail."
+        }
+      }
+    },
+    "ignore_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Paths to skip, in .gitignore syntax."
+    },
+    "custom_mappings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$"
+      },
+      "description": "Your own package or MCP server names, mapped to a vendor domain."
+    }
+  }
+}

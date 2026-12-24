@@ -1,0 +1,163 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { beforeEach, describe, it } from "node:test";
+import { matchesFor } from "../scripts/sync-manifest-matches.mjs";
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const catalog = JSON.parse(read("catalog-domains.json"));
+const manifest = JSON.parse(read("manifest.json"));
+
+const store = {};
+const icons = [];
+const requests = [];
+const alarms = new Map();
+let network;
+const on = () => {
+  const fns = [];
+  return { addListener: (f) => fns.push(f), fns };
+};
+const events = { installed: on(), startup: on(), message: on(), changed: on(), alarm: on() };
+globalThis.chrome = {
+  runtime: { id: "ext", getURL: (p) => `chrome-extension://ext/${p}`, onInstalled: events.installed, onStartup: events.startup, onMessage: events.message },
+  storage: {
+    local: {
+      get: async (k) => (k in store ? { [k]: store[k] } : {}),
+      set: async (o) => void Object.assign(store, o),
+    },
+    onChanged: events.changed,
+  },
+  alarms: {
+    onAlarm: events.alarm,
+    get: async (n) => alarms.get(n),
+    create: async (n, o) => void alarms.set(n, o),
+    clear: async (n) => alarms.delete(n),
+  },
+  action: { setIcon: async (o) => void icons.push(o), setTitle: async () => {} },
+};
+globalThis.fetch = async (url, init) => {
+  if (String(url).startsWith("chrome-extension://")) return Response.json(catalog);
+  requests.push({ url: String(url), init });
+  return network();
+};
+const { changedEntries, findEntry, loadCatalog, refreshCatalog, DATASET_URL } = await import("../catalog.js");
+const { handlePage } = await import("../background.js");
+const { planBlocks, snippetFor, stackUrl } = await import("../details.js");
+
+beforeEach(() => {
+  for (const k of Object.keys(store)) delete store[k];
+  for (const list of [icons, requests]) list.length = 0;
+  alarms.clear();
+  network = () => {
+    throw new Error("no network expected");
+  };
+});
+const page = (url) => handlePage({ id: "ext", url, tab: { id: 5 } });
+
+describe("manifest", () => {
+  it("runs only on named catalog domains, never everywhere", () => {
+    const [script] = manifest.content_scripts;
+    assert.deepEqual(script.matches, matchesFor(catalog));
+    for (const m of [...script.matches, ...manifest.host_permissions]) assert.match(m, /^https:\/\/(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+\/\*$/);
+    for (const bad of ["<all_urls>", "*://*/*", "https://*/*", "http://"]) assert.ok(!read("manifest.json").includes(bad), bad);
+    assert.ok(!script.matches.some((m) => /google\.com|microsoft\.com|amazon\.com/.test(m)), "shared domains are not one tool");
+    assert.ok(!script.all_frames);
+  });
+  it("asks for nothing beyond activeTab, storage and alarms", () => {
+    assert.deepEqual([...manifest.permissions].sort(), ["activeTab", "alarms", "storage"]);
+    assert.deepEqual(manifest.host_permissions, ["https://api.getpolicypeek.com/*"]);
+  });
+  it("refuses a wildcard in the catalog", () => {
+    assert.throws(() => matchesFor({ domains: { "*": { match: true } } }));
+    assert.throws(() => matchesFor({ domains: { "*.com": { match: true } } }));
+  });
+});
+
+describe("visiting a page", () => {
+  it("answers from the device, with the icon and no request", async () => {
+    const info = await page("https://www.claude.com/some/path?q=private");
+    assert.equal(info.entry.domain, "claude.com");
+    assert.equal(info.badge.label, "Trains by default, you can opt out");
+    assert.equal(info.api, "Doesn't train on your data");
+    assert.equal((await page("https://elevenlabs.io/")).api, "Not checked separately");
+    assert.deepEqual([icons[0].tabId, icons[0].path[16]], [5, "icons/compliant_with_caveats-16.png"]);
+    assert.deepEqual(requests, []);
+    assert.deepEqual(store, {}, "no visit is recorded");
+  });
+  it("stays out of unknown sites, shared domains and other senders", async () => {
+    assert.equal(await page("https://example.com/"), null);
+    assert.equal(await page("https://mail.google.com/"), null);
+    assert.equal(await page("https://notclaude.com/"), null);
+    assert.equal(await handlePage({ id: "other", url: "https://claude.com/", tab: { id: 1 } }), null);
+    assert.deepEqual(icons, []);
+  });
+  it("remembers a dismissed domain", async () => {
+    store["dismissed:claude.com"] = true;
+    assert.equal((await page("https://claude.com/")).dismissed, true);
+    assert.equal((await page("https://notion.com/")).dismissed, false);
+  });
+  it("has no network code in the content script", () => {
+    assert.doesNotMatch(read("content.js"), /fetch\(|XMLHttpRequest|WebSocket|sendBeacon|innerHTML|location\b/);
+  });
+});
+
+describe("daily update", () => {
+  const row = (o) => ({ domain: "claude.com", verdict: "not_compliant", opt_out_url: "https://claude.com/x", opt_out_method: "m", source_url: "https://claude.com/p", last_verified_at: "2027-01-05", business_plan_note: null, ...o });
+
+  it("is on by default, and stops when switched off", async () => {
+    await events.installed.fns[0]();
+    assert.equal(alarms.get("refresh-catalog").periodInMinutes, 1440);
+    store.dailyUpdate = false;
+    events.changed.fns[0]({ dailyUpdate: { newValue: false } }, "local");
+    await new Promise((r) => setTimeout(r));
+    assert.equal(alarms.size, 0);
+  });
+  it("downloads one fixed public file and uses what changed", async () => {
+    network = () => Response.json({ version: "2027-01-05", tools: [row({})] });
+    assert.equal(await refreshCatalog(), true);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].url, DATASET_URL);
+    assert.equal(requests[0].init.credentials, "omit");
+    const entry = findEntry(await loadCatalog(), "claude.com");
+    assert.deepEqual([entry.status, entry.quote, entry.checked, entry.match], ["not_compliant", null, "2027-01-05", true]);
+    assert.ok(findEntry(await loadCatalog(), "notion.com").quote, "others keep their quote");
+  });
+  it("ignores bad rows, new domains and script links", () => {
+    const base = catalog.domains;
+    assert.deepEqual(changedEntries(base, [row({ domain: "evil.example" }), row({ domain: "__proto__" }), row({ verdict: "great" }), row({ last_verified_at: "soon" }), null, 5]), {});
+    assert.deepEqual(changedEntries(base, "nope"), {});
+    assert.equal(changedEntries(base, [row({ opt_out_url: "javascript:alert(1)" })])["claude.com"].opt_out_url, null);
+  });
+  it("prefers a newer extension over an older download", async () => {
+    store.catalogUpdate = { version: "2020-01-01", domains: { "claude.com": { ...catalog.domains["claude.com"], status: "unrated" } } };
+    assert.equal(findEntry(await loadCatalog(), "claude.com").status, "compliant_with_caveats");
+  });
+});
+
+describe("popup details", () => {
+  const entry = findEntry(catalog.domains, "claude.com");
+  it("quotes the evidence, and gives no verdict for an unchecked plan", () => {
+    const [consumer] = planBlocks(entry, "consumer");
+    assert.ok(consumer.quote && consumer.source.startsWith("https://"));
+    const unchecked = findEntry(catalog.domains, "elevenlabs.io");
+    assert.deepEqual(planBlocks(unchecked, "api").map((b) => b.label), ["Not checked separately", "Not checked separately"]);
+    const checked = planBlocks(entry, "api")[1];
+    assert.equal(checked.label, "Doesn't train on your data");
+    assert.ok(checked.quote && checked.source.startsWith("https://"));
+  });
+  it("builds the snippet and stack link", () => {
+    assert.match(snippetFor("claude.com"), /^npx policypeek lookup claude\.com\n/);
+    assert.equal(stackUrl("claude.com"), "https://getpolicypeek.com/stack/?add=claude.com");
+  });
+  it("keeps the API lookup and Check this site for sites not in the list", () => {
+    const js = read("popup.js");
+    assert.ok(js.indexOf("findEntry(await loadCatalog()") < js.lastIndexOf("await runLookup("));
+    assert.match(js, /\/v1\/check/);
+  });
+  it("uses the site's badge wording", () => {
+    const verdicts = readFileSync(new URL("../../frontend/src/verdicts.ts", import.meta.url), "utf8");
+    for (const status of new Set(Object.values(catalog.domains).map((d) => d.status))) {
+      const label = planBlocks({ ...entry, status }, "consumer")[0].label;
+      assert.ok(verdicts.includes(`status: "${status}", label: "${label}"`), status);
+    }
+  });
+});
