@@ -1,5 +1,6 @@
-// Remote MCP server. NOT deployed. Holds no secrets. Its only binding is a rate limiter. Callers may
-// send their own Pro key, which is passed to the API and never stored or logged.
+// Remote MCP server. NOT deployed. Its one secret, INTERNAL_MCP_SECRET, lets the backend count each
+// caller by their own IP address. Elliot sets it (runbook step 5). Callers may send their own Pro key,
+// which is passed to the API and never stored or logged.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "policypeek-mcp-server-dev",
@@ -7,17 +8,22 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "vars": { "API_BASE_URL": "https://api.getpolicypeek.com" },
+  // API calls go straight to the backend Worker, not over the public address.
+  "services": [{ "binding": "BACKEND", "service": "policypeek-backend" }],
   // Worker log lines only. Invocation logs would record request metadata.
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "limits": { "cpu_ms": 10000 },
   // Per-client limit for POST /mcp, per Cloudflare location. Bindings are not
-  // inherited, so production repeats it. IDs 2401 to 2403 belong to backend/.
+  // inherited, so production repeats them. IDs 2401 to 2403 belong to backend/.
   "ratelimits": [{ "name": "RL_MCP", "namespace_id": "2405", "simple": { "limit": 60, "period": 60 } }],
   "env": {
     "production": {
       "name": "policypeek-mcp-server",
       "workers_dev": false,
       "vars": { "API_BASE_URL": "https://api.getpolicypeek.com" },
+      "services": [{ "binding": "BACKEND", "service": "policypeek-backend" }],
+      // The deploy fails without it, instead of putting every caller in one shared count.
+      "secrets": { "required": ["INTERNAL_MCP_SECRET"] },
       "ratelimits": [{ "name": "RL_MCP", "namespace_id": "2404", "simple": { "limit": 60, "period": 60 } }],
       // Takes effect only when Elliot deploys (DEPLOY_RUNBOOK_2026-12-24_PRIVACY_AS_CODE.md).
       "routes": [{ "pattern": "mcp.getpolicypeek.com", "custom_domain": true }]

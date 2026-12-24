@@ -8,7 +8,7 @@ import { checkCatalogue } from "../lib/catalogue-consistency.mjs";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const sql = (name) => read(`data-updates/2026-12-24-consistency-cleanup/${name}.sql`);
-const TARGETS = ["figma.com", "jetbrains.com", "meshy.ai", "openai.com"];
+const TARGETS = ["figma.com", "meshy.ai"];
 const tools = JSON.parse(read("frontend/data/tools.json"));
 const evidence = JSON.parse(read("frontend/data/policy-facts-evidence.json"));
 
@@ -55,7 +55,7 @@ test("apply, verify, refuse a second run, roll back", () => {
 
   const plan = Object.fromEntries(after.map((r) => [r.domain, r.plan]));
   const count = (planOf) => checkCatalogue(tools.map((t) => ({ ...t, policy_facts: t.policy_facts && { ...t.policy_facts, opt_out_available_on: planOf(t) } }))).length;
-  assert.equal(count((t) => facts(t).opt_out_available_on) - count((t) => plan[t.domain]), 4);
+  assert.equal(count((t) => facts(t).opt_out_available_on) - count((t) => plan[t.domain]), 2);
 
   assert.throws(() => run(db, "apply"), /malformed JSON/);
   assert.deepEqual(dump(db), after);

@@ -108,6 +108,26 @@ unset KEYS
 Your setup is **Workers Paid ($5 a month) with the zone on the Free plan**. Workers Paid doesn't add WAF rules: those
 depend on the zone's plan. So there are two layers.
 
+### First: one shared secret for the MCP server
+
+The MCP server calls the backend directly (a Service Binding) and passes on each user's IP address, so every MCP user gets
+their own count. The backend believes that address only together with this secret. Run it in one terminal:
+
+```bash
+SHARED="$(openssl rand -hex 32)"
+(cd backend && printf '%s' "$SHARED" | npx wrangler secret put INTERNAL_MCP_SECRET)
+(cd workers/mcp-server && printf '%s' "$SHARED" | npx wrangler secret put INTERNAL_MCP_SECRET --env production)
+unset SHARED
+```
+
+- The second command says there is no Worker called `policypeek-mcp-server` yet and creates an empty one. That is expected.
+  If it asks, answer yes. The address `mcp.getpolicypeek.com` is only added in step 7.
+- The backend code that is live now ignores the name, so nothing changes for visitors.
+- If the MCP server doesn't have the secret, step 7 stops with an error. If the two values differ, or the backend has none,
+  everything still works but all MCP users share one count. Setting both again fixes that. No copy is needed.
+
+**Way back:** `npx wrangler secret delete INTERNAL_MCP_SECRET` in `backend/`. MCP users then share one count.
+
 ### Main limit: inside the Workers (nothing to do here)
 
 These are in the Wrangler config and go live with steps 6 and 7. There is nothing to create in the dashboard.
@@ -145,8 +165,8 @@ Cloudflare dashboard > getpolicypeek.com > Security > Security rules > Create ru
 - This takes the place of the three rules in row 3 of `DECISIONS_NEEDED.md`, but is looser than row 3 for `/v1/admin/` and
   `/v1/check`. The admin token and the daily check limit still protect those.
 - `/v2/lookup` is left out because its own limit is higher than this rule.
-- **Why `/mcp` is in the rule:** the MCP server calls the API from inside the same Cloudflare zone, and Cloudflare says custom
-  and managed WAF rules on the target don't apply to such calls. Assume rate limiting rules don't either.
+- **Why `/mcp` is in the rule:** the MCP server reaches the backend through a Service Binding, which never passes the WAF. So
+  the rule has to count MCP users where they arrive, at `/mcp`, by their own IP address.
 
 Limits are from Cloudflare's docs, read 24 December 2026.
 
@@ -193,7 +213,7 @@ only published verdict changes. Switching it on needs its own review.
 ## 7. Deploy the MCP server (prod)
 
 Only after step 6: the Pro check for `submit_tool_check` lives in the backend. An older
-backend would ignore it.
+backend would ignore it. It also needs the shared secret from step 5.
 
 ```bash
 cd workers/mcp-server
@@ -296,4 +316,5 @@ Then submit the directory listings in `docs/launch-kit/`.
 Submit the `extension/` folder to the stores without `tests/`, `scripts/` and `SCOPE.md`. The
 install prompt lists 83 sites. In the data disclosure, say that a site's domain is sent only
 when someone opens the popup on a site outside the list, or presses "Check this site".
-Ready answers for both stores: `docs/launch-kit/extension-privacy.md`. It names one sentence to add to `/privacy/` first.
+Ready answers for both stores: `docs/launch-kit/extension-privacy.md`. Deploy the website (step 8) first:
+Chrome requires the "Limited Use" sentence that is now on `/privacy/`.

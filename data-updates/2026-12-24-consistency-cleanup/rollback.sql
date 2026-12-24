@@ -6,4 +6,4 @@ UPDATE tool_policy_facts SET
   updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 WHERE opt_out_available_on = 'free'
   AND json_extract(evidence, '$.opt_out_available_on.origin') = 'consistency-cleanup-2026-12-24:catalog-summary-quote'
-  AND tool_id IN (SELECT id FROM tools WHERE domain IN ('openai.com', 'figma.com', 'jetbrains.com', 'meshy.ai'));
+  AND tool_id IN (SELECT id FROM tools WHERE domain IN ('figma.com', 'meshy.ai'));

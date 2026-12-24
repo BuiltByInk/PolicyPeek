@@ -81,6 +81,11 @@ database_id = "1c15b227-8642-4642-9301-b1e8598a966a"
 # other limit: /v1/check keeps its own daily cap. period must be 10 or 60, and
 # RETRY_AFTER_SECONDS must match it. Each namespace_id must be unique in the
 # account; workers/mcp-server uses 2404 and 2405.
+#
+# The MCP server calls this Worker through a Service Binding and forwards its users'
+# addresses. They are believed only with INTERNAL_MCP_SECRET, a Worker secret Elliot
+# sets on both Workers (runbook step 5), never here. Without it, all MCP users share
+# one count.
 [[ratelimits]]
 name = "RL_V2_LOOKUP"
 namespace_id = "2401"

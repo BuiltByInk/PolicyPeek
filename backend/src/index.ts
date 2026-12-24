@@ -83,6 +83,8 @@ export interface Env {
   RL_V2_LOOKUP?: RateLimit;
   RL_V2_AUDIT?: RateLimit;
   RL_V2_SIGN?: RateLimit;
+  // Shared with workers/mcp-server, so its users are counted by their own IP (internalClient.ts).
+  INTERNAL_MCP_SECRET?: string;
 }
 
 

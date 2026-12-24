@@ -57,6 +57,46 @@ describe("v2 rate limits", () => {
     expect([...limiter.counts.keys()]).toEqual(["2001:db8:1:2::/64", "2001:db8:1:3::/64", "203.0.113.5", "unknown"]);
   });
 
+  describe("addresses forwarded by the MCP server", () => {
+    const SECRET = "a-long-shared-value";
+    const lookups = async (secretOnBackend?: string) => {
+      const limiter = fakeLimiter(1);
+      const { call } = await setup({ env: { RL_V2_LOOKUP: limiter, INTERNAL_MCP_SECRET: secretOnBackend } });
+      const status = async (headers: Record<string, string>) => (await call("/v2/lookup?domain=openai.com", { headers })).status;
+      return { limiter, status };
+    };
+    const via = (address: string, secret?: string) => ({ "X-PP-Client-IP": address, ...(secret === undefined ? {} : { "X-PP-Internal-Secret": secret }) });
+
+    it("gives two MCP users with different addresses separate counts", async () => {
+      const { limiter, status } = await lookups(SECRET);
+      expect(await status(via("203.0.113.5", SECRET))).toBe(200);
+      expect(await status(via("203.0.113.6", SECRET))).toBe(200);
+      expect(await status(via("203.0.113.5", SECRET))).toBe(429);
+      expect(await status(via("2001:db8:1:2::1", SECRET))).toBe(200);
+      expect(await status(via("2001:db8:1:2::2", SECRET))).toBe(429);
+      // The same person calling the API directly is the same client.
+      expect(await status(ip("203.0.113.6"))).toBe(429);
+      expect([...limiter.counts.keys()]).toEqual(["203.0.113.5", "203.0.113.6", "2001:db8:1:2::/64"]);
+    });
+
+    it("ignores the address without the right secret", async () => {
+      const { limiter, status } = await lookups(SECRET);
+      expect(await status({ ...ip("198.51.100.1"), ...via("203.0.113.1") })).toBe(200);
+      for (const [i, secret] of [undefined, "", "wrong", `${SECRET}x`, SECRET.slice(1)].entries()) {
+        expect(await status({ ...ip("198.51.100.1"), ...via(`203.0.113.${i + 2}`, secret) })).toBe(429);
+      }
+      expect([...limiter.counts.keys()]).toEqual(["198.51.100.1"]);
+    });
+
+    it("ignores the address when the backend has no secret", async () => {
+      for (const unset of [undefined, ""]) {
+        const { limiter, status } = await lookups(unset);
+        for (const sent of ["", "undefined", SECRET]) await status({ ...ip("198.51.100.1"), ...via("203.0.113.5", sent) });
+        expect([...limiter.counts.keys()]).toEqual(["198.51.100.1"]);
+      }
+    });
+  });
+
   it("does not count preflights, wrong methods or unlimited routes", async () => {
     const limiter = fakeLimiter(0);
     const { call } = await setup({ env: { RL_V2_LOOKUP: limiter, RL_V2_AUDIT: limiter, RL_V2_SIGN: limiter } });
@@ -84,5 +124,12 @@ describe("v2 rate limits", () => {
     expect(new Set(ids).size).toBe(5);
     expect(periods).toEqual(Array(5).fill(RETRY_AFTER_SECONDS));
     expect([...toml.matchAll(/^name = "(RL_\w+)"/gm)].map((m) => m[1])).toEqual(["RL_V2_LOOKUP", "RL_V2_AUDIT", "RL_V2_SIGN"]);
+  });
+
+  it("binds both MCP environments to this Worker, and won't deploy production without the secret", () => {
+    const mcp = JSON.parse(readRepo("workers/mcp-server/wrangler.jsonc").replace(/^\s*\/\/.*$/gm, ""));
+    const services = [{ binding: "BACKEND", service: /^name = "(.+)"/m.exec(readRepo("backend/wrangler.toml"))![1] }];
+    expect([mcp.services, mcp.env.production.services]).toEqual([services, services]);
+    expect(mcp.env.production.secrets.required).toEqual(["INTERNAL_MCP_SECRET"]);
   });
 });

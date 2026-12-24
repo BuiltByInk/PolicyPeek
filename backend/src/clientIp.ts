@@ -1,5 +1,9 @@
 import { expandIpv6 } from "./ssrf";
 
+// Sent by workers/mcp-server, believed only by internalClient.ts.
+export const INTERNAL_CLIENT_IP_HEADER = "X-PP-Client-IP";
+export const INTERNAL_SECRET_HEADER = "X-PP-Internal-Secret";
+
 // Cloudflare sets CF-Connecting-IP at the edge from the actual TCP
 // connection -- it isn't client-suppliable, unlike X-Forwarded-For, so it's
 // the one header here actually safe to trust for identity. Falls back to

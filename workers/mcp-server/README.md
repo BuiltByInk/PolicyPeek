@@ -18,4 +18,9 @@ npm run dev                         # local only
   refuses a key that is not an active Pro key before it touches the free daily limit. The
   local server still offers it without a key.
 - `POST /mcp` allows about 60 requests a minute per IP address (`RL_MCP` in `wrangler.jsonc`), then answers `429`.
-- Needs `/v2/*` live on `API_BASE_URL` first.
+- API calls go to `policypeek-backend` through the `BACKEND` Service Binding, not over the public address. The caller's IP
+  goes along in `X-PP-Client-IP`, so the backend's own limits count each caller separately. The backend believes it only
+  with `INTERNAL_MCP_SECRET`, which Elliot sets on both Workers. Cloudflare's docs (24 Dec 2026) don't say whether
+  `CF-Connecting-IP` survives a Service Binding, so nothing relies on it.
+- `npm run dev` alone has no backend. Run both: `npx wrangler dev -c wrangler.jsonc -c ../../backend/wrangler.toml`.
+- Needs a backend with `/v2/*` deployed first.

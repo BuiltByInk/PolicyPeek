@@ -37,14 +37,14 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 Built on `feat/workers-ratelimit-and-directory-kit`. Nothing is deployed, submitted or run on D1.
 
 - [ ] **Is the 22 December opt-out package live?** Row 1 says yes, the package says no. Run the read-only check in
-      `data-updates/2026-12-24-consistency-cleanup/README.md`. If it is live, decide whether to keep the six values the new
-      review found too weak: Granola, Claude, Kimi, Mistral, Kling and Photoroom.
-- [ ] **Approve the four-tool package** (OpenAI, Figma, JetBrains, Meshy) if the check shows `unclear`.
+      `data-updates/2026-12-24-consistency-cleanup/README.md`. If it is live, decide whether to keep the eight values the new
+      review found too weak: OpenAI, JetBrains, Granola, Claude, Kimi, Mistral, Kling and Photoroom.
+- [ ] **Approve the two-tool package** (Figma, Meshy) if the check shows `unclear`.
 - [ ] **Signing limit:** 20 a minute per IP was the agent's choice. The others follow your ruling (60) and row 3 (120).
 - [ ] **Row 3:** one Free-zone rule now has to cover its paths, at a looser rate. Confirm, or upgrade the zone.
 - [ ] **GitHub Marketplace needs a separate public repository** with `action.yml` at its root. Create one?
-- [ ] **Licence:** the npm packages say MIT, but the repository has no `LICENSE` file. Add one, or change the packages?
-- [ ] **Privacy page:** Chrome needs a "Limited Use" sentence there (draft in `docs/launch-kit/extension-privacy.md`). The page
+- [x] **Licence:** MIT, with a `LICENSE` file at the root (Elliot, 2026-12-24).
+- [ ] **Privacy page:** the "Limited Use" sentence Chrome needs is on `/privacy/` (not deployed). Still open: the page
       could also say that the API counts requests per IP address for a minute to enforce limits.
 
 ---

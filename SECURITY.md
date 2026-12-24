@@ -77,7 +77,7 @@ Reviewers must check every applicable domain below against the PR diff (`git dif
 - [ ] No check-then-act races on rate-limit caps or publish gates (see `security/review-2026-09-06-concurrency.md`).
 - [ ] Free-tier daily slot reservation (`tryReserveDailySlot` in `backend/src/rateLimit.ts`) remains atomic (`INSERT OR IGNORE` on `(client_ip, day_bucket)`), enforces `GLOBAL_DAILY_CHECK_CAP`, and releases slots on validation/fetch errors before returning `202`.
 - [ ] Auto-publish writes (`tryAutoPublishAtomic`) remain guarded with compare-and-swap / conflict handling so concurrent writers cannot silently overwrite a changed verdict.
-- [ ] Client IP identity (`getClientIp` in `backend/src/clientIp.ts`) trusts `CF-Connecting-IP`, only accepts `X-Forwarded-For` on `localhost`, normalizes IPv6 to `/64` and IPv4-mapped IPv6 to IPv4, and falls back to `"unknown"`.
+- [ ] Client IP identity (`getClientIp` in `backend/src/clientIp.ts`) trusts `CF-Connecting-IP`, only accepts `X-Forwarded-For` on `localhost`, normalizes IPv6 to `/64` and IPv4-mapped IPv6 to IPv4, and falls back to `"unknown"`. `X-PP-Client-IP` (from the MCP server) counts only with a matching `INTERNAL_MCP_SECRET`, compared in constant time (`backend/src/internalClient.ts`).
 
 ### Domain 5 — Billing, Webhooks & Transactional Email (Stripe / Resend)
 - [ ] Stripe webhook handlers verify the `Stripe-Signature` header against the raw request body using a timing-safe comparison before parsing or acting on any event payload.

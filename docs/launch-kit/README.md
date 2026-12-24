@@ -51,4 +51,4 @@ Repository facts are pinned by `scripts/tests/launch-kit.test.mjs`.
 - No user numbers, ratings, awards or "trusted by". There are none to cite.
 - Never say "GDPR compliant", "certified" or "legal advice". PolicyPeek reports what policies say.
 - Don't say every verdict is checked by a person. Some are published automatically.
-- Don't call the project open source yet. The packages say MIT, but the repository has no `LICENSE` file.
+- The licence is MIT (`LICENSE` at the repository root, and in each package).

@@ -28,6 +28,7 @@ const HIGH_RISK_FILES = new Map([
   ["backend/src/autoPublish.ts", "Auto-publish review gate — requires Elliot's explicit approval (SECURITY.md Domain 7)."],
   ["backend/src/auth.ts", "Authentication logic — requires security sign-off (SECURITY.md Domain 1)."],
   ["backend/src/clientIp.ts", "Client-IP identity logic — requires security sign-off (SECURITY.md Domain 4)."],
+  ["backend/src/internalClient.ts", "Trust in client IPs forwarded by the MCP server — requires security sign-off (SECURITY.md Domain 1 & 4)."],
   ["backend/src/clientRateLimit.ts", "API rate limiting — requires security sign-off (SECURITY.md Domain 4)."],
   ["backend/src/ssrf.ts", "SSRF-safe outbound fetch wrapper — requires security sign-off (SECURITY.md Domain 2)."],
   ["backend/src/rateLimit.ts", "Rate-limiting & concurrency controls — requires security sign-off (SECURITY.md Domain 4)."],

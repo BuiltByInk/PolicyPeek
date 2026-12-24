@@ -1,6 +1,7 @@
 import { isRateLimited, RETRY_AFTER_SECONDS } from "../clientRateLimit";
 import { corsPreflightResponse, withCors } from "../cors";
 import type { Env } from "../index";
+import { getTrustedClientIp } from "../internalClient";
 import { handleSignAttestation } from "./attestation";
 import { handleAuditV2 } from "./auditV2";
 import { handleChangesV2 } from "./changesV2";
@@ -39,6 +40,6 @@ export async function routeV2(request: Request, env: Env, pathname: string): Pro
   if (request.method === "OPTIONS") return corsPreflightResponse();
   if (request.method !== route.method) return null;
   // Before the handler, so a refused call reads no body, D1 row or key.
-  if (await isRateLimited(route.limiter?.(env), request)) return withCors(tooManyRequests());
+  if (await isRateLimited(route.limiter?.(env), await getTrustedClientIp(request, env))) return withCors(tooManyRequests());
   return withCors(await route.handle(request, env));
 }

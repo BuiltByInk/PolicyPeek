@@ -4,12 +4,8 @@ Written from the code in `extension/`. Check it again if that code changes.
 
 ## Before you submit
 
-1. **Add the Limited Use statement to the privacy page.** Chrome requires one on the extension's website, and
-   `/privacy/` doesn't have it. Suggested wording:
-
-   > The use of information received from Chrome APIs will adhere to the Chrome Web Store User Data Policy, including
-   > the Limited Use requirements.
-
+1. **Limited Use statement:** Chrome requires one on the extension's website. It is on `/privacy/`, and goes live with the
+   site deploy (runbook step 8).
 2. **Privacy policy URL:** `https://getpolicypeek.com/privacy/`. Deploy the site first (runbook step 8), because the live
    page may still describe version 0.1.0.
 3. Leave `tests/`, `scripts/` and `SCOPE.md` out of the upload.
