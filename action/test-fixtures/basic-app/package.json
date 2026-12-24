@@ -1,0 +1,12 @@
+{
+  "name": "policypeek-smoke-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Scanned by .github/workflows/action-smoke.yml. Never installed.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "*",
+    "acme-llm-sdk": "*",
+    "express": "*",
+    "openai": "*"
+  }
+}
