@@ -1,3 +1,4 @@
+import { isRateLimited, RETRY_AFTER_SECONDS } from "../../../backend/src/clientRateLimit.ts";
 import { apiAdapter } from "../../../packages/mcp/src/adapter.ts";
 import { handleMcpPost } from "../../../packages/mcp/src/http.ts";
 import { cachedFetch, type EdgeCache } from "./cachedFetch.ts";
@@ -6,6 +7,8 @@ import card from "./mcp-card.json" with { type: "json" };
 
 export interface Env {
   API_BASE_URL?: string;
+  /** Optional: per-client limit for POST /mcp. Without it, no limit applies. */
+  RL_MCP?: RateLimit;
 }
 
 const MAX_BATCH = 10;
@@ -15,7 +18,7 @@ const HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "content-type, accept, authorization, x-api-key, mcp-protocol-version, mcp-session-id, last-event-id",
-  "Access-Control-Expose-Headers": "mcp-protocol-version, mcp-session-id",
+  "Access-Control-Expose-Headers": "mcp-protocol-version, mcp-session-id, retry-after",
   "Strict-Transport-Security": "max-age=86400; includeSubDomains",
   "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
   "X-Content-Type-Options": "nosniff",
@@ -63,6 +66,9 @@ async function handleMcp(request: Request, env: Env, ctx: Pick<ExecutionContext,
   // Stateless: there is no event stream to open and no session to end. The MCP
   // spec has servers answer 405 for both.
   if (request.method !== "POST") return rpcError(405, -32000, "Use POST. This server keeps no sessions or streams.", { Allow: "POST, OPTIONS" });
+  if (await isRateLimited(env.RL_MCP, request)) {
+    return rpcError(429, -32000, `Too many requests. Try again in ${RETRY_AFTER_SECONDS} seconds.`, { "Retry-After": String(RETRY_AFTER_SECONDS) });
+  }
 
   const text = await readLimited(request);
   if (text === null) return rpcError(413, -32600, `Request is larger than ${MAX_BODY_BYTES} bytes`);

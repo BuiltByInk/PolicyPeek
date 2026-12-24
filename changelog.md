@@ -12,6 +12,17 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-24: Rate limits in the Workers, consistency review and launch kit (nothing deployed, submitted or run on D1)
+
+- **Rate limits:** `/v2/lookup`, `/v2/audit`, `/v2/attestations/sign` and `/mcp` answer `429` with `Retry-After` over a
+  per-IP limit (`backend/src/clientRateLimit.ts`, `workers/mcp-server`). Without the binding they do nothing.
+- **Runbook step 5** now matches Workers Paid with a Free zone.
+- **Consistency:** all 21 findings reviewed in `research/2026-12-24-catalogue-consistency-triage.md`. A held package fixes
+  four and replaces the 22 December one.
+- **Launch kit:** `docs/launch-kit/` has the MCP registry manifest, listing copy and store privacy answers.
+  `packages/mcp` gains the `mcpName` the registry needs.
+- **Fixed:** the MCP manifest said a Pro key was needed only for signing. The remote server also needs it for `submit_tool_check`.
+
 ## 2026-12-24: Privacy-as-Code, Phase 2 (Elliot's rulings, audit and runbook; nothing deployed or published)
 
 - **Tier facts approved:** the bundled CLI, MCP, Action, extension and website data now include the 24 rows.

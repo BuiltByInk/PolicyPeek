@@ -1,6 +1,7 @@
 {
   "name": "@policypeek/mcp",
   "version": "0.1.0",
+  "mcpName": "io.github.BuiltByInk/policypeek",
   "description": "MCP server for checking what AI vendors' published policies say about training on your data.",
   "license": "MIT",
   "type": "module",

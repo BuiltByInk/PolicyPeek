@@ -17,4 +17,5 @@ npm run dev                         # local only
 - `submit_tool_check` needs a Pro key here. The Worker sends `X-Require-Pro: 1`, and the API
   refuses a key that is not an active Pro key before it touches the free daily limit. The
   local server still offers it without a key.
+- `POST /mcp` allows about 60 requests a minute per IP address (`RL_MCP` in `wrangler.jsonc`), then answers `429`.
 - Needs `/v2/*` live on `API_BASE_URL` first.

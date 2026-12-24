@@ -11,7 +11,7 @@
       "url": "https://mcp.getpolicypeek.com/mcp",
       "authentication": "none",
       "optionalHeaders": [
-        { "name": "X-Api-Key", "description": "Pro API key. Needed only for issue_pbom_attestation.", "secret": true }
+        { "name": "X-Api-Key", "description": "Pro API key. Needed only for issue_pbom_attestation and submit_tool_check.", "secret": true }
       ]
     }
   ],

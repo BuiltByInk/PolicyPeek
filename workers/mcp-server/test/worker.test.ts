@@ -48,8 +48,8 @@ beforeEach(() => {
 });
 
 const pending: Promise<unknown>[] = [];
-const call = async (path: string, init: RequestInit = {}) => {
-  const res = await worker.fetch(new Request(`https://mcp.getpolicypeek.com${path}`, init), {}, { waitUntil: (p) => void pending.push(p) });
+const call = async (path: string, init: RequestInit = {}, env: entry.Env = {}) => {
+  const res = await worker.fetch(new Request(`https://mcp.getpolicypeek.com${path}`, init), env, { waitUntil: (p) => void pending.push(p) });
   await Promise.all(pending.splice(0));
   return res;
 };
@@ -148,6 +148,36 @@ describe("MCP over HTTP", () => {
       const res = await call("/mcp", { method });
       expect([res.status, res.headers.get("Allow")]).toEqual([405, "POST, OPTIONS"]);
     }
+  });
+});
+
+describe("rate limit", () => {
+  const ping = (ip: string): RequestInit => ({
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "CF-Connecting-IP": ip },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }),
+  });
+
+  it("answers 429 as a JSON-RPC error with Retry-After, per client", async () => {
+    const seen = new Set<string>();
+    const env: entry.Env = {
+      RL_MCP: { limit: async ({ key }) => ({ success: !seen.has(key) && Boolean(seen.add(key)) }) },
+    };
+    expect((await call("/mcp", ping("2001:db8:1:2::1"), env)).status).toBe(200);
+    const res = await call("/mcp", ping("2001:db8:1:2::2"), env);
+    expect([res.status, res.headers.get("Retry-After")]).toEqual([429, "60"]);
+    expect(res.headers.get("Access-Control-Expose-Headers")).toContain("retry-after");
+    expect(await res.json()).toEqual({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Too many requests. Try again in 60 seconds." } });
+    expect((await call("/mcp", ping("203.0.113.5"), env)).status).toBe(200);
+    expect([...seen]).toEqual(["2001:db8:1:2::/64", "203.0.113.5"]);
+    expect((await call("/health", {}, env)).status).toBe(200);
+  });
+
+  it("lets requests through when the limiter fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect((await call("/mcp", ping("203.0.113.5"), { RL_MCP: { limit: () => Promise.reject(new Error("down")) } })).status).toBe(200);
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
   });
 });
 

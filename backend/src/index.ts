@@ -79,6 +79,10 @@ export interface Env {
   PBOM_SIGNING_PRIVATE_JWK?: string;
   PBOM_SIGNING_KID?: string;
   PBOM_SIGNING_PUBLIC_JWKS?: string;
+  // Optional: per-client limits for /v2 (clientRateLimit.ts). Without them, no limit applies.
+  RL_V2_LOOKUP?: RateLimit;
+  RL_V2_AUDIT?: RateLimit;
+  RL_V2_SIGN?: RateLimit;
 }
 
 

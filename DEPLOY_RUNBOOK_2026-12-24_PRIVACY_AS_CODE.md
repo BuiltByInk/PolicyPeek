@@ -103,33 +103,54 @@ unset KEYS
 
 **Way back:** `npx wrangler secret delete PBOM_SIGNING_PRIVATE_JWK`. Signing then answers 503.
 
-## 5. Add the rate limit (prod)
+## 5. Rate limits (prod)
 
-Cloudflare dashboard > getpolicypeek.com > Security > Security rules > Create rule > Rate
-limiting rules.
+Your setup is **Workers Paid ($5 a month) with the zone on the Free plan**. Workers Paid doesn't add WAF rules: those
+depend on the zone's plan. So there are two layers.
+
+### Main limit: inside the Workers (nothing to do here)
+
+These are in the Wrangler config and go live with steps 6 and 7. There is nothing to create in the dashboard.
+
+| Path | Limit per IP address | Goes live in |
+|---|---|---|
+| `/v2/lookup` | 120 a minute | step 6 |
+| `/v2/audit` | 60 a minute | step 6 |
+| `/v2/attestations/sign` | 20 a minute | step 6 |
+| `/mcp` | 60 a minute | step 7 |
+
+- Over the limit, callers get a `429` with `Retry-After: 60`. IPv6 addresses count per /64 network.
+- Cloudflare counts separately in each of its locations, and only approximately. This stops floods; it is not an exact quota.
+- If the limiter itself fails, requests are let through.
+- **Before step 6**, check that no other Worker in the account uses a `namespace_id` from 2401 to 2405. Workers that
+  share a number share a counter. This repo uses each once.
+
+### Second layer: one WAF rule on the Free zone
+
+It blocks floods before they reach a Worker. Free allows **one** rate limiting rule, with a fixed 10-second period and a
+10-second block, so one rule has to cover the paths that matter most.
+
+First look for an existing rate limiting rule. If there is one, edit it instead of adding a second.
+Cloudflare dashboard > getpolicypeek.com > Security > Security rules > Create rule > Rate limiting rules.
 
 | Setting | Value |
 |---|---|
-| Name | `v2 audit and MCP` |
-| Expression | `(http.request.uri.path eq "/v2/audit") or (http.request.uri.path eq "/mcp")` |
+| Name | `API and MCP flood guard` |
+| Expression | `(http.request.uri.path in {"/v2/audit" "/v2/attestations/sign" "/mcp" "/v1/check"}) or (starts_with(http.request.uri.path, "/v1/admin/"))` |
 | Same characteristics | IP |
-| Rate | **60 requests per 1 minute** |
-| Action | Block, for 1 minute |
+| Rate | **10 requests per 10 seconds** |
+| Action | Block, for 10 seconds |
 
-- **Why `/mcp` is there too:** the MCP server calls the API from inside the same Cloudflare
-  zone. Cloudflare says custom and managed WAF rules on the target are not applied to such
-  calls, so assume rate limits are not either. A rule for `/v2/audit` alone would leave `/mcp`
-  as a way round it.
-- **On the Free plan** the period is fixed at 10 seconds. Use **10 requests per 10 seconds**,
-  blocked for 10 seconds: the same average rate, but with less room for bursts.
-- **The Free plan also allows only one rate limiting rule** (Pro allows two). Row 3 of
-  `DECISIONS_NEEDED.md` recommends three others. On Free, either upgrade or put the most
-  important paths in one rule, for example by adding
-  `or (http.request.uri.path eq "/v1/check") or (starts_with(http.request.uri.path, "/v1/admin/"))`.
+- All these paths share one count per IP address.
+- This takes the place of the three rules in row 3 of `DECISIONS_NEEDED.md`, but is looser than row 3 for `/v1/admin/` and
+  `/v1/check`. The admin token and the daily check limit still protect those.
+- `/v2/lookup` is left out because its own limit is higher than this rule.
+- **Why `/mcp` is in the rule:** the MCP server calls the API from inside the same Cloudflare zone, and Cloudflare says custom
+  and managed WAF rules on the target don't apply to such calls. Assume rate limiting rules don't either.
 
-Limits are from Cloudflare's rate limiting docs, read 24 December 2026.
+Limits are from Cloudflare's docs, read 24 December 2026.
 
-**Way back:** switch the rule off.
+**Way back:** switch the WAF rule off. For the limits inside the Workers, use the way back in step 6 or 7.
 
 ## 6. Deploy the backend (prod)
 
@@ -146,6 +167,13 @@ curl -s "https://api.getpolicypeek.com/v2/lookup?domain=claude.com&context=api_s
 curl -s https://api.getpolicypeek.com/.well-known/policypeek-jwks.json                # your key id, and no "d" field
 curl -s -o /dev/null -w "%{http_code}\n" -X POST https://api.getpolicypeek.com/v2/attestations/sign   # 401
 curl -s "https://api.getpolicypeek.com/v1/lookup?domain=claude.com"                   # v1 still works
+```
+
+Check the rate limit with 200 quick lookups. You should see mostly `200` and then some `429`. The exact number varies. If
+there is no `429` at all, the limits are not active:
+
+```bash
+seq 200 | xargs -P 10 -I{} curl -s -o /dev/null -w "%{http_code}\n" "https://api.getpolicypeek.com/v2/lookup?domain=claude.com" | sort | uniq -c
 ```
 
 With a Pro key, this checks the key and the signing setup. `invalid_payload` is the right
@@ -261,8 +289,11 @@ git commit -am "feat(site): developer tools are released" && git push -u origin 
 
 Merge that, pull `main`, and deploy the website as in step 8.
 
+Then submit the directory listings in `docs/launch-kit/`.
+
 ## 11. Extension 0.2.0 (when you are ready)
 
 Submit the `extension/` folder to the stores without `tests/`, `scripts/` and `SCOPE.md`. The
 install prompt lists 83 sites. In the data disclosure, say that a site's domain is sent only
 when someone opens the popup on a site outside the list, or presses "Check this site".
+Ready answers for both stores: `docs/launch-kit/extension-privacy.md`. It names one sentence to add to `/privacy/` first.
