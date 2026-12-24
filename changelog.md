@@ -12,6 +12,16 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-24: VS Code, Cursor and Windsurf extension (built and tested locally; not published)
+
+- **New package:** `packages/vscode-extension`. Underlines AI SDKs, key names and MCP servers, with hover cards, quick
+  fixes, a status bar summary, a workspace audit and `AI-PRIVACY.md`.
+- **Same answers as the CLI:** it reuses the CLI's parsers, policy check and bundled catalog, and the same default
+  policy (`startup-default`) when there is no `policypeek.json`.
+- **Private by default:** no telemetry and no network. The optional daily catalog update downloads one public file. Tests run
+  the built bundle, record every file it opens, and fail if one is a real `.env`.
+- **CI:** `pac-ci.yml` tests it and builds the `.vsix`. Nothing publishes it.
+
 ## 2026-12-24: Pro API keys and Trust Report (built and tested locally; nothing deployed)
 
 - **API keys:** Pro customers can create, list and revoke keys (`/v1/account/api-keys`, `backend/src/apiKeys.ts`). A key is

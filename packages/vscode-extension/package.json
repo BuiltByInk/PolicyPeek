@@ -1,0 +1,105 @@
+{
+  "name": "policypeek-vscode",
+  "displayName": "PolicyPeek: AI vendor privacy checks",
+  "description": "See whether the AI SDKs, API keys and MCP servers in your repo train on your data. Runs locally, with no telemetry.",
+  "version": "0.1.0",
+  "publisher": "policypeek",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#111318",
+    "theme": "dark"
+  },
+  "homepage": "https://getpolicypeek.com/developers/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BuiltByInk/PolicyPeek.git",
+    "directory": "packages/vscode-extension"
+  },
+  "bugs": {
+    "url": "https://github.com/BuiltByInk/PolicyPeek/issues"
+  },
+  "categories": [
+    "Linters",
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "privacy",
+    "gdpr",
+    "ai",
+    "mcp",
+    "llm"
+  ],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "PolicyPeek reads files from disk."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "policypeek.auditWorkspace",
+        "title": "Audit Workspace",
+        "category": "PolicyPeek"
+      },
+      {
+        "command": "policypeek.generateReport",
+        "title": "Generate AI-PRIVACY.md",
+        "category": "PolicyPeek"
+      }
+    ],
+    "configuration": {
+      "title": "PolicyPeek",
+      "properties": {
+        "policypeek.catalogRefresh": {
+          "type": "string",
+          "enum": [
+            "off",
+            "daily"
+          ],
+          "enumDescriptions": [
+            "Never use the network. Verdicts come from the catalog bundled with the extension.",
+            "Download one public file, getpolicypeek.com/data/policypeek.json, at most once a day."
+          ],
+          "default": "off",
+          "scope": "application",
+          "markdownDescription": "Whether to update the bundled catalog. The download is the same file for everyone and sends nothing about you or your code."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node build.mjs && node --test test/*.test.ts",
+    "package:dry-run": "node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "jsonc-parser": "^3.3.1",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "minimatch": "^11.0.22"
+  }
+}
