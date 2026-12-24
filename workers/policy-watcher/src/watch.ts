@@ -10,6 +10,7 @@ import { safeFetch, SsrfBlockedError, type SafeFetchOptions, type SafeFetchResul
 import { NORMALISER_VERSION, normaliseHtml, normaliseText, onlyLinkLinesChanged, sameLinesReordered, sha256Hex, unifiedDiff } from "./normalise";
 import { isAllowed } from "./robots";
 import { recordHealth } from "./health";
+import { askRedirect, isDnsOrTlsError, isDnsTlsStatus, recordUrlHealth, RedirectTrail, type RedirectReply, type UrlObservation } from "./urlHealth";
 
 export const USER_AGENT = "PolicyPeek-PolicyWatch/1.0 (+https://getpolicypeek.com/about; privacy@getpolicypeek.com)";
 export const MAX_CONCURRENT_HOSTS = 6;
@@ -31,8 +32,8 @@ export const ACCEPTED_TYPES = ["text/html", "application/xhtml+xml", "text/plain
 export interface WatchEnv { DB: D1Database; SNAPSHOTS: R2Bucket }
 export interface Target { id: number; tool_slug: string; policy_url: string; pinned_host: string; extra_hosts?: string | null }
 export const TARGET_COLUMNS = "id, tool_slug, policy_url, pinned_host, extra_hosts";
-export interface Deps { fetch: (url: string, opts: SafeFetchOptions) => Promise<SafeFetchResult>; sleep: (ms: number) => Promise<void>; now: () => Date }
-export const defaultDeps: Deps = { fetch: safeFetch, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), now: () => new Date() };
+export interface Deps { fetch: (url: string, opts: SafeFetchOptions) => Promise<SafeFetchResult>; sleep: (ms: number) => Promise<void>; now: () => Date; /** Asks a redirecting URL which 3xx it uses. See askRedirect. */ askRedirect?: (from: string) => Promise<RedirectReply | null> }
+export const defaultDeps: Deps = { fetch: safeFetch, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), now: () => new Date(), askRedirect: (from) => askRedirect(from, USER_AGENT, TIMEOUT_MS) };
 
 export type Status = "ok_unchanged" | "ok_first" | "ok_changed" | "failed" | "blocked_robots" | "flagged_redirect" | "skipped";
 export interface Result { tool_slug: string; policy_url: string; status: Status; reason?: string; http_status?: number; final_host?: string; content_kind?: string; sha256?: string; replayed?: boolean }
@@ -71,28 +72,29 @@ export function contentKind(ct: string): "html" | "text" | "pdf" | null {
   return t === "application/pdf" ? "pdf" : t === "text/plain" || t === "text/markdown" ? "text" : "html";
 }
 
-async function robotsFor(env: WatchEnv, host: string, deps: Deps): Promise<{ txt: string | null; fetched: boolean; unavailable?: string }> {
+async function robotsFor(env: WatchEnv, host: string, deps: Deps): Promise<{ txt: string | null; fetched: boolean; unavailable?: string; dnsOrTls?: boolean }> {
   const cached = await env.DB.prepare("SELECT fetched_at, status, body FROM robots_cache WHERE host = ?").bind(host).first<{ fetched_at: string; status: number; body: string }>();
   if (cached && deps.now().getTime() - Date.parse(cached.fetched_at) < ROBOTS_TTL_MS) return { txt: cached.status >= 200 && cached.status < 300 ? cached.body : "", fetched: false };
   let res: SafeFetchResult;
   try {
     res = await deps.fetch(`https://${host}/robots.txt`, { ...FETCH_OPTS, maxBodyBytes: 100_000 });
   } catch (e) {
-    return { txt: null, fetched: true, unavailable: e instanceof SsrfBlockedError ? `robots_${e.message}` : "robots_fetch_error" };
+    return { txt: null, fetched: true, unavailable: e instanceof SsrfBlockedError ? `robots_${e.message}` : "robots_fetch_error", dnsOrTls: !(e instanceof SsrfBlockedError) && isDnsOrTlsError(e) };
   }
-  if (res.status >= 500) return { txt: null, fetched: true, unavailable: `robots_http_${res.status}` };
+  if (res.status >= 500) return { txt: null, fetched: true, unavailable: `robots_http_${res.status}`, dnsOrTls: isDnsTlsStatus(res.status) };
   // 4xx => no robots file => allow all (RFC 9309). Cache 24 h either way.
   const body = res.status >= 200 && res.status < 300 ? new TextDecoder().decode(res.bytes) : "";
   await env.DB.prepare("INSERT INTO robots_cache (host, fetched_at, status, body) VALUES (?, ?, ?, ?) ON CONFLICT (host) DO UPDATE SET fetched_at = excluded.fetched_at, status = excluded.status, body = excluded.body").bind(host, deps.now().toISOString(), res.status, body.slice(0, 100_000)).run();
   return { txt: body, fetched: true };
 }
 
-async function record(env: WatchEnv, runId: string, r: Result, now: Date): Promise<Result> {
+async function record(env: WatchEnv, runId: string, r: Result, now: Date, obs?: UrlObservation): Promise<Result> {
   // Unique (run_id, tool_slug, policy_url): a retried message can't write twice.
   const ins = await env.DB.prepare("INSERT INTO results (run_id, tool_slug, policy_url, status, reason, http_status, final_host, content_kind, sha256, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (run_id, tool_slug, policy_url) DO NOTHING")
     .bind(runId, r.tool_slug, r.policy_url, r.status, r.reason ?? null, r.http_status ?? null, r.final_host ?? null, r.content_kind ?? null, r.sha256 ?? null, now.toISOString()).run();
   if (!ins.meta?.changes) return { ...r, replayed: true }; // already recorded: don't count health twice
   await recordHealth(env, r, now);
+  await recordUrlHealth(env, runId, r, obs, now);
   // Logs: slug, host, status, hash prefix only. Never page text.
   console.log(JSON.stringify({ event: "watch", tool_slug: r.tool_slug, host: r.final_host ?? null, status: r.status, reason: r.reason ?? null, sha: r.sha256?.slice(0, 12) ?? null }));
   return r;
@@ -115,14 +117,21 @@ export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps:
 
   const robots = await robotsFor(env, url.hostname, deps);
   if (robots.fetched) await deps.sleep(PER_HOST_GAP_MS);
-  if (robots.txt === null) return record(env, runId, { ...base, status: "blocked_robots", reason: `${robots.unavailable} (treated as disallow this run)` }, now);
+  if (robots.txt === null) return record(env, runId, { ...base, status: "blocked_robots", reason: `${robots.unavailable} (treated as disallow this run)` }, now, { dnsOrTls: robots.dnsOrTls });
   if (!isAllowed(robots.txt, url.pathname + url.search)) return record(env, runId, { ...base, status: "blocked_robots", reason: "disallowed_for_our_ua" }, now);
 
   // Every redirect hop: must be on the pinned host (or an explicitly listed
   // extra host) AND allowed by that host's robots.txt, checked before the hop
   // is requested, so nothing is downloaded from a host we would refuse.
-  const beforeRedirect = async (next: URL): Promise<void> => {
+  const trail = new RedirectTrail(url, async (from) => {
+    if (!deps.askRedirect) return null;
+    await deps.sleep(PER_HOST_GAP_MS);
+    return deps.askRedirect(from);
+  });
+  const beforeRedirect = async (next: URL, from: URL): Promise<void> => {
     const host = next.hostname.toLowerCase();
+    // Asks only `from`, which was just requested; `next` is not contacted here.
+    await trail.hop(next, from);
     if (!onPinnedHost(host, t.pinned_host, extraHosts)) throw new RedirectRefused("off_host", host, `redirected off pinned host to ${host}`);
     const rb = await robotsFor(env, host, deps);
     if (rb.fetched) await deps.sleep(PER_HOST_GAP_MS);
@@ -135,26 +144,27 @@ export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps:
     res = await deps.fetch(t.policy_url, { ...FETCH_OPTS, beforeRedirect });
   } catch (e) {
     if (e instanceof RedirectRefused)
-      return record(env, runId, e.kind === "off_host" ? { ...base, status: "flagged_redirect", reason: e.detail, final_host: e.host } : { ...base, status: "blocked_robots", reason: e.detail, final_host: e.host }, now);
+      return record(env, runId, e.kind === "off_host" ? { ...base, status: "flagged_redirect", reason: e.detail, final_host: e.host } : { ...base, status: "blocked_robots", reason: e.detail, final_host: e.host }, now, trail.observation());
     const reason = e instanceof SsrfBlockedError ? `ssrf_${e.message}` : (e as Error)?.name === "AbortError" ? "timeout" : "network_error";
-    return record(env, runId, { ...base, status: "failed", reason }, now);
+    return record(env, runId, { ...base, status: "failed", reason }, now, { dnsOrTls: reason === "network_error" && isDnsOrTlsError(e) });
   }
+  const obs = trail.observation();
   const finalHost = new URL(res.finalUrl).hostname.toLowerCase();
   // Defence in depth: the hook above should already have refused this.
-  if (!onPinnedHost(finalHost, t.pinned_host, extraHosts)) return record(env, runId, { ...base, status: "flagged_redirect", reason: `redirected off pinned host to ${finalHost}`, http_status: res.status, final_host: finalHost }, now);
-  if (res.status < 200 || res.status >= 300) return record(env, runId, { ...base, status: "failed", reason: `http_${res.status}`, http_status: res.status, final_host: finalHost }, now);
+  if (!onPinnedHost(finalHost, t.pinned_host, extraHosts)) return record(env, runId, { ...base, status: "flagged_redirect", reason: `redirected off pinned host to ${finalHost}`, http_status: res.status, final_host: finalHost }, now, obs);
+  if (res.status < 200 || res.status >= 300) return record(env, runId, { ...base, status: "failed", reason: `http_${res.status}`, http_status: res.status, final_host: finalHost }, now, obs);
   const kind = contentKind(res.contentType);
-  if (!kind) return record(env, runId, { ...base, status: "failed", reason: `unsupported_content_type ${res.contentType.split(";")[0].slice(0, 60)}`, http_status: res.status, final_host: finalHost }, now);
+  if (!kind) return record(env, runId, { ...base, status: "failed", reason: `unsupported_content_type ${res.contentType.split(";")[0].slice(0, 60)}`, http_status: res.status, final_host: finalHost }, now, obs);
 
   let normalised: string | null = null;
   let sha: string;
-  if (res.truncated) return record(env, runId, { ...base, status: "failed", reason: `body_over_cap (> ${MAX_BODY_BYTES / 1_000_000} MB raw; not snapshotted, so no diff)`, http_status: res.status, final_host: finalHost, content_kind: kind }, now);
+  if (res.truncated) return record(env, runId, { ...base, status: "failed", reason: `body_over_cap (> ${MAX_BODY_BYTES / 1_000_000} MB raw; not snapshotted, so no diff)`, http_status: res.status, final_host: finalHost, content_kind: kind }, now, obs);
   if (kind === "pdf") sha = await sha256Hex(res.bytes);
   else {
     const raw = new TextDecoder().decode(res.bytes);
     normalised = kind === "html" ? normaliseHtml(raw) : normaliseText(raw);
-    if (normalised.length < 200) return record(env, runId, { ...base, status: "failed", reason: "thin_content_after_normalise (likely JS-rendered)", http_status: res.status, final_host: finalHost, content_kind: kind }, now);
-    if (new TextEncoder().encode(normalised).byteLength > MAX_TEXT_BYTES) return record(env, runId, { ...base, status: "failed", reason: `text_over_cap (> ${MAX_TEXT_BYTES / 1000} KB after normalise; not snapshotted)`, http_status: res.status, final_host: finalHost, content_kind: kind }, now);
+    if (normalised.length < 200) return record(env, runId, { ...base, status: "failed", reason: "thin_content_after_normalise (likely JS-rendered)", http_status: res.status, final_host: finalHost, content_kind: kind }, now, obs);
+    if (new TextEncoder().encode(normalised).byteLength > MAX_TEXT_BYTES) return record(env, runId, { ...base, status: "failed", reason: `text_over_cap (> ${MAX_TEXT_BYTES / 1000} KB after normalise; not snapshotted)`, http_status: res.status, final_host: finalHost, content_kind: kind }, now, obs);
     sha = await sha256Hex(normalised);
   }
   const urlHash = (await sha256Hex(t.policy_url)).slice(0, 16);
@@ -168,10 +178,10 @@ export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps:
       const head = await env.SNAPSHOTS.head(prev.r2_key);
       if (head && (head.customMetadata?.normaliser ?? "1") !== NORMALISER_VERSION && head.customMetadata?.truncated !== "true") {
         await env.SNAPSHOTS.put(prev.r2_key, normalised!, { customMetadata: { ...head.customMetadata, normaliser: NORMALISER_VERSION } });
-        return record(env, runId, { ...unchanged, reason: `normaliser_stamped (v${head.customMetadata?.normaliser ?? "1"} -> v${NORMALISER_VERSION}, text identical)` }, now);
+        return record(env, runId, { ...unchanged, reason: `normaliser_stamped (v${head.customMetadata?.normaliser ?? "1"} -> v${NORMALISER_VERSION}, text identical)` }, now, obs);
       }
     }
-    return record(env, runId, unchanged, now);
+    return record(env, runId, unchanged, now, obs);
   }
 
   // Read the previous snapshot before writing anything new.
@@ -182,10 +192,10 @@ export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps:
   const prevMeta = prevObj?.customMetadata ?? {};
   const rebaseline = !!prevObj && ((prevMeta.normaliser ?? "1") !== NORMALISER_VERSION || prevMeta.truncated === "true");
   // Same lines, different order (reordered boilerplate): not a wording change.
-  if (oldText !== undefined && !rebaseline && sameLinesReordered(oldText, normalised!)) return record(env, runId, { ...unchanged, reason: "reordered_lines_only" }, now);
+  if (oldText !== undefined && !rebaseline && sameLinesReordered(oldText, normalised!)) return record(env, runId, { ...unchanged, reason: "reordered_lines_only" }, now, obs);
   // Only link-only lines differ (related-post titles swapped, a related or promo
   // link dropped): not a wording change. Like reordering, the baseline is kept.
-  if (oldText !== undefined && !rebaseline && onlyLinkLinesChanged(oldText, normalised!)) return record(env, runId, { ...unchanged, reason: "link_only_lines" }, now);
+  if (oldText !== undefined && !rebaseline && onlyLinkLinesChanged(oldText, normalised!)) return record(env, runId, { ...unchanged, reason: "link_only_lines" }, now, obs);
 
   const ts = now.toISOString().replace(/[:.]/g, "-");
   const key = `snapshots/${t.tool_slug}/${urlHash}/${ts}-${sha.slice(0, 12)}.${kind === "pdf" ? "pdf" : "txt"}`;
@@ -217,7 +227,7 @@ export async function checkTarget(env: WatchEnv, runId: string, t: Target, deps:
   }
   // No pruning: every snapshot (R2 object + snapshots row) is kept, so the full
   // policy history survives. (Until 2 Dec 2026 only the latest 10 were kept.)
-  return record(env, runId, { ...base, status, reason, http_status: res.status, final_host: finalHost, content_kind: kind, sha256: sha }, now);
+  return record(env, runId, { ...base, status, reason, http_status: res.status, final_host: finalHost, content_kind: kind, sha256: sha }, now, obs);
 }
 
 // Raw page key: target id + ISO timestamp (":" and "." made key-safe, same form
