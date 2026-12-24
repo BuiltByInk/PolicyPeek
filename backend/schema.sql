@@ -290,3 +290,36 @@ CREATE TABLE IF NOT EXISTS alert_deliveries (
 );
 
 CREATE INDEX IF NOT EXISTS idx_alert_deliveries_watchlist ON alert_deliveries (watchlist_id, sent_at);
+
+-- Per-context structured, sourced privacy facts per tool
+-- (24 Dec 2026; migrations/2026-12-24-add-tool-tier-facts.sql).
+-- Never read by rules.ts::computeVerdict; consumed by deterministic
+-- packages/core::evaluateContext() for consumer_free/paid_personal/business_team/api_sdk.
+CREATE TABLE IF NOT EXISTS tool_tier_facts (
+  tool_id INTEGER NOT NULL REFERENCES tools (id) ON DELETE CASCADE,
+  tier TEXT NOT NULL
+    CHECK (tier IN ('consumer_free', 'paid_personal', 'business_team', 'api_sdk')),
+  trains_by_default TEXT NOT NULL DEFAULT 'unclear'
+    CHECK (trains_by_default IN ('yes', 'no', 'not_applicable', 'unclear')),
+  opt_out_available TEXT NOT NULL DEFAULT 'unclear'
+    CHECK (opt_out_available IN ('yes', 'no', 'not_applicable', 'unclear')),
+  opt_out_method TEXT,
+  opt_out_url TEXT CHECK (opt_out_url IS NULL OR opt_out_url LIKE 'https://%'),
+  zero_data_retention TEXT NOT NULL DEFAULT 'unclear'
+    CHECK (zero_data_retention IN ('yes', 'no', 'enterprise_only', 'not_applicable', 'unclear')),
+  retention_days INTEGER CHECK (retention_days IS NULL OR retention_days >= 0),
+  retention_note TEXT,
+  dpa_available TEXT NOT NULL DEFAULT 'unclear'
+    CHECK (dpa_available IN ('yes', 'no', 'enterprise_only', 'not_applicable', 'unclear')),
+  dpa_url TEXT CHECK (dpa_url IS NULL OR dpa_url LIKE 'https://%'),
+  eu_data_residency TEXT NOT NULL DEFAULT 'unclear'
+    CHECK (eu_data_residency IN ('yes', 'no', 'enterprise_only', 'not_applicable', 'unclear')),
+  source_url TEXT NOT NULL CHECK (source_url LIKE 'https://%'),
+  last_verified_at TEXT NOT NULL CHECK (length(last_verified_at) = 10),
+  evidence TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(evidence)),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  PRIMARY KEY (tool_id, tier)
+);
+
+CREATE INDEX IF NOT EXISTS idx_tool_tier_facts_tier ON tool_tier_facts (tier);
+
