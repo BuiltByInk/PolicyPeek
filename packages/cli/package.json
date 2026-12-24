@@ -1,0 +1,41 @@
+{
+  "name": "policypeek",
+  "version": "0.1.0",
+  "description": "Find the AI vendors in a repo and check what each one's published policy says about training on your data.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "policypeek": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "homepage": "https://getpolicypeek.com/developers/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BuiltByInk/PolicyPeek.git",
+    "directory": "packages/cli"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test test/*.test.ts",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.1",
+    "typescript": "^5.7.0"
+  }
+}
