@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { DEV_TOOLS_RELEASED, KEY_PLACEHOLDER, mcpKeySnippet, signSnippet } from "../devtools";
 
 const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || "https://api.getpolicypeek.com").replace(/\/+$/, "");
 
@@ -129,12 +130,56 @@ const jsonLd = {
           </div>
         </form>
       </section>
+
+      <section class="panel no-print" data-wl-keys aria-labelledby="keys-h" hidden>
+        <h2 id="keys-h">API &amp; MCP Keys</h2>
+        <p class="muted small">
+          For signing AI-PBOMs and checking new tools from the CLI, the MCP server or your own code. You can have <span data-key-max>5</span> active keys. They stop working if your Pro plan ends.
+        </p>
+        <form class="inline-form" data-key-form>
+          <label for="key-label">Key name</label>
+          <input id="key-label" type="text" required maxlength="60" autocomplete="off" placeholder="e.g. Build server" data-key-label />
+          <button type="submit" class="btn primary" data-key-create>Create key</button>
+        </form>
+        <p class="msg" role="status" data-key-msg></p>
+
+        <div class="new-key" data-key-new hidden>
+          <label for="key-value"><strong>Copy your new key now. We can't show it again.</strong></label>
+          <div class="inline-form">
+            <input id="key-value" type="text" readonly spellcheck="false" autocomplete="off" data-key-value />
+            <button type="button" class="btn primary" data-key-copy>Copy key</button>
+            <button type="button" class="btn secondary" data-key-done>I've saved it</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" data-key-table hidden>
+          <table class="wl-table">
+            <thead>
+              <tr><th scope="col">Name</th><th scope="col">Key</th><th scope="col">Created</th><th scope="col">Last used</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody data-key-tbody></tbody>
+          </table>
+        </div>
+        <p class="muted small" data-key-empty hidden>No keys yet.</p>
+
+        <h3>Use your key</h3>
+        {!DEV_TOOLS_RELEASED && (
+          <p class="notice" role="note"><strong>Not released yet.</strong> The CLI and MCP server are not published, so don't run these until this notice is gone.</p>
+        )}
+        <p class="muted small">Keep the key out of git, tickets and chat. If it leaks, revoke it here.</p>
+        <p class="snip-h">CLI: scan a repo and sign the result <button type="button" data-snip-copy="cli">Copy</button></p>
+        <div class="snippet"><pre tabindex="0"><code data-snip="cli">{signSnippet(KEY_PLACEHOLDER)}</code></pre></div>
+        <p class="snip-h">MCP: add to your client's config file <button type="button" data-snip-copy="mcp">Copy</button></p>
+        <div class="snippet"><pre tabindex="0"><code data-snip="mcp">{mcpKeySnippet(KEY_PLACEHOLDER)}</code></pre></div>
+      </section>
     </div>
   </div>
 
   <script>
     import { getStack } from "../lib/stackStore";
     import { buildAuditPackCsv, safeAuditFilename, type AuditPackItem } from "../lib/auditPack";
+
+    import { KEY_PLACEHOLDER, mcpKeySnippet, signSnippet } from "../devtools";
 
     const SESSION_KEY = "policypeek:session:v1";
     const root = document.querySelector<HTMLElement>("[data-watchlist-root]");
@@ -154,6 +199,7 @@ const jsonLd = {
       maxWatchlists: number;
       customPolicyUrls: boolean;
       slackAlerts: boolean;
+      apiKeys?: boolean;
     }
 
     let currentUser: { email: string; plan: string; subscription_status: string } | null = null;
@@ -225,7 +271,137 @@ const jsonLd = {
       return h;
     }
 
+    // --- API keys (Pro) ---------------------------------------------------
+    interface ApiKey {
+      id: number;
+      label: string | null;
+      masked_key: string;
+      created_at: string;
+      last_used_at: string | null;
+      revoked_at: string | null;
+    }
+    const KEYS_URL = `${apiBase}/v1/account/api-keys`;
+    const keysEl = document.querySelector<HTMLElement>("[data-wl-keys]")!;
+    const keyEl = <T extends HTMLElement>(name: string) => keysEl.querySelector<T>(`[data-key-${name}]`)!;
+    const keyMsg = keyEl("msg");
+    const keyValue = keyEl<HTMLInputElement>("value");
+    const keyCreate = keyEl<HTMLButtonElement>("create");
+
+    // A new key lives only in this field and the snippets, never in browser storage.
+    function showNewKey(key: string | null) {
+      keyEl("new").hidden = key === null;
+      keyValue.value = key ?? "";
+      keysEl.querySelector('[data-snip="cli"]')!.textContent = signSnippet(key ?? KEY_PLACEHOLDER);
+      keysEl.querySelector('[data-snip="mcp"]')!.textContent = mcpKeySnippet(key ?? KEY_PLACEHOLDER);
+    }
+
+    function renderKeys(keys: ApiKey[]) {
+      const tbody = keyEl("tbody");
+      tbody.replaceChildren();
+      for (const k of keys) {
+        const tr = document.createElement("tr");
+        for (const text of [k.label ?? "", k.masked_key, k.created_at.slice(0, 10), k.last_used_at?.slice(0, 10) ?? "Never"]) {
+          const td = document.createElement("td");
+          td.textContent = text;
+          tr.appendChild(td);
+        }
+        const td = document.createElement("td");
+        if (k.revoked_at) {
+          td.textContent = `Revoked ${k.revoked_at.slice(0, 10)}`;
+        } else {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-link";
+          btn.textContent = "Revoke";
+          btn.setAttribute("aria-label", `Revoke ${k.label ?? k.masked_key}`);
+          btn.addEventListener("click", () => revokeKey(k));
+          td.append("Active. ", btn);
+        }
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+      keyEl("table").hidden = keys.length === 0;
+      keyEl("empty").hidden = keys.length > 0;
+    }
+
+    async function loadKeys() {
+      try {
+        const res = await fetch(KEYS_URL, { credentials: "include", headers: authHeaders() });
+        if (!res.ok) throw new Error("keys");
+        const data = (await res.json()) as { max_active: number; keys: ApiKey[] };
+        keyEl("max").textContent = String(data.max_active);
+        renderKeys(data.keys);
+      } catch {
+        keyMsg.textContent = "Your keys couldn't be loaded. Reload the page to try again.";
+      }
+    }
+
+    async function revokeKey(k: ApiKey) {
+      if (!window.confirm(`Revoke "${k.label ?? k.masked_key}"? Anything using it stops working at once. This can't be undone.`)) return;
+      try {
+        const res = await fetch(`${KEYS_URL}/${k.id}`, { method: "DELETE", credentials: "include", headers: authHeaders() });
+        if (!res.ok && res.status !== 404) throw new Error("revoke");
+        if (keyValue.value.startsWith(k.masked_key.replace("...", ""))) showNewKey(null);
+        keyMsg.textContent = `Revoked "${k.label ?? k.masked_key}".`;
+        await loadKeys();
+      } catch {
+        keyMsg.textContent = "That key was not revoked. Try again.";
+      }
+    }
+
+    keyEl<HTMLFormElement>("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = keyEl<HTMLInputElement>("label");
+      keyCreate.disabled = true;
+      keyMsg.textContent = "Creating key…";
+      try {
+        const res = await fetch(KEYS_URL, {
+          method: "POST",
+          credentials: "include",
+          headers: authHeaders(true),
+          body: JSON.stringify({ label: input.value.trim() }),
+        });
+        const data = (await res.json()) as { api_key?: string; message?: string };
+        if (res.ok && data.api_key) {
+          showNewKey(data.api_key);
+          input.value = "";
+          keyMsg.textContent = "Key created.";
+          keyValue.focus();
+          keyValue.select();
+          await loadKeys();
+        } else {
+          keyMsg.textContent = data.message ?? "The key was not created. Sign in again, then retry.";
+        }
+      } catch {
+        keyMsg.textContent = "No answer from the server. Reload the page: if a new key is listed, revoke it and create another.";
+      }
+      keyCreate.disabled = false;
+    });
+
+    async function copyFrom(btn: HTMLButtonElement, text: string) {
+      const label = (btn.dataset.label ??= btn.textContent ?? "Copy");
+      btn.textContent = await navigator.clipboard.writeText(text).then(() => "Copied", () => "Copy failed");
+      window.setTimeout(() => (btn.textContent = label), 2000);
+    }
+    keyEl("copy").addEventListener("click", (e) => copyFrom(e.currentTarget as HTMLButtonElement, keyValue.value));
+    keyEl("done").addEventListener("click", () => {
+      showNewKey(null);
+      keyMsg.textContent = "";
+    });
+    for (const btn of keysEl.querySelectorAll<HTMLButtonElement>("[data-snip-copy]")) {
+      btn.addEventListener("click", () => copyFrom(btn, keysEl.querySelector(`[data-snip="${btn.dataset.snipCopy}"]`)!.textContent ?? ""));
+    }
+
     function renderDashboard() {
+      const showKeys = Boolean(currentUser && currentLimits?.apiKeys);
+      if (showKeys && keysEl.hidden) void loadKeys();
+      if (!showKeys) {
+        showNewKey(null);
+        renderKeys([]);
+        keyMsg.textContent = "";
+      }
+      keysEl.hidden = !showKeys;
+
       if (!currentUser || !currentLimits) {
         if (signedOutEl) signedOutEl.hidden = false;
         if (signedInEl) signedInEl.hidden = true;
@@ -676,7 +852,8 @@ const jsonLd = {
   .btn.primary:hover { background: var(--bg); color: var(--fg); }
   .btn.secondary { background: var(--bg); color: var(--fg); }
   .btn.secondary:hover { background: var(--fg); color: var(--bg); }
-  .btn-link {
+  .btn-link,
+  .wl-table :global(.btn-link) {
     background: none;
     border: 0;
     padding: 0;
@@ -685,6 +862,14 @@ const jsonLd = {
     cursor: pointer;
     font: inherit;
   }
+  .new-key { border: 2px solid var(--line); border-left: 6px solid var(--id); background: var(--bg); padding: 0.85rem 1rem; margin: 0.75rem 0; }
+  .new-key label { display: block; margin-bottom: 0.5rem; }
+  .new-key input { flex: 1 1 24rem; min-width: 0; font-family: var(--font-mono); }
+  .notice { border-left: 6px solid var(--id); background: var(--bg); padding: 0.6rem 0.85rem; }
+  .snip-h { font-weight: 700; margin: 0.9rem 0 0.3rem; }
+  .snip-h { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .snip-h button { font-size: 0.78rem; padding: 0.2rem 0.5rem; cursor: pointer; }
+  .snippet pre { margin: 0; padding: 0.75rem; overflow-x: auto; background: var(--bg); border: 1px solid var(--line-soft); }
   .table-wrap { overflow-x: auto; }
   .wl-table {
     width: 100%;
@@ -692,8 +877,8 @@ const jsonLd = {
     background: var(--bg);
     margin-top: 0.75rem;
   }
-  .wl-table th,
-  .wl-table td {
+  .wl-table :global(th),
+  .wl-table :global(td) {
     text-align: left;
     padding: 0.6rem 0.75rem;
     border: 1px solid var(--line-soft);

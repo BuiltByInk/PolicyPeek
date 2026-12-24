@@ -50,7 +50,7 @@ Both public endpoints add permissive CORS headers (`src/cors.ts`); the admin rou
 | `POST /v1/admin/pending/:id/reject` | Marks the row `rejected` unless it is already `approved` (404 `pending_check_not_found_or_already_approved`). |
 | `POST /v1/admin/tools/:id/demote` | Body `{"reason": "..."}`. Sets a published tool to `unrated`, clears `trains_on_user_data`, `opt_out_available` and `summary`, and logs a `compliance_changelog` row containing the reason and the old values. Compare-and-swap on the status it read. 400 `reason_required`; 404 `tool_not_found`; 409 `already_unrated` or `status_changed_meanwhile`. |
 
-There is no endpoint that creates API keys, and no code in `backend/src` or `scripts/` inserts into `api_keys`, so a key has to be added directly in the database.
+Pro customers manage their own API keys at `/v1/account/api-keys` (`src/apiKeys.ts`: GET, POST, and DELETE with an id; session sign-in, our own origin only, active Pro plan). Any other key has to be added directly in the database.
 
 ## 3. Tables
 
@@ -75,7 +75,7 @@ Defined in `backend/schema.sql`; changes to an existing database go through `bac
 
 **`compliance_changelog`**: `tool_id`, `old_status`, `new_status`, `note`, `changed_at`. Two triggers on `tools` write a row on insert and on a real status change (`trigger: insert` / `trigger: update`); the admin code also writes an explicit row (approve, auto-publish, demote) only when the status actually moved. So one status change usually produces two rows.
 
-**`api_keys`**: `key_hash` (SHA-256 hex of the key; the raw key is never stored), `tier` (`free` or `paid`), `label`, `revoked`, `created_at`. The batch script `scripts/batch-submit.mjs` sends one (from the `POLICYPEEK_API_KEY` environment variable).
+**`api_keys`**: `key_hash` (SHA-256 hex of the key; the raw key is never stored), `tier` (`free` or `paid`), `label`, `revoked`, `created_at`. Customer-made keys also have `user_id`, `key_prefix`, `last_used_at` and `revoked_at`; their `tier` is always `free`, and `resolveTier` grants paid access from the owner's subscription on each request. The batch script `scripts/batch-submit.mjs` sends one (from the `POLICYPEEK_API_KEY` environment variable).
 
 **`anonymous_check_log`**: `client_ip`, `day_bucket` (UTC `YYYY-MM-DD`), `checked_at`, with PRIMARY KEY `(client_ip, day_bucket)`. One row is one used free check for that client on that UTC day.
 

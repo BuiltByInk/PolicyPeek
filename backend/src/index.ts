@@ -26,6 +26,7 @@ import {
   handleCreatePortalSession,
   handleStripeWebhook,
 } from "./billing";
+import { handleCreateApiKey, handleListApiKeys, handleRevokeApiKey } from "./apiKeys";
 import {
   handleAddWatchlistItem,
   handleCreateWatchlist,
@@ -118,11 +119,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (v2) return v2;
 
     // Authenticated customer routes: magic-link auth, Stripe checkout/portal,
-    // and paid AI stack watchlists. Origin-restricted CORS (no wildcard).
+    // paid AI stack watchlists, and Pro customers' API keys. Origin-restricted CORS (no wildcard).
     const isAuthedCorsPath =
       url.pathname.startsWith("/v1/auth/") ||
       url.pathname === "/v1/billing/checkout" ||
       url.pathname === "/v1/billing/portal" ||
+      url.pathname === "/v1/account/api-keys" ||
+      url.pathname.startsWith("/v1/account/api-keys/") ||
       url.pathname === "/v1/watchlist" ||
       url.pathname.startsWith("/v1/watchlist/");
 
@@ -160,6 +163,17 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     // Stripe webhook is server-to-server only (no CORS headers).
     if (url.pathname === "/v1/billing/webhook" && request.method === "POST") {
       return handleStripeWebhook(request, env);
+    }
+
+    if (url.pathname === "/v1/account/api-keys" && request.method === "GET") {
+      return withAuthedCors(request, await handleListApiKeys(request, env));
+    }
+    if (url.pathname === "/v1/account/api-keys" && request.method === "POST") {
+      return withAuthedCors(request, await handleCreateApiKey(request, env));
+    }
+    const apiKeyMatch = url.pathname.match(/^\/v1\/account\/api-keys\/(\d{1,15})$/);
+    if (apiKeyMatch && request.method === "DELETE") {
+      return withAuthedCors(request, await handleRevokeApiKey(request, env, Number(apiKeyMatch[1])));
     }
 
     if (url.pathname === "/v1/watchlist" && request.method === "GET") {

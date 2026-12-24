@@ -38,6 +38,12 @@ npx policypeek scan                 # check this repo, exit 1 if it fails
 npx policypeek report --out AI-PRIVACY.md
 npx policypeek verify ai-pbom.json  # check a signed AI-PBOM`;
 
+/** Shown on /watchlist/ with the customer's new key, or with this placeholder. */
+export const KEY_PLACEHOLDER = "pp_live_YOUR_KEY";
+export const signSnippet = (key: string) => `POLICYPEEK_API_KEY=${key} npx policypeek scan --format pbom --sign --out ai-pbom.json`;
+export const mcpKeySnippet = (key: string) =>
+  json({ mcpServers: { policypeek: { ...local, env: { POLICYPEEK_API_KEY: key } } } });
+
 export const PRESETS = [
   { id: "startup-default", text: "Fails on vendors that train on your data with no opt-out." },
   { id: "api-zero-training", text: "Fails on any vendor that trains by default, even with an opt-out." },
