@@ -9,6 +9,7 @@ import type { Tool } from "../types";
 import { VERDICTS, VERDICT_SLUG, sentence } from "../verdicts";
 import toolsData from "../../data/tools.json";
 import { toolPath } from "../toolPaths.mjs";
+import { DEV_TOOLS_RELEASED } from "../devtools";
 
 const tools = toolsData as Tool[];
 const counts = Object.fromEntries(VERDICTS.map((v) => [v.status, tools.filter((t) => t.compliance_status === v.status).length]));
@@ -42,6 +43,13 @@ const noTrain = tools.filter((t) => t.compliance_status === "compliant").sort((a
 // One AI-only count for the page (same helper as the guides and llms.txt tokens):
 // the not-an-AI-tool row is not counted as an AI tool (Marketing, 20 Nov 2026).
 const ratedCount = Number(tokensFrom(tools).RATED_COUNT);
+// Only the /stack/ entry works today; the rest are tagged until DEV_TOOLS_RELEASED is true.
+const CODE_TOOLS = [
+  { href: "/stack/#scan", title: "Scan a package.json", text: "Drop it on the stack checker. It's read in your browser, not uploaded.", live: true },
+  { href: "/developers/#cli", title: "CLI & GitHub Action", text: "Check a repo, or the AI vendors a pull request adds.", live: DEV_TOOLS_RELEASED },
+  { href: "/developers/#editor", title: "VS Code & Cursor", text: "See a vendor's verdict on the line where you add it.", live: DEV_TOOLS_RELEASED },
+  { href: "/developers/#mcp", title: "MCP for AI agents", text: "Let your coding agent look a vendor up first.", live: DEV_TOOLS_RELEASED },
+];
 ---
 <Layout
   title="Does it train on your data?"
@@ -101,6 +109,19 @@ const ratedCount = Number(tokensFrom(tools).RATED_COUNT);
       mq.addEventListener("change", apply);
     }
   </script>
+
+  <section class="code-tools" aria-labelledby="code-h">
+    <h2 id="code-h">Building with AI? Check it from your code.</h2>
+    <ul>
+      {CODE_TOOLS.map((c) => (
+        <li>
+          <a href={c.href}>{c.title}</a>
+          <span class="ct-text">{c.text}</span>
+          {c.live ? !DEV_TOOLS_RELEASED && <span class="soon now">Free, works now</span> : <span class="soon">Not released yet</span>}
+        </li>
+      ))}
+    </ul>
+  </section>
 
   <section class="register" aria-labelledby="reg-h">
     <h2 id="reg-h">{ratedCount} AI tool{ratedCount === 1 ? "" : "s"} checked. Here's how they score.</h2>
@@ -252,6 +273,31 @@ const ratedCount = Number(tokensFrom(tools).RATED_COUNT);
   @media (min-width: 960px) {
     .hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
     .sample { margin-top: 3.2rem; }
+  }
+
+  /* ---- secondary entry strip: quieter than the hero on purpose ---- */
+  .code-tools { margin: 0.5rem 0 2.25rem; }
+  .code-tools h2 { margin: 0 0 0.6rem; font-size: 1.25rem; }
+  .code-tools ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line-soft); background: var(--panel); }
+  .code-tools li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 0.8rem 0.9rem; border-left: 1px solid var(--line-soft); }
+  .code-tools li:first-child { border-left: 0; }
+  .code-tools a { font-weight: 700; }
+  /* The whole cell is the link's target. */
+  .code-tools a::after { content: ""; position: absolute; inset: 0; }
+  .code-tools a:focus-visible { outline: none; }
+  .code-tools li:has(a:focus-visible) { outline: 2px solid var(--id); outline-offset: 2px; }
+  .code-tools li:hover a { text-decoration-thickness: 2px; }
+  .ct-text { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
+  .code-tools .soon { margin-top: auto; }
+  @media (max-width: 860px) {
+    .code-tools ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .code-tools li:nth-child(odd) { border-left: 0; }
+    .code-tools li:nth-child(n + 3) { border-top: 1px solid var(--line-soft); }
+  }
+  @media (max-width: 480px) {
+    .code-tools ul { grid-template-columns: minmax(0, 1fr); }
+    .code-tools li { border-left: 0; }
+    .code-tools li + li { border-top: 1px solid var(--line-soft); }
   }
 
   /* ---- verdict register: doubles as the legend for the badge vocabulary ---- */

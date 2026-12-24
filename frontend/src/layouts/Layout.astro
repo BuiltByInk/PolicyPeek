@@ -32,6 +32,8 @@ const pathWithSlash = (() => {
 const canonicalURL = new URL(pathWithSlash, siteOrigin);
 const ogImageURL = new URL(ogImage, Astro.site);
 const path = Astro.url.pathname;
+// Every link needs a trailing slash (tests/seo-tracking-2026-11-17.test.mjs reads them in the markup).
+const current = (prefix: string) => (path.startsWith(prefix) ? { "aria-current": "page" as const } : {});
 // Do not emit a manual Cloudflare Web Analytics beacon. The zone already
 // auto-inserts one (auto_install). Two snippets on a page are unsupported
 // and, from 9 Nov 2026, stopped RUM events being stored. CSP still allows
@@ -238,6 +240,8 @@ const jsonLdString = jsonLd
         content: "■ ";
         color: var(--id);
       }
+      /* The popover attribute is for phones only; undo the browser's popover box. */
+      nav.site { display: block; position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit; }
       nav.site a {
         color: var(--muted);
         text-decoration: none;
@@ -248,6 +252,7 @@ const jsonLdString = jsonLd
         letter-spacing: 0.06em;
       }
       nav.site a { display: inline-block; padding: 0.4rem 0; }
+      nav.site a:first-child { margin-left: 0; }
       nav.site a:hover, nav.site a[aria-current="page"] { color: var(--fg); }
       nav.site a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--id); }
       /* Body links: navy (--id) + underline. Before this, in-page links fell
@@ -260,7 +265,8 @@ const jsonLdString = jsonLd
       /* Global focus-visible for links -- SubmitTool.astro's inputs/button
          use this exact --id outline treatment; extends the convention
          site-wide. */
-      a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+      textarea:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
         outline: 2px solid var(--id);
         outline-offset: 2px;
       }
@@ -287,19 +293,91 @@ const jsonLdString = jsonLd
         font-size: 0.85rem;
       }
       footer.site .wrap { padding: 1.5rem 1.25rem; }
-      @media (max-width: 480px) {
-        /* Audit P4: keep logo + nav on one row on phones (wrapping pushed the hero down ~50px). */
-        header.site .wrap { flex-wrap: nowrap; gap: 0.5rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
-        header.site a.brand { font-size: 1.3rem; }
-        nav.site { white-space: nowrap; }
-        nav.site a { margin-left: 0.9rem; font-size: 0.74rem; letter-spacing: 0.04em; }
+      footer.site p { margin: 0; max-width: 62ch; }
+      .foot-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+      .foot-k { font-family: var(--font-head); font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg); }
+      .foot-cols ul { list-style: none; margin: 0.3rem 0 0; padding: 0; }
+      .foot-cols a { display: inline-block; padding: 0.2rem 0; color: inherit; }
+      .foot-cols a:hover { color: var(--fg); }
+      @media (max-width: 640px) { .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+      /* ---- shared by the Privacy-as-Code pages ---- */
+      .eyebrow + h1 { margin-top: 0; }
+      .btn-secondary, .btn-primary {
+        display: inline-block;
+        appearance: none;
+        cursor: pointer;
+        font-family: var(--font-body);
+        font-size: 0.88rem;
+        font-weight: 700;
+        line-height: 1.4;
+        text-align: center;
+        text-decoration: none;
+        padding: 0.45rem 0.8rem;
+        border: 2px solid var(--line);
+        border-radius: 0;
+        background: var(--bg);
+        color: var(--fg);
       }
-      @media (max-width: 640px) {
-        /* Nav links don't fit beside the logo on phones and narrow tablets:
-           put the nav on its own full-width row so every link stays reachable. */
-        header.site .wrap { flex-wrap: wrap; row-gap: 0.25rem; }
-        nav.site { width: 100%; display: flex; flex-wrap: wrap; gap: 0 1.1rem; white-space: normal; }
+      .btn-secondary:hover, .btn-primary { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+      .btn-primary:hover { background: var(--bg); color: var(--fg); }
+      .btn-secondary[hidden], .btn-primary[hidden] { display: none; }
+      /* "Not released yet", "At launch" and similar tags. */
+      .soon {
+        display: inline-block;
+        vertical-align: middle;
+        white-space: nowrap;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1.6;
+        letter-spacing: 0;
+        text-transform: uppercase;
+        border: 1px solid var(--amber-fg);
+        background: var(--amber-bg);
+        color: var(--amber-fg);
+        padding: 0.05rem 0.35rem;
+      }
+      .soon.now { border-color: var(--id); background: transparent; color: var(--id); }
+      /* On phones each row of a .stack-rows table becomes a block, with the
+         column name (data-label) beside each value, so nothing scrolls sideways.
+         The markup sets table roles, which some browsers drop with display: block. */
+      @media screen and (max-width: 640px) {
+        table.stack-rows, .stack-rows tbody, .stack-rows tr, .stack-rows th[scope="row"], .stack-rows td, .stack-rows caption { display: block; width: 100%; }
+        table.stack-rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        table.stack-rows tr { padding: 0.6rem 0.75rem; border-bottom: 2px solid var(--line); }
+        table.stack-rows tbody tr:last-child { border-bottom: 0; }
+        table.stack-rows th[scope="row"], table.stack-rows td { border: 0; padding: 0.2rem 0; }
+        table.stack-rows th[scope="row"] { font-size: 1.05rem; text-align: left; }
+        table.stack-rows td[data-label] { position: relative; padding-left: 7.5rem; min-height: 1.9rem; overflow-wrap: anywhere; }
+        table.stack-rows td[data-label]::before { content: attr(data-label); position: absolute; left: 0; top: 0.3rem; width: 7rem; font-family: var(--font-body); font-size: 0.8rem; font-weight: 400; line-height: 1.4; color: var(--muted); }
+      }
+      .menu-btn { display: none; }
+      @media (max-width: 860px) {
+        nav.site a { margin-left: 1rem; font-size: 0.76rem; letter-spacing: 0.04em; }
+      }
+      /* Phones: a Menu button opens the same links as a native popover (no
+         script). A browser without popover support skips this block and gets the
+         links on their own row instead. */
+      @media (max-width: 720px) {
+        header.site .wrap { row-gap: 0.25rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        nav.site { width: 100%; display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
         nav.site a { margin-left: 0; }
+        @supports selector(:popover-open) {
+          .menu-btn {
+            display: block; cursor: pointer; border: 2px solid var(--line); border-radius: 0;
+            background: var(--bg); color: var(--fg); padding: 0.35rem 0.8rem; min-height: 2.5rem;
+            font-family: var(--font-head); font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+          }
+          nav.site { display: none; }
+          nav.site:popover-open {
+            display: block; position: absolute; inset: 4.1rem 0 auto 0; width: auto; max-height: none;
+            background: var(--bg); border-bottom: 3px solid var(--line); padding: 0 1.25rem 0.75rem;
+          }
+          nav.site a { display: block; padding: 0.7rem 0; font-size: 0.95rem; color: var(--fg); border-bottom: 1px solid var(--line-soft); }
+          nav.site a:last-child { border-bottom: 0; }
+          nav.site a[aria-current="page"] { box-shadow: none; color: var(--id); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
+        }
       }
       /* Print: a checked result is something people save or print for a
          colleague/relative. Drop chrome and forms, force black-on-white, and
@@ -340,12 +418,15 @@ const jsonLdString = jsonLd
     <header class="site">
       <div class="wrap">
         <a class="brand" href="/">POLICYPEEK</a>
-        <nav class="site" aria-label="Main">
-          <a href="/tools/"{...(path.startsWith("/tools") ? { "aria-current": "page" } : {})}>Tools</a>
-          <a href="/guides/"{...(path.startsWith("/guides") ? { "aria-current": "page" } : {})}>Guides</a>
-          <a href="/categories/"{...(path.startsWith("/categories") ? { "aria-current": "page" } : {})}>Categories</a>
-          <a href="/changes/"{...(path.startsWith("/changes") ? { "aria-current": "page" } : {})}>Changes</a>
-          <a href="/about/"{...(path.startsWith("/about") ? { "aria-current": "page" } : {})}>Methodology</a>
+        <button type="button" class="menu-btn" popovertarget="site-nav">Menu</button>
+        <nav class="site" id="site-nav" popover aria-label="Main">
+          <a href="/tools/" {...current("/tools")}>Tools</a>
+          <a href="/stack/" {...current("/stack")}>Stack</a>
+          <a href="/changes/" {...current("/changes")}>Changes</a>
+          <a href="/developers/" {...current("/developers")}>Developers</a>
+          <a href="/pricing/" {...current("/pricing")}>Pricing</a>
+          <a href="/guides/" {...current("/guides")}>Guides</a>
+          <a href="/about/" {...current("/about")}>Methodology</a>
         </nav>
       </div>
     </header>
@@ -354,7 +435,42 @@ const jsonLdString = jsonLd
     </main>
     <footer class="site">
       <div class="wrap">
-        PolicyPeek checks whether tools train on your data, from their own published policies. See <a href="/about/">how it works</a>, the <a href="/methodology/">methodology</a>, <a href="/categories/">categories</a>, <a href="/compare/">comparisons</a>, or read the <a href="/guides/">guides</a>. <a href="/stack/">Stack checker</a>. <a href="/changes/">Policy changes</a>. <a href="/benchmarks/">Benchmarks</a>. <a href="/data/">Open dataset</a>. <a href="/privacy/">Privacy notice</a>.
+        <nav class="foot-cols" aria-label="Footer">
+          <div>
+            <span class="foot-k">Check</span>
+            <ul>
+              <li><a href="/tools/">All tools</a></li>
+              <li><a href="/stack/">Stack checker</a></li>
+              <li><a href="/categories/">Categories</a></li>
+              <li><a href="/compare/">Comparisons</a></li>
+              <li><a href="/benchmarks/">Benchmarks</a></li>
+            </ul>
+          </div>
+          <div>
+            <span class="foot-k">Track</span>
+            <ul>
+              <li><a href="/changes/">Policy changes</a></li>
+              <li><a href="/pricing/">Pricing</a></li>
+              <li><a href="/watchlist/">Watchlist</a></li>
+            </ul>
+          </div>
+          <div>
+            <span class="foot-k">Build</span>
+            <ul>
+              <li><a href="/developers/">Developers</a></li>
+              <li><a href="/data/">Open dataset</a></li>
+            </ul>
+          </div>
+          <div>
+            <span class="foot-k">Learn</span>
+            <ul>
+              <li><a href="/methodology/">Methodology</a></li>
+              <li><a href="/guides/">Guides</a></li>
+              <li><a href="/privacy/">Privacy notice</a></li>
+            </ul>
+          </div>
+        </nav>
+        <p>PolicyPeek checks whether tools train on your data, from their own published policies. See <a href="/about/">how it works</a>. Not legal advice.</p>
       </div>
     </footer>
   </body>

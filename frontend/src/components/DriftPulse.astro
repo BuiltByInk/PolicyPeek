@@ -43,4 +43,14 @@ const stats = [
   .note, .pulse-foot, .pulse-recent time { color: var(--muted); font-size: 0.9rem; }
   .pulse-recent { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0; padding: 0; }
   .pulse-foot { margin: 0.9rem 0 0; }
+  /* Phones: one compact row per count, with the number on the left. */
+  @media (max-width: 560px) {
+    .pulse { padding: 0.9rem 1rem; }
+    .pulse-stats { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+    .pulse-stats > div { position: relative; padding: 0.6rem 0 0.6rem 3.5rem; }
+    .pulse-stats > div + div { border-top: 1px solid var(--line-soft); }
+    .n { position: absolute; left: 0; top: 0.5rem; }
+    .note { display: block; line-height: 1.4; }
+    .pulse-recent { display: grid; }
+  }
 </style>

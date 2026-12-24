@@ -48,11 +48,12 @@ const hasDiff = Boolean(c.oldExcerpt && c.newExcerpt);
   .chg-meta { color: var(--muted, #555); margin: 0 0 0.3rem; }
   .chg-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.6rem 0; }
   .chg-diff > div { padding: 0.6rem 0.8rem; border: 1px solid var(--line-soft, #ddd); }
-  .chg-old { border-left: 4px solid #b0b0b0 !important; }
-  .chg-new { border-left: 4px solid #2b6cb0 !important; }
+  .chg-old { border-left: 4px solid var(--red-fg) !important; }
+  .chg-new { border-left: 4px solid var(--id) !important; }
   .chg-k { margin: 0 0 0.3rem; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted, #555); }
   .chg-diff q { display: block; overflow-wrap: anywhere; }
   .chg-verdict { font-weight: 600; }
+  .chg summary { cursor: pointer; padding: 0.15rem 0; }
   .chg-src { font-size: 0.95rem; }
   @media (max-width: 600px) { .chg-diff { grid-template-columns: 1fr; } }
 </style>

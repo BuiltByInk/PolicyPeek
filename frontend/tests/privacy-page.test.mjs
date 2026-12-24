@@ -66,8 +66,11 @@ test("/privacy/ makes no ICO-registration, InkLLM, sales or paid claims, and no 
     assert.ok(!t.includes(bad), `must not contain: ${bad}`);
   assert.match(t, /cloudflare is a us company; transfers rely on the uk extension/);
   assert.ok(!/\[[^\]]*(confirm|tbc|todo)[^\]]*\]/.test(t), "no visible placeholders");
+  // The site menus link to /pricing/ on every page, so this checks everything except <nav>.
+  const notice = text(read("privacy/index.html").replace(/<nav[\s\S]*?<\/nav>/g, " ")).toLowerCase();
+  assert.ok(notice.includes("legitimate interests"));
   for (const bad of ["registered with the ico", "ico registration", "registration number", "inkllm", "gumroad", "pricing", "buy ", "paid plan", "premium", "subscribe"])
-    assert.ok(!t.includes(bad), `must not contain: ${bad}`);
+    assert.ok(!notice.includes(bad), `must not contain: ${bad}`);
 });
 
 test("every page's footer links the privacy notice", () => {
