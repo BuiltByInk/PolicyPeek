@@ -1,0 +1,12 @@
+Source: https://invideo.io/privacy-policy/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Effective 19 November 2026
+The quoted lines only, with markdown links and bold removed. Not a full page capture.
+
+We and our Affiliates may use your User Data (as defined in our Terms of Service) to research, train, fine-tune, evaluate and otherwise develop and improve artificial intelligence and machine-learning models and related technologies, and for other lawful business purposes such as analytics, benchmarking, safety and the development of new products, features and services.
+
+We may also make User Data, and data derived from it, available to third parties, including technology partners, research partners, licensees and developers of artificial intelligence or machine-learning models, so that they can develop and improve their own models, technologies, products and services. This applies only to User Data that you submit or create on or after the date this version of the Privacy Policy takes effect. Before we do, we take reasonable steps designed to remove or de-identify personal data, and we require recipients to protect the data and not to attempt to identify any individual.
+
+We do not use facial or voice recordings, voice clones or other biometric data that you provide to create a custom Avatar, or your payment data, for the purposes in this Section 3. We do not knowingly use User Data from accounts of persons under 18 for these purposes. We do not use User Data from Business or Enterprise plans for these purposes unless the workspace owner has consented.
+
+Your choices. If you are in the European Economic Area or the United Kingdom, we use your User Data for these purposes only if you have turned on model training in your privacy settings. Everywhere else, you can stop these uses at any time by turning off model training in your privacy settings, or by deleting your account. These choices do not apply to our use of User Data to keep the Services safe and lawful, including to train our own content moderation, safety and fraud-prevention systems. Where the law of your country requires your consent, we ask for it first. A change applies from that point on. It does not affect models, datasets or other works that were trained, developed or made available before then.
