@@ -1,3 +1,4 @@
+import { PRESET_NOTICE, type PolicyRulePreset } from "../../../core/src/index.ts";
 import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { CONFIG_FILE, CONTEXTS, parseContext, parsePreset, PRESETS } from "../policy.ts";
@@ -8,10 +9,12 @@ import { scanDirectory } from "../scanner/index.ts";
 
 export const WORKFLOW_FILE = ".github/workflows/policypeek.yml";
 
-const PRESET_TEXT: Record<string, string> = {
+export const PRESET_TEXT: Record<PolicyRulePreset, string> = {
   "startup-default": "fail only on vendors that train on your data with no opt-out",
   "api-zero-training": "fail on any vendor that trains by default, even with an opt-out",
   "strict-gdpr": "also fail on unclear, unrated or unverified vendors, and require a DPA",
+  "gdpr-strict": "fail on any default training, and on a missing or unverified DPA on business and API plans",
+  "enterprise-audit": "fail on any default training, unverified plan terms, and vendors PolicyPeek has not rated",
 };
 
 export const workflowYaml = (context: string, preset: string) => `name: PolicyPeek
@@ -62,7 +65,7 @@ export async function initCommand(io: Io, dirArg: string | undefined, flags: Ini
     return picked;
   };
   const context = parseContext(await choose("Which vendor terms apply to this project?", CONTEXTS, (c) => CONTEXT_LABEL[c as (typeof CONTEXTS)[number]], flags.context, "api_sdk"));
-  const preset = parsePreset(await choose("How strict should the check be?", PRESETS, (p) => PRESET_TEXT[p]!, flags.preset, "startup-default"));
+  const preset = parsePreset(await choose("How strict should the check be?", PRESETS, (p) => PRESET_TEXT[p as PolicyRulePreset], flags.preset, "startup-default"));
   const workflow = flags.workflow ?? (ask ? /^y/i.test((await ask(`Also write ${WORKFLOW_FILE}? [y/N] `)).trim()) : false);
 
   const workflowPath = join(dir, WORKFLOW_FILE);
@@ -83,6 +86,7 @@ export async function initCommand(io: Io, dirArg: string | undefined, flags: Ini
     writeFileSync(workflowPath, workflowYaml(context, preset));
     io.out(`Wrote ${WORKFLOW_FILE}\n`);
   }
+  io.out(`${PRESET_NOTICE}\n`);
   io.out("Next: npx policypeek scan\n");
   return 0;
 }

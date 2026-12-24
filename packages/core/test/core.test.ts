@@ -9,11 +9,14 @@ import {
   evaluatePolicyRules,
   generateEd25519KeyPair,
   matchDetections,
+  POLICY_PRESETS,
+  PRESET_NOTICE,
+  resolvePolicyRules,
   signPbomPayload,
   verifyPbomAttestation,
   verifyPbomWithJwks,
 } from "../src/index.ts";
-import type { ToolRecordV2 } from "../src/index.ts";
+import type { ContextEvaluation, PolicyRulePreset, ToolRecordV2, UsageContext } from "../src/index.ts";
 
 function makeOpenAiFixture(): ToolRecordV2 {
   return {
@@ -176,6 +179,69 @@ describe("evaluatePolicyRules", () => {
     assert.equal(res.violations.length, 1);
     assert.equal(res.violations[0]?.rule_id, "policypeek/deny-domain");
     assert.equal(res.violations[0]?.domain, "openai.com");
+  });
+});
+
+describe("gdpr-strict and enterprise-audit", () => {
+  const openAi = (change: Partial<ContextEvaluation> = {}, context: UsageContext = "api_sdk") => ({
+    ...evaluateContext(makeOpenAiFixture(), "api_sdk"),
+    context,
+    ...change,
+  });
+  const failures = (preset: PolicyRulePreset, evs: ContextEvaluation[], unknown: string[] = [], context: UsageContext = "api_sdk") =>
+    evaluatePolicyRules(evs, unknown, { context, preset })
+      .violations.filter((v) => v.severity === "error")
+      .map((v) => v.rule_id.replace("policypeek/", ""));
+
+  it("both pass a verified vendor that does not train and has a DPA", () => {
+    assert.deepEqual(failures("gdpr-strict", [openAi()]), []);
+    assert.deepEqual(failures("enterprise-audit", [openAi()]), []);
+  });
+
+  it("both fail on default training, with or without an opt-out", () => {
+    for (const preset of ["gdpr-strict", "enterprise-audit"] as const) {
+      for (const effective_status of ["not_compliant", "compliant_with_caveats"] as const) {
+        assert.deepEqual(failures(preset, [openAi({ effective_status })]), [`status-${effective_status}`]);
+      }
+    }
+  });
+
+  it("gdpr-strict needs a DPA on business and API plans only", () => {
+    for (const dpa_available of ["no", "unclear"] as const) {
+      for (const context of ["api_sdk", "business_team"] as const) {
+        assert.deepEqual(failures("gdpr-strict", [openAi({ dpa_available }, context)], [], context), ["require-dpa"]);
+      }
+      for (const context of ["consumer_free", "paid_personal"] as const) {
+        assert.deepEqual(failures("gdpr-strict", [openAi({ dpa_available }, context)], [], context), []);
+      }
+    }
+    assert.deepEqual(failures("gdpr-strict", [openAi({ dpa_available: "enterprise_only" })]), []);
+    assert.equal(resolvePolicyRules({ preset: "gdpr-strict", context: "consumer_free", rules: { require_dpa: true } }).require_dpa, true);
+    assert.equal(POLICY_PRESETS["gdpr-strict"].require_dpa, true, "the shared preset is not mutated");
+  });
+
+  it("enterprise-audit fails on unverified plans and unknown vendors, gdpr-strict only warns about unknown ones", () => {
+    assert.deepEqual(failures("enterprise-audit", [openAi({ tier_verified: false })]), ["unverified-tier"]);
+    assert.deepEqual(failures("enterprise-audit", [], ["shadow.example"]), ["unknown-vendor"]);
+    assert.deepEqual(failures("enterprise-audit", [openAi({ dpa_available: "no" })]), []);
+    assert.deepEqual(failures("gdpr-strict", [], ["shadow.example"]), []);
+  });
+
+  it("leaves startup-default and api-zero-training as they were", () => {
+    const rest = {
+      fail_on_unknown: false, fail_on_unverified_tier: false, require_zero_data_retention: false, require_dpa: false,
+      require_eu_data_residency: false, max_retention_days: null, allow_domains: [], deny_domains: [],
+    };
+    assert.deepEqual(POLICY_PRESETS["startup-default"], {
+      fail_on_status: ["not_compliant"], warn_on_status: ["compliant_with_caveats", "unrated", "shared_domain_unverified"], ...rest,
+    });
+    assert.deepEqual(POLICY_PRESETS["api-zero-training"], {
+      fail_on_status: ["not_compliant", "compliant_with_caveats"], warn_on_status: ["unrated", "shared_domain_unverified"], ...rest,
+    });
+  });
+
+  it("says that a preset is not a legal finding", () => {
+    assert.match(PRESET_NOTICE, /not legal certification/);
   });
 });
 

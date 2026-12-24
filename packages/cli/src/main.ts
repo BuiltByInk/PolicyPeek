@@ -1,4 +1,5 @@
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
+import { diffCommand } from "./commands/diff.ts";
 import { initCommand } from "./commands/init.ts";
 import { lookupCommand } from "./commands/lookup.ts";
 import { reportCommand } from "./commands/report.ts";
@@ -13,13 +14,16 @@ Find the AI vendors in a repo and check what their published policies say.
   policypeek scan [dir]          check a repo against your policy
   policypeek init [dir]          create policypeek.json
   policypeek lookup <vendor>     one vendor, by domain or package name
-  policypeek report [dir]        write an AI-PRIVACY.md disclosure
+  policypeek report [dir]        write an AI-PRIVACY.md disclosure, or an HTML report
+  policypeek diff <base-ref>     AI vendors added since a branch, tag or commit
   policypeek verify <pbom.json>  check the signature on an AI-PBOM
 
-scan, report
+scan, report, diff
   --config <path>     policy file (default: policypeek.json in the scanned dir)
   --context <plan>    api_sdk, consumer_free, paid_personal, business_team
-  --preset <name>     startup-default, api-zero-training, strict-gdpr
+  --preset <name>     startup-default, api-zero-training, strict-gdpr,
+                      gdpr-strict, enterprise-audit
+                      (training-policy guardrails, not legal certification)
   --offline           use the bundled catalog, no network
   --api-base <url>    another PolicyPeek API
   --out <file>        write to a file
@@ -29,7 +33,11 @@ scan
   --api-key <key>     Pro key, better set as POLICYPEEK_API_KEY
   --no-fail           exit 0 even when the policy fails
 report
-  --check             exit 1 if the file is out of date
+  --format <type>     markdown, html (print it to PDF from any browser)
+  --check             exit 1 if the markdown file is out of date
+diff
+  --format <type>     pretty, json
+  --no-fail           exit 0 even when a new vendor fails the policy
 init
   --yes               no questions; --context, --preset, --workflow, --force
 lookup
@@ -52,7 +60,8 @@ const COMMANDS: Record<string, { options: ParseArgsOptionsConfig; run: (io: Io, 
   init: { options: { yes: { ...flag, short: "y" }, context: text, preset: text, workflow: flag, force: flag }, run: initCommand },
   lookup: { options: { offline: flag, "api-base": text, format: text }, run: lookupCommand },
   verify: { options: { jwks: text, "api-base": text }, run: verifyCommand },
-  report: { options: { ...SCAN, check: flag }, run: reportCommand },
+  report: { options: { ...SCAN, format: text, check: flag }, run: reportCommand },
+  diff: { options: { ...SCAN, format: text, "no-fail": flag }, run: diffCommand },
 };
 
 export async function main(argv: string[], io: Io): Promise<number> {

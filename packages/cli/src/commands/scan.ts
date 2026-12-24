@@ -1,5 +1,6 @@
 import { basename, isAbsolute, relative, resolve, sep } from "node:path";
 import { statSync } from "node:fs";
+import type { DetectedVendor, PolicyConfig } from "../../../core/src/index.ts";
 import { auditVendors, type AuditOutput } from "../audit.ts";
 import { offlineCatalog, PolicyPeekApi } from "../catalog.ts";
 import { loadConfig } from "../config.ts";
@@ -24,23 +25,37 @@ export interface ScanFlags {
   "no-fail"?: boolean;
 }
 
-export async function runScan(io: Io, dirArg: string | undefined, flags: ScanFlags): Promise<AuditOutput> {
+export interface ScanRun extends AuditOutput {
+  config: PolicyConfig;
+  warnings: string[];
+}
+
+/** The directory and the policy it is judged by, with the flags applied. */
+export function scanSetup(io: Io, dirArg: string | undefined, flags: ScanFlags): { dir: string; config: PolicyConfig } {
   const dir = resolve(io.cwd, dirArg ?? ".");
   if (!statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new CliError(`Not a directory: ${dirArg}`);
-  if (flags.sign && flags.offline) throw new CliError("--sign needs the live catalog, so it cannot be used with --offline");
-
   const config = loadConfig(dir, flags.config && resolve(io.cwd, flags.config));
   if (flags.context) config.context = parseContext(flags.context);
   if (flags.preset) config.preset = parsePreset(flags.preset);
+  return { dir, config };
+}
 
+export async function runScan(io: Io, dirArg: string | undefined, flags: ScanFlags): Promise<ScanRun> {
+  if (flags.sign && flags.offline) throw new CliError("--sign needs the live catalog, so it cannot be used with --offline");
+  const { dir, config } = scanSetup(io, dirArg, flags);
   const scan = scanDirectory(dir, { ignorePaths: config.ignore_paths, customMappings: config.custom_mappings });
   for (const w of scan.warnings) io.err(`warning: ${w}`);
 
+  const audit = await runAudit(io, dir, config, scan.vendors, flags);
+  return { ...audit, config, warnings: scan.warnings };
+}
+
+export async function runAudit(io: Io, dir: string, config: PolicyConfig, vendors: DetectedVendor[], flags: ScanFlags): Promise<AuditOutput> {
   const api = flags.offline
     ? null
     : new PolicyPeekApi({ base: flags["api-base"], apiKey: flags["api-key"] ?? io.env.POLICYPEEK_API_KEY, fetch: io.fetch });
   const audit = await auditVendors({
-    vendors: scan.vendors,
+    vendors,
     config,
     catalog: api ?? offlineCatalog,
     project: {

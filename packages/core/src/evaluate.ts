@@ -223,6 +223,20 @@ function statusFromTierFacts(
 // Policy-as-Code Presets & Deterministic Rule Evaluation
 // ---------------------------------------------------------------------------
 
+/** Show this wherever a preset is offered or its result is reported. */
+export const PRESET_NOTICE =
+  "Presets are PolicyPeek training-policy guardrails, not legal certification. Passing one does not mean a vendor, or your use of it, complies with GDPR or any other law.";
+
+/**
+ * Named rule sets. They describe how strict the check is, not a legal finding.
+ *
+ * - `gdpr-strict`: no default training, and a DPA on business/API plans (see
+ *   `resolvePolicyRules`). A DPA nobody has verified counts as missing. Unrated
+ *   and unknown vendors only warn.
+ * - `enterprise-audit`: no default training, no unverified plan, no unknown vendor.
+ * - `strict-gdpr`: the older, broader preset. Also fails on unclear policies and
+ *   retention over 30 days, and wants a DPA on every plan.
+ */
 export const POLICY_PRESETS: Record<PolicyRulePreset, PolicyRules> = {
   "strict-gdpr": {
     fail_on_status: [
@@ -270,10 +284,45 @@ export const POLICY_PRESETS: Record<PolicyRulePreset, PolicyRules> = {
     allow_domains: [],
     deny_domains: [],
   },
+  "gdpr-strict": {
+    fail_on_status: ["not_compliant", "compliant_with_caveats"],
+    warn_on_status: ["unrated", "shared_domain_unverified"],
+    fail_on_unknown: false,
+    fail_on_unverified_tier: false,
+    require_zero_data_retention: false,
+    require_dpa: true,
+    allow_enterprise_only_dpa: true,
+    require_eu_data_residency: false,
+    max_retention_days: null,
+    allow_domains: [],
+    deny_domains: [],
+  },
+  "enterprise-audit": {
+    fail_on_status: ["not_compliant", "compliant_with_caveats"],
+    warn_on_status: ["unrated", "shared_domain_unverified"],
+    fail_on_unknown: true,
+    fail_on_unverified_tier: true,
+    require_zero_data_retention: false,
+    require_dpa: false,
+    require_eu_data_residency: false,
+    max_retention_days: null,
+    allow_domains: [],
+    deny_domains: [],
+  },
 };
 
-export function resolvePolicyRules(config: Pick<PolicyConfig, "preset" | "rules">): PolicyRules {
-  const base = POLICY_PRESETS[config.preset ?? "startup-default"];
+/** Vendors publish DPAs for business and API customers, not for personal plans. */
+const DPA_CONTEXTS: readonly UsageContext[] = ["business_team", "api_sdk"];
+
+/** Without a `context`, `gdpr-strict` keeps its DPA rule. */
+export function resolvePolicyRules(
+  config: Pick<PolicyConfig, "preset" | "rules"> & Partial<Pick<PolicyConfig, "context">>,
+): PolicyRules {
+  const preset = config.preset ?? "startup-default";
+  const base = { ...POLICY_PRESETS[preset] };
+  if (preset === "gdpr-strict" && config.context && !DPA_CONTEXTS.includes(config.context)) {
+    base.require_dpa = false;
+  }
   return {
     ...base,
     ...config.rules,

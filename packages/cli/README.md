@@ -17,10 +17,36 @@ Exit code 0 is passed, 1 is failed, 2 means it could not run.
 | `policypeek scan [dir]` | Check a repo. `--format pretty\|json\|pbom\|sarif\|markdown` |
 | `policypeek init [dir]` | Create `policypeek.json` |
 | `policypeek lookup <vendor>` | One vendor, by domain, package name or env key name |
-| `policypeek report [dir]` | Write an `AI-PRIVACY.md` disclosure. `--check` fails when it is stale |
+| `policypeek report [dir]` | Write an `AI-PRIVACY.md` disclosure. `--check` fails when it is stale. `--format html` writes an executive report |
+| `policypeek diff <base-ref>` | AI vendors added since a branch, tag or commit |
 | `policypeek verify <pbom.json>` | Check the signature on an AI-PBOM |
 
 Run `policypeek --help` for every option.
+
+## Executive report
+
+```sh
+npx policypeek report --format html --out ai-privacy-report.html
+```
+
+One self-contained HTML page for customers and auditors. Open it in a browser and choose
+Print, then Save as PDF. It shows a pass, warning or fail result, each vendor's plan tier,
+verdict, training, opt-out and DPA status, source links and the date each was last checked.
+File paths are left out. Approved exceptions (`allow_domains`) are marked, and turn a
+clean pass into a pass with warnings.
+
+## Vendors added on a branch
+
+```sh
+npx policypeek diff main
+```
+
+Looks at the files changed since your branch left `main`, including uncommitted and new
+files, and lists the AI vendors the project did not use before. If a changed file has a
+vendor that wasn't in it before, the unchanged files are checked too, so that a vendor
+you already use isn't called new. Only new vendors are judged: exit code 1 means one
+of them fails your policy. `--format json` gives the same as data. In GitHub Actions, give
+`actions/checkout` `fetch-depth: 0`.
 
 ## GitHub code scanning
 
@@ -86,10 +112,18 @@ in the catalog is reported locally by host name as not rated, and is not sent.
 | `startup-default` | Vendors that train on your data with no opt-out |
 | `api-zero-training` | Any vendor that trains by default, even with an opt-out |
 | `strict-gdpr` | Also unclear, unrated or unverified vendors, no DPA, or over 30 days' retention |
+| `gdpr-strict` | Any default training, or no verified DPA on `business_team` and `api_sdk` |
+| `enterprise-audit` | Any default training, plan terms not verified, or vendors not rated yet |
+
+`gdpr-strict` and `strict-gdpr` are different. `gdpr-strict` only warns about unclear and
+unrated vendors, and has no retention limit. A DPA offered on enterprise plans only counts as
+available in both. PolicyPeek has verified few DPAs so far, so expect `gdpr-strict` to
+fail for many vendors until you check them and add them to `allow_domains`.
 
 `context` is the plan you use: `api_sdk`, `business_team`, `paid_personal` or
 `consumer_free`. When a vendor's terms for that plan have not been checked separately,
 the result says so and shows the consumer verdict.
 
-Preset names describe strictness. Passing one is not a legal finding: results come
-from what vendors publish, and are not legal advice.
+**Presets are PolicyPeek training-policy guardrails, not legal certification.** Their names
+describe strictness. Passing one does not mean a vendor, or your use of it, complies with
+GDPR or any other law. Results come from what vendors publish, and are not legal advice.
