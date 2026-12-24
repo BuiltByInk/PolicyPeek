@@ -5,7 +5,8 @@
 // same strings, so they can't drift.
 import Layout from "../../layouts/Layout.astro";
 import Badge from "../../components/Badge.astro";
-import { COMPARISONS, SITE, compareUrl, type Comparison, type Side } from "../../comparisons";
+import PlanVerdictCell from "../../components/PlanVerdictCell.astro";
+import { COMPARISONS, SITE, compareUrl, hasPlanTable, type Comparison, type Side } from "../../comparisons";
 
 export function getStaticPaths() {
   return COMPARISONS.map((c) => ({ params: { slug: c.slug }, props: { c } }));
@@ -72,6 +73,24 @@ const sides: Side[] = [a, b];
       </table>
     </div>
 
+    {hasPlanTable(c) && (
+      <>
+        <h2 id="plans-h">Verdict by Plan</h2>
+        <div class="tablewrap" data-plan-matrix>
+          <table aria-labelledby="plans-h">
+            <thead>
+              <tr><th scope="col">Plan</th>{sides.map((s) => <th scope="col">{s.tableName}</th>)}</tr>
+            </thead>
+            <tbody>
+              {a.plans.map((p, i) => (
+                <tr data-plan={p.context}><th scope="row">{p.label}</th>{sides.map((s) => <td><PlanVerdictCell row={s.plans[i]} tool={s.name} /></td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+
     <h2>What each policy says</h2>
     <div class="quotes">
       {sides.map((s) => (
@@ -121,7 +140,7 @@ const sides: Side[] = [a, b];
   .cmp h1 { font-size: clamp(1.9rem, 5.5vw, 2.8rem); line-height: 1.05; overflow-wrap: anywhere; }
   .bluf { font-size: 1.12rem; font-weight: 600; max-width: 42em; }
   .intro { max-width: 44em; }
-  .tablewrap { overflow-x: auto; margin: 0.75rem 0 1.5rem; }
+  .tablewrap { position: relative; overflow-x: auto; margin: 0.75rem 0 1.5rem; }
   /* Fixed layout: the two tool columns always get equal width, so a short
      value (e.g. "Not needed") can't squeeze the other column on a phone. */
   .cmp table { border-collapse: collapse; width: 100%; font-size: 0.92rem; table-layout: fixed; }
