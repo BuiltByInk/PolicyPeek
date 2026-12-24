@@ -3,7 +3,6 @@
 import {
   buildAiPbomV1,
   evaluatePolicyRules,
-  matchDetections,
   verifyPbomWithJwks,
   type AiPbomDocument,
   type ContextEvaluation,
@@ -13,30 +12,55 @@ import {
   type UsageContext,
 } from "../../../packages/core/src/index.ts";
 import { CATALOG_REGISTRY } from "../../../packages/core/src/registry/index.ts";
-import { isRecord, parseJsonc, parseManifest } from "../../../packages/cli/src/scanner/manifests.ts";
+import { isRecord, parseJsonc } from "../../../packages/cli/src/scanner/manifests.ts";
 import { parseMcpConfig } from "../../../packages/cli/src/scanner/mcp.ts";
+import {
+  hasSecretValues,
+  cleanText,
+  ENV_REFUSED,
+  isSecretEnvName,
+  isTooLarge,
+  kindFromContent,
+  kindFromName,
+  matchVendors,
+  scanManifest,
+  SECRETS_REFUSED,
+  SUPPORTED,
+  TOO_LARGE,
+  type ManifestKind,
+} from "./manifestScan.ts";
 
-export const MAX_IMPORT_CHARS = 2_000_000;
 export const PBOM_ISSUER = "https://api.getpolicypeek.com";
 
 export interface StackImport {
-  kind: "package.json" | "mcp" | "pbom";
+  kind: ManifestKind | "mcp" | "pbom";
   vendors: DetectedVendor[];
   /** Named in the file but not in the catalog. */
   unknown: string[];
   pbom: AiPbomDocument | null;
 }
-export type ImportResult = { ok: true; value: StackImport } | { ok: false; error: string };
+export type ImportResult = { ok: true; value: StackImport } | { ok: false; error: string; secret?: true };
 
-export function importStackFile(text: string): ImportResult {
-  if (text.length > MAX_IMPORT_CHARS) return { ok: false, error: "That file is too large. The limit is 2 MB." };
+/** `fileName` is left out for pasted text. */
+export function importStackFile(text: string, fileName = ""): ImportResult {
+  if (isSecretEnvName(fileName)) return { ok: false, error: ENV_REFUSED, secret: true };
+  if (isTooLarge(text)) return { ok: false, error: TOO_LARGE };
+
+  const named = kindFromName(fileName);
+  if (named !== "package.json" && (named || !/^\s*[{/]/.test(text.replace(/^\uFEFF/, "")))) {
+    const kind = named ?? kindFromContent(text);
+    if (!kind) return { ok: false, error: `Not a file we can read. Use ${SUPPORTED}.` };
+    if (!named && hasSecretValues(text)) return { ok: false, error: SECRETS_REFUSED, secret: true };
+    return { ok: true, value: { kind, vendors: scanManifest(kind, text), unknown: [], pbom: null } };
+  }
+
   let doc: unknown;
   try {
     doc = parseJsonc(text);
   } catch {
-    return { ok: false, error: "That isn't valid JSON. Use package.json, .mcp.json or ai-pbom.json." };
+    return { ok: false, error: "That isn't valid JSON." };
   }
-  if (!isRecord(doc)) return { ok: false, error: "That isn't a package.json, .mcp.json or ai-pbom.json." };
+  if (!isRecord(doc)) return { ok: false, error: `Not a file we can read. Use ${SUPPORTED}.` };
 
   if (isRecord(doc.payload) && Array.isArray(doc.payload.vendors)) {
     const known = new Set(CATALOG_REGISTRY.entries.map((e) => e.domain));
@@ -46,7 +70,7 @@ export function importStackFile(text: string): ImportResult {
       if (!isRecord(v) || typeof v.domain !== "string") continue;
       const domain = v.domain.toLowerCase();
       if (known.has(domain)) vendors.push({ domain, inferred_name: domain, inferred_context: "api_sdk", sources: [] });
-      else unknown.push(v.domain.slice(0, 100));
+      else unknown.push(cleanText(v.domain));
     }
     return { ok: true, value: { kind: "pbom", vendors, unknown, pbom: doc as unknown as AiPbomDocument } };
   }
@@ -54,13 +78,13 @@ export function importStackFile(text: string): ImportResult {
   const mcp = isRecord(doc.mcpServers) || isRecord(doc.servers) || isRecord(doc.mcp);
   if (mcp) {
     const { detections, remoteHosts } = parseMcpConfig(text, ".mcp.json");
-    const vendors = matchDetections(detections, CATALOG_REGISTRY);
+    const vendors = matchVendors(detections);
     const matched = new Set(vendors.flatMap((v) => v.sources.map((s) => s.identifier)));
     return { ok: true, value: { kind: "mcp", vendors, unknown: [...new Set(remoteHosts.map((r) => r.host).filter((h) => !matched.has(h)))], pbom: null } };
   }
 
   if (["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"].some((k) => isRecord(doc[k]))) {
-    return { ok: true, value: { kind: "package.json", vendors: matchDetections(parseManifest("package.json", text, "package.json"), CATALOG_REGISTRY), unknown: [], pbom: null } };
+    return { ok: true, value: { kind: "package.json", vendors: scanManifest("package.json", text), unknown: [], pbom: null } };
   }
   return { ok: false, error: "No dependencies, MCP servers or AI-PBOM found in that file." };
 }
