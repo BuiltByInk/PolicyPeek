@@ -6903,45 +6903,63 @@ function formatPretty({ result, vendors, snapshotDate }, paint) {
 
 // ../packages/cli/src/formatters/sarif.ts
 var RULE_TEXT = {
-  "policypeek/deny-domain": "Vendor is on your deny list",
+  "policypeek/deny-domain": "On your deny list",
   "policypeek/unverified-tier": "No separately verified terms for this plan",
   "policypeek/require-zdr": "Zero data retention required",
   "policypeek/require-dpa": "Data processing addendum required",
   "policypeek/require-eu-residency": "EU data residency required",
   "policypeek/max-retention-days": "Retention is longer than allowed",
-  "policypeek/unknown-vendor": "Vendor is not rated yet"
+  "policypeek/unknown-vendor": STATUS_LABEL.unknown
 };
+var NO_ANSWER = /* @__PURE__ */ new Set(["policypeek/unknown-vendor", "policypeek/status-unrated", "policypeek/status-shared_domain_unverified"]);
+var sarifLevel = (v) => v.severity === "error" ? "error" : NO_ANSWER.has(v.rule_id) ? "note" : "warning";
+var ruleId = (v) => `${v.rule_id}/${v.domain}`;
 function formatSarif({ result, vendors }, version, prefix = "") {
   const sources = new Map(vendors.map((v) => [v.domain, v.sources]));
   const base = prefix.replace(/^\.\/?|\/+$/g, "");
   const uri = (path) => (base ? `${base}/${path}` : path).split("/").map(encodeURIComponent).join("/");
-  const ruleIds = [...new Set(result.violations.map((v) => v.rule_id))].sort();
+  const unlisted = new Set(result.unknown_domains.map((d) => d.toLowerCase()));
+  const rules = new Map(result.violations.map((v) => [ruleId(v), v]));
+  const ruleIds = [...rules.keys()].sort();
+  const rule = (id) => {
+    const v = rules.get(id);
+    const status = v.rule_id.replace("policypeek/status-", "");
+    const what = RULE_TEXT[v.rule_id] ?? STATUS_LABEL[status] ?? "Published data terms do not meet your policy";
+    const listed = !unlisted.has(v.domain.toLowerCase());
+    const helpUri = listed ? toolUrl(v.domain) : "https://getpolicypeek.com/tools/";
+    const text = violationText(v, result.context);
+    const advice = v.remediation ? ` ${v.remediation}` : "";
+    return {
+      id,
+      name: v.rule_id.replace(/^policypeek\//, "").replace(/(^|[-_])([a-z])/g, (_, __, c) => c.toUpperCase()),
+      shortDescription: { text: `${v.tool_name}: ${what}` },
+      fullDescription: { text },
+      help: {
+        text: `${text}${advice} ${listed ? "Evidence" : "Catalog"}: ${helpUri} ${DISCLAIMER}`,
+        markdown: `${cell(text + advice)}
+
+[${listed ? "See the evidence on PolicyPeek" : "Browse the PolicyPeek catalog"}](${helpUri})
+
+${DISCLAIMER}`
+      },
+      helpUri,
+      defaultConfiguration: { level: sarifLevel(v) },
+      properties: { tags: ["privacy", "ai-vendor"] }
+    };
+  };
   const sarif = {
     $schema: "https://json.schemastore.org/sarif-2.1.0.json",
     version: "2.1.0",
     runs: [
       {
-        tool: {
-          driver: {
-            name: "PolicyPeek",
-            version,
-            informationUri: "https://getpolicypeek.com/developers/",
-            rules: ruleIds.map((id) => ({
-              id,
-              name: id.replace(/^policypeek\//, "").replace(/(^|[-_])([a-z])/g, (_, __, c) => c.toUpperCase()),
-              shortDescription: { text: RULE_TEXT[id] ?? "Vendor's published data terms do not meet your policy" },
-              helpUri: "https://getpolicypeek.com/methodology/",
-              properties: { tags: ["privacy", "ai-vendor"] }
-            }))
-          }
-        },
+        tool: { driver: { name: "PolicyPeek", version, informationUri: "https://getpolicypeek.com/developers/", rules: ruleIds.map(rule) } },
         results: result.violations.map((v) => {
           const text = violationText(v, result.context);
           const places = sources.get(v.domain) ?? [];
           return {
-            ruleId: v.rule_id,
-            ruleIndex: ruleIds.indexOf(v.rule_id),
-            level: v.severity,
+            ruleId: ruleId(v),
+            ruleIndex: ruleIds.indexOf(ruleId(v)),
+            level: sarifLevel(v),
             message: { text: v.remediation ? `${text} ${v.remediation}` : text },
             locations: (places.length ? places : [{ file_path: "policypeek.json", line: 1 }]).slice(0, 10).map((s) => ({
               physicalLocation: {
@@ -6966,18 +6984,234 @@ var VERSION = "0.1.0";
 import { readdirSync, readFileSync as readFileSync2, statSync } from "node:fs";
 import { join as join2 } from "node:path";
 
+// ../packages/cli/src/scanner/mcp.ts
+var NAMES = /* @__PURE__ */ new Set([".mcp.json", "mcp.json", "claude_desktop_config.json", "mcp_config.json"]);
+var isMcpConfig = (fileName) => NAMES.has(fileName);
+function parseMcpConfig(text, path) {
+  const doc = parseJsonc(text);
+  const scan = { detections: [], remoteHosts: [] };
+  if (!isRecord(doc)) return scan;
+  const lineOf = (needle) => {
+    const at = text.indexOf(needle);
+    return at === -1 ? 1 : text.slice(0, at).split("\n").length;
+  };
+  const add = (ecosystem, identifier, needle) => scan.detections.push({ ecosystem, identifier, file_path: path, line: lineOf(needle) });
+  const nested = isRecord(doc.mcp) ? doc.mcp.servers : void 0;
+  const listed = isRecord(doc.experimental) ? doc.experimental.modelContextProtocolServers : void 0;
+  for (const group of [doc.mcpServers, doc.servers, nested, listed]) {
+    if (!isRecord(group) && !Array.isArray(group)) continue;
+    for (const item of Object.values(group)) {
+      const server = isRecord(item) && isRecord(item.transport) ? item.transport : item;
+      if (!isRecord(server)) continue;
+      const args = Array.isArray(server.args) ? server.args : [];
+      const words = [server.command, ...args, server.url, server.serverUrl, server.httpUrl];
+      for (const word of words) {
+        if (typeof word !== "string" || word.length > 2e3) continue;
+        const host = hostOf(word);
+        if (host) {
+          scan.remoteHosts.push({ host, line: lineOf(word) });
+          add("host", host, word);
+          continue;
+        }
+        const name = packageName(word);
+        if (name) for (const eco of ["mcp", "npm", "pypi"]) add(eco, name, word);
+      }
+      if (isRecord(server.env)) for (const key of Object.keys(server.env)) add("env", key, `"${key}"`);
+    }
+  }
+  return scan;
+}
+function hostOf(word) {
+  if (!/^https?:\/\//i.test(word)) return null;
+  try {
+    return new URL(word).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+function packageName(word) {
+  return /^(@[a-z0-9][\w.-]*\/[a-z0-9][\w.-]*|[a-z0-9][a-z0-9._-]*?)(?:@[^/]*|[=<>~!]=.*)?$/i.exec(word)?.[1] ?? null;
+}
+
+// ../packages/cli/src/scanner/names.ts
+var PROVIDERS = {
+  openai: { domain: "openai.com" },
+  anthropic: { domain: "claude.com", aliases: ["claude"] },
+  cohere: { domain: "cohere.com" },
+  mistral: { domain: "mistral.ai", aliases: ["mistralai"] },
+  deepseek: { domain: "deepseek.com" },
+  elevenlabs: { domain: "elevenlabs.io" },
+  perplexity: { domain: "perplexity.ai" },
+  gemini: { domain: "google.com" },
+  vertex: { domain: "google.com", aliases: ["vertexai", "googlevertexai"] },
+  bedrock: { domain: "amazon.com", aliases: ["awsbedrock", "amazonbedrock"] },
+  "azure-openai": { domain: "microsoft.com", aliases: ["azureopenai"] },
+  huggingface: { domain: "huggingface.co", aliases: ["huggingfaceinferenceapi"] },
+  replicate: { domain: "replicate.com" }
+};
+var IMAGES = [
+  [/(?:^|\/)ollama\/ollama$/, "ollama/ollama", "ollama.com"],
+  [/(?:^|\/)vllm\/vllm-openai$/, "vllm/vllm-openai", "vllm.ai"],
+  [/(?:^|\/)huggingface\/[\w.-]+$/, "huggingface", "huggingface.co"],
+  [/(?:^|\/)n8nio\/n8n$/, "n8nio/n8n", "n8n.io"],
+  [/^r8\.im\//, "r8.im", "replicate.com"],
+  [/^nvcr\.io\/nim\//, "nvcr.io/nim", "nvidia.com"]
+];
+var ENV_KEYS = {
+  "huggingface.co": ["HF_TOKEN", "HF_API_TOKEN", "HUGGINGFACE_API_KEY", "HUGGINGFACE_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACEHUB_API_TOKEN"],
+  "replicate.com": ["REPLICATE_API_TOKEN", "REPLICATE_API_KEY"],
+  "amazon.com": ["AWS_BEARER_TOKEN_BEDROCK", "CLAUDE_CODE_USE_BEDROCK"],
+  "google.com": ["CLAUDE_CODE_USE_VERTEX"],
+  "microsoft.com": ["AZURE_OPENAI_API_KEY", "AZURE_OPENAI_KEY", "AZURE_OPENAI_ENDPOINT"]
+};
+var NAMES2 = {
+  "huggingface.co": "Hugging Face",
+  "nvidia.com": "NVIDIA NIM",
+  "ollama.com": "Ollama",
+  "replicate.com": "Replicate",
+  "vllm.ai": "vLLM"
+};
+var BY_SPELLING = new Map(Object.entries(PROVIDERS).flatMap(([id, p]) => [id, ...p.aliases ?? []].map((a) => [a.replaceAll("-", ""), id])));
+var providerId = (name) => BY_SPELLING.get(name.toLowerCase().replace(/[-_\s]/g, "")) ?? null;
+function imageId(ref) {
+  if (ref.length > 500) return null;
+  const path = ref.toLowerCase().replace(/@.*$/, "").replace(/:[^/]*$/, "");
+  return IMAGES.find(([re]) => re.test(path))?.[1] ?? null;
+}
+var named = (kind, id, file_path, line) => ({
+  ecosystem: "host",
+  identifier: `${kind}:${id}`,
+  file_path,
+  line
+});
+function withLocalNames(registry) {
+  const extra = /* @__PURE__ */ new Map();
+  const entry = (domain) => {
+    const known = registry.entries.find((e2) => e2.domain === domain);
+    const e = extra.get(domain) ?? { domain, name: known?.name ?? NAMES2[domain] ?? domain, env_keys: ENV_KEYS[domain] ?? [], api_hosts: [] };
+    extra.set(domain, e);
+    return e;
+  };
+  for (const [id, { domain }] of Object.entries(PROVIDERS)) entry(domain).api_hosts.push(`terraform:${id}`, `provider:${id}`);
+  for (const [, id, domain] of IMAGES) entry(domain).api_hosts.push(`image:${id}`);
+  return { ...registry, entries: [...registry.entries, ...extra.values()] };
+}
+
+// ../packages/cli/src/scanner/agents.ts
+var AGENT_CONFIG = /(?:^|\/)(?:\.claude\/settings\.json|\.continue\/config\.json|\.cline\/(?:cline_)?mcp_settings\.json)$/;
+var isAgentConfig = (path) => AGENT_CONFIG.test(path);
+var MODEL_SECTIONS = ["models", "tabAutocompleteModel", "embeddingsProvider", "reranker"];
+function parseAgentConfig(text, path) {
+  const scan = parseMcpConfig(text, path);
+  const doc = parseJsonc(text);
+  if (!isRecord(doc)) return scan;
+  const lineOf = (pattern, from = 0) => {
+    const at = text.indexOf(pattern, from);
+    return at === -1 ? 1 : lineAt(text, at);
+  };
+  if (isRecord(doc.env)) {
+    for (const key of Object.keys(doc.env)) scan.detections.push({ ecosystem: "env", identifier: key, file_path: path, line: lineOf(JSON.stringify(key)) });
+  }
+  const servers = [
+    ...isRecord(doc.mcpServers) ? Object.keys(doc.mcpServers) : [],
+    ...Array.isArray(doc.enabledMcpjsonServers) ? doc.enabledMcpjsonServers : []
+  ];
+  for (const name of servers) {
+    const id = typeof name === "string" && providerId(name);
+    if (id) scan.detections.push(named("provider", id, path, lineOf(JSON.stringify(name))));
+  }
+  for (const section of MODEL_SECTIONS) {
+    let from = Math.max(0, text.indexOf(`"${section}"`));
+    for (const model of [doc[section]].flat()) {
+      if (!isRecord(model)) continue;
+      const provider = typeof model.provider === "string" ? model.provider : typeof model.name === "string" && section === "reranker" ? model.name : "";
+      const id = provider.toLowerCase() === "azure" ? "azure-openai" : providerId(provider);
+      const base = typeof model.apiBase === "string" && model.apiBase.length <= 2e3 ? model.apiBase : "";
+      const at = provider ? text.indexOf(JSON.stringify(provider), from) : -1;
+      if (id && !(id === "openai" && base)) scan.detections.push(named("provider", id, path, at === -1 ? 1 : lineAt(text, at)));
+      else {
+        const host = hostOf(base);
+        if (host) {
+          const line = lineOf(base, from);
+          scan.detections.push({ ecosystem: "host", identifier: host, file_path: path, line });
+          scan.remoteHosts.push({ host, line });
+        }
+      }
+      if (at !== -1) from = at + 1;
+    }
+  }
+  return scan;
+}
+
+// ../packages/cli/src/scanner/docker.ts
+var DOCKERFILE = /^(?:Dockerfile|Containerfile)(?:[.-].+)?$|\.(?:dockerfile|containerfile)$/i;
+var COMPOSE_FILE = /^(?:docker-compose[\w.-]*|compose(?:\.[\w-]+)*)\.ya?ml$/;
+var isDockerfile = (fileName) => DOCKERFILE.test(fileName);
+var isComposeFile = (fileName) => COMPOSE_FILE.test(fileName);
+var WORD = /(?:[^\s"'\\]|\\[^]|"(?:\\[^]|[^"\\])*"|'[^']*')+/g;
+function parseDockerfile(text, path) {
+  const out = [];
+  const rows = rowsOf(text);
+  for (let i = 0; i < rows.length; i++) {
+    const start = /^\s*(ENV|ARG|FROM|COPY)\s+(.*)$/i.exec(rows[i]);
+    if (!start) continue;
+    const line = i + 1;
+    const starts = [[0, line]];
+    const parts = [start[2]];
+    let length = 0;
+    while (/\\\s*$/.test(parts.at(-1)) && i + 1 < rows.length) {
+      const kept = parts.pop().replace(/\\\s*$/, " ");
+      parts.push(kept);
+      length += kept.length;
+      do
+        i++;
+      while (i + 1 < rows.length && /^\s*(?:#.*)?$/.test(rows[i]));
+      starts.push([length, i + 1]);
+      parts.push(rows[i]);
+    }
+    const body = parts.join("");
+    const lineAt2 = (offset) => starts.findLast(([from]) => from <= offset)[1];
+    const instruction = start[1].toUpperCase();
+    if (instruction === "FROM" || instruction === "COPY") {
+      const ref = (instruction === "FROM" ? /^(?:--\S+\s+)*([^\s-]\S*)/ : /(?:^|\s)--from=(\S+)/).exec(body)?.[1];
+      const id = ref && imageId(ref);
+      if (id) out.push(named("image", id, path, line));
+      continue;
+    }
+    const words = [...body.matchAll(WORD)];
+    const legacy = instruction === "ENV" && !words[0]?.[0].includes("=");
+    for (const word of legacy ? words.slice(0, 1) : words) {
+      const name = /^["']?([A-Za-z_]\w{0,99})(?=["']?(?:=|$))/.exec(word[0])?.[1];
+      if (name) out.push({ ecosystem: "env", identifier: name, file_path: path, line: lineAt2(word.index) });
+    }
+  }
+  return out;
+}
+var NAME = "[A-Z][A-Z0-9_]{2,99}";
+function parseCompose(text, path) {
+  return rowsOf(text).flatMap((row, i) => {
+    if (/^\s*#/.test(row)) return [];
+    const names = [...row.matchAll(new RegExp(`(?<!\\$)\\$\\{?(${NAME})`, "g"))];
+    if (/^\s*(?:-\s*)?(?:environment|args)\s*:\s*[[{]/.test(row)) {
+      names.push(...row.matchAll(new RegExp(`[[{,]\\s*["']?(${NAME})(?=["']?\\s*[:=,\\]}])`, "g")));
+    }
+    const found = names.map((m) => ({ ecosystem: "env", identifier: m[1], file_path: path, line: i + 1 }));
+    const id = imageId(/^\s*(?:-\s*)?image\s*:\s*["']?([^\s"'#]+)/.exec(row)?.[1] ?? "");
+    return id ? [...found, named("image", id, path, i + 1)] : found;
+  });
+}
+
 // ../packages/cli/src/scanner/env.ts
 var ENV_TEMPLATE = /^\.env\.(example|template|sample)$|^(example|template|sample)\.env$/;
-var COMPOSE = /^(docker-)?compose(\.[\w-]+)?\.ya?ml$/;
 var WRANGLER = /^wrangler\.(toml|jsonc?)$/;
-var NAME = "[A-Z][A-Z0-9_]{2,99}";
+var NAME2 = "[A-Z][A-Z0-9_]{2,99}";
 var PATTERNS = [
   // KEY=, export KEY=, and the commented-out "# KEY=" that templates use for optional keys
-  [ENV_TEMPLATE, new RegExp(`^\\s*(?:#\\s*)?(?:export\\s+)?(${NAME})\\s*=`)],
+  [ENV_TEMPLATE, new RegExp(`^\\s*(?:#\\s*)?(?:export\\s+)?(${NAME2})\\s*=`)],
   // KEY: value, - KEY=value, - KEY
-  [COMPOSE, new RegExp(`^\\s*(?:-\\s*)?["']?(${NAME})(?=["']?\\s*(?:[:=]|$))`)],
+  [COMPOSE_FILE, new RegExp(`^\\s*(?:-\\s*)?["']?(${NAME2})(?=["']?\\s*(?:[:=]|$))`)],
   // KEY = "value", "KEY": "value"
-  [WRANGLER, new RegExp(`^\\s*["']?(${NAME})(?=["']?\\s*[:=])`)]
+  [WRANGLER, new RegExp(`^\\s*["']?(${NAME2})(?=["']?\\s*[:=])`)]
 ];
 var isEnvFile = (fileName) => PATTERNS.some(([file]) => file.test(fileName));
 function parseEnvNames(fileName, text, path) {
@@ -7026,7 +7260,8 @@ var ALWAYS = /* @__PURE__ */ new Set([
   ".wrangler",
   "target",
   "coverage",
-  ".tox"
+  ".tox",
+  ".terraform"
 ]);
 function isAlwaysIgnored(dirName) {
   return ALWAYS.has(dirName);
@@ -7081,51 +7316,69 @@ function isIgnored(rules, path, isDir) {
   return ignored;
 }
 
-// ../packages/cli/src/scanner/mcp.ts
-var NAMES = /* @__PURE__ */ new Set([".mcp.json", "mcp.json", "claude_desktop_config.json", "mcp_config.json"]);
-var isMcpConfig = (fileName) => NAMES.has(fileName);
-function parseMcpConfig(text, path) {
-  const doc = parseJsonc(text);
-  const scan = { detections: [], remoteHosts: [] };
-  if (!isRecord(doc)) return scan;
-  const lineOf = (needle) => {
-    const at = text.indexOf(needle);
-    return at === -1 ? 1 : text.slice(0, at).split("\n").length;
-  };
-  const add = (ecosystem, identifier, needle) => scan.detections.push({ ecosystem, identifier, file_path: path, line: lineOf(needle) });
-  const nested = isRecord(doc.mcp) ? doc.mcp.servers : void 0;
-  for (const group of [doc.mcpServers, doc.servers, nested]) {
-    if (!isRecord(group)) continue;
-    for (const server of Object.values(group)) {
-      if (!isRecord(server)) continue;
-      const args = Array.isArray(server.args) ? server.args : [];
-      const words = [server.command, ...args, server.url, server.serverUrl, server.httpUrl];
-      for (const word of words) {
-        if (typeof word !== "string" || word.length > 2e3) continue;
-        const host = hostOf(word);
-        if (host) {
-          scan.remoteHosts.push({ host, line: lineOf(word) });
-          add("host", host, word);
-          continue;
-        }
-        const name = packageName(word);
-        if (name) for (const eco of ["mcp", "npm", "pypi"]) add(eco, name, word);
-      }
-      if (isRecord(server.env)) for (const key of Object.keys(server.env)) add("env", key, `"${key}"`);
+// ../packages/cli/src/scanner/terraform.ts
+var isTerraform = (fileName) => /\.tf$/.test(fileName);
+var RESOURCES = [
+  [/^aws_bedrock/, "bedrock"],
+  [/^google_vertex_ai_/, "vertex"]
+];
+var VARIABLE = /(?:^|[_-])(?:(azure[_-]?openai|openai|anthropic|claude|cohere|mistral(?:ai)?|deepseek|elevenlabs|perplexity|gemini|bedrock|hugging[_-]?face|vertex[_-]?ai)(?=[_-]|$)|(replicate|vertex)[_-](?:api[_-]?)?(?:key|token|secret|project|location|model)$)/;
+function variableVendor(name) {
+  const m = VARIABLE.exec(name.toLowerCase());
+  if (m) return providerId(m[1] ?? m[2]);
+  return /^hf_(?:api_)?token$/i.test(name) ? "huggingface" : null;
+}
+function parseTerraform(text, path) {
+  const out = [];
+  let heredoc = null;
+  let comment = false;
+  let depth = 0;
+  rowsOf(text).forEach((raw, i) => {
+    if (heredoc !== null) {
+      if (raw.trim() === heredoc) heredoc = null;
+      return;
     }
-  }
-  return scan;
+    let row = "";
+    for (const m of raw.matchAll(/"(?:\\.|[^"\\])*"|\/\*|\*\/|\/\/|#|[^]/g)) {
+      if (comment) comment = m[0] !== "*/";
+      else if (m[0] === "/*") comment = true;
+      else if (m[0] === "//" || m[0] === "#") break;
+      else row += m[0];
+    }
+    const bare = row.replace(/"(?:\\.|[^"\\])*"/g, '""');
+    heredoc = /<<[-~]?\s*(\w+)\s*$/.exec(bare)?.[1] ?? null;
+    const add = (id) => void (id && out.push(named("terraform", id, path, i + 1)));
+    if (depth === 0) {
+      const block = /^\s*(provider|variable|resource|data|ephemeral)\s+"?([\w-]{1,200})"?/.exec(row);
+      if (block) {
+        const [, kind, name] = block;
+        if (kind === "provider") add(providerId(name));
+        else if (kind === "variable") {
+          const id = variableVendor(name);
+          if (id) add(id);
+          else out.push({ ecosystem: "env", identifier: name.toUpperCase(), file_path: path, line: i + 1 });
+        } else add(RESOURCES.find(([re]) => re.test(name))?.[1] ?? providerId(name.split("_", 1)[0]));
+        return;
+      }
+    }
+    const opening = depth === 0 ? /^\s*required_providers\s*\{/.exec(row) : null;
+    if (depth === 0 && !opening) return;
+    const inside2 = opening ? row.slice(opening[0].length) : row;
+    if (opening || depth === 1) add(providerId(/^\s*([\w-]+)\s*=/.exec(inside2)?.[1] ?? ""));
+    add(providerId(/(?:^|[\s{,])source\s*=\s*"[^"]*\/([\w-]+)"/.exec(inside2)?.[1] ?? ""));
+    depth += (bare.match(/\{/g) ?? []).length - (bare.match(/\}/g) ?? []).length;
+    if (depth < 0) depth = 0;
+  });
+  return out;
 }
-function hostOf(word) {
-  if (!/^https?:\/\//i.test(word)) return null;
-  try {
-    return new URL(word).hostname.toLowerCase();
-  } catch {
-    return null;
-  }
-}
-function packageName(word) {
-  return /^(@[a-z0-9][\w.-]*\/[a-z0-9][\w.-]*|[a-z0-9][a-z0-9._-]*?)(?:@[^/]*|[=<>~!]=.*)?$/i.exec(word)?.[1] ?? null;
+
+// ../packages/cli/src/scanner/workflows.ts
+var isWorkflow = (path) => /(?:^|\/)\.github\/workflows\/[^/]+\.ya?ml$/.test(path);
+function parseWorkflow(text, path) {
+  return rowsOf(text).flatMap((row, i) => {
+    if (/^\s*#/.test(row)) return [];
+    return row.split("${{").slice(1).flatMap((part) => [...part.split("}}", 1)[0].matchAll(/(?<![\w.-])secrets\s*(?:\.\s*|\[\s*')([A-Za-z_]\w{0,99})/gi)]).map((m) => ({ ecosystem: "env", identifier: m[1].toUpperCase(), file_path: path, line: i + 1 }));
+  });
 }
 
 // ../packages/cli/src/scanner/index.ts
@@ -7144,8 +7397,9 @@ function scanDirectory(root, options = {}) {
   let truncated = false;
   if (!statSync(root).isDirectory()) throw new Error(`Not a directory: ${root}`);
   const scanFile = (name, path) => {
+    if (/^\.env(\.|$)/i.test(name) && !isEnvFile(name)) return;
     const source = isSourceFile(name);
-    const config = isManifest(name) || isEnvFile(name) || isMcpConfig(name);
+    const config = isManifest(name) || isEnvFile(name) || isMcpConfig(name) || isAgentConfig(path) || isDockerfile(name) || isWorkflow(path) || isTerraform(name);
     if (!source && !config) return;
     if (++filesScanned > MAX_FILES) {
       truncated = true;
@@ -7159,9 +7413,14 @@ function scanDirectory(root, options = {}) {
       }
       const text = readFileSync2(full, "utf8");
       if (isManifest(name)) inputs.push(...parseManifest(name, text, path));
-      else if (isEnvFile(name)) inputs.push(...parseEnvNames(name, text, path));
-      else if (isMcpConfig(name)) {
-        const mcp = parseMcpConfig(text, path);
+      else if (isEnvFile(name)) {
+        inputs.push(...parseEnvNames(name, text, path));
+        if (isComposeFile(name)) inputs.push(...parseCompose(text, path));
+      } else if (isDockerfile(name)) inputs.push(...parseDockerfile(text, path));
+      else if (isWorkflow(path)) inputs.push(...parseWorkflow(text, path));
+      else if (isTerraform(name)) inputs.push(...parseTerraform(text, path));
+      else if (isMcpConfig(name) || isAgentConfig(path)) {
+        const mcp = (isAgentConfig(path) ? parseAgentConfig : parseMcpConfig)(text, path);
         inputs.push(...mcp.detections);
         remote.push(...mcp.remoteHosts.map((r) => ({ ...r, file_path: path })));
       } else inputs.push(...findHosts(text, path));
@@ -7201,7 +7460,7 @@ function scanDirectory(root, options = {}) {
       input.identifier = input.identifier.replace(/\/v\d+$/, "");
     }
   }
-  const vendors = matchDetections(inputs, registry, mappings);
+  const vendors = matchDetections(inputs, withLocalNames(registry), mappings);
   const matched = new Set(vendors.flatMap((v) => v.sources.map((s) => `${s.file_path}:${s.identifier}`)));
   const unlisted = /* @__PURE__ */ new Map();
   for (const { host, file_path, line } of remote) {
