@@ -7,8 +7,9 @@ about training on your data.
 npx policypeek scan
 ```
 
-It reads dependency manifests, env templates, MCP configs and source files, matches
-them against a list of known vendors, and judges the result against your policy.
+It reads dependency manifests, env templates, Dockerfiles, compose files, GitHub Actions
+workflows, Terraform, MCP and AI editor configs, and source files. It matches them against
+a list of known vendors and judges the result against your policy.
 Exit code 0 is passed, 1 is failed, 2 means it could not run.
 
 | Command | What it does |
@@ -21,16 +22,51 @@ Exit code 0 is passed, 1 is failed, 2 means it could not run.
 
 Run `policypeek --help` for every option.
 
+## GitHub code scanning
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v4
+  - run: npx policypeek scan --format sarif --out policypeek.sarif --no-fail
+  - uses: github/codeql-action/upload-sarif@v3
+    with:
+      sarif_file: policypeek.sarif
+```
+
+Run it from the repo root, so that file paths match. Each vendor and check is one rule,
+such as `policypeek/status-not_compliant/example.com`, and links to the vendor's PolicyPeek page.
+
+| Level | Meaning |
+|---|---|
+| `error` | Fails your policy |
+| `warning` | Your policy warns about what the vendor states |
+| `note` | A warning because PolicyPeek has no answer: not rated, unclear, or a company-wide policy |
+
+## What the scanner looks for
+
+| Files | What is read |
+|---|---|
+| `Dockerfile*`, `*.dockerfile` | `ENV` and `ARG` names, known AI base images |
+| `docker-compose*.yml`, `compose*.yml` | Variable names, known AI images |
+| `.github/workflows/*.yml` | Names in `${{ secrets.NAME }}` |
+| `*.tf` | Provider, resource and variable names. Not `.tfvars` or state files |
+| `.cursor/mcp.json`, `.claude/settings.json`, `.continue/config.json`, `.cline/mcp_settings.json` | Server and provider names, hosts, variable names |
+
+Amazon Bedrock, Vertex AI and Azure OpenAI are listed under Amazon, Google and Microsoft,
+whose entries say "Company-wide policy". That is not a verdict on those services.
+
 ## What leaves your machine
 
 - **By default:** the domain names of the vendors found, and the plan you judge them on.
 - **With `--offline`:** nothing. It uses the catalog bundled with the release.
 - **With `--sign`:** the AI-PBOM itself, which lists project name, file paths and package names.
 
-Source code is never sent. `.env` is never opened. In `.env.example`, compose and
-wrangler files only well-known variable names are kept, never values. A remote MCP
-server that isn't in the catalog is reported locally as not rated, and its address is
-not sent.
+Source code is never sent. Real `.env` files are never opened. In every other file only
+well-known names are kept, never values. A remote MCP server or model address that isn't
+in the catalog is reported locally by host name as not rated, and is not sent.
 
 ## policypeek.json
 

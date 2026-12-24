@@ -1,4 +1,5 @@
 import type { DetectionInput } from "../../../core/src/index.ts";
+import { COMPOSE_FILE } from "./docker.ts";
 
 /**
  * Environment variable NAMES. Values are never captured by any pattern here, and
@@ -8,7 +9,6 @@ import type { DetectionInput } from "../../../core/src/index.ts";
  * A real `.env` is not opened at all.
  */
 const ENV_TEMPLATE = /^\.env\.(example|template|sample)$|^(example|template|sample)\.env$/;
-const COMPOSE = /^(docker-)?compose(\.[\w-]+)?\.ya?ml$/;
 const WRANGLER = /^wrangler\.(toml|jsonc?)$/;
 
 const NAME = "[A-Z][A-Z0-9_]{2,99}";
@@ -16,7 +16,7 @@ const PATTERNS: [RegExp, RegExp][] = [
   // KEY=, export KEY=, and the commented-out "# KEY=" that templates use for optional keys
   [ENV_TEMPLATE, new RegExp(`^\\s*(?:#\\s*)?(?:export\\s+)?(${NAME})\\s*=`)],
   // KEY: value, - KEY=value, - KEY
-  [COMPOSE, new RegExp(`^\\s*(?:-\\s*)?["']?(${NAME})(?=["']?\\s*(?:[:=]|$))`)],
+  [COMPOSE_FILE, new RegExp(`^\\s*(?:-\\s*)?["']?(${NAME})(?=["']?\\s*(?:[:=]|$))`)],
   // KEY = "value", "KEY": "value"
   [WRANGLER, new RegExp(`^\\s*["']?(${NAME})(?=["']?\\s*[:=])`)],
 ];

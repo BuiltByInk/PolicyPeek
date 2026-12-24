@@ -4,8 +4,8 @@ import type { DetectionInput, FingerprintEcosystem } from "../../../core/src/ind
 type Found = { name: string; line: number };
 
 /** Longer lines are generated or hostile, never a dependency declaration. */
-const rowsOf = (text: string) => text.split(/\r?\n/).map((row) => (row.length > 4000 ? "" : row));
-const lineAt = (text: string, index: number) => text.slice(0, index).split("\n").length;
+export const rowsOf = (text: string) => text.split(/\r?\n/).map((row) => (row.length > 4000 ? "" : row));
+export const lineAt = (text: string, index: number) => text.slice(0, index).split("\n").length;
 
 /**
  * Blanks out // and block comments and trailing commas outside strings, keeping
