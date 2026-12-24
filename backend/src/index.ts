@@ -14,6 +14,7 @@ import {
   isAllowedAuthedMutationOrigin,
 } from "./cors";
 import { withSecurityHeaders } from "./securityHeaders";
+import { routeV2 } from "./v2/routes";
 import {
   handleGetMe,
   handleLogout,
@@ -70,6 +71,14 @@ export interface Env {
   STRIPE_PRICE_STARTER_ANNUAL?: string;
   STRIPE_PRICE_PRO_MONTHLY?: string;
   STRIPE_PRICE_PRO_ANNUAL?: string;
+  // Optional, read-only use: policypeek-watcher D1. /v2/changes reads its
+  // published-changes view and nothing else (v2/changesV2.ts).
+  WATCHER_DB?: D1Database;
+  // Optional: AI-PBOM signing (v2/attestation.ts). The private JWK is a secret.
+  // Without all three, signing answers 503 and the JWKS is empty.
+  PBOM_SIGNING_PRIVATE_JWK?: string;
+  PBOM_SIGNING_KID?: string;
+  PBOM_SIGNING_PUBLIC_JWKS?: string;
 }
 
 
@@ -98,6 +107,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (url.pathname === "/v1/check" && request.method === "POST") {
       return withCors(await handleCheck(request, env, ctx));
     }
+
+    const v2 = await routeV2(request, env, url.pathname);
+    if (v2) return v2;
 
     // Authenticated customer routes: magic-link auth, Stripe checkout/portal,
     // and paid AI stack watchlists. Origin-restricted CORS (no wildcard).
