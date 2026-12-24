@@ -1,0 +1,50 @@
+# Runs the action the way a user's workflow does: ./action on a GitHub runner, from its
+# committed bundle and with the runner's own Node 24. The unit tests in action/test run
+# the same code outside a runner.
+# No secrets, a read-only token, no PR comment and no PolicyPeek server.
+name: action-smoke
+
+on:
+  pull_request:
+    paths:
+      - action/**
+      - .github/workflows/action-smoke.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: action-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # lets the action compare with the base branch
+          persist-credentials: false
+      - name: Run the action on the fixture
+        id: policypeek
+        uses: ./action
+        with:
+          path: action/test-fixtures/basic-app
+          config: action/test-fixtures/basic-app/policypeek.json
+          # The fixture breaks its own policy on purpose. The next step checks how.
+          fail-on-violation: false
+          comment-on-pr: false
+          github-token: ""
+          offline: true
+          # If offline mode ever stopped working, this fails instead of calling the real API.
+          api-base: https://offline.invalid
+      # Only the check needs this. The action does not use it.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the outputs, SARIF and findings
+        env:
+          ACTION_OUTPUTS: ${{ toJSON(steps.policypeek.outputs) }}
+        run: node action/test-fixtures/verify-smoke.mjs
