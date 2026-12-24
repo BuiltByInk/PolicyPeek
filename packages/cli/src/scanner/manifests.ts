@@ -4,8 +4,27 @@ import type { DetectionInput, FingerprintEcosystem } from "../../../core/src/ind
 type Found = { name: string; line: number };
 
 /** Longer lines are generated or hostile, never a dependency declaration. */
-const rowsOf = (text: string) => text.split(/\r?\n/).map((row) => (row.length > 4000 ? "" : row));
-const lineAt = (text: string, index: number) => text.slice(0, index).split("\n").length;
+export const rowsOf = (text: string) => text.split(/\r?\n/).map((row) => (row.length > 4000 ? "" : row));
+
+/** Line starts of the last text asked about: a file is looked up many times in a row. */
+let indexed: { text: string; starts: number[] } = { text: "", starts: [0] };
+
+/** 1-based line of an offset. Binary search, so a hostile file with many keys stays fast. */
+export function lineAt(text: string, index: number): number {
+  if (indexed.text !== text) {
+    const starts = [0];
+    for (let at = text.indexOf("\n"); at !== -1; at = text.indexOf("\n", at + 1)) starts.push(at + 1);
+    indexed = { text, starts };
+  }
+  let low = 0;
+  let high = indexed.starts.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (indexed.starts[mid]! <= index) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
 
 /**
  * Blanks out // and block comments and trailing commas outside strings, keeping

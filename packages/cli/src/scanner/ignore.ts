@@ -2,7 +2,7 @@
 
 const ALWAYS = new Set([
   "node_modules", ".git", "dist", "build", "vendor", ".venv", "venv", "__pycache__",
-  ".next", ".astro", ".turbo", ".wrangler", "target", "coverage", ".tox",
+  ".next", ".astro", ".turbo", ".wrangler", "target", "coverage", ".tox", ".terraform",
 ]);
 
 interface Rule {

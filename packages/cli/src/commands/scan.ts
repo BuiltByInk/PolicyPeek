@@ -1,4 +1,4 @@
-import { basename, resolve } from "node:path";
+import { basename, isAbsolute, relative, resolve, sep } from "node:path";
 import { statSync } from "node:fs";
 import { auditVendors, type AuditOutput } from "../audit.ts";
 import { offlineCatalog, PolicyPeekApi } from "../catalog.ts";
@@ -53,13 +53,19 @@ export async function runScan(io: Io, dirArg: string | undefined, flags: ScanFla
   return audit;
 }
 
+/** GitHub reads SARIF paths from the repo root, which is where the command runs. */
+function pathFromCwd(io: Io, dir: string | undefined): string {
+  const path = relative(io.cwd, resolve(io.cwd, dir ?? "."));
+  return isAbsolute(path) || path.split(sep)[0] === ".." ? "" : path.split(sep).join("/");
+}
+
 export async function scanCommand(io: Io, dir: string | undefined, flags: ScanFlags): Promise<number> {
   const format = flags.format ?? "pretty";
   const renderers: Record<string, (a: AuditOutput) => string> = {
     pretty: (a) => formatPretty(a, flags.out ? (_, t) => t : io.paint),
     json: (a) => `${JSON.stringify(a.result, null, 2)}\n`,
     pbom: (a) => `${JSON.stringify(a.pbom, null, 2)}\n`,
-    sarif: (a) => formatSarif(a, VERSION),
+    sarif: (a) => formatSarif(a, VERSION, pathFromCwd(io, dir)),
     markdown: formatMarkdown,
   };
   if (!Object.hasOwn(renderers, format)) throw new CliError(`Unknown format "${format}". Use one of: ${Object.keys(renderers).join(", ")}`);
