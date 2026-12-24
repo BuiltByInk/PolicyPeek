@@ -1,5 +1,5 @@
 import type { Env } from "./index";
-import { getClientIp, sha256Hex } from "./auth";
+import { getClientIp, isActivePro, sha256Hex } from "./auth";
 
 export type PlanTier = "free" | "starter" | "pro";
 export type SubscriptionStatus =
@@ -29,6 +29,7 @@ export interface PlanLimits {
   maxWatchlists: number;
   customPolicyUrls: boolean;
   slackAlerts: boolean;
+  apiKeys: boolean;
 }
 
 const MAGIC_LINK_TTL_MS = 15 * 60 * 1000; // 15 minutes
@@ -78,13 +79,14 @@ export function normalizeEmail(raw: unknown): string | null {
 
 export function planLimits(plan: PlanTier, status: SubscriptionStatus): PlanLimits {
   const active = status === "active" || status === "trialing";
-  if (active && plan === "pro") {
+  if (isActivePro(plan, status)) {
     return {
       monitoringActive: true,
       maxTools: 75,
       maxWatchlists: 25,
       customPolicyUrls: true,
       slackAlerts: true,
+      apiKeys: true,
     };
   }
   if (active && plan === "starter") {
@@ -94,6 +96,7 @@ export function planLimits(plan: PlanTier, status: SubscriptionStatus): PlanLimi
       maxWatchlists: 1,
       customPolicyUrls: false,
       slackAlerts: true,
+      apiKeys: false,
     };
   }
   return {
@@ -102,6 +105,7 @@ export function planLimits(plan: PlanTier, status: SubscriptionStatus): PlanLimi
     maxWatchlists: 1,
     customPolicyUrls: false,
     slackAlerts: false,
+    apiKeys: false,
   };
 }
 

@@ -27,7 +27,7 @@ export function corsPreflightResponse(): Response {
 }
 
 // Authenticated customer routes (/v1/auth/*, /v1/billing/checkout,
-// /v1/billing/portal, /v1/watchlist*) must NEVER use a wildcard origin. Only
+// /v1/billing/portal, /v1/watchlist*, /v1/account/api-keys*) must NEVER use a wildcard origin. Only
 // getpolicypeek.com (and localhost/127.0.0.1 for local dev) are allowed.
 const ALLOWED_AUTHED_ORIGINS = new Set([
   "https://getpolicypeek.com",

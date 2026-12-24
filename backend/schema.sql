@@ -129,10 +129,17 @@ CREATE TABLE IF NOT EXISTS api_keys (
   tier TEXT NOT NULL DEFAULT 'free' CHECK (tier IN ('free', 'paid')),
   label TEXT,
   revoked INTEGER NOT NULL DEFAULT 0 CHECK (revoked IN (0, 1)),
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  -- Customer-made keys (migrations/2026-12-24-link-api-keys-to-users.sql). They are
+  -- stored as tier 'free'; the owner's subscription decides access (src/auth.ts).
+  user_id INTEGER REFERENCES users (id) ON DELETE CASCADE, -- NULL = added by hand
+  key_prefix TEXT CHECK (key_prefix IS NULL OR length(key_prefix) = 12), -- pp_live_xxxx, for display
+  last_used_at TEXT, -- to the nearest hour
+  revoked_at TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys (key_hash);
+CREATE INDEX IF NOT EXISTS idx_api_keys_user_id ON api_keys (user_id);
 
 -- anonymous_check_log: server-side authoritative daily-cap enforcement for
 -- POST /v1/check requests made without a registered API key (or with an
