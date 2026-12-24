@@ -1,7 +1,11 @@
 # Publishes @policypeek/core, policypeek and @policypeek/mcp to npm.
 # Runs only on a v* tag, or by hand, where it is a dry run unless you turn that off.
-# Needs an NPM_TOKEN secret in the "npm" environment. Give that environment a
-# required reviewer, so a pushed tag still waits for a person.
+# Signs in with npm Trusted Publishing (OIDC), so no npm token is stored. npm only lets
+# you set that up for a package that already exists, so the very first release is run by
+# hand with "use_token" on and a short-lived NPM_TOKEN secret in the "npm" environment.
+# Give that environment a required reviewer, so a pushed tag still waits for a person.
+# npm checks this file's name and the environment's name: renaming either breaks publishing.
+# Setup: DEPLOY_RUNBOOK_2026-12-24_PRIVACY_AS_CODE.md, step 9.
 name: publish-packages
 
 on:
@@ -13,6 +17,10 @@ on:
         description: Build, test and pack, but do not publish
         type: boolean
         default: true
+      use_token:
+        description: First release only. Use the NPM_TOKEN secret, not Trusted Publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -68,11 +76,12 @@ jobs:
     environment: npm
     permissions:
       contents: read
-      id-token: write # npm provenance
+      id-token: write # Trusted Publishing and provenance
     steps:
+      # Trusted Publishing needs npm 11.5.1 or newer. Node 24 comes with it; Node 22 has npm 10.
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
       - uses: actions/download-artifact@v4
         with:
@@ -81,8 +90,15 @@ jobs:
       # Exactly the tarballs that were tested. Core goes first.
       - name: Publish
         run: |
+          npm --version
+          if [ "$USE_TOKEN" = true ] && [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::use_token is on, but the npm environment has no NPM_TOKEN secret"
+            exit 1
+          fi
           for file in tarballs/policypeek-core-*.tgz tarballs/policypeek-[0-9]*.tgz tarballs/policypeek-mcp-*.tgz; do
             npm publish "./$file" --provenance --access public
           done
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          USE_TOKEN: ${{ inputs.use_token }}
+          # Empty unless asked for, so a broken trust setup fails and never falls back to a token.
+          NODE_AUTH_TOKEN: ${{ inputs.use_token && secrets.NPM_TOKEN || '' }}

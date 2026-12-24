@@ -285,21 +285,23 @@ node extension/scripts/sync-manifest-matches.mjs
 
 ## 9. Publish to npm (prod, cannot be undone)
 
-A published version number can never be reused. In GitHub > Settings > Environments:
+A published version number can never be reused. Releases sign in with npm **Trusted Publishing**: GitHub proves
+to npm which workflow is running, so no npm token is stored. npm only lets you set this up for a package that
+already exists, so the first release uses a token once.
 
-1. Create an environment called `npm` and make yourself a required reviewer.
-2. Add an `NPM_TOKEN` secret to it: a granular npm token that can publish new packages, and
-   packages in the `policypeek` organisation.
+### 9a. First release, 0.1.0 (once)
 
-Do a dry run first: GitHub > Actions > `publish-packages` > Run workflow, with "dry run" on.
-Then, from an up-to-date `main` with green checks:
+1. In GitHub > Settings > Environments, create an environment called `npm` and make yourself a required reviewer.
+2. On npmjs.com, turn on two-factor authentication. Create a granular access token with the shortest expiry on offer,
+   read and write access to all packages (these ones don't exist yet) and to the `policypeek` organisation, and
+   "bypass 2FA" on. Save it as the `NPM_TOKEN` secret **in the `npm` environment**, not as a repository secret.
+   npm stops accepting these tokens for publishing on 28 February 2027, so do this step before then.
+3. Dry run: GitHub > Actions > `publish-packages` > Run workflow on `main`, with "dry run" on.
+4. With green checks on `main`, run it again with "dry run" **off** and "use_token" **on**. Approve the waiting `npm` job.
 
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
+Don't push a `v0.1.0` tag. A tag starts its own publish, which would fail because 0.1.0 is already there.
 
-Approve the waiting `npm` job. Then check from an empty folder:
+Then check from an empty folder:
 
 ```bash
 cd "$(mktemp -d)"
@@ -307,10 +309,56 @@ npx -y policypeek@0.1.0 lookup openai.com
 npx -y @policypeek/mcp@0.1.0 --help
 ```
 
-If it stops part way, the packages already published stay published. Publish the remaining
-tarballs from the workflow run by hand. Don't re-run the job.
+5. Delete the `NPM_TOKEN` secret in GitHub **and** revoke the token on npmjs.com.
 
-**Way back:** `npm deprecate <package>@0.1.0 "<reason>"`, then publish a fixed version.
+### 9b. Set up Trusted Publishing (once, just before the second release)
+
+npm's docs say a new setup expires if it hasn't published anything within 2 days, so do this when 9c is ready to go.
+
+On npmjs.com, for **each** of `@policypeek/core`, `policypeek` and `@policypeek/mcp`: open the package >
+Settings > Trusted Publisher > GitHub Actions, and enter exactly this (capitals matter):
+
+| Field | Value |
+|---|---|
+| Organization or user | `BuiltByInk` |
+| Repository | `PolicyPeek` |
+| Workflow filename | `publish-packages.yml` (the name only, no folder) |
+| Environment name | `npm` |
+| Allowed actions | `npm publish` |
+
+Or from a terminal, with npm 11.15 or newer, signed in with `npm login`. It asks for your two-factor code:
+
+```bash
+for pkg in @policypeek/core policypeek @policypeek/mcp; do
+  npx -y npm@11 trust github "$pkg" --repo BuiltByInk/PolicyPeek --file publish-packages.yml --env npm --allow-publish
+done
+```
+
+npm doesn't check these values when you save them. A typo only shows up when a release fails to sign in.
+
+After 9c has worked once, open each package's Settings > Publishing access and choose to require two-factor
+authentication and disallow tokens. Trusted Publishing keeps working.
+
+### 9c. Every later release
+
+Raise the version in `packages/core`, `packages/cli` and `packages/mcp` to the same number, through a pull request.
+Then, from an up-to-date `main` with green checks:
+
+```bash
+git tag v0.1.1
+git push origin v0.1.1
+```
+
+Approve the waiting `npm` job. Each package page on npmjs.com should then show a provenance section that links to the run.
+
+`ENEEDAUTH`, or a 404 on publish, usually means the setup in 9b is missing, has expired, or doesn't match the table.
+Fix it, then re-run the job, as long as nothing was published yet.
+
+If a release stops part way, the packages already published stay published. Don't re-run the job: it starts again
+with the first one and stops there. Publish the remaining tarballs from the workflow run by hand, after `npm login`:
+`npm publish ./<file>.tgz --access public`.
+
+**Way back:** `npm deprecate <package>@<version> "<reason>"`, then publish a fixed version.
 
 ## 10. Remove the "Not released yet" notice (prod)
 

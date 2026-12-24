@@ -3,6 +3,11 @@
 Finds the AI vendors a repo uses, marks the ones a pull request adds, and fails the
 build when a vendor's published data policy breaks your rules.
 
+Without a `policypeek.json` it uses the `startup-default` preset on API terms, the same as
+the command-line tool and the VS Code extension: it fails only on vendors that train on
+your data with no opt-out. To also fail when there is an opt-out, set
+`preset: api-zero-training`.
+
 > The hosted v2 API is not live yet. Until it is, set `offline: true` to use the
 > catalog bundled with the action.
 
@@ -76,7 +81,7 @@ Check it later with `npx policypeek verify ai-pbom.json`.
 | `path` | `.` | Directory to scan |
 | `config` | `policypeek.json` | Policy file. Optional |
 | `context` | policy file, else `api_sdk` | Plan you use |
-| `preset` | policy file, else `api-zero-training` | `startup-default`, `api-zero-training` or `strict-gdpr` |
+| `preset` | policy file, else `startup-default` | `startup-default`, `api-zero-training` or `strict-gdpr` |
 | `fail-on-violation` | `true` | |
 | `comment-on-pr` | `true` | One comment, updated on each run |
 | `sarif-file` | `policypeek.sarif` | Empty for none |

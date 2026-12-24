@@ -6,6 +6,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it, type TestContext } from "node:test";
+import { presetLabel, validateConfig } from "../../packages/cli/src/index.ts";
 import { MARKER } from "../src/github.ts";
 import { run } from "../src/main.ts";
 
@@ -17,6 +18,8 @@ const HEAD = {
   ".env.example": `DEEPSEEK_API_KEY=${SECRET}\nPRIVATE_NAME=${SECRET}\n`,
   ".mcp.json": `{"mcpServers":{"x":{"url":"https://mcp.unrated.example/${SECRET}","headers":{"Authorization":"${SECRET}"}}}}`,
 };
+/** HEAD breaks this preset. It passes the default one. */
+const STRICT = { preset: "api-zero-training" };
 const git = (cwd: string, ...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "-C", cwd, ...args], { encoding: "utf8" }).trim();
 
 function write(dir: string, files: Record<string, string>) {
@@ -84,7 +87,7 @@ async function action(
 describe("gate", () => {
   it("fails, writes both files and every output", async (t) => {
     const r = repo(t);
-    const a = await action(r);
+    const a = await action(r, STRICT);
     assert.equal(a.code, 1);
     assert.deepEqual(a.outputs, {
       passed: "false",
@@ -105,10 +108,20 @@ describe("gate", () => {
   });
 
   it("passes with fail-on-violation off, and when nothing is wrong", async (t) => {
-    assert.equal((await action(repo(t), { "fail-on-violation": "false" })).code, 0);
+    assert.equal((await action(repo(t), { ...STRICT, "fail-on-violation": "false" })).code, 0);
     const clean = await action(repo(t, BASE, {}));
     assert.deepEqual([clean.code, clean.outputs.passed, clean.outputs["new-vendors-json"]], [0, "true", "[]"]);
     assert.match(clean.comment, /check passed[\s\S]*pull request\n\nNone\./);
+  });
+
+  it("uses startup-default without a policy file, like the CLI", async (t) => {
+    const r = repo(t);
+    const a = await action(r);
+    assert.deepEqual([a.code, a.outputs.passed], [0, "true"]);
+    assert.match(a.comment, /Policy `startup-default`/);
+    assert.equal(presetLabel(validateConfig({ version: "1" })), "startup-default");
+    write(r.ws, { "policypeek.json": `{"version":"1"}` });
+    assert.match((await action(r)).comment, /Policy `startup-default`/, "a policy file with no preset");
   });
 
   it("uses the policy file, lets inputs win, and says when a pull request edits it", async (t) => {
@@ -147,7 +160,7 @@ describe("gate", () => {
 
 describe("pull request comment", () => {
   it("creates one with the new vendors first, evidence and fixes", async (t) => {
-    const { posted, comment } = await action(repo(t));
+    const { posted, comment } = await action(repo(t), STRICT);
     assert.deepEqual([posted!.method, posted!.path], ["POST", "/repos/acme/app/issues/7/comments"]);
     assert.ok(comment.startsWith(MARKER));
     assert.match(comment, /### New AI vendors in this pull request\n\n- \*\*DeepSeek/);
@@ -174,7 +187,7 @@ describe("pull request comment", () => {
 
   it("keeps the result when it cannot comment, and is silent when told to be", async (t) => {
     const r = repo(t);
-    const denied = await action(r, {}, { denied: true });
+    const denied = await action(r, STRICT, { denied: true });
     assert.deepEqual([denied.code, /pull-requests: write/.test(denied.log)], [1, true]);
     assert.ok(readFileSync(join(r.dir, "summary"), "utf8").includes("PolicyPeek"));
     assert.equal((await action(r, { "comment-on-pr": "false" })).calls.length, 0);
@@ -272,6 +285,7 @@ describe("committed bundle", () => {
       GITHUB_OUTPUT: join(r.dir, "output"),
       GITHUB_API_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
       INPUT_OFFLINE: "true",
+      INPUT_PRESET: STRICT.preset,
       "INPUT_SARIF-FILE": "policypeek.sarif",
       "INPUT_GITHUB-TOKEN": "ghs_x",
     };

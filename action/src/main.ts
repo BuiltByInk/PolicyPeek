@@ -69,7 +69,8 @@ async function runAction(io: ActionIo): Promise<number> {
   if (!hasConfig && inputs.config !== DEFAULT_CONFIG) throw new CliError(`Config file not found: ${inputs.config}`);
   const config = hasConfig ? loadConfig(dir, configPath) : { version: "1" as const, context: "api_sdk" as const };
   if (inputs.context) config.context = inputs.context;
-  config.preset = inputs.preset ?? config.preset ?? "api-zero-training";
+  // With neither, the CLI's own default applies (startup-default), so both agree.
+  if (inputs.preset) config.preset = inputs.preset;
 
   const scan = (root: string) => scanDirectory(root, { ignorePaths: config.ignore_paths, customMappings: config.custom_mappings });
   const { vendors: found, warnings } = scan(dir);

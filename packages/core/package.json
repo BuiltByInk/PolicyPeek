@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "Shared Privacy-as-Code contracts, deterministic tier/policy evaluators, AI-PBOM builder, and Web Crypto Ed25519 verification for PolicyPeek.",
   "license": "MIT",
+  "homepage": "https://getpolicypeek.com/developers/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BuiltByInk/PolicyPeek.git",
+    "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",

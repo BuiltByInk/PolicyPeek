@@ -56,9 +56,8 @@ warning. For a stricter check, add `policypeek.json` to the top of the folder:
 - `context`: `api_sdk`, `business_team`, `paid_personal` or `consumer_free`
 - `preset`: `strict-gdpr`, `api-zero-training` or `startup-default`
 
-The command-line tool reads the same file, and also uses `startup-default` when `preset` is missing. The PolicyPeek GitHub
-Action is stricter: without a preset it uses `api-zero-training`. Set `preset` in this file if you want the editor and the
-Action to agree.
+The command-line tool and the PolicyPeek GitHub Action read the same file, and also use `startup-default` when `preset` is
+missing.
 
 ## Limits
 
