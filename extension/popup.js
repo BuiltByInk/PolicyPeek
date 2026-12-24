@@ -1,5 +1,7 @@
 import { API_BASE_URL } from "./config.js";
 import { BADGE_COPY, iconPathsFor } from "./badgeCopy.js";
+import { findEntry, httpsUrl, loadCatalog } from "./catalog.js";
+import { planBlocks, snippetFor, stackUrl } from "./details.js";
 
 const badgeEl = document.getElementById("badge");
 const statusEl = document.getElementById("status");
@@ -267,7 +269,72 @@ async function runLookup(tab, hostname) {
   applyLookupResult(tab, hostname, state, data);
 }
 
+const node = (tag, props = {}, ...children) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...children);
+  return n;
+};
+const linkTo = (href, text, className = "") => node("a", { href, className, textContent: text, target: "_blank", rel: "noopener noreferrer" });
+
+/** A tool in the local catalog: everything below comes from the device. */
+function renderDetails(entry) {
+  const panel = document.getElementById("plan");
+  const tabs = [...document.querySelectorAll("[data-plan]")];
+  const show = (plan, focus) => {
+    for (const tab of tabs) {
+      const on = tab.dataset.plan === plan;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      if (on) panel.setAttribute("aria-labelledby", tab.id);
+      if (on && focus) tab.focus();
+    }
+    panel.replaceChildren(
+      ...planBlocks(entry, plan).map((b) => {
+        const block = node("div", { className: "plan" });
+        if (b.title) block.append(node("h2", { textContent: b.title }));
+        block.append(node("p", { className: "verdict", textContent: b.label }));
+        if (b.quote) block.append(node("blockquote", { textContent: b.quote }));
+        if (b.note) block.append(node("p", { className: "hint", textContent: `Their policy notes: ${b.note}` }));
+        if (b.source) block.append(node("p", { className: "hint" }, linkTo(b.source, "Source"), b.checked ? `, checked ${b.checked}` : ""));
+        return block;
+      }),
+    );
+  };
+  for (const [i, tab] of tabs.entries()) {
+    tab.addEventListener("click", () => show(tab.dataset.plan));
+    tab.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") show(tabs[(i + 1) % tabs.length].dataset.plan, true);
+    });
+  }
+  show("consumer");
+
+  const optOut = httpsUrl(entry.opt_out_url);
+  const copy = node("button", { type: "button", className: "secondary", textContent: "Copy CLI / MCP lookup" });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(snippetFor(entry.domain));
+      copy.textContent = "Copied";
+    } catch {
+      copy.textContent = "Copy failed";
+    }
+  });
+  document.getElementById("links").replaceChildren(
+    ...(optOut ? [linkTo(optOut, "Opt out of training", "primary")] : []),
+    copy,
+    linkTo(stackUrl(entry.domain), "Open in your stack"),
+  );
+  document.getElementById("details").hidden = false;
+}
+
+async function setUpDailyUpdate() {
+  const box = document.getElementById("daily");
+  const { dailyUpdate = true } = await chrome.storage.local.get("dailyUpdate");
+  box.checked = dailyUpdate;
+  box.addEventListener("change", () => chrome.storage.local.set({ dailyUpdate: box.checked }));
+}
+
 (async function init() {
+  setUpDailyUpdate();
   const result = await getHostnameForActiveTab();
   if (!result) {
     badgeEl.textContent = "—";
@@ -276,5 +343,12 @@ async function runLookup(tab, hostname) {
     return;
   }
 
+  // A tool we already have is answered here, without telling the API.
+  const entry = findEntry(await loadCatalog(), result.hostname);
+  if (entry && BADGE_COPY[entry.status]) {
+    applyLookupResult(result.tab, result.hostname, entry.status, { name: entry.name, last_checked_at: entry.checked });
+    renderDetails(entry);
+    return;
+  }
   await runLookup(result.tab, result.hostname);
 })();

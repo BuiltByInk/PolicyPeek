@@ -2,22 +2,126 @@
   "manifest_version": 3,
   "name": "PolicyPeek",
   "short_name": "PolicyPeek",
-  "version": "0.1.0",
-  "description": "See whether an AI or SaaS tool's published policy says it trains on your data.",
-
-  "permissions": ["activeTab", "storage"],
-
+  "version": "0.2.0",
+  "description": "See whether an AI tool's published policy says it trains on your data, with the opt-out link.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "alarms"
+  ],
   "host_permissions": [
     "https://api.getpolicypeek.com/*"
   ],
-
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "background.js"
+    ],
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.abacus.ai/*",
+        "https://*.ahrefs.com/*",
+        "https://*.apollo.io/*",
+        "https://*.asana.com/*",
+        "https://*.base44.com/*",
+        "https://*.bolt.new/*",
+        "https://*.buffer.com/*",
+        "https://*.canva.com/*",
+        "https://*.claude.com/*",
+        "https://*.cohere.com/*",
+        "https://*.copy.ai/*",
+        "https://*.cursor.com/*",
+        "https://*.deepl.com/*",
+        "https://*.deepseek.com/*",
+        "https://*.descript.com/*",
+        "https://*.duckduckgo.com/*",
+        "https://*.dust.tt/*",
+        "https://*.elevenlabs.io/*",
+        "https://*.figma.com/*",
+        "https://*.fireflies.ai/*",
+        "https://*.frase.io/*",
+        "https://*.freshdesk.com/*",
+        "https://*.github.com/*",
+        "https://*.grammarly.com/*",
+        "https://*.granola.ai/*",
+        "https://*.harvey.ai/*",
+        "https://*.heygen.com/*",
+        "https://*.hubspot.com/*",
+        "https://*.ideogram.ai/*",
+        "https://*.intercom.com/*",
+        "https://*.invideo.io/*",
+        "https://*.jasper.ai/*",
+        "https://*.jetbrains.com/*",
+        "https://*.kagi.com/*",
+        "https://*.kimi.com/*",
+        "https://*.kling.ai/*",
+        "https://*.lovable.dev/*",
+        "https://*.lumalabs.ai/*",
+        "https://*.mailchimp.com/*",
+        "https://*.meshy.ai/*",
+        "https://*.midjourney.com/*",
+        "https://*.miro.com/*",
+        "https://*.mistral.ai/*",
+        "https://*.moises.ai/*",
+        "https://*.monday.com/*",
+        "https://*.n8n.io/*",
+        "https://*.notion.com/*",
+        "https://*.openai.com/*",
+        "https://*.otter.ai/*",
+        "https://*.perplexity.ai/*",
+        "https://*.photoroom.com/*",
+        "https://*.pictory.ai/*",
+        "https://*.pika.art/*",
+        "https://*.poe.com/*",
+        "https://*.raycast.com/*",
+        "https://*.read.ai/*",
+        "https://*.recraft.ai/*",
+        "https://*.remove.bg/*",
+        "https://*.replit.com/*",
+        "https://*.retool.com/*",
+        "https://*.rev.com/*",
+        "https://*.runway.com/*",
+        "https://*.semrush.com/*",
+        "https://*.slack.com/*",
+        "https://*.sourcegraph.com/*",
+        "https://*.spellbook.com/*",
+        "https://*.stability.ai/*",
+        "https://*.suno.com/*",
+        "https://*.supabase.com/*",
+        "https://*.synthesia.io/*",
+        "https://*.tabnine.com/*",
+        "https://*.tealhq.com/*",
+        "https://*.tldv.io/*",
+        "https://*.v0.app/*",
+        "https://*.veed.io/*",
+        "https://*.venice.ai/*",
+        "https://*.windsurf.com/*",
+        "https://*.wordtune.com/*",
+        "https://*.writesonic.com/*",
+        "https://*.you.com/*",
+        "https://*.zapier.com/*",
+        "https://*.zendesk.com/*",
+        "https://*.zoom.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
   "browser_specific_settings": {
     "gecko": {
       "id": "policypeek@builtbyink.com",
-      "data_collection_permissions": { "required": ["browsingActivity"] }
+      "data_collection_permissions": {
+        "required": [
+          "browsingActivity"
+        ]
+      }
     }
   },
-
   "action": {
     "default_popup": "popup.html",
     "default_title": "PolicyPeek",
@@ -28,7 +132,6 @@
       "128": "icons/loading-128.png"
     }
   },
-
   "icons": {
     "16": "icons/loading-16.png",
     "32": "icons/loading-32.png",

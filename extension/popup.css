@@ -101,3 +101,43 @@ header {
   color: var(--gray-fg);
   margin: 0.5rem 0 0;
 }
+
+#details { margin-bottom: 0.5rem; }
+.tabs { display: flex; gap: 0.25rem; margin-bottom: 0.5rem; }
+.tabs button, .secondary {
+  flex: 1;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--gray-fg);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.tabs button[aria-selected="true"] { background: var(--text); color: var(--bg); }
+.plan { font-size: 0.82rem; }
+.plan + .plan { margin-top: 0.75rem; }
+.plan h2 { font-size: 0.8rem; margin: 0; }
+.verdict { font-weight: 600; margin: 0.1rem 0; }
+blockquote {
+  margin: 0.4rem 0;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--gray-fg);
+  max-height: 8rem;
+  overflow-y: auto;
+}
+#links { display: grid; gap: 0.4rem; margin-top: 0.75rem; font-size: 0.85rem; }
+a { color: inherit; font-weight: 600; }
+.primary {
+  display: block;
+  padding: 0.5rem;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  text-align: center;
+  text-decoration: none;
+}
+button:focus-visible, a:focus-visible { outline: 2px solid var(--caveat-fg); outline-offset: 2px; }
+footer { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--gray-bg); font-size: 0.75rem; }

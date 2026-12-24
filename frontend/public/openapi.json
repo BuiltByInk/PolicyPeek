@@ -1,22 +1,66 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "PolicyPeek public lookup API",
-    "version": "1.0.0",
-    "description": "Read-only, unauthenticated lookup of PolicyPeek's AI-training verdict for a tool's domain. Verdicts come from each tool's own published policy. Not legal advice. Fair use; requests may be rate limited.",
-    "contact": { "url": "https://getpolicypeek.com/developers/" }
+    "title": "PolicyPeek API",
+    "version": "2.0.0",
+    "description": "Read-only lookups of what AI tools' own published policies say about training on user data. No key is needed, except for signing. Not legal advice. Fair use; requests may be rate limited. Operations with x-status \"unreleased\" are not live yet.",
+    "contact": {
+      "url": "https://getpolicypeek.com/developers/"
+    }
   },
-  "servers": [{ "url": "https://api.getpolicypeek.com" }],
+  "servers": [
+    {
+      "url": "https://api.getpolicypeek.com"
+    }
+  ],
   "paths": {
     "/v1/lookup": {
       "get": {
         "operationId": "lookupDomain",
         "summary": "Get the verdict for a domain",
-        "parameters": [{ "name": "domain", "in": "query", "required": true, "schema": { "type": "string", "example": "ahrefs.com" }, "description": "Domain or URL of the AI tool." }],
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ahrefs.com"
+            },
+            "description": "Domain or URL of the AI tool."
+          }
+        ],
         "responses": {
-          "200": { "description": "Verdict found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Verdict" } } } },
-          "400": { "description": "Missing or invalid domain", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "404": { "description": "Domain not checked yet", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "200": {
+            "description": "Verdict found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verdict"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid domain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Domain not checked yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -24,7 +68,457 @@
       "get": {
         "operationId": "health",
         "summary": "Service health",
-        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "service": { "type": "string" } } } } } } }
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "service": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/lookup": {
+      "get": {
+        "operationId": "lookupDomainV2",
+        "x-status": "unreleased",
+        "summary": "Verdict and evidence for a domain on one plan",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "claude.com"
+            }
+          },
+          {
+            "name": "context",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/UsageContext"
+            },
+            "description": "The plan to judge. Default consumer_free."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "tool",
+                    "evaluation"
+                  ],
+                  "properties": {
+                    "tool": {
+                      "$ref": "#/components/schemas/ToolRecord"
+                    },
+                    "evaluation": {
+                      "$ref": "#/components/schemas/Evaluation"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid domain or context",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Domain not checked yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/audit": {
+      "post": {
+        "operationId": "auditDomains",
+        "x-status": "unreleased",
+        "summary": "Check up to 100 domains against a policy",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "domains"
+                ],
+                "properties": {
+                  "domains": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  },
+                  "context": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/UsageContext"
+                      }
+                    ],
+                    "default": "api_sdk"
+                  },
+                  "preset": {
+                    "type": "string",
+                    "enum": [
+                      "strict-gdpr",
+                      "api-zero-training",
+                      "startup-default"
+                    ],
+                    "default": "startup-default"
+                  },
+                  "rules": {
+                    "type": "object",
+                    "description": "Overrides for the preset. Same as rules in https://getpolicypeek.com/policypeek.schema.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "result",
+                    "catalog_snapshot_date"
+                  ],
+                  "properties": {
+                    "result": {
+                      "$ref": "#/components/schemas/PolicyResult"
+                    },
+                    "catalog_snapshot_date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over 32,768 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/registry": {
+      "get": {
+        "operationId": "getRegistry",
+        "x-status": "unreleased",
+        "summary": "Package names, key names, API hosts and MCP servers per vendor",
+        "responses": {
+          "200": {
+            "description": "Registry. Send If-None-Match to save a download.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ]
+                    },
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified"
+          }
+        }
+      }
+    },
+    "/v2/changes": {
+      "get": {
+        "operationId": "listChanges",
+        "x-status": "unreleased",
+        "summary": "Published policy and verdict changes, newest first",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/attestations/sign": {
+      "post": {
+        "operationId": "signPbom",
+        "x-status": "unreleased",
+        "summary": "Sign an AI-PBOM (Pro API key)",
+        "description": "Vendor facts in the document must match the live catalog. The signature covers the canonical JSON of the payload.",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "payload"
+                ],
+                "properties": {
+                  "payload": {
+                    "type": "object",
+                    "description": "AI-PBOM v1 payload, up to 128 KB"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "document": {
+                      "type": "object",
+                      "description": "The payload with its attestation"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a Pro key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Does not match the live catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Signing is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorV2"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/policypeek-jwks.json": {
+      "get": {
+        "operationId": "getJwks",
+        "x-status": "unreleased",
+        "summary": "Public Ed25519 keys for checking a signed AI-PBOM",
+        "responses": {
+          "200": {
+            "description": "Key set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "keys"
+                  ],
+                  "properties": {
+                    "keys": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "kty",
+                          "crv",
+                          "x",
+                          "kid"
+                        ],
+                        "properties": {
+                          "kty": {
+                            "const": "OKP"
+                          },
+                          "crv": {
+                            "const": "Ed25519"
+                          },
+                          "x": {
+                            "type": "string"
+                          },
+                          "kid": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -32,18 +526,374 @@
     "schemas": {
       "Verdict": {
         "type": "object",
-        "required": ["domain", "matched_domain", "name", "compliance_status", "shared_domain"],
+        "required": [
+          "domain",
+          "matched_domain",
+          "name",
+          "compliance_status",
+          "shared_domain"
+        ],
         "properties": {
-          "domain": { "type": "string" },
-          "matched_domain": { "type": "string" },
-          "name": { "type": "string" },
-          "compliance_status": { "type": "string", "enum": ["compliant", "compliant_with_caveats", "not_compliant", "unrated", "shared_domain_unverified", "not_ai_tool"], "description": "compliant = doesn't train on your data; compliant_with_caveats = trains by default, opt-out available; not_compliant = trains, no opt-out found; unrated = policy unclear; shared_domain_unverified = company-wide policy only; not_ai_tool = not an AI product." },
-          "summary": { "type": ["string", "null"] },
-          "shared_domain": { "type": "boolean" },
-          "last_checked_at": { "type": ["string", "null"], "format": "date-time" }
+          "domain": {
+            "type": "string"
+          },
+          "matched_domain": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "compliance_status": {
+            "type": "string",
+            "enum": [
+              "compliant",
+              "compliant_with_caveats",
+              "not_compliant",
+              "unrated",
+              "shared_domain_unverified",
+              "not_ai_tool"
+            ],
+            "description": "compliant = doesn't train on your data; compliant_with_caveats = trains by default, opt-out available; not_compliant = trains, no opt-out found; unrated = policy unclear; shared_domain_unverified = company-wide policy only; not_ai_tool = not an AI product."
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shared_domain": {
+            "type": "boolean"
+          },
+          "last_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
         }
       },
-      "Error": { "type": "object", "properties": { "error": { "type": "string" }, "domain": { "type": "string" } } }
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorV2": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "UsageContext": {
+        "type": "string",
+        "enum": [
+          "consumer_free",
+          "paid_personal",
+          "business_team",
+          "api_sdk"
+        ]
+      },
+      "ToolRecord": {
+        "type": "object",
+        "required": [
+          "domain",
+          "name",
+          "compliance_status",
+          "tier_facts"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "matched_domain": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "compliance_status": {
+            "type": "string",
+            "enum": [
+              "compliant",
+              "compliant_with_caveats",
+              "not_compliant",
+              "unrated",
+              "shared_domain_unverified",
+              "not_ai_tool"
+            ],
+            "description": "compliant = doesn't train on your data; compliant_with_caveats = trains by default, opt-out available; not_compliant = trains, no opt-out found; unrated = policy unclear; shared_domain_unverified = company-wide policy only; not_ai_tool = not an AI product."
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shared_domain": {
+            "type": "boolean"
+          },
+          "last_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "policy_facts": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Consumer facts, each with a verbatim quote and source under evidence."
+          },
+          "tier_facts": {
+            "type": "object",
+            "description": "Facts checked for a specific plan, keyed by context. Absent plans were not checked."
+          }
+        }
+      },
+      "Evaluation": {
+        "type": "object",
+        "required": [
+          "domain",
+          "context",
+          "baseline_status",
+          "effective_status",
+          "tier_verified"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "context": {
+            "$ref": "#/components/schemas/UsageContext"
+          },
+          "baseline_status": {
+            "type": "string",
+            "enum": [
+              "compliant",
+              "compliant_with_caveats",
+              "not_compliant",
+              "unrated",
+              "shared_domain_unverified",
+              "not_ai_tool"
+            ],
+            "description": "compliant = doesn't train on your data; compliant_with_caveats = trains by default, opt-out available; not_compliant = trains, no opt-out found; unrated = policy unclear; shared_domain_unverified = company-wide policy only; not_ai_tool = not an AI product."
+          },
+          "effective_status": {
+            "type": "string",
+            "enum": [
+              "compliant",
+              "compliant_with_caveats",
+              "not_compliant",
+              "unrated",
+              "shared_domain_unverified",
+              "not_ai_tool"
+            ],
+            "description": "compliant = doesn't train on your data; compliant_with_caveats = trains by default, opt-out available; not_compliant = trains, no opt-out found; unrated = policy unclear; shared_domain_unverified = company-wide policy only; not_ai_tool = not an AI product."
+          },
+          "differs_from_baseline": {
+            "type": "boolean"
+          },
+          "tier_verified": {
+            "type": "boolean",
+            "description": "False: this plan was not checked separately, so the consumer verdict is shown."
+          },
+          "trains_by_default": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unclear"
+            ]
+          },
+          "opt_out_available": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unclear"
+            ]
+          },
+          "opt_out_method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "opt_out_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zero_data_retention": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "enterprise_only",
+              "not_applicable",
+              "unclear"
+            ]
+          },
+          "retention_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "dpa_available": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "enterprise_only",
+              "not_applicable",
+              "unclear"
+            ]
+          },
+          "dpa_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eu_data_residency": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "enterprise_only",
+              "not_applicable",
+              "unclear"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "last_verified_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PolicyResult": {
+        "type": "object",
+        "required": [
+          "passed",
+          "context",
+          "summary",
+          "evaluations",
+          "unknown_domains",
+          "violations"
+        ],
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "context": {
+            "$ref": "#/components/schemas/UsageContext"
+          },
+          "summary": {
+            "type": "object"
+          },
+          "evaluations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evaluation"
+            }
+          },
+          "unknown_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule_id": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning"
+                  ]
+                },
+                "domain": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "remediation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
+      }
     }
   }
 }

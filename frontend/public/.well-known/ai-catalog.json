@@ -20,6 +20,17 @@
       ]
     },
     {
+      "identifier": "urn:air:getpolicypeek.com:mcp:policypeek",
+      "displayName": "PolicyPeek MCP server",
+      "description": "Look up, compare and audit AI vendors' published data-training policies from an agent. See the status field in the manifest: it is \"unreleased\" until the server is live.",
+      "type": "application/json",
+      "url": "https://getpolicypeek.com/.well-known/mcp.json",
+      "representativeQueries": [
+        "check an AI SDK before installing it",
+        "which AI vendors in this repo train on our data"
+      ]
+    },
+    {
       "identifier": "urn:air:getpolicypeek.com:skill:policypeek-lookup",
       "displayName": "PolicyPeek lookup agent skill",
       "description": "Agent Skill explaining how to use the PolicyPeek lookup API.",

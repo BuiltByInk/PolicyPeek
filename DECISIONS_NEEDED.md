@@ -32,6 +32,29 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 
 ---
 
+## Open (2026-12-24): Privacy-as-Code release, decisions for Elliot
+
+Tracks A to F are built on `claude/eloquent-turing-a9a7u9`. Phase 2 (security review, deploy runbook) is not done, and
+the charter requires the security review before any deploy.
+
+1. **Approve the tier facts?** 24 rows for 18 tools, quoted from evidence already in this repo. Vendor pages could not be
+   fetched from the build session, so nothing was re-read live. Until approved, API and business plans show "not checked
+   separately". To approve: set `STATUS` in `data-updates/2026-12-24-tier-facts/sources.mjs`, then rerun
+   `scripts/generate-registry-snapshot.mjs`. Left-out vendors and why are in that folder's README.
+2. **Claim the npm names soon.** `policypeek` and the `@policypeek` scope are not published by us. Until they are, anyone could take
+   them. The site says "Not released yet"; `DEV_TOOLS_RELEASED` in `frontend/src/devtools.ts` turns that off, and a test
+   checks that the manifests agree.
+3. **Rate limit for `/v2/audit`?** It is keyless and has none in code. Suggest a WAF rule like the `/v1/lookup` one.
+4. **v2 shows free some fields v1 keeps for paid keys** (per the blueprint). Confirm that is intended.
+5. **`submit_tool_check` through the remote MCP server** relies on the API seeing the caller's IP. If it sees a shared one,
+   all remote users share one daily check. Test on a preview before deploying.
+6. **Extension permissions:** 83 named sites will show as a site-access warning when people install or update.
+7. **The Action needs a public repo.** `uses: BuiltByInk/PolicyPeek/action@main` only works for others if this repo is public.
+8. **Wrong package names in the Phase 0 starter list** (`packages/core/src/registry.ts`): some don't exist or belong to
+   someone else. Everything here uses the checked registry in `registry/`; Phase 2 should replace the starter list.
+
+---
+
 ## Ruled (2026-10-09): submit-flow reliability pass, questions for Elliot
 
 Branch `claude/submit-flow`, not merged, not deployed. The submit flow

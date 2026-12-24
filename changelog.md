@@ -12,6 +12,22 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-24: Privacy-as-Code, Tracks A to F (built and tested locally; nothing deployed or published)
+
+- **API v2** (`backend/src/v2/`): `/v2/lookup`, `/v2/audit`, `/v2/registry`, `/v2/changes`, the public key set, and
+  signing for Pro keys. Signing recomputes vendor facts from the catalog and refuses a mismatch (409).
+- **Registry and tier facts:** `packages/core/src/registry/` maps packages, key names, hosts and MCP servers to 86 vendors.
+  `data-updates/2026-12-24-tier-facts/` holds 24 rows for 18 tools. Its status is **held** until Elliot approves it.
+- **CLI** (`packages/cli`): `scan`, `init`, `lookup`, `report`, `verify`. Never opens `.env`; sends vendor domains only.
+- **MCP** (`packages/mcp`, `workers/mcp-server`): nine tools. The repo scanner exists only in the local server.
+- **GitHub Action** (`action/`), `pac-ci.yml`, and `publish-packages.yml` (`v*` tags, or by hand as a dry run by default).
+- **Website:** new `/developers/`, MCP manifest, agent card, OpenAPI v2 and config schema. `/stack/` gains import, plan
+  toggle, AI-PBOM export and a signature check, all in the browser. `/developers/` and `llms.txt` say "Not released yet".
+- **Extension 0.2.0:** matches a bundled list on the device and shows a pill on 83 named domains. No request on page load.
+  The privacy notice is updated to match.
+- **Unchanged:** `rules.ts`, `autoPublish.ts`, `frontend/data/tools.json`.
+- Open questions: top entry of `DECISIONS_NEEDED.md`.
+
 ## 2026-12-15: Two-tier cards and tool pages, behind a flag (Elliot's request; off, not deployed)
 
 - **What:** a tool with every applicable tier approved shows one badge per tier ("Personal", "Business and API", or one

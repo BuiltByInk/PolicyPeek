@@ -65,5 +65,11 @@ jobs:
         working-directory: backend
       - run: npm ci
         working-directory: frontend
-      - run: node scripts/generate-registry-snapshot.mjs --check
+      - name: Extension
+        run: |
+          node extension/scripts/sync-manifest-matches.mjs --check
+          node --test extension/tests/*.test.mjs
+      # The catalog changes more often than releases do, so an older snapshot is
+      # not a failure. Regenerate it before a release.
+      - run: node scripts/generate-registry-snapshot.mjs --check || echo "::warning::The bundled catalog snapshot is out of date"
       - run: node scripts/predeploy-check.mjs --warn

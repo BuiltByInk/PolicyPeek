@@ -30,6 +30,15 @@
 /.well-known/ai-catalog.json
   Content-Type: application/json
   Access-Control-Allow-Origin: *
+/.well-known/mcp.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *
+/.well-known/agent.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *
+/policypeek.schema.json
+  Content-Type: application/schema+json
+  Access-Control-Allow-Origin: *
 /.well-known/poppy.json
   Content-Type: application/json
   Access-Control-Allow-Origin: *

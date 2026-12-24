@@ -4,6 +4,14 @@ Status: **built (v0.1.0, not yet in any store).** This is the original scope doc
 for its reasoning; the code in this folder is the current source of truth. Original status
 line: "scope only, no code yet" (2026-08).
 
+> **v0.2.0 (24 Dec 2026) replaces parts of this document.** The extension now matches a
+> bundled list (`catalog-domains.json`) on the device. It adds a pill, but only on the
+> catalog's own domains, listed one by one in `manifest.json`. It never uses `<all_urls>`
+> or the `tabs` permission, and makes no request when a page loads. After the catalog
+> changes, run `node scripts/generate-registry-snapshot.mjs`, then
+> `node extension/scripts/sync-manifest-matches.mjs`. Tests:
+> `node --test extension/tests/*.test.mjs`.
+
 ## Goal
 
 Surface a tool's badge passively while the user browses, so the free-tier
