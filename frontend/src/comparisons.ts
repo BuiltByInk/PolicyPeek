@@ -22,7 +22,9 @@ import { datasetRows, type DatasetRow } from "./openDataset";
 import { answerLine, checkedDate, quoteParts, optOut } from "./toolAnswer";
 import { qaForDomain } from "./qa";
 import { toolPath, toolUrl } from "./toolPaths.mjs";
-import type { FactEvidenceMap } from "./policyFacts";
+import { fmtDay, type FactEvidenceMap } from "./policyFacts";
+import { hasPlanChecksFor, planRowsFor } from "./planData";
+import { NOT_CHECKED, type PlanRow } from "./planMatrix";
 
 export const SITE = "https://getpolicypeek.com";
 const TITLE_SUFFIX = " · PolicyPeek";
@@ -61,6 +63,10 @@ export interface Side {
   answer: string;
   /** By-plan /questions/ page, when one is published. */
   qaPath: string | null;
+  /** One row per plan (planMatrix.ts). */
+  plans: PlanRow[];
+  /** At least one plan beyond the card's was checked separately. */
+  plansChecked: boolean;
 }
 
 export interface Comparison {
@@ -188,6 +194,8 @@ function side(domain: string, cfg: PairConfig, rows: DatasetRow[]): Side {
     optOutQuotes: opt,
     answer: answerLine(tool).split(tool.name).join(name),
     qaPath: qa ? `/questions/${qa.slug}/` : null,
+    plans: planRowsFor(domain),
+    plansChecked: hasPlanChecksFor(domain),
   };
 }
 
@@ -315,6 +323,9 @@ export const compareUrl = (c: Comparison) => `${SITE}${comparePath(c)}`;
 export const comparisonsForDomain = (domain: string) => COMPARISONS.filter((c) => c.a.domain === domain || c.b.domain === domain);
 export const otherSide = (c: Comparison, domain: string) => (c.a.domain === domain ? c.b : c.a);
 
+/** The page shows "Verdict by Plan" when either tool had another plan checked. */
+export const hasPlanTable = (c: Comparison) => c.a.plansChecked || c.b.plansChecked;
+
 const mdEsc = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 
 /** Clean Markdown twin of a comparison page (/compare/<slug>.md), built from the same object as the HTML. */
@@ -333,6 +344,15 @@ export function comparisonMarkdown(c: Comparison): string {
     lines.push(`PolicyPeek badge: **${s.label}**. Full card: [${s.name}](${s.toolUrl})${s.qaPath ? `; by plan: ${SITE}${s.qaPath}` : ""}.`);
     return lines.join("\n");
   };
+  const planCell = ({ verdict: v }: PlanRow) => !v ? NOT_CHECKED
+    : [`**${label(v.status)}**`, v.source && `[${v.source.host}](${v.source.href})`, v.verified && `verified ${fmtDay(v.verified)}`].filter(Boolean).join(", ");
+  const planTable = hasPlanTable(c) ? `## Verdict by Plan
+
+| Plan | ${mdEsc(a.tableName)} | ${mdEsc(b.tableName)} |
+|---|---|---|
+${a.plans.map((p, i) => `| ${p.label} | ${mdEsc(planCell(p))} | ${mdEsc(planCell(b.plans[i]))} |`).join("\n")}
+
+` : "";
   return `---
 title: ${JSON.stringify(c.seoTitle + TITLE_SUFFIX)}
 description: ${JSON.stringify(c.description)}
@@ -356,7 +376,7 @@ ${row("How to opt out", (s) => s.optOutHow ?? (s.status === "compliant" ? "Not n
 ${row("Source policy", src)}
 ${row("Last checked", (s) => s.checked ?? "Not recorded")}
 
-## What each policy says
+${planTable}## What each policy says
 
 ${quoteBlock(a)}
 

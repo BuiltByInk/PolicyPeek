@@ -1,0 +1,32 @@
+---
+// One plan's verdict with its source and date, for tables with a column per
+// plan or per tool. Vendor text and links are untrusted: text is escaped by
+// Astro and links are http(s) only (planMatrix.ts).
+import Badge from "./Badge.astro";
+import { fmtDay } from "../policyFacts";
+import { NOT_CHECKED, type PlanRow } from "../planMatrix";
+
+export interface Props {
+  row: PlanRow;
+  tool: string;
+}
+const { row, tool } = Astro.props;
+const v = row.verdict;
+---
+{v ? (
+  <>
+    <Badge status={v.status} />
+    <span class="meta">
+      {v.source && <a href={v.source.href} rel="nofollow noopener noreferrer">{v.source.host}<span class="sr-only"> (source for {tool}, {row.label})</span></a>}
+      {v.verified && <>{" "}<time datetime={v.verified}>{fmtDay(v.verified)}</time></>}
+    </span>
+  </>
+) : (
+  <span class="none">{NOT_CHECKED}</span>
+)}
+
+<style>
+  .meta { display: block; margin-top: 0.3rem; font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
+  .meta time { display: block; }
+  .none { color: var(--muted); }
+</style>

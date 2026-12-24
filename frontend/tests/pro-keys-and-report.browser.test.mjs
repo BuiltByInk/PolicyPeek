@@ -209,3 +209,31 @@ test("a changed, unsigned or own-key document never gets a verified report", { s
   await page.waitForSelector('[data-verify][data-state="verified"]');
   assert.equal(await page.isVisible("[data-open-signed]"), false);
 });
+
+test("the badge panel follows the stack and plan, copies snippets and downloads the SVG", { skip }, async () => {
+  const { page, errors } = await open("/stack/", jwksApi);
+  assert.equal(await page.isVisible("[data-badge-panel]"), false, "hidden until there is a stack");
+  await page.fill("[data-import-text]", JSON.stringify(signedDoc));
+  await page.click("[data-import-run]");
+  await page.waitForSelector("[data-badge-panel]:visible");
+  const img = page.locator("[data-badge-img]");
+  assert.match(await img.getAttribute("alt"), /^AI Privacy Stack, 2 tools: 2 opt-out available · \d{4}-\d\d-\d\d \(PolicyPeek\)$/);
+  assert.ok(await img.evaluate((el) => el.decode().then(() => el.naturalWidth > 100)), "the SVG renders");
+
+  await page.click('input[value="api_sdk"]');
+  await page.waitForFunction(() => document.querySelector("[data-badge-img]").alt.includes("(API), 2 tools: 2 don't train"));
+  await page.check("[data-badge-list]");
+  await page.click('[data-badge-copy="stack-badge-md"]');
+  await page.waitForFunction(() => document.querySelector("[data-badge-status]").textContent === "Snippet copied.");
+  const md = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(md, /\(ai-privacy-badge\.svg\)\]\(https:\/\/getpolicypeek\.com\/stack\/\?tools=claude\.com,openai\.com&view=report&plan=api_sdk\)/);
+  assert.match(md, /\]\(https:\/\/getpolicypeek\.com\/tools\/claude\.com\/\)/);
+
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("[data-badge-download]")]);
+  assert.equal(download.suggestedFilename(), "ai-privacy-badge.svg");
+  assert.match(readFileSync(await download.path(), "utf8"), /^<svg [\s\S]*2 don&#39;t train/);
+
+  await page.click("[data-clear-stack]");
+  assert.equal(await page.isVisible("[data-badge-panel]"), false);
+  assert.deepEqual(errors, []);
+});

@@ -154,6 +154,33 @@ const jsonLd = {
     </div>
   </section>
 
+  <section class="embed no-print" aria-labelledby="embed-h" data-badge-panel hidden>
+    <h2 id="embed-h">Share / embed badge</h2>
+    <p>
+      Put your stack's result in a README or on your website. The badge shows the plan chosen above and the date of our data. It's a picture, so it won't update itself. It isn't a certificate.
+    </p>
+    <p class="embed-preview"><img alt="" data-badge-img /></p>
+    <ol>
+      <li>
+        <button type="button" class="btn-secondary" data-badge-download>Download ai-privacy-badge.svg</button>{" "}
+        and add it next to your README or web page.
+      </li>
+      <li>Copy a snippet. It links back to this stack on PolicyPeek. If the file is in another folder, change its path.</li>
+    </ol>
+    <label class="embed-list"><input type="checkbox" data-badge-list /> Also list each tool, linked to its PolicyPeek card</label>
+    <div class="embed-snip">
+      <label for="stack-badge-md">Markdown</label>
+      <textarea id="stack-badge-md" rows="4" readonly spellcheck="false" data-badge-md></textarea>
+      <button type="button" class="btn-secondary" data-badge-copy="stack-badge-md">Copy Markdown</button>
+    </div>
+    <div class="embed-snip">
+      <label for="stack-badge-html">HTML</label>
+      <textarea id="stack-badge-html" rows="4" readonly spellcheck="false" data-badge-html></textarea>
+      <button type="button" class="btn-secondary" data-badge-copy="stack-badge-html">Copy HTML</button>
+    </div>
+    <p class="sr-only" role="status" data-badge-status></p>
+  </section>
+
   <section class="import no-print" aria-labelledby="imp-h" data-import data-api={import.meta.env.PUBLIC_API_BASE_URL} hidden>
     <h2 id="imp-h">Import from code or check an AI-PBOM</h2>
     <p>
@@ -277,6 +304,7 @@ const jsonLd = {
   <script>
     import { getStack, setStack, toggleInStack, clearStack, STACK_EVENT } from "../lib/stackStore";
     import { encodeStackParam, parseStackParam, buildShareUrl, buildStackMarkdownSummary } from "../lib/stackShare";
+    import { BADGE_FILE, badgeHtml, badgeMarkdown, buildStackBadge } from "../lib/stackBadge";
     import type { AiPbomDocument, DetectedVendor, UsageContext } from "../../../packages/core/src/index.ts";
     import type { EvaluationData } from "../lib/stackImport";
 
@@ -383,11 +411,55 @@ const jsonLd = {
       labelTimers.set(btn, timer);
     }
 
-    function getSelectedTools(): CatalogTool[] {
+    function getSelectedTools(): ReturnType<typeof onPlan>[] {
       return getStack()
         .map((d) => byDomain.get(d))
         .filter((t): t is CatalogTool => Boolean(t))
         .map(onPlan);
+    }
+
+    function saveFile(text: string, type: string, name: string) {
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // --- Share / embed badge ----------------------------------------------
+    const badgePanel = document.querySelector<HTMLElement>("[data-badge-panel]")!;
+    const badgeEl = <T extends HTMLElement>(name: string) => badgePanel.querySelector<T>(`[data-badge-${name}]`)!;
+    const catalogDate = catalog.map((t) => t.lastChecked ?? "").sort().at(-1) || null;
+    const currentBadge = (tools: ReturnType<typeof onPlan>[]) => buildStackBadge({ tools, plan: context, asOf: catalogDate });
+
+    function renderBadge(tools: ReturnType<typeof onPlan>[]) {
+      const badge = currentBadge(tools);
+      badgePanel.hidden = badge === null;
+      if (!badge) return;
+      const img = badgeEl<HTMLImageElement>("img");
+      // An <img> never runs script in an SVG, and the markup is not added to the page.
+      img.src = `data:image/svg+xml,${encodeURIComponent(badge.svg)}`;
+      img.alt = badge.alt;
+      img.width = badge.width;
+      img.height = badge.height;
+      const list = badgeEl<HTMLInputElement>("list").checked;
+      badgeEl<HTMLTextAreaElement>("md").value = badgeMarkdown(badge, tools, list);
+      badgeEl<HTMLTextAreaElement>("html").value = badgeHtml(badge, tools, list);
+    }
+
+    badgeEl("list").addEventListener("change", () => renderBadge(getSelectedTools()));
+    badgeEl("download").addEventListener("click", () => {
+      const badge = currentBadge(getSelectedTools());
+      if (badge) saveFile(badge.svg, "image/svg+xml", BADGE_FILE);
+    });
+    for (const btn of badgePanel.querySelectorAll<HTMLButtonElement>("[data-badge-copy]")) {
+      const label = btn.textContent!;
+      btn.addEventListener("click", async () => {
+        const ok = await copyText((document.getElementById(btn.dataset.badgeCopy!) as HTMLTextAreaElement).value);
+        flashButtonLabel(btn, ok ? "Copied!" : "Copy failed", label);
+        badgeEl("status").textContent = ok ? "Snippet copied." : "Copy failed. Select the text and copy it.";
+      });
     }
 
     function render() {
@@ -423,6 +495,7 @@ const jsonLd = {
           ? `We haven't checked the ${PLAN[context]} terms of ${unverified} of these ${n} tools separately. They show the consumer verdict, marked with *.`
           : `All ${n} verdicts are for ${PLAN[context]} terms.`;
       }
+      renderBadge(selected);
       if (emptyMsg) emptyMsg.hidden = n > 0;
       if (selectedWrap) selectedWrap.hidden = n === 0;
 
@@ -543,12 +616,7 @@ const jsonLd = {
       try {
         const [data, { exportPbom }] = await Promise.all([loadEvaluations(), import("../lib/stackImport")]);
         const doc = exportPbom(getSelectedTools().map((t) => t.domain), context, data, imported);
-        const url = URL.createObjectURL(new Blob([`${JSON.stringify(doc, null, 2)}\n`], { type: "application/json" }));
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "ai-pbom.json";
-        a.click();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        saveFile(`${JSON.stringify(doc, null, 2)}\n`, "application/json", "ai-pbom.json");
       } catch {
         flashButtonLabel(exportBtn, "Export failed", "Export AI-PBOM");
       }
@@ -936,7 +1004,15 @@ const jsonLd = {
   .ctx { border: 1px solid var(--line-soft); padding: 0.5rem 0.75rem; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; font-size: 0.9rem; }
   .ctx[hidden] { display: none; }
   .ctx legend { font-weight: 700; padding: 0 0.3rem; }
-  .import { margin-bottom: 2.25rem; }
+  .import, .embed { margin-bottom: 2.25rem; }
+  .embed-preview { overflow-x: auto; }
+  .embed-preview img { display: block; max-width: none; }
+  .embed ol { padding-left: 1.25rem; }
+  .embed li { margin-bottom: 0.5rem; }
+  .embed-list { display: block; margin-bottom: 0.75rem; font-size: 0.92rem; }
+  .embed-snip { margin-bottom: 1rem; }
+  .embed-snip label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.3rem; }
+  .embed-snip textarea { width: 100%; margin-bottom: 0.4rem; font-family: var(--font-mono); font-size: 0.82rem; padding: 0.5rem; border: 2px solid var(--line); background: var(--bg); color: var(--fg); }
   .drop { border: 2px dashed var(--line); padding: 1rem; background: var(--panel); }
   .drop.is-over { border-style: solid; background: var(--bg); }
   .drop label:not(.btn-secondary) { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.3rem; }

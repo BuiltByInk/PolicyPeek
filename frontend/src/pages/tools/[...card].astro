@@ -4,6 +4,8 @@ import PolicyChangeEntry from "../../components/PolicyChangeEntry.astro";
 import { changesForDomain } from "../../policyChanges";
 import { toolFeedPath } from "../../changeFeed";
 import Badge from "../../components/Badge.astro";
+import PlanMatrix from "../../components/PlanMatrix.astro";
+import { hasPlanChecksFor, planRowsFor } from "../../planData";
 import VendorBadgeEmbed from "../../components/VendorBadgeEmbed.astro";
 import { isBadgeEligible } from "../../vendorBadge";
 import type { Tool } from "../../types";
@@ -116,6 +118,8 @@ const opt = optOut(tool);
 // Template v2 (D1, 18 Nov 2026): each block is hidden when its data is missing.
 const plans = isNotAi ? null : planTable(tool);
 const steps = opt ? optOutSteps(tool) : [];
+// "Verdict by Plan" (24 Dec 2026): only when another plan was checked and approved.
+const planMatrix = hasPlanChecksFor(tool.domain) ? planRowsFor(tool.domain) : null;
 const policyDate = isNotAi ? null : policyUpdated(tool);
 const pfacts = tool.policy_facts ?? null;
 const trainsDefault = isNotAi ? "Not applicable"
@@ -273,6 +277,8 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
     {summary && <p class="tool-summary">{summary}</p>}
     {qa && <p class="qa-link"><a href={`/questions/${qa.slug}/`}>Full answer: does {tool.name} train on your data? Plans, retention and how to opt out</a></p>}
   </header>
+
+  {planMatrix && <PlanMatrix tool={tool.name} rows={planMatrix} />}
 
   {!isNotAi && (
     <section class="aeo" aria-labelledby="train-h">

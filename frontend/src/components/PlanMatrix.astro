@@ -1,0 +1,70 @@
+---
+// "Verdict by Plan" on a tool page. Vendor wording is untrusted: it is only
+// ever rendered as text (Astro escapes it), and links are http(s) only.
+import Badge from "./Badge.astro";
+import { fmtDay } from "../policyFacts";
+import { NOT_CHECKED, type PlanRow } from "../planMatrix";
+
+export interface Props {
+  tool: string;
+  rows: PlanRow[];
+}
+const { tool, rows } = Astro.props;
+---
+<section class="plan-matrix" aria-labelledby="plan-matrix-h" data-plan-matrix>
+  <h2 id="plan-matrix-h">Verdict by Plan</h2>
+  <p>The Consumer Free row is this page's badge. {tool}'s terms can differ on other plans.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-labelledby="plan-matrix-h">
+    <table>
+      <caption class="sr-only">{tool}: AI training verdict for each plan, with source and check date</caption>
+      <thead>
+        <tr><th scope="col">Plan</th><th scope="col">Verdict</th><th scope="col">Source</th><th scope="col">Verified</th></tr>
+      </thead>
+      <tbody>
+        {rows.map(({ context, label, verdict: v }) => (
+          <tr data-plan={context}>
+            <th scope="row">{label}</th>
+            {v ? (
+              <>
+                <td>
+                  <Badge status={v.status} />
+                  {v.quote && (
+                    <details>
+                      <summary>Vendor wording<span class="sr-only"> for {label}</span></summary>
+                      <q>{v.quote}</q>
+                    </details>
+                  )}
+                </td>
+                <td>{v.source ? <a href={v.source.href} rel="nofollow noopener noreferrer">{v.source.host}<span class="sr-only"> (source for {label})</span></a> : "Not recorded"}</td>
+                <td>{v.verified ? <time datetime={v.verified}>{fmtDay(v.verified)}</time> : "Not recorded"}</td>
+              </>
+            ) : (
+              <td colspan="3" class="none">{NOT_CHECKED}</td>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">"{NOT_CHECKED}" means we haven't reviewed that plan's terms on their own, so we give no verdict for it.</p>
+</section>
+
+<style>
+  .plan-matrix { max-width: 46rem; margin: 0 0 1.5rem; }
+  .tablewrap { position: relative; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; border: 3px solid var(--line); }
+  th, td { padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+  thead th { border-bottom: 2px solid var(--line); background: var(--panel); font-family: var(--font-head); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  tbody th { font-weight: 700; }
+  td :global(.badge) { font-size: 0.76rem; }
+  details { margin-top: 0.4rem; font-size: 0.88rem; }
+  summary { cursor: pointer; }
+  q { display: block; margin-top: 0.25rem; overflow-wrap: anywhere; }
+  .none, .note { color: var(--muted); }
+  .note { font-size: 0.9rem; }
+  @media (max-width: 560px) {
+    table { font-size: 0.85rem; }
+    th, td { padding: 0.45rem 0.4rem; }
+    td:nth-child(2) { min-width: 10rem; }
+  }
+</style>
