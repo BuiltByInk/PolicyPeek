@@ -13,7 +13,7 @@ const result = await build({
   bundle: true,
   platform: "node",
   format: "esm",
-  target: "node20",
+  target: "node24",
   legalComments: "none",
   write: !check,
 });
