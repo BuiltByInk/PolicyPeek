@@ -32,6 +32,28 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 
 ---
 
+## Open (2026-12-24): Pro API keys and Trust Report
+
+Built on `feat/pro-api-keys-and-trust-center`. Not deployed; the migration is not applied (runbook step 2b).
+
+- [ ] **The privacy notice is out of date, and must be fixed before accounts go live.** `/privacy/` says "There are no
+      accounts" and "the site sets no cookies". Sign-in, already on `main`, stores email addresses, sessions, billing ids and
+      watchlists, and sets a `pp_session` cookie. This change adds key names and when each key was last used. The new wording needs your decision
+      on how long each is kept, because nothing deletes them today.
+- [ ] **The Trust Report is mostly gaps for now.** DPA status is on file for 1 to 3 of 87 tools per plan, and retention days
+      for 6 or 7. The report says "Not on file" and counts the gaps. Sourcing DPA and retention facts for the most-used tools
+      would make it worth paying for.
+- [ ] **Security review of the new key endpoints** (the charter requires one after an endpoint milestone).
+
+How it behaves, in case you want it changed:
+
+- Lapsed customers can't list or revoke keys (403), but their keys unlock nothing until they pay again.
+- A revoked key gets 403 where Pro is required. On a plain `/v1/check` it counts as no key: the free daily check applies, as
+  the charter says.
+- "Verified" appears only for a document signed by PolicyPeek. Other reports say "Not signed".
+
+---
+
 ## Ruled (2026-12-24): Privacy-as-Code release
 
 Elliot ruled on all seven questions. Tracks A to F and Phase 2 are built on `claude/eloquent-turing-a9a7u9`; nothing is

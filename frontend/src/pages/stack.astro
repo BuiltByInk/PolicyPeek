@@ -4,6 +4,7 @@ import toolsData from "../../data/tools.json";
 import type { Tool } from "../types";
 import { VERDICTS } from "../verdicts";
 import { toolPath } from "../toolPaths.mjs";
+import { DEV_TOOLS_RELEASED } from "../devtools";
 
 const allTools = (toolsData as Tool[])
   .filter((t) => t.compliance_status !== "not_ai_tool")
@@ -63,6 +64,7 @@ const jsonLd = {
   description="Select the AI and SaaS tools your team uses to see which ones train on user data by default, spot business-plan differences, and monitor policy changes."
   jsonLd={jsonLd}
 >
+  <div data-stack-main>
   <div class="print-header">
     <p class="print-title">PolicyPeek — AI Tool Privacy Stack Audit</p>
     <p class="print-meta">Generated: <span data-print-date></span> · Source: getpolicypeek.com/stack/</p>
@@ -81,6 +83,7 @@ const jsonLd = {
         <button type="button" class="btn-secondary" data-copy-share-link hidden>Copy share link</button>
         <button type="button" class="btn-secondary" data-copy-summary hidden>Copy summary</button>
         <button type="button" class="btn-secondary" data-print-report hidden>Print / Save PDF</button>
+        <button type="button" class="btn-secondary" data-open-report hidden>Trust report</button>
         <button type="button" class="btn-secondary" data-export-pbom hidden>Export AI-PBOM</button>
         <button type="button" class="btn-secondary" data-clear-stack hidden>Clear stack</button>
       </div>
@@ -174,6 +177,7 @@ const jsonLd = {
     <div class="verify" data-verify role="status" hidden>
       <strong data-verify-title></strong>
       <span data-verify-detail></span>
+      <button type="button" class="btn-secondary" data-open-signed hidden>Open the Verified Trust Report</button>
     </div>
   </section>
 
@@ -220,13 +224,60 @@ const jsonLd = {
       Missing a tool your team uses? <a href="/tools/#submit-tool">Submit it to the free checker</a>.
     </p>
   </section>
+  </div>
+
+  <article class="report" data-report aria-labelledby="report-h" hidden>
+    <div class="report-actions no-print">
+      <button type="button" class="btn-secondary" data-report-back>Back to stack</button>
+      <button type="button" class="btn-secondary" data-report-link>Copy report link</button>
+      <button type="button" class="btn-secondary" data-report-print>Print / Save PDF</button>
+      <span role="status" data-report-msg></span>
+    </div>
+    <p class="eyebrow">PolicyPeek · getpolicypeek.com</p>
+    <h1 id="report-h" tabindex="-1" data-report-title></h1>
+    <dl class="report-meta" data-report-meta></dl>
+    <div class="verify" data-report-status>
+      <strong data-report-status-title></strong>
+      <span data-report-status-detail></span>
+    </div>
+    <h2>Data processing summary</h2>
+    <p data-report-coverage></p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Data processing summary">
+      <table class="stack-table report-table">
+        <thead>
+          <tr>
+            <th scope="col">Vendor</th>
+            <th scope="col">Trains on your data?</th>
+            <th scope="col">DPA offered? (GDPR Art. 28)</th>
+            <th scope="col">Data retention</th>
+            <th scope="col">EU data residency</th>
+            <th scope="col">Source, checked</th>
+          </tr>
+        </thead>
+        <tbody data-report-body></tbody>
+      </table>
+    </div>
+    <p class="report-note" data-report-star hidden>* This plan's terms were not checked separately. The consumer verdict is shown.</p>
+    <p class="report-note">
+      A summary of what each vendor publishes. "DPA offered" means the vendor says it offers a data processing agreement. We don't check that agreement against Article 28. Each vendor's name links to what we have on it. This is not legal advice or a certificate of compliance.
+    </p>
+    <div class="pack-box free no-print" data-report-cta>
+      <p class="pack-box-title">Need a signed copy your clients can check?</p>
+      <p>
+        {DEV_TOOLS_RELEASED
+          ? "With Pro, PolicyPeek signs your AI-PBOM. Import the signed file here to get a Verified Trust Report."
+          : "PolicyPeek signatures are coming to Pro and aren't available yet. Pro already includes monitoring for up to 75 tools."}
+      </p>
+      <p class="pack-box-go"><a class="btn" href="/pricing/">Upgrade to Pro →</a></p>
+    </div>
+  </article>
 
   <script type="application/json" id="stack-catalog" set:html={catalogJson} />
   <script type="application/json" id="stack-labels" set:html={escJson(Object.fromEntries(VERDICTS.map((v) => [v.status, v.label])))} />
   <script>
     import { getStack, setStack, toggleInStack, clearStack, STACK_EVENT } from "../lib/stackStore";
     import { encodeStackParam, parseStackParam, buildShareUrl, buildStackMarkdownSummary } from "../lib/stackShare";
-    import type { DetectedVendor, UsageContext } from "../../../packages/core/src/index.ts";
+    import type { AiPbomDocument, DetectedVendor, UsageContext } from "../../../packages/core/src/index.ts";
     import type { EvaluationData } from "../lib/stackImport";
 
     interface CatalogTool {
@@ -363,6 +414,7 @@ const jsonLd = {
       if (printReportBtn) printReportBtn.hidden = n === 0;
       if (clearBtn) clearBtn.hidden = n === 0;
       if (exportBtn) exportBtn.hidden = n === 0;
+      if (openReportBtn) openReportBtn.hidden = n === 0;
       if (contextToggle) contextToggle.hidden = n === 0;
       if (contextNote) {
         const unverified = selected.filter((t) => t.unverified).length;
@@ -502,6 +554,136 @@ const jsonLd = {
       }
     });
 
+    // --- Trust report -----------------------------------------------------
+    const mainEl = document.querySelector<HTMLElement>("[data-stack-main]")!;
+    const reportEl = document.querySelector<HTMLElement>("[data-report]")!;
+    const rep = <T extends HTMLElement>(name: string) => reportEl.querySelector<T>(`[data-report-${name}]`)!;
+    const openReportBtn = document.querySelector<HTMLButtonElement>("[data-open-report]");
+    const openSignedBtn = document.querySelector<HTMLButtonElement>("[data-open-signed]")!;
+    /** Set only after a document's signature was checked against PolicyPeek's own keys. */
+    let signed: { doc: AiPbomDocument; detail: string } | null = null;
+    let reportLink: () => Promise<string | null> = async () => null;
+
+    function setSigned(next: typeof signed) {
+      signed = next;
+      openSignedBtn.hidden = next === null;
+    }
+
+    async function fetchKeys() {
+      const { parsePublicKeys } = await import("../lib/stackImport");
+      const res = await fetch(`${document.querySelector<HTMLElement>("[data-import]")?.dataset.api}/.well-known/policypeek-jwks.json`);
+      if (!res.ok) throw new Error("jwks");
+      return parsePublicKeys(await res.text()) ?? { keys: [] };
+    }
+
+    async function openReport(useSigned: boolean) {
+      const lib = await import("../lib/trustReport");
+      const doc = useSigned ? signed?.doc : null;
+      const plan = doc ? doc.payload.evaluation_context : context;
+      let rows;
+      if (doc) {
+        rows = lib.reportRows(doc.payload.vendors, labels);
+        reportLink = async () => {
+          const packed = await lib.packDocument(doc);
+          return packed && `${window.location.origin}/stack/#report=${packed}`;
+        };
+      } else {
+        const picked = getStack();
+        const data = await loadEvaluations();
+        rows = lib.reportRows((data.contexts[plan] ?? []).filter((e) => picked.includes(e.domain)), labels);
+        const share = buildShareUrl(window.location.origin, rows.map((r) => r.domain));
+        reportLink = async () => `${share}&view=report&plan=${plan}`;
+      }
+
+      const meta: [string, string][] = [
+        ["Plan judged", lib.PLAN_NAMES[plan] ?? plan],
+        ["Vendors", String(rows.length)],
+        ["Catalog data", (doc ? doc.payload.catalog_snapshot_date : evaluations?.snapshot_date) ?? "Unknown"],
+      ];
+      if (doc) meta.unshift(["Project (named by its owner)", doc.payload.project.name]);
+      else meta.push(["Created", new Date().toISOString().slice(0, 10)]);
+      rep("meta").replaceChildren(
+        ...meta.map(([k, v]) => {
+          const div = document.createElement("div");
+          const dt = document.createElement("dt");
+          const dd = document.createElement("dd");
+          dt.textContent = k;
+          dd.textContent = v;
+          div.append(dt, dd);
+          return div;
+        }),
+      );
+
+      rep("title").textContent = doc ? lib.VERIFIED_TITLE : lib.REPORT_TITLE;
+      rep("status").dataset.state = doc ? "verified" : "unsigned";
+      rep("status-title").textContent = doc ? "Signature verified (Ed25519)" : "Not signed";
+      rep("status-detail").textContent = doc
+        ? `${signed!.detail} The signature covers the vendor facts below as they were on that date. To check it yourself, open the report link or import the signed file at getpolicypeek.com/stack/.`
+        : "Built from PolicyPeek's public catalog. Nothing here proves it wasn't edited after it was printed or saved.";
+      rep("coverage").textContent = lib.coverageText(rows);
+      rep("cta").hidden = Boolean(doc);
+      rep("star").hidden = !rows.some((r) => r.verdict.endsWith("*"));
+      rep("msg").textContent = "";
+
+      const link = (text: string, href: string | null) => {
+        if (!href) return document.createTextNode(text);
+        const a = document.createElement("a");
+        a.href = href;
+        a.rel = "noopener nofollow";
+        a.textContent = text;
+        return a;
+      };
+      rep("body").replaceChildren(
+        ...rows.map((r) => {
+          const tr = document.createElement("tr");
+          const pill = document.createElement("span");
+          pill.className = `tc-pill tc-${r.status}`;
+          pill.textContent = r.verdict;
+          const cells: Node[] = [link(r.name, byDomain.get(r.domain)?.href ?? null), pill, link(r.dpa, r.dpaUrl), link(r.retention, null), link(r.eu, null), link(r.sourceUrl ? new URL(r.sourceUrl).hostname : "No source", r.sourceUrl)];
+          cells.forEach((node, i) => {
+            const cell = document.createElement(i === 0 ? "th" : "td");
+            if (i === 0) (cell as HTMLTableCellElement).scope = "row";
+            cell.append(node);
+            if (i === 5) {
+              const date = document.createElement("span");
+              date.className = "when";
+              date.textContent = r.checked;
+              cell.append(" ", date);
+            }
+            tr.append(cell);
+          });
+          return tr;
+        }),
+      );
+      mainEl.hidden = true;
+      reportEl.hidden = false;
+      window.scrollTo(0, 0);
+      rep("title").focus();
+    }
+
+    openReportBtn?.addEventListener("click", () => {
+      openReport(false).catch(() => flashButtonLabel(openReportBtn, "Try again", "Trust report"));
+    });
+    openSignedBtn.addEventListener("click", () => void openReport(true));
+    rep("back").addEventListener("click", () => {
+      reportEl.hidden = true;
+      mainEl.hidden = false;
+      window.history.replaceState(null, "", "/stack/");
+      openReportBtn?.focus();
+    });
+    rep("print").addEventListener("click", () => window.print());
+    rep("link").addEventListener("click", async () => {
+      const url = await reportLink();
+      const ok = url !== null && (await copyText(url));
+      rep("msg").textContent = !url
+        ? "This document is too long for a link. Send the signed file instead."
+        : !ok
+          ? "Copy failed."
+          : url.includes("#")
+            ? "Link copied. It contains the whole signed document, including file paths and package names."
+            : "Link copied.";
+    });
+
     const importBox = document.querySelector<HTMLElement>("[data-import]");
     if (importBox) {
       const el = <T extends HTMLElement>(s: string) => importBox.querySelector<T>(s)!;
@@ -526,6 +708,7 @@ const jsonLd = {
 
       const run = async (text: string) => {
         verifyEl.hidden = true;
+        setSigned(null);
         const { importStackFile, parsePublicKeys, verifyStackPbom } = await import("../lib/stackImport");
         const result = importStackFile(text);
         if (!result.ok) return say(result.error);
@@ -546,15 +729,14 @@ const jsonLd = {
         if (!keys) return showVerify("unknown_key", "Key not readable", "Paste an Ed25519 public JWK or a JWKS. Never paste a private key.");
         if (!pasted && pbom.attestation) {
           try {
-            const res = await fetch(`${importBox.dataset.api}/.well-known/policypeek-jwks.json`);
-            if (!res.ok) throw new Error("jwks");
-            keys = parsePublicKeys(await res.text()) ?? { keys: [] };
+            keys = await fetchKeys();
           } catch {
             return showVerify("unknown_key", "Can't check right now", "PolicyPeek's public keys couldn't be loaded. Try again later, or paste the key.");
           }
         }
         const v = await verifyStackPbom(pbom, keys, Boolean(pasted));
         showVerify(v.state, v.title, v.detail);
+        if (v.state === "verified" && !pasted) setSigned({ doc: pbom, detail: v.detail });
       };
       const readFile = async (file: File | undefined) => {
         if (!file) return;
@@ -618,6 +800,41 @@ const jsonLd = {
 
     window.addEventListener(STACK_EVENT, render);
     render();
+
+    // Shared report links. A signed one carries the document in the #fragment, is
+    // checked again here, and never changes the visitor's own stack.
+    const linkParams = new URLSearchParams(window.location.search);
+    const packedDoc = window.location.hash.startsWith("#report=") ? window.location.hash.slice(8) : null;
+    if (packedDoc !== null) {
+      const failed = (text: string) => {
+        if (!sharedBannerEl) return;
+        sharedBannerEl.textContent = text;
+        sharedBannerEl.hidden = false;
+      };
+      (async () => {
+        const [{ unpackDocument }, { importStackFile, verifyStackPbom }] = await Promise.all([import("../lib/trustReport"), import("../lib/stackImport")]);
+        const text = await unpackDocument(packedDoc);
+        const file = text === null ? null : importStackFile(text);
+        const doc = file?.ok ? file.value.pbom : null;
+        if (!doc) return failed("That report link is damaged or incomplete. Ask the sender for a new one, or for the signed file.");
+        const v = await verifyStackPbom(doc, await fetchKeys(), false);
+        if (v.state !== "verified") return failed(`This shared report is not shown because its signature check failed. ${v.title}: ${v.detail}`);
+        setSigned({ doc, detail: v.detail });
+        await openReport(true);
+      })().catch(() => failed("The shared report couldn't be checked right now. Reload the page to try again."));
+    } else if (linkParams.get("view") === "report" && sharedDomains.length > 0) {
+      const radio = document.querySelector<HTMLInputElement>(`input[name="stack-context"][value="${CSS.escape(linkParams.get("plan") ?? "")}"]`);
+      loadEvaluations()
+        .then(() => {
+          if (radio) {
+            radio.checked = true;
+            context = radio.value as UsageContext;
+            render();
+          }
+          return openReport(false);
+        })
+        .catch(() => {});
+    }
   </script>
 </Layout>
 
@@ -732,6 +949,17 @@ const jsonLd = {
   .verify strong { display: block; }
   .verify[data-state="verified"] { background: var(--green-bg); color: var(--green-fg); }
   .verify[data-state="invalid"] { background: var(--red-bg); color: var(--red-fg); }
+  .verify button { display: block; margin-top: 0.6rem; }
+  .verify button[hidden] { display: none; }
+  .report h1 { margin-bottom: 0.75rem; }
+  .report h1:focus { outline: none; }
+  .report-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .report-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0 0 1rem; }
+  .report-meta :global(dt) { font-size: 0.82rem; color: var(--muted); }
+  .report-meta :global(dd) { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .report-table :global(th), .report-table :global(td) { text-align: left; vertical-align: top; padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--line-soft); }
+  .report-table :global(.when) { display: block; white-space: nowrap; color: var(--muted); }
+  .report-note { font-size: 0.88rem; color: var(--muted); }
   .empty-msg { color: var(--muted); margin: 0.5rem 0 1rem; }
   .tablewrap { overflow-x: auto; margin-bottom: 1rem; }
   .stack-table {
@@ -890,9 +1118,12 @@ const jsonLd = {
       border: 1px solid #000;
       font-size: 0.85rem;
     }
-    .stack-table tr {
+    .stack-table tr,
+    .report-table :global(tr) {
       break-inside: avoid;
     }
+    .report .verify { background: #fff; color: #000; border-color: #000; }
+    .report-meta :global(dt), .report-note { color: #333; }
     .tc-pill {
       background: #fff;
       color: #000;

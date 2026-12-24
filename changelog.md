@@ -12,6 +12,18 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-24: Pro API keys and Trust Report (built and tested locally; nothing deployed)
+
+- **API keys:** Pro customers can create, list and revoke keys (`/v1/account/api-keys`, `backend/src/apiKeys.ts`). A key is
+  shown once and stored as a SHA-256 hash. Limit: five active keys each.
+- **Access follows the subscription:** checked on every request, so revoking or cancelling takes effect at once. Customer
+  keys are stored as `free`, so an older or rolled-back backend never treats them as paid.
+- **Migration:** `2026-12-24-link-api-keys-to-users.sql`, with a rollback. Apply it before deploying the backend.
+- **`/watchlist/`:** new "API & MCP Keys" section for Pro, with CLI and MCP snippets. Table cells there are now styled.
+- **`/stack/`:** new Trust Report view to print or share, with signature status, DPA, retention and EU residency. A signed
+  report's link carries the document in the `#fragment`, and the reader's browser checks the signature again.
+- **Unchanged:** `rules.ts`, `autoPublish.ts`, `frontend/data/tools.json`.
+
 ## 2026-12-24: Privacy-as-Code, Phase 2 (Elliot's rulings, audit and runbook; nothing deployed or published)
 
 - **Tier facts approved:** the bundled CLI, MCP, Action, extension and website data now include the 24 rows.

@@ -57,6 +57,24 @@ It only adds a table. The backend that is live now ignores it.
 **Way back** (after step 3's rollback, if step 3 was run):
 `npx wrangler d1 execute policypeek-db --remote --file rollbacks/2026-12-24-add-tool-tier-facts.rollback.sql`
 
+### 2b. Link API keys to customers (prod)
+
+Needed once the Pro API keys change is on `main`, and **before step 6**. The new backend reads
+these columns, so without them every request that sends an API key fails. The `users` table
+from step 0 must exist first. Run it once: a second run stops with "duplicate column name" and changes
+nothing.
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file migrations/2026-12-24-link-api-keys-to-users.sql
+npx wrangler d1 execute policypeek-db --remote \
+  --command "SELECT name FROM pragma_table_info('api_keys')"      # includes user_id, key_prefix, last_used_at, revoked_at
+```
+
+**Way back:** roll the backend back first (step 6), then run
+`npx wrangler d1 execute policypeek-db --remote --file rollbacks/2026-12-24-link-api-keys-to-users.rollback.sql`.
+It switches off every key customers made. Keys added by hand keep working.
+
 ## 3. Add the 24 tier facts (prod)
 
 ```bash
