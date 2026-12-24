@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { validateConfig, CONTEXTS, PRESETS } from "../../packages/cli/src/policy.ts";
 import { buildTesterRequest } from "../src/lib/apiTester.ts";
-import { ACTION_WORKFLOW, API_V2, CONFIG_EXAMPLE, DEV_TOOLS_RELEASED, MCP_SETUPS } from "../src/devtools.ts";
+import { ACTION_WORKFLOW, API_V2, CONFIG_EXAMPLE, DEV_TOOLS_RELEASED, MCP_SETUPS, quickstart } from "../src/devtools.ts";
 import { runAstroBuild } from "./_helpers.mjs";
 
 let dist;
@@ -35,6 +35,16 @@ test("every place agrees on whether the tools are released", () => {
     for (const op of Object.values(ops)) assert.equal(op["x-status"], path.startsWith("/v1/") || path === "/health" ? undefined : status, path);
   }
   for (const page of ["developers/index.html", "llms.txt", "llms-full.txt"]) assert.equal(read(page).includes("Not released yet."), !DEV_TOOLS_RELEASED, page);
+});
+
+test("the quickstart can only run once the tools are released", () => {
+  assert.ok(quickstart(false).split("\n").every((l) => l.startsWith("# ")));
+  assert.match(quickstart(false), /not released yet/i);
+  assert.match(quickstart(true), /^npx policypeek scan\nnpx policypeek report/);
+  const h = read("developers/index.html");
+  const shown = h.match(/<code data-quickstart[^>]*>([^<]*)<\/code>/)[1].replace(/&#39;/g, "'");
+  assert.equal(shown, quickstart(DEV_TOOLS_RELEASED));
+  assert.equal(h.includes('class="soon"'), !DEV_TOOLS_RELEASED);
 });
 
 test("snippets are valid and the config example passes the CLI's own check", () => {

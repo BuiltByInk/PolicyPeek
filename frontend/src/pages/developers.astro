@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { ACTION_WORKFLOW, API_V2, CLI_QUICKSTART, CONFIG_EXAMPLE, DEV_TOOLS_RELEASED, MCP_SETUPS, PRESETS, UNRELEASED_NOTE } from "../devtools";
+import { ACTION_WORKFLOW, API_V2, CLI_QUICKSTART, CONFIG_EXAMPLE, DEV_TOOLS_RELEASED, MCP_SETUPS, PRESETS, quickstart, UNRELEASED_NOTE } from "../devtools";
 const API = import.meta.env.PUBLIC_API_BASE_URL;
 ---
 <Layout title="MCP server, CLI and API for developers" description="Check what AI vendors' published policies say about training on your data, from your coding agent, terminal, CI or code. MCP server, CLI, GitHub Action and API.">
@@ -10,8 +10,16 @@ const API = import.meta.env.PUBLIC_API_BASE_URL;
   {!DEV_TOOLS_RELEASED && <p class="notice" role="note"><strong>Preview.</strong> {UNRELEASED_NOTE}</p>}
 
   <nav aria-label="On this page" class="toc">
-    <a href="#mcp">MCP server</a> <a href="#cli">CLI</a> <a href="#action">GitHub Action</a> <a href="#api">API</a> <a href="#machine">Machine-readable</a>
+    <a href="#quickstart">Quickstart</a> <a href="#mcp">MCP server</a> <a href="#cli">CLI</a> <a href="#action">GitHub Action</a> <a href="#api">API</a> <a href="#machine">Machine-readable</a>
   </nav>
+
+  <section class="quickstart" aria-labelledby="quickstart">
+    <h2 id="quickstart">30-second quickstart {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h2>
+    <p>Run this in your project folder. You need Node.js, but no account, key or config file.</p>
+    <div class="snippet"><pre tabindex="0"><code data-quickstart>{quickstart(DEV_TOOLS_RELEASED)}</code></pre><button type="button" data-copy aria-label="Copy quickstart" hidden>Copy</button></div>
+    <p>The first command lists the AI vendors in your code and what their policies say about training on your data. The second writes the result to <code>AI-PRIVACY.md</code>, ready to commit.</p>
+    {!DEV_TOOLS_RELEASED && <p>The commands are commented out until launch. For now, you can <a href="/stack/">import a <code>package.json</code> in your browser</a>.</p>}
+  </section>
 
   <h2 id="mcp">MCP server</h2>
   <p>Lets a coding agent look up a vendor, compare options, find the opt-out and audit a repo. The local server scans your repo on your machine and never reads secret values.</p>
@@ -179,6 +187,10 @@ const API = import.meta.env.PUBLIC_API_BASE_URL;
   .lead { max-width: 62ch; }
   .notice { border: 2px solid var(--line); border-left: 6px solid var(--amber-fg); background: var(--amber-bg); color: var(--amber-fg); padding: 0.75rem 1rem; }
   .toc { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-weight: 700; margin: 1.25rem 0; }
+  .quickstart { border: 3px solid var(--line); padding: 1rem 1.25rem; margin: 1.25rem 0; }
+  .quickstart h2 { margin-top: 0; }
+  .quickstart p:last-child { margin-bottom: 0; }
+  .soon { display: inline-block; vertical-align: middle; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; border: 1px solid var(--amber-fg); background: var(--amber-bg); color: var(--amber-fg); padding: 0.1rem 0.4rem; }
   .tablist { display: flex; flex-wrap: wrap; gap: 0.35rem; }
   .tablist[hidden] { display: none; }
   button { appearance: none; cursor: pointer; background: var(--bg); color: var(--fg); border: 2px solid var(--line); padding: 0.4rem 0.75rem; font-weight: 700; font-size: 0.9rem; }
