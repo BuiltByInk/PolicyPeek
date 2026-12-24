@@ -2,6 +2,8 @@
 >
 > - Send it only when the tools are live (runbook steps 1 to 10) and the extension is published. Until then, remove what isn't.
 > - `/privacy/` must describe accounts first. It still says "There are no accounts" and "sets no cookies".
+> - The row on domains that aren't in our catalog describes PR 154 and matches the `/privacy/` text in PR 157. Check that both are
+>   live, and change this row if either changes.
 > - Confirm the "What we don't have" list. It is based on finding no record of these in the repo.
 > - "Zero telemetry" is true of the CLI, the Action, the MCP server and the editor extension. The website counts page views,
 >   so don't use the phrase for PolicyPeek as a whole.
@@ -64,7 +66,8 @@ An AI-PBOM is a JSON list of the AI vendors in a project. With Pro, PolicyPeek c
 
 | Data | When | Kept |
 |---|---|---|
-| Scan results and vendor lookups | Never. They are answered from the catalog and not saved | – |
+| Lookups of vendors in our catalog, and scan results | Never. They are answered from the catalog and not saved | – |
+| Lookups of domains that aren't in our catalog | Counted, so we know which tools to add next: the main domain (`example.com`, not `app.example.com`), how many times it was asked about, and the first and last dates. No IP address, account or key, and no record of who asked | About 14 days if asked about once, otherwise about 90 days after the last request |
 | AI-PBOMs sent for signing | Never. The signed document is returned to you | – |
 | IP address (for IPv6, the network part) and date, in our database | Only when someone asks for a new tool to be checked for free | Deleted early the next day (UTC) |
 | Email, sign-in sessions, watchlists, alert settings, billing IDs | Paid accounts | [Retention period: Elliot to decide] |

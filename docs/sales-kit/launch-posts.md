@@ -10,6 +10,9 @@ extension were not released, and `/developers/` says so. The posts are written f
 - [ ] `DEPLOY_RUNBOOK_2026-12-24_PRIVACY_AS_CODE.md` steps 1 to 10 are done, and the "Not released yet" notice is gone.
 - [ ] `npx policypeek scan` works on a computer that has never seen this repo.
 - [ ] `npx policypeek lookup deepseek.com` no longer crashes. It does in the current build (`unexpected problem: TypeError`).
+- [ ] GitHub Action: `BuiltByInk/policypeek-action` is public, has a `v1` tag, and has passed on a real pull request. The r/devops
+      post uses `BuiltByInk/policypeek-action@v1`, which doesn't exist until you follow
+      `docs/action-repo-template/PUBLISHING.md` (added by PR 158).
 - [ ] Editor extension: if it isn't in the VS Code Marketplace and Open VSX yet, delete the lines marked **[extension]**.
 - [ ] Pro: if checkout isn't on, delete the lines marked **[Pro]**.
 - [ ] `/privacy/` describes accounts and cookies. Today it says there are none, which stops being true once people can sign in.
@@ -109,7 +112,7 @@ Post on different days, stay to answer, and say you made it.
 >     - uses: actions/checkout@v4
 >       with:
 >         fetch-depth: 0
->     - uses: BuiltByInk/PolicyPeek/action@main
+>     - uses: BuiltByInk/policypeek-action@v1
 >       with:
 >         offline: true
 >
@@ -117,7 +120,7 @@ Post on different days, stay to answer, and say you made it.
 > - It posts one comment on the pull request and updates it on each run. It can also write SARIF for code scanning.
 > - `offline: true` uses the catalog bundled with the action and contacts no PolicyPeek server.
 > - It never opens a real `.env`, and reads only the key names in env templates.
-> - Pin it to a commit SHA instead of `main`.
+> - `@v1` gets updates. For a fixed version, pin a full commit SHA.
 >
 > Limits: 86 AI tools in the catalog, and it can recognise 65 of them in a repo. It finds vendors named in files, not ones
 > someone uses in a browser.
