@@ -37,7 +37,7 @@ const context = z
   .describe("The plan the vendor is used on. Calling a vendor's SDK or API is api_sdk.");
 const preset = z
   .enum(PRESETS as [(typeof PRESETS)[number], ...(typeof PRESETS)[number][]])
-  .describe("startup-default fails on training with no opt-out; api-zero-training on any default training; strict-gdpr also on unclear or unverified vendors");
+  .describe("startup-default fails on training with no opt-out; api-zero-training on any default training; strict-gdpr also on unclear or unverified vendors; dpa-required on any default training or no verified DPA on business and API plans; enterprise-audit on any default training, unverified plan terms or unrated vendors. Not legal certification");
 const vendorId = z.string().trim().min(1).max(300);
 const VENDOR_HINT = "Domain, product name, package name, API key variable name, or MCP server package or URL";
 const rules = z.record(z.string(), z.unknown()).describe("Overrides for the preset, as in the rules section of policypeek.json");

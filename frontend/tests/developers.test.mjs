@@ -64,6 +64,17 @@ test("the JSON Schema lists what the CLI accepts", () => {
   assert.equal(Object.keys(p.rules.properties).length, 13);
 });
 
+test("the API spec, the Action, the editor extension and the MCP server name every preset", () => {
+  const spec = json("openapi.json").paths["/v2/audit"].post.requestBody.content["application/json"].schema.properties.preset;
+  assert.deepEqual([...spec.enum].sort(), [...PRESETS].sort());
+  const files = ["action/action.yml", "action/README.md", "docs/action-repo-template/action.yml", "docs/action-repo-template/README.md", "packages/vscode-extension/README.md", "packages/mcp/src/server.ts"];
+  for (const f of files) {
+    // The one line that lists the presets, so a mention elsewhere in the file doesn't count.
+    const lines = readFileSync(new URL(`../../${f}`, import.meta.url), "utf8").split("\n");
+    assert.ok(lines.some((l) => PRESETS.every((p) => l.includes(p))), f);
+  }
+});
+
 test("OpenAPI references resolve and cover the documented endpoints", () => {
   const spec = json("openapi.json");
   for (const [, name] of JSON.stringify(spec).matchAll(/#\/components\/schemas\/(\w+)/g)) assert.ok(spec.components.schemas[name], name);

@@ -124,10 +124,16 @@ export interface ContextEvaluation {
 // Privacy-as-Code Policy Configuration (`policypeek.json`)
 // ---------------------------------------------------------------------------
 
+/**
+ * Presets are PolicyPeek training-policy guardrails, not legal certification.
+ * `strict-gdpr` and `dpa-required` are different presets: see POLICY_PRESETS.
+ */
 export type PolicyRulePreset =
   | "strict-gdpr"
   | "api-zero-training"
-  | "startup-default";
+  | "startup-default"
+  | "dpa-required"
+  | "enterprise-audit";
 
 export type ViolationSeverity = "error" | "warning";
 

@@ -31,9 +31,11 @@
       "enum": [
         "startup-default",
         "api-zero-training",
-        "strict-gdpr"
+        "strict-gdpr",
+        "dpa-required",
+        "enterprise-audit"
       ],
-      "description": "startup-default fails on training with no opt-out. api-zero-training fails on any default training. strict-gdpr also fails on unclear, unrated or unverified vendors, no DPA, or retention over 30 days."
+      "description": "startup-default fails on training with no opt-out. api-zero-training fails on any default training. strict-gdpr also fails on unclear, unrated or unverified vendors, no DPA, or retention over 30 days. dpa-required fails on any default training, or no verified DPA on business_team and api_sdk. enterprise-audit fails on any default training, unverified plan terms or vendors not rated yet. Presets are training-policy guardrails, not legal certification."
     },
     "rules": {
       "type": "object",

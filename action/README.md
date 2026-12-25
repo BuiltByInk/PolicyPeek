@@ -80,7 +80,7 @@ Check it later with `npx policypeek verify ai-pbom.json`.
 | `path` | `.` | Directory to scan |
 | `config` | `policypeek.json` | Policy file. Optional |
 | `context` | policy file, else `api_sdk` | Plan you use |
-| `preset` | policy file, else `startup-default` | `startup-default`, `api-zero-training` or `strict-gdpr` |
+| `preset` | policy file, else `startup-default` | `startup-default`, `api-zero-training`, `strict-gdpr`, `dpa-required` or `enterprise-audit` |
 | `fail-on-violation` | `true` | |
 | `comment-on-pr` | `true` | One comment, updated on each run |
 | `sarif-file` | `policypeek.sarif` | Empty for none |

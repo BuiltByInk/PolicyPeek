@@ -24,6 +24,8 @@ export const FEATURE_LABEL: Record<TierFeatureState, string> = {
   unclear: "not verified",
 };
 export const DISCLAIMER = "Based on what vendors publish. Informational only, not legal advice.";
+/** On the HTML report, which is written for people outside the team. */
+export const REPORT_DISCLAIMER = "Based on PolicyPeek's verified vendor policy facts; not legal advice";
 export const toolUrl = (domain: string) => `https://getpolicypeek.com/tools/${encodeURIComponent(domain)}/`;
 export const place = (s: DetectionSource) => (s.line ? `${s.file_path}:${s.line}` : s.file_path);
 
