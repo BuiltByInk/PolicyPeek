@@ -73,19 +73,118 @@ const jsonLd = {
   <p class="eyebrow no-print">Free instant stack check · {allTools.length} tools in catalog</p>
   <h1 class="no-print">Check your company's AI stack</h1>
   <p class="lead no-print">
-    Pick the AI and workplace SaaS tools your team uses. You get an instant risk summary from each vendor's published policy — no account needed. Share a live audit link, copy a Markdown summary for Slack or Jira, or print a clean 1-page PDF report.
+    Pick the AI and workplace SaaS tools your team uses. You get an instant risk summary from each vendor's published policy — no account needed. Share a live audit link, copy a Markdown summary for Slack or Jira, or print a clean 1-page PDF report.{" "}
     <span data-scan-link hidden>Have the code? <a href="#scan">Scan your <code>package.json</code> or another project file</a>.</span>
   </p>
 
+  <ol class="flow no-print" aria-label="Steps">
+    <li><a href="#add-h">Add your tools</a></li>
+    <li><a href="#sum-h">Review your stack</a> <span data-flow-count></span></li>
+    <li><a href="#share-h">Share the result</a></li>
+  </ol>
+
+  <section class="step-add no-print" aria-labelledby="add-h">
+    <h2 id="add-h"><span class="step-n">1.</span> Add your tools</h2>
+  <section class="import no-print" id="scan" aria-labelledby="imp-h" data-import data-api={import.meta.env.PUBLIC_API_BASE_URL} hidden>
+    <h3 id="imp-h">Scan a project file</h3>
+    <p class="local-badge">Parsed locally in your browser — nothing is uploaded</p>
+    <p>
+      We find the AI vendors in your project and add them to your stack. Works with <code>package.json</code>, <code>requirements.txt</code>, <code>pyproject.toml</code>, <code>go.mod</code>, <code>Cargo.toml</code>, <code>.env.example</code>, <code>Dockerfile</code>, <code>.mcp.json</code> and <code>ai-pbom.json</code>, up to 256 KB each. Never use a real <code>.env</code>: we refuse to open it.
+    </p>
+    <p>Got a signed <code>ai-pbom.json</code>? Drop it here too and we check its signature.</p>
+    <div class="drop" data-drop>
+      <label for="stack-import-text">Drop files here, or paste the content of one</label>
+      <textarea id="stack-import-text" rows="5" spellcheck="false" autocomplete="off" data-import-text></textarea>
+      <div class="import-actions">
+        <button type="button" class="btn-primary" data-import-run>Find AI vendors</button>
+        <label class="btn-secondary file-btn">Choose files<input type="file" class="sr-only" multiple data-import-file /></label>
+      </div>
+      <details>
+        <summary>Checking a signed AI-PBOM? Use my own public key</summary>
+        <label for="stack-import-key">Public JWK or JWKS. Leave empty to use PolicyPeek's published keys</label>
+        <textarea id="stack-import-key" rows="3" spellcheck="false" autocomplete="off" data-import-key></textarea>
+      </details>
+    </div>
+    <div class="import-msg" data-import-msg role="status"></div>
+    <div data-found hidden>
+      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="found-h">
+        <table class="stack-table stack-rows found-table" role="table">
+          <caption id="found-h">AI vendors found, judged on each plan's terms</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Found as</th>
+              <th scope="col">Consumer / free</th>
+              <th scope="col">Business / team</th>
+              <th scope="col">API / SDK</th>
+            </tr>
+          </thead>
+          <tbody data-found-body></tbody>
+        </table>
+      </div>
+      <p class="report-note" data-found-star hidden>* This plan's terms were not checked separately. The consumer verdict is shown.</p>
+      <div class="import-actions">
+        <a class="btn-primary" href="#sum-h">See stack summary</a>
+        <button type="button" class="btn-secondary" data-found-report>Open Trust Report</button>
+        <a class="btn-secondary" href="#embed-h">Get the badge</a>
+      </div>
+    </div>
+    <div class="verify" data-verify role="status" hidden>
+      <strong data-verify-title></strong>
+      <span data-verify-detail></span>
+      <button type="button" class="btn-secondary" data-open-signed hidden>Open the Verified Trust Report</button>
+    </div>
+  </section>
+
+  <section class="picker" aria-labelledby="pick-h">
+    <h3 id="pick-h">Pick from the catalog</h3>
+    <div class="presets">
+      <span class="presets-label">Quick presets:</span>
+      {presets.map((p) => (
+        <button type="button" class="preset-btn" data-preset={p.domains.join(",")}>
+          {p.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="search-row">
+      <label for="stack-search" class="sr-only">Filter tools by name or domain</label>
+      <input
+        id="stack-search"
+        type="search"
+        placeholder="Filter tools (e.g. Slack, Notion, Cursor, ChatGPT, HubSpot)..."
+        autocomplete="off"
+        spellcheck="false"
+        data-stack-search
+      />
+    </div>
+
+    <div class="tool-grid" tabindex="0" role="group" aria-label="Tools in the catalog" data-tool-grid>
+      {allTools.map((t) => (
+        <label
+          class="tool-card"
+          data-card-domain={t.domain}
+          data-card-search={`${t.name.toLowerCase()} ${t.domain.toLowerCase()}`}
+        >
+          <input type="checkbox" value={t.domain} data-pick-domain={t.domain} />
+          <span class="tc-main">
+            <span class="tc-name">{t.name}</span>
+            <span class="tc-domain">{t.domain}</span>
+          </span>
+          <span class={`tc-pill tc-${t.compliance_status}`}>{verdictLabel(t.compliance_status)}</span>
+        </label>
+      ))}
+    </div>
+    <p class="missing-note">
+      Missing a tool your team uses? <a href="/tools/#submit-tool">Submit it to the free checker</a>.
+    </p>
+  </section>
+  </section>
+
   <section class="summary-panel" aria-labelledby="sum-h" data-summary-panel>
     <div class="sum-head">
-      <h2 id="sum-h">Your stack summary (<span data-total>0</span> tools)</h2>
+      <h2 id="sum-h"><span class="step-n">2.</span> Your stack summary (<span data-total>0</span> tools)</h2>
       <div class="sum-actions no-print">
-        <button type="button" class="btn-secondary" data-copy-share-link hidden>Copy share link</button>
-        <button type="button" class="btn-secondary" data-copy-summary hidden>Copy summary</button>
-        <button type="button" class="btn-secondary" data-print-report hidden>Print / Save PDF</button>
-        <button type="button" class="btn-secondary" data-open-report hidden>Trust report</button>
-        <button type="button" class="btn-secondary" data-export-pbom hidden>Export AI-PBOM</button>
         <button type="button" class="btn-secondary" data-clear-stack hidden>Clear stack</button>
       </div>
     </div>
@@ -123,7 +222,7 @@ const jsonLd = {
 
     <div class="selected-wrap" data-selected-wrap hidden>
       <div class="tablewrap">
-        <table class="stack-table">
+        <table class="stack-table stack-rows" role="table">
           <thead>
             <tr>
               <th scope="col">Tool</th>
@@ -139,10 +238,66 @@ const jsonLd = {
     </div>
 
     <p class="empty-msg" data-empty-msg>
-      No tools selected yet. Pick from the catalog below or load a common team preset.
+      No tools selected yet. Scan a file or pick tools in step 1.
     </p>
 
-    <div class="pack-box free upgrade-box" data-upgrade-box>
+  </section>
+
+  <section class="share no-print" aria-labelledby="share-h">
+    <h2 id="share-h"><span class="step-n">3.</span> Share the result</h2>
+    <p class="empty-msg" data-share-empty>Add a tool first. Then you can share a report, a link or a badge here.</p>
+    <ul class="outputs" data-outputs hidden>
+      <li>
+        <h3>Trust Report</h3>
+        <p>One page for a customer or auditor, with a source link where we have one.</p>
+        <div class="out-actions">
+          <button type="button" class="btn-primary" data-open-report hidden>Open Trust Report</button>
+        </div>
+      </li>
+      <li>
+        <h3>Link or summary</h3>
+        <p>Send this stack to a colleague, or paste it into Slack or Jira.</p>
+        <div class="out-actions">
+          <button type="button" class="btn-secondary" data-copy-share-link hidden>Copy share link</button>
+          <button type="button" class="btn-secondary" data-copy-summary hidden>Copy summary</button>
+          <button type="button" class="btn-secondary" data-print-report hidden>Print / Save PDF</button>
+        </div>
+      </li>
+      <li>
+        <h3>AI-PBOM file</h3>
+        <p>An unsigned JSON list of these vendors, with verdicts and sources.</p>
+        <div class="out-actions">
+          <button type="button" class="btn-secondary" data-export-pbom hidden>Export AI-PBOM</button>
+        </div>
+      </li>
+    </ul>
+    <section class="embed" aria-labelledby="embed-h" data-badge-panel hidden>
+      <h3 id="embed-h">Badge for your README or website</h3>
+      <p>
+        Put your stack's result in a README or on your website. The badge shows the plan chosen above and the date of our data. It's a picture, so it won't update itself. It isn't a certificate.
+      </p>
+      <p class="embed-preview"><img alt="" data-badge-img /></p>
+      <ol>
+        <li>
+          <button type="button" class="btn-secondary" data-badge-download>Download ai-privacy-badge.svg</button>{" "}
+          and add it next to your README or web page.
+        </li>
+        <li>Copy a snippet. It links back to this stack on PolicyPeek. If the file is in another folder, change its path.</li>
+      </ol>
+      <label class="embed-list"><input type="checkbox" data-badge-list /> Also list each tool, linked to its PolicyPeek card</label>
+      <div class="embed-snip">
+        <label for="stack-badge-md">Markdown</label>
+        <textarea id="stack-badge-md" rows="4" readonly spellcheck="false" data-badge-md></textarea>
+        <button type="button" class="btn-secondary" data-badge-copy="stack-badge-md">Copy Markdown</button>
+      </div>
+      <div class="embed-snip">
+        <label for="stack-badge-html">HTML</label>
+        <textarea id="stack-badge-html" rows="4" readonly spellcheck="false" data-badge-html></textarea>
+        <button type="button" class="btn-secondary" data-badge-copy="stack-badge-html">Copy HTML</button>
+      </div>
+      <p class="sr-only" role="status" data-badge-status></p>
+    </section>
+  <div class="pack-box free upgrade-box" data-upgrade-box>
       <p class="pack-box-title">Keep this stack monitored automatically</p>
       <p>
         Vendors periodically update AI training terms. Get an alert when a tool's published verdict changes, plus monthly "all-clear" records, and CSV/PDF audit packs — or follow public diffs in the change log.
@@ -153,127 +308,6 @@ const jsonLd = {
         <a class="btn-link" href="/changes/">View policy changes</a>
       </p>
     </div>
-  </section>
-
-  <section class="embed no-print" aria-labelledby="embed-h" data-badge-panel hidden>
-    <h2 id="embed-h">Share / embed badge</h2>
-    <p>
-      Put your stack's result in a README or on your website. The badge shows the plan chosen above and the date of our data. It's a picture, so it won't update itself. It isn't a certificate.
-    </p>
-    <p class="embed-preview"><img alt="" data-badge-img /></p>
-    <ol>
-      <li>
-        <button type="button" class="btn-secondary" data-badge-download>Download ai-privacy-badge.svg</button>{" "}
-        and add it next to your README or web page.
-      </li>
-      <li>Copy a snippet. It links back to this stack on PolicyPeek. If the file is in another folder, change its path.</li>
-    </ol>
-    <label class="embed-list"><input type="checkbox" data-badge-list /> Also list each tool, linked to its PolicyPeek card</label>
-    <div class="embed-snip">
-      <label for="stack-badge-md">Markdown</label>
-      <textarea id="stack-badge-md" rows="4" readonly spellcheck="false" data-badge-md></textarea>
-      <button type="button" class="btn-secondary" data-badge-copy="stack-badge-md">Copy Markdown</button>
-    </div>
-    <div class="embed-snip">
-      <label for="stack-badge-html">HTML</label>
-      <textarea id="stack-badge-html" rows="4" readonly spellcheck="false" data-badge-html></textarea>
-      <button type="button" class="btn-secondary" data-badge-copy="stack-badge-html">Copy HTML</button>
-    </div>
-    <p class="sr-only" role="status" data-badge-status></p>
-  </section>
-
-  <section class="import no-print" id="scan" aria-labelledby="imp-h" data-import data-api={import.meta.env.PUBLIC_API_BASE_URL} hidden>
-    <h2 id="imp-h">Drop or paste a project file</h2>
-    <p class="local-badge">Parsed locally in your browser — nothing is uploaded</p>
-    <p>
-      We find the AI vendors in your project and add them to your stack. Works with <code>package.json</code>, <code>requirements.txt</code>, <code>pyproject.toml</code>, <code>go.mod</code>, <code>Cargo.toml</code>, <code>.env.example</code>, <code>Dockerfile</code>, <code>.mcp.json</code> and <code>ai-pbom.json</code>, up to 256 KB each. Never use a real <code>.env</code>: we refuse to open it.
-    </p>
-    <div class="drop" data-drop>
-      <label for="stack-import-text">Drop files here, or paste the content of one</label>
-      <textarea id="stack-import-text" rows="5" spellcheck="false" autocomplete="off" data-import-text></textarea>
-      <div class="import-actions">
-        <button type="button" class="btn-secondary" data-import-run>Find AI vendors</button>
-        <label class="btn-secondary file-btn">Choose files<input type="file" class="sr-only" multiple data-import-file /></label>
-      </div>
-      <details>
-        <summary>Check an AI-PBOM signature with my own public key</summary>
-        <label for="stack-import-key">Public JWK or JWKS. Leave empty to use PolicyPeek's published keys</label>
-        <textarea id="stack-import-key" rows="3" spellcheck="false" autocomplete="off" data-import-key></textarea>
-      </details>
-    </div>
-    <div class="import-msg" data-import-msg role="status"></div>
-    <div data-found hidden>
-      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="found-h">
-        <table class="stack-table found-table">
-          <caption id="found-h">AI vendors found, judged on each plan's terms</caption>
-          <thead>
-            <tr>
-              <th scope="col">Tool</th>
-              <th scope="col">Found as</th>
-              <th scope="col">Consumer / free</th>
-              <th scope="col">Business / team</th>
-              <th scope="col">API / SDK</th>
-            </tr>
-          </thead>
-          <tbody data-found-body></tbody>
-        </table>
-      </div>
-      <p class="report-note" data-found-star hidden>* This plan's terms were not checked separately. The consumer verdict is shown.</p>
-      <div class="import-actions">
-        <a class="btn-secondary" href="#sum-h">See stack summary</a>
-        <button type="button" class="btn-secondary" data-found-report>Open Trust Report</button>
-        <a class="btn-secondary" href="#embed-h">Get the badge</a>
-      </div>
-    </div>
-    <div class="verify" data-verify role="status" hidden>
-      <strong data-verify-title></strong>
-      <span data-verify-detail></span>
-      <button type="button" class="btn-secondary" data-open-signed hidden>Open the Verified Trust Report</button>
-    </div>
-  </section>
-
-  <section class="picker" aria-labelledby="pick-h">
-    <h2 id="pick-h">Select tools in your stack</h2>
-    <div class="presets">
-      <span class="presets-label">Quick presets:</span>
-      {presets.map((p) => (
-        <button type="button" class="preset-btn" data-preset={p.domains.join(",")}>
-          {p.label}
-        </button>
-      ))}
-    </div>
-
-    <div class="search-row">
-      <label for="stack-search" class="sr-only">Filter tools by name or domain</label>
-      <input
-        id="stack-search"
-        type="search"
-        placeholder="Filter tools (e.g. Slack, Notion, Cursor, ChatGPT, HubSpot)..."
-        autocomplete="off"
-        spellcheck="false"
-        data-stack-search
-      />
-    </div>
-
-    <div class="tool-grid" data-tool-grid>
-      {allTools.map((t) => (
-        <label
-          class="tool-card"
-          data-card-domain={t.domain}
-          data-card-search={`${t.name.toLowerCase()} ${t.domain.toLowerCase()}`}
-        >
-          <input type="checkbox" value={t.domain} data-pick-domain={t.domain} />
-          <span class="tc-main">
-            <span class="tc-name">{t.name}</span>
-            <span class="tc-domain">{t.domain}</span>
-          </span>
-          <span class={`tc-pill tc-${t.compliance_status}`}>{verdictLabel(t.compliance_status)}</span>
-        </label>
-      ))}
-    </div>
-    <p class="missing-note">
-      Missing a tool your team uses? <a href="/tools/#submit-tool">Submit it to the free checker</a>.
-    </p>
   </section>
   </div>
 
@@ -294,7 +328,7 @@ const jsonLd = {
     <h2>Data processing summary</h2>
     <p data-report-coverage></p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Data processing summary">
-      <table class="stack-table report-table">
+      <table class="stack-table stack-rows report-table" role="table">
         <thead>
           <tr>
             <th scope="col">Vendor</th>
@@ -390,6 +424,16 @@ const jsonLd = {
       const ev = context === "consumer_free" ? null : evaluations?.contexts[context]?.find((e) => e.domain === t.domain);
       if (!ev) return { ...t, unverified: false };
       return { ...t, status: ev.effective_status, label: labels[ev.effective_status] ?? t.label, unverified: !ev.tier_verified };
+    }
+
+    /** Table roles, and the column name each cell shows on phones (.stack-rows in Layout). */
+    function labelRow(tr: HTMLTableRowElement, columns: string[]) {
+      tr.setAttribute("role", "row");
+      [...tr.cells].forEach((cell, i) => {
+        cell.setAttribute("role", cell.tagName === "TH" ? "rowheader" : "cell");
+        if (i > 0 && columns[i]) cell.dataset.label = columns[i];
+      });
+      return tr;
     }
 
     const labelTimers = new WeakMap<HTMLButtonElement, number>();
@@ -512,6 +556,9 @@ const jsonLd = {
       if (exportBtn) exportBtn.hidden = n === 0;
       if (openReportBtn) openReportBtn.hidden = n === 0;
       if (contextToggle) contextToggle.hidden = n === 0;
+      document.querySelector<HTMLElement>("[data-outputs]")!.hidden = n === 0;
+      document.querySelector<HTMLElement>("[data-share-empty]")!.hidden = n > 0;
+      document.querySelector<HTMLElement>("[data-flow-count]")!.textContent = n > 0 ? `(${n})` : "";
       if (contextNote) {
         const unverified = selected.filter((t) => t.unverified).length;
         contextNote.hidden = context === "consumer_free" || n === 0;
@@ -537,7 +584,8 @@ const jsonLd = {
         for (const t of selected) {
           const tr = document.createElement("tr");
 
-          const tdTool = document.createElement("td");
+          const tdTool = document.createElement("th");
+          tdTool.scope = "row";
           const a = document.createElement("a");
           a.href = t.href;
           a.textContent = t.name;
@@ -562,11 +610,12 @@ const jsonLd = {
           rm.type = "button";
           rm.className = "rm-btn";
           rm.textContent = "Remove";
+          rm.setAttribute("aria-label", `Remove ${t.name}`);
           rm.addEventListener("click", () => toggleInStack(t.domain));
           tdAct.appendChild(rm);
 
           tr.append(tdTool, tdVerdict, tdBiz, tdDate, tdAct);
-          selectedBody.appendChild(tr);
+          selectedBody.appendChild(labelRow(tr, ["Tool", "Verdict", "Business differs?", "Last checked"]));
         }
       }
 
@@ -746,7 +795,7 @@ const jsonLd = {
             }
             tr.append(cell);
           });
-          return tr;
+          return labelRow(tr, ["Vendor", "Trains on your data?", "DPA offered?", "Data retention", "EU residency", "Source, checked"]);
         }),
       );
       mainEl.hidden = true;
@@ -756,7 +805,7 @@ const jsonLd = {
     }
 
     openReportBtn?.addEventListener("click", () => {
-      openReport(false).catch(() => flashButtonLabel(openReportBtn, "Try again", "Trust report"));
+      openReport(false).catch(() => flashButtonLabel(openReportBtn, "Try again", "Open Trust Report"));
     });
     openSignedBtn.addEventListener("click", () => void openReport(true));
     rep("back").addEventListener("click", () => {
@@ -836,7 +885,7 @@ const jsonLd = {
               } else td.textContent = "Couldn't load";
               tr.append(td);
             }
-            return tr;
+            return labelRow(tr, ["Tool", "Found as", "Consumer / free", "Business / team", "API / SDK"]);
           }),
         );
         el("[data-found-star]").hidden = !star;
@@ -1006,6 +1055,8 @@ const jsonLd = {
 
     window.addEventListener(STACK_EVENT, render);
     render();
+    // A shared or extension link already has its tools, so start at the result.
+    if (sharedDomains.length + added.length > 0) document.getElementById("sum-h")?.scrollIntoView();
 
     // Shared report links. A signed one carries the document in the #fragment, is
     // checked again here, and never changes the visitor's own stack.
@@ -1086,17 +1137,6 @@ const jsonLd = {
   .print-header {
     display: none;
   }
-  .btn-secondary {
-    appearance: none;
-    cursor: pointer;
-    background: var(--bg);
-    color: var(--fg);
-    border: 2px solid var(--line);
-    padding: 0.35rem 0.7rem;
-    font-weight: 700;
-    font-size: 0.85rem;
-  }
-  .btn-secondary:hover { background: var(--fg); color: var(--bg); }
   .stat-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1142,9 +1182,29 @@ const jsonLd = {
   .ctx { border: 1px solid var(--line-soft); padding: 0.5rem 0.75rem; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; font-size: 0.9rem; }
   .ctx[hidden] { display: none; }
   .ctx legend { font-weight: 700; padding: 0 0.3rem; }
-  .import, .embed { margin-bottom: 2.25rem; }
+  .flow { list-style: none; counter-reset: flow; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 2rem; padding: 0; border: 2px solid var(--line); }
+  .flow li { counter-increment: flow; padding: 0.55rem 0.8rem; font-weight: 700; font-size: 0.95rem; }
+  .flow li + li { border-left: 1px solid var(--line-soft); }
+  .flow li::before { content: counter(flow) ". "; font-family: var(--font-mono); color: var(--muted); }
+  .step-n { font-family: var(--font-mono); font-size: 0.85em; color: var(--muted); }
+  .step-add, .share { margin-bottom: 2.5rem; }
+  .step-add > h2, .share > h2 { margin: 0 0 0.75rem; padding-top: 0.75rem; border-top: 3px solid var(--line); }
+  .step-add h3, .share h3 { margin: 0 0 0.4rem; font-size: 1.25rem; }
+  .import { margin-bottom: 2rem; }
+  .import > p { margin: 0.6rem 0; }
+  .outputs { list-style: none; margin: 0 0 1.75rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .outputs[hidden] { display: none; }
+  .outputs li { display: flex; flex-direction: column; }
+  .outputs p { margin: 0 0 0.75rem; font-size: 0.92rem; color: var(--muted); }
+  .out-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .embed { padding-top: 1.25rem; border-top: 1px solid var(--line-soft); margin-bottom: 1.5rem; }
+  @media (max-width: 680px) {
+    .outputs { grid-template-columns: minmax(0, 1fr); }
+    .flow li { padding: 0.5rem 0.55rem; font-size: 0.85rem; line-height: 1.35; }
+    .summary-panel { padding: 1rem; }
+  }
   .embed-preview { overflow-x: auto; }
-  .embed-preview img { display: block; max-width: none; }
+  .embed-preview img { display: block; max-width: 100%; height: auto; }
   .embed ol { padding-left: 1.25rem; }
   .embed li { margin-bottom: 0.5rem; }
   .embed-list { display: block; margin-bottom: 0.75rem; font-size: 0.92rem; }
@@ -1155,9 +1215,9 @@ const jsonLd = {
   .drop.is-over { border-style: solid; background: var(--bg); }
   .drop label:not(.btn-secondary) { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.3rem; }
   .drop textarea { width: 100%; font-family: var(--font-mono); font-size: 0.82rem; padding: 0.5rem; border: 2px solid var(--line); background: var(--bg); color: var(--fg); }
-  .drop summary { cursor: pointer; font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .drop summary { cursor: pointer; padding: 0.15rem 0; font-size: 0.9rem; margin-bottom: 0.5rem; }
   .import-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
-  .file-btn:focus-within { outline: 3px solid var(--id); outline-offset: 2px; }
+  .file-btn:focus-within { outline: 2px solid var(--id); outline-offset: 2px; }
   .import-msg { overflow-wrap: anywhere; margin: 0.75rem 0; }
   .import-msg :global(p) { margin: 0 0 0.4rem; }
   .import-msg :global(.warn) { border-left: 4px solid var(--red-fg); padding-left: 0.6rem; font-weight: 700; }
@@ -1176,8 +1236,7 @@ const jsonLd = {
   .report-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0 0 1rem; }
   .report-meta :global(dt) { font-size: 0.82rem; color: var(--muted); }
   .report-meta :global(dd) { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
-  .found-table :global(.tc-pill) { display: inline-block; white-space: normal; }
-  .found-table :global(th), .found-table :global(td), .report-table :global(th), .report-table :global(td) { text-align: left; vertical-align: top; padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--line-soft); }
+  .stack-table :global(.tc-pill) { display: inline-block; white-space: normal; line-height: 1.35; }
   .report-table :global(.when) { display: block; white-space: nowrap; color: var(--muted); }
   .report-note { font-size: 0.88rem; color: var(--muted); }
   .empty-msg { color: var(--muted); margin: 0.5rem 0 1rem; }
@@ -1189,20 +1248,24 @@ const jsonLd = {
     border: 1px solid var(--line-soft);
     font-size: 0.92rem;
   }
-  .stack-table th, .stack-table td {
-    text-align: left;
-    padding: 0.5rem 0.65rem;
-    border-bottom: 1px solid var(--line-soft);
+  /* On phones .stack-rows (Layout) lays the cells out instead. */
+  @media (min-width: 641px), print {
+    .stack-table :global(th), .stack-table :global(td) {
+      vertical-align: top;
+      text-align: left;
+      padding: 0.5rem 0.65rem;
+      border-bottom: 1px solid var(--line-soft);
+    }
   }
-  .stack-table th {
+  .stack-table thead th {
     font-family: var(--font-head);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     font-size: 0.82rem;
     color: var(--muted);
   }
-  .mono { font-family: var(--font-mono); font-size: 0.85rem; white-space: nowrap; }
-  .rm-btn {
+  .stack-table :global(.mono) { font-family: var(--font-mono); font-size: 0.85rem; white-space: nowrap; }
+  .stack-table :global(.rm-btn) {
     appearance: none;
     cursor: pointer;
     background: none;
@@ -1211,9 +1274,9 @@ const jsonLd = {
     padding: 0.2rem 0.5rem;
     font-size: 0.8rem;
   }
-  .rm-btn:hover { border-color: var(--fg); color: var(--fg); }
+  .stack-table :global(.rm-btn:hover) { border-color: var(--fg); color: var(--fg); }
   .upgrade-box { margin: 1rem 0 0; max-width: none; background: var(--bg); }
-  .btn-link { font-weight: 700; font-size: 0.9rem; display: inline-block; margin-top: 0.35rem; }
+  .btn-link { margin-right: 0.9rem; font-weight: 700; font-size: 0.9rem; display: inline-block; margin-top: 0.35rem; }
   .presets {
     display: flex;
     flex-wrap: wrap;
@@ -1246,6 +1309,17 @@ const jsonLd = {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.55rem;
+    /* Its own scroll area, so steps 2 and 3 stay close however long the catalog is. */
+    max-height: 26rem;
+    overflow-y: auto;
+    padding: 0.55rem;
+    border: 2px solid var(--line);
+  }
+  @media (max-width: 860px) {
+    /* The verdict goes under the name instead of covering it. */
+    .tool-card { flex-wrap: wrap; }
+    .tc-main { flex-basis: calc(100% - 2rem); }
+    .tool-card :global(.tc-pill), .tool-card .tc-pill { margin-left: 1.7rem; white-space: normal; }
   }
   @media (max-width: 640px) {
     .tool-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1259,6 +1333,7 @@ const jsonLd = {
     background: var(--bg);
     cursor: pointer;
   }
+  .tool-card[hidden] { display: none; }
   .tool-card:hover { border-color: var(--line); }
   .tool-card.is-picked {
     border: 2px solid var(--line);
@@ -1289,8 +1364,7 @@ const jsonLd = {
     .upgrade-box,
     .sum-actions,
     .shared-banner,
-    .rm-btn,
-    .col-remove,
+    :global(.col-remove),
     .no-print {
       display: none !important;
     }
