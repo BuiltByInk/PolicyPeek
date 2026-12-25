@@ -314,12 +314,12 @@ DELETE FROM tools WHERE name IS 'Databricks'
 DELETE FROM compliance_changelog WHERE tool_id IN (SELECT t.id FROM tools t JOIN tool_policy_facts f ON f.tool_id = t.id
   WHERE t.name IS 'Snowflake Cortex AI'
     AND t.domain IS 'snowflake.com'
-    AND t.compliance_status IS 'compliant'
-    AND t.summary IS 'Rated on Snowflake''s AI features, from its documentation. The AI overview says: "Snowflake never uses your Customer Data to train models made available to our customer base." The Cortex Analyst page says: "Cortex Analyst does not train on Customer Data." That page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake''s AI terms and trust page could not be read.'
+    AND t.compliance_status IS 'unrated'
+    AND t.summary IS 'Policy unclear: the pages read do not say whether the questions you type are used for training. Snowflake''s AI overview says: "Snowflake never uses your Customer Data to train models made available to our customer base." Its Cortex Analyst page says: "Cortex Analyst does not train on Customer Data." But that page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake''s AI terms and trust page could not be read.'
     AND t.data_retention IS NULL
-    AND t.trains_on_user_data IS 0
+    AND t.trains_on_user_data IS NULL
     AND t.gdpr_mentioned IS NULL
-    AND t.opt_out_available IS 0
+    AND t.opt_out_available IS NULL
     AND t.source_urls IS '["https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst","https://docs.snowflake.com/en/guides-overview-ai-features"]'
     AND t.verified IS 1
     AND t.auto_published IS 0
@@ -327,27 +327,27 @@ DELETE FROM compliance_changelog WHERE tool_id IN (SELECT t.id FROM tools t JOIN
     AND t.sourced_from_archive IS 0
     AND t.last_checked_at IS '2026-12-25T08:00:00.000Z'
     AND t.manual_override IS 1
-    AND f.trains_by_default IS 'no'
-    AND f.opt_out_method IS 'Not applicable (does not train by default)'
+    AND f.trains_by_default IS 'unclear'
+    AND f.opt_out_method IS NULL
     AND f.opt_out_url IS NULL
-    AND f.opt_out_available_on IS 'not_applicable'
+    AND f.opt_out_available_on IS 'unclear'
     AND f.retention_period IS NULL
     AND f.retention_days IS NULL
     AND f.zero_data_retention_offered IS 'unclear'
     AND f.business_plan_differs IS 'unclear'
     AND f.business_plan_note IS NULL
-    AND f.source_url IS 'https://docs.snowflake.com/en/guides-overview-ai-features'
+    AND f.source_url IS 'https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst'
     AND f.last_verified_at IS '2026-12-25'
-    AND f.evidence IS '{"trains_by_default":{"quote":"Snowflake never uses your Customer Data to train models made available to our customer base.","url":["https://docs.snowflake.com/en/guides-overview-ai-features"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}');
+    AND f.evidence IS '{}');
 DELETE FROM tool_tier_facts WHERE tool_id IN (SELECT t.id FROM tools t JOIN tool_policy_facts f ON f.tool_id = t.id
   WHERE t.name IS 'Snowflake Cortex AI'
     AND t.domain IS 'snowflake.com'
-    AND t.compliance_status IS 'compliant'
-    AND t.summary IS 'Rated on Snowflake''s AI features, from its documentation. The AI overview says: "Snowflake never uses your Customer Data to train models made available to our customer base." The Cortex Analyst page says: "Cortex Analyst does not train on Customer Data." That page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake''s AI terms and trust page could not be read.'
+    AND t.compliance_status IS 'unrated'
+    AND t.summary IS 'Policy unclear: the pages read do not say whether the questions you type are used for training. Snowflake''s AI overview says: "Snowflake never uses your Customer Data to train models made available to our customer base." Its Cortex Analyst page says: "Cortex Analyst does not train on Customer Data." But that page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake''s AI terms and trust page could not be read.'
     AND t.data_retention IS NULL
-    AND t.trains_on_user_data IS 0
+    AND t.trains_on_user_data IS NULL
     AND t.gdpr_mentioned IS NULL
-    AND t.opt_out_available IS 0
+    AND t.opt_out_available IS NULL
     AND t.source_urls IS '["https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst","https://docs.snowflake.com/en/guides-overview-ai-features"]'
     AND t.verified IS 1
     AND t.auto_published IS 0
@@ -355,27 +355,27 @@ DELETE FROM tool_tier_facts WHERE tool_id IN (SELECT t.id FROM tools t JOIN tool
     AND t.sourced_from_archive IS 0
     AND t.last_checked_at IS '2026-12-25T08:00:00.000Z'
     AND t.manual_override IS 1
-    AND f.trains_by_default IS 'no'
-    AND f.opt_out_method IS 'Not applicable (does not train by default)'
+    AND f.trains_by_default IS 'unclear'
+    AND f.opt_out_method IS NULL
     AND f.opt_out_url IS NULL
-    AND f.opt_out_available_on IS 'not_applicable'
+    AND f.opt_out_available_on IS 'unclear'
     AND f.retention_period IS NULL
     AND f.retention_days IS NULL
     AND f.zero_data_retention_offered IS 'unclear'
     AND f.business_plan_differs IS 'unclear'
     AND f.business_plan_note IS NULL
-    AND f.source_url IS 'https://docs.snowflake.com/en/guides-overview-ai-features'
+    AND f.source_url IS 'https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst'
     AND f.last_verified_at IS '2026-12-25'
-    AND f.evidence IS '{"trains_by_default":{"quote":"Snowflake never uses your Customer Data to train models made available to our customer base.","url":["https://docs.snowflake.com/en/guides-overview-ai-features"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}');
+    AND f.evidence IS '{}');
 DELETE FROM tool_policy_facts WHERE tool_id IN (SELECT t.id FROM tools t JOIN tool_policy_facts f ON f.tool_id = t.id
   WHERE t.name IS 'Snowflake Cortex AI'
     AND t.domain IS 'snowflake.com'
-    AND t.compliance_status IS 'compliant'
-    AND t.summary IS 'Rated on Snowflake''s AI features, from its documentation. The AI overview says: "Snowflake never uses your Customer Data to train models made available to our customer base." The Cortex Analyst page says: "Cortex Analyst does not train on Customer Data." That page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake''s AI terms and trust page could not be read.'
+    AND t.compliance_status IS 'unrated'
+    AND t.summary IS 'Policy unclear: the pages read do not say whether the questions you type are used for training. Snowflake''s AI overview says: "Snowflake never uses your Customer Data to train models made available to our customer base." Its Cortex Analyst page says: "Cortex Analyst does not train on Customer Data." But that page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake''s AI terms and trust page could not be read.'
     AND t.data_retention IS NULL
-    AND t.trains_on_user_data IS 0
+    AND t.trains_on_user_data IS NULL
     AND t.gdpr_mentioned IS NULL
-    AND t.opt_out_available IS 0
+    AND t.opt_out_available IS NULL
     AND t.source_urls IS '["https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst","https://docs.snowflake.com/en/guides-overview-ai-features"]'
     AND t.verified IS 1
     AND t.auto_published IS 0
@@ -383,26 +383,26 @@ DELETE FROM tool_policy_facts WHERE tool_id IN (SELECT t.id FROM tools t JOIN to
     AND t.sourced_from_archive IS 0
     AND t.last_checked_at IS '2026-12-25T08:00:00.000Z'
     AND t.manual_override IS 1
-    AND f.trains_by_default IS 'no'
-    AND f.opt_out_method IS 'Not applicable (does not train by default)'
+    AND f.trains_by_default IS 'unclear'
+    AND f.opt_out_method IS NULL
     AND f.opt_out_url IS NULL
-    AND f.opt_out_available_on IS 'not_applicable'
+    AND f.opt_out_available_on IS 'unclear'
     AND f.retention_period IS NULL
     AND f.retention_days IS NULL
     AND f.zero_data_retention_offered IS 'unclear'
     AND f.business_plan_differs IS 'unclear'
     AND f.business_plan_note IS NULL
-    AND f.source_url IS 'https://docs.snowflake.com/en/guides-overview-ai-features'
+    AND f.source_url IS 'https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst'
     AND f.last_verified_at IS '2026-12-25'
-    AND f.evidence IS '{"trains_by_default":{"quote":"Snowflake never uses your Customer Data to train models made available to our customer base.","url":["https://docs.snowflake.com/en/guides-overview-ai-features"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}');
+    AND f.evidence IS '{}');
 DELETE FROM tools WHERE name IS 'Snowflake Cortex AI'
     AND domain IS 'snowflake.com'
-    AND compliance_status IS 'compliant'
-    AND summary IS 'Rated on Snowflake''s AI features, from its documentation. The AI overview says: "Snowflake never uses your Customer Data to train models made available to our customer base." The Cortex Analyst page says: "Cortex Analyst does not train on Customer Data." That page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake''s AI terms and trust page could not be read.'
+    AND compliance_status IS 'unrated'
+    AND summary IS 'Policy unclear: the pages read do not say whether the questions you type are used for training. Snowflake''s AI overview says: "Snowflake never uses your Customer Data to train models made available to our customer base." Its Cortex Analyst page says: "Cortex Analyst does not train on Customer Data." But that page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake''s AI terms and trust page could not be read.'
     AND data_retention IS NULL
-    AND trains_on_user_data IS 0
+    AND trains_on_user_data IS NULL
     AND gdpr_mentioned IS NULL
-    AND opt_out_available IS 0
+    AND opt_out_available IS NULL
     AND source_urls IS '["https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst","https://docs.snowflake.com/en/guides-overview-ai-features"]'
     AND verified IS 1
     AND auto_published IS 0
@@ -1126,10 +1126,10 @@ DELETE FROM tools WHERE name IS 'Qodo'
     AND manual_override IS 1
     AND NOT EXISTS (SELECT 1 FROM tool_policy_facts f WHERE f.tool_id = tools.id);
 
--- hebbia.ai
+-- hebbia.com
 DELETE FROM compliance_changelog WHERE tool_id IN (SELECT t.id FROM tools t JOIN tool_policy_facts f ON f.tool_id = t.id
   WHERE t.name IS 'Hebbia'
-    AND t.domain IS 'hebbia.ai'
+    AND t.domain IS 'hebbia.com'
     AND t.compliance_status IS 'compliant'
     AND t.summary IS 'Hebbia''s security page says: "Your documents, prompts, and outputs are never used to train Hebbia''s models or any model provider we work with." Its services agreement (last updated 14 December 2026) says "Hebbia will not use, and will contractually require its third-party AI model providers not to use" customer materials, prompts or outputs "to train or fine-tune any artificial intelligence or machine learning model", unless the customer agrees in writing.'
     AND t.data_retention IS 'Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination'
@@ -1157,7 +1157,7 @@ DELETE FROM compliance_changelog WHERE tool_id IN (SELECT t.id FROM tools t JOIN
     AND f.evidence IS '{"trains_by_default":{"quote":"Your documents, prompts, and outputs are never used to train Hebbia''s models or any model provider we work with.","url":["https://www.hebbia.com/security"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"},"retention_period":{"quote":"Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination","url":["https://www.hebbia.com/dpa/"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"},"retention_days":{"quote":"Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination","url":["https://www.hebbia.com/dpa/"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}');
 DELETE FROM tool_tier_facts WHERE tool_id IN (SELECT t.id FROM tools t JOIN tool_policy_facts f ON f.tool_id = t.id
   WHERE t.name IS 'Hebbia'
-    AND t.domain IS 'hebbia.ai'
+    AND t.domain IS 'hebbia.com'
     AND t.compliance_status IS 'compliant'
     AND t.summary IS 'Hebbia''s security page says: "Your documents, prompts, and outputs are never used to train Hebbia''s models or any model provider we work with." Its services agreement (last updated 14 December 2026) says "Hebbia will not use, and will contractually require its third-party AI model providers not to use" customer materials, prompts or outputs "to train or fine-tune any artificial intelligence or machine learning model", unless the customer agrees in writing.'
     AND t.data_retention IS 'Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination'
@@ -1185,7 +1185,7 @@ DELETE FROM tool_tier_facts WHERE tool_id IN (SELECT t.id FROM tools t JOIN tool
     AND f.evidence IS '{"trains_by_default":{"quote":"Your documents, prompts, and outputs are never used to train Hebbia''s models or any model provider we work with.","url":["https://www.hebbia.com/security"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"},"retention_period":{"quote":"Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination","url":["https://www.hebbia.com/dpa/"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"},"retention_days":{"quote":"Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination","url":["https://www.hebbia.com/dpa/"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}');
 DELETE FROM tool_policy_facts WHERE tool_id IN (SELECT t.id FROM tools t JOIN tool_policy_facts f ON f.tool_id = t.id
   WHERE t.name IS 'Hebbia'
-    AND t.domain IS 'hebbia.ai'
+    AND t.domain IS 'hebbia.com'
     AND t.compliance_status IS 'compliant'
     AND t.summary IS 'Hebbia''s security page says: "Your documents, prompts, and outputs are never used to train Hebbia''s models or any model provider we work with." Its services agreement (last updated 14 December 2026) says "Hebbia will not use, and will contractually require its third-party AI model providers not to use" customer materials, prompts or outputs "to train or fine-tune any artificial intelligence or machine learning model", unless the customer agrees in writing.'
     AND t.data_retention IS 'Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination'
@@ -1212,7 +1212,7 @@ DELETE FROM tool_policy_facts WHERE tool_id IN (SELECT t.id FROM tools t JOIN to
     AND f.last_verified_at IS '2026-12-25'
     AND f.evidence IS '{"trains_by_default":{"quote":"Your documents, prompts, and outputs are never used to train Hebbia''s models or any model provider we work with.","url":["https://www.hebbia.com/security"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"},"retention_period":{"quote":"Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination","url":["https://www.hebbia.com/dpa/"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"},"retention_days":{"quote":"Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination","url":["https://www.hebbia.com/dpa/"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}');
 DELETE FROM tools WHERE name IS 'Hebbia'
-    AND domain IS 'hebbia.ai'
+    AND domain IS 'hebbia.com'
     AND compliance_status IS 'compliant'
     AND summary IS 'Hebbia''s security page says: "Your documents, prompts, and outputs are never used to train Hebbia''s models or any model provider we work with." Its services agreement (last updated 14 December 2026) says "Hebbia will not use, and will contractually require its third-party AI model providers not to use" customer materials, prompts or outputs "to train or fine-tune any artificial intelligence or machine learning model", unless the customer agrees in writing.'
     AND data_retention IS 'Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination'

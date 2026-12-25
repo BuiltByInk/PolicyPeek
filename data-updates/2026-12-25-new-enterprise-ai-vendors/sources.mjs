@@ -59,7 +59,7 @@ export const TOOLS = [
   {
     domain: "snowflake.com",
     name: "Snowflake Cortex AI",
-    trains: false, optOut: false, gdpr: null,
+    trains: null, optOut: null, gdpr: null,
     urls: [
       "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst",
       "https://docs.snowflake.com/en/guides-overview-ai-features",
@@ -70,8 +70,7 @@ export const TOOLS = [
       ...page("https://docs.snowflake.com/en/guides-overview-ai-features",
         "Snowflake never uses your Customer Data to train models made available to our customer base."),
     ],
-    trainsQuote: 1,
-    summary: `Rated on Snowflake's AI features, from its documentation. The AI overview says: "{1}" The Cortex Analyst page says: "{0}" That page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake's AI terms and trust page could not be read.`,
+    summary: `Policy unclear: the pages read do not say whether the questions you type are used for training. Snowflake's AI overview says: "{1}" Its Cortex Analyst page says: "{0}" But that page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake's AI terms and trust page could not be read.`,
   },
   {
     domain: "posthog.com",
@@ -202,7 +201,7 @@ export const TOOLS = [
     extraQuotes: page("https://www.qodo.ai/pricing/", "Do you train AI models on my code?"),
   },
   {
-    domain: "hebbia.ai",
+    domain: "hebbia.com",
     name: "Hebbia",
     trains: false, optOut: false, gdpr: true,
     urls: ["https://www.hebbia.com/security", "https://www.hebbia.com/dpa/", "https://www.hebbia.com/privacy"],

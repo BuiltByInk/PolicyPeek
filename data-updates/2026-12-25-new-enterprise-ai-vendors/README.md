@@ -10,12 +10,12 @@ The rules are not changed.
 | Vendor | Verdict | Why |
 |---|---|---|
 | Linear | `compliant` | Its AI addendum rules out training on customer data. |
-| Snowflake Cortex AI | `compliant` | Its docs rule out training shared models on customer data. |
 | Hebbia | `compliant` | Documents, prompts and outputs are never used for training. |
 | PostHog | `compliant_with_caveats` | US Cloud trains by default, and an admin can opt out. |
 | Sentry | `not_compliant` | Trains on non-identifying data by default. No opt-out described. |
 | Vapi | `not_compliant` | Call recordings may be kept to train models. No opt-out described. |
 | Retell AI | `not_compliant` | De-identified call data is used for training. No opt-out described. |
+| Snowflake Cortex AI | `unrated` | Rules out training on Customer Data, silent on typed questions. AI terms not read. |
 | Databricks | `unrated` | Rules out one kind of training, silent on its own internal models. |
 | Datadog | `unrated` | No page read mentions model training. |
 | Glean | `unrated` | Covers OpenAI models only, silent on Glean's own. |
@@ -37,12 +37,12 @@ The rules are not changed.
 4. **Retell AI.** The terms mention opting out of recording, without saying how or whether that
    stops training. Counting it as an opt-out gives `compliant_with_caveats`.
 5. **Snowflake.** The docs class typed questions as Usage Data, not Customer Data, and the pages read
-   don't say how Usage Data is handled. Its AI terms returned HTTP 403. The cautious choice is `unrated`.
+   don't say how Usage Data is handled. Its AI terms returned HTTP 403. Settled 25 December: `unrated`
+   until those terms can be read.
 6. **PostHog.** The rating is for US Cloud. EU Cloud is off by default, which would be `compliant`. Its
    terms, privacy policy and DPA could not be read.
-7. **Hebbia's domain.** The brief says `hebbia.ai`, but every policy page is on `hebbia.com`, and
-   `hebbia.ai` could not be reached. Lookups for `hebbia.com` won't find this card. If the product
-   lives on `hebbia.com`, change `domain` in `sources.mjs` and the test, then run `generate.mjs`.
+7. **Hebbia's domain.** Settled 25 December: the card is on `hebbia.com`, where every policy page is.
+   The brief named Hebbia's `.ai` domain, which could not be reached. Lookups for it won't find this card.
 8. **Vercel's page.** `frontend/public/_redirects` still sends `/tools/vercel.com/` to the v0 card. Remove
    those two lines when this goes live, or the new page can't be opened. You could also drop this card.
 

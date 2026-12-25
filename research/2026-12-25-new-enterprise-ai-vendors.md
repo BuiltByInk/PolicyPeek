@@ -4,7 +4,8 @@
 its verdicts and the points to decide are in `data-updates/2026-12-25-new-enterprise-ai-vendors/`.
 Nothing has been applied.
 
-`perplexity.ai` is already in `frontend/data/tools.json`, so `hebbia.ai` takes its place.
+`perplexity.ai` is already in `frontend/data/tools.json`, so Hebbia takes its place. The brief
+named `hebbia.ai`; the card uses `hebbia.com`, where its policy pages are.
 None of the other 14 domains is in the catalogue.
 
 ## Registry identifiers (for `packages/core/src/registry.ts`)
@@ -34,7 +35,7 @@ not verified, not that none exists.
 | retellai.com | `retell-sdk`, `retell-client-js-sdk` | `retell-sdk` | `RETELL_API_KEY` | `api.retellai.com` |
 | glean.com | `@gleanwork/api-client`, `@gleanwork/mcp-server`, `@gleanwork/local-mcp-server` | `glean-api-client`, `glean-indexing-sdk` | `GLEAN_API_TOKEN`, `GLEAN_INSTANCE`, `GLEAN_SERVER_URL`, `GLEAN_INDEXING_API_TOKEN` | per-customer: `<instance>-be.glean.com` |
 | qodo.ai | `@qodo/command`, `@qodo/gen` | `pr-agent` (author QodoAI, repository now `the-pr-agent/pr-agent`; check before use) | `QODO_API_KEY` | `api.qodo.ai`, `api.gen.qodo.ai`, `api.ng.command.qodo.ai` |
-| hebbia.ai | – | – | – | – |
+| hebbia.com | – | – | – | – |
 
 ### Do not add: name collisions
 
@@ -66,7 +67,7 @@ could not be read, so the next session doesn't repeat it.
 | retellai.com | Terms, privacy | DPA |
 | glean.com | Privacy, website terms with service agreement, security | `trust.glean.com` |
 | qodo.ai | Terms, business terms, privacy, pricing, DPA | `docs.qodo.ai` (did not resolve) |
-| hebbia.ai | On `hebbia.com`: privacy, security, first part of the services agreement | Rest of the agreement; `hebbia.ai` did not resolve |
+| hebbia.com | Privacy, security, first part of the services agreement | Rest of the agreement; `hebbia.ai` did not resolve |
 | atlassian.com | Nothing usable | `www.atlassian.com` loads only menus; `support.atlassian.com` did not resolve |
 | loom.com | Product page only | `loom.com/privacy` redirects to Atlassian's policy |
 | gamma.app | Nothing | HTTP 403 |

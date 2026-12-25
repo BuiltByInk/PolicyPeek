@@ -43,7 +43,7 @@ test("verdicts from computeVerdict() are the reviewed ones", () => {
     "linear.app": "compliant",
     "vercel.com": "shared_domain_unverified",
     "databricks.com": "unrated",
-    "snowflake.com": "compliant",
+    "snowflake.com": "unrated",
     "posthog.com": "compliant_with_caveats",
     "sentry.io": "not_compliant",
     "datadoghq.com": "unrated",
@@ -51,7 +51,7 @@ test("verdicts from computeVerdict() are the reviewed ones", () => {
     "retellai.com": "not_compliant",
     "glean.com": "unrated",
     "qodo.ai": "unrated",
-    "hebbia.ai": "compliant",
+    "hebbia.com": "compliant",
   });
   for (const { card } of ROWS) assert.equal(card.shared_domain, isKnownSharedDomain(card.domain), card.domain);
   for (const domain of Object.keys(LEFT_OUT)) assert.ok(!ROWS.some((r) => r.card.domain === domain), domain);

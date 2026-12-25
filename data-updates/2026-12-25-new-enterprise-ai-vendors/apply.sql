@@ -5,7 +5,7 @@
 -- "malformed JSON" and nothing is written. A second run stops there too.
 -- AFTER: verify.sql. WAY BACK: rollback.sql.
 
-SELECT CASE WHEN (SELECT COUNT(*) FROM tools WHERE domain IN ('linear.app', 'vercel.com', 'databricks.com', 'snowflake.com', 'posthog.com', 'sentry.io', 'datadoghq.com', 'vapi.ai', 'retellai.com', 'glean.com', 'qodo.ai', 'hebbia.ai')) = 0
+SELECT CASE WHEN (SELECT COUNT(*) FROM tools WHERE domain IN ('linear.app', 'vercel.com', 'databricks.com', 'snowflake.com', 'posthog.com', 'sentry.io', 'datadoghq.com', 'vapi.ai', 'retellai.com', 'glean.com', 'qodo.ai', 'hebbia.com')) = 0
 THEN 'ok' ELSE json('GUARD FAILED: a domain is already in the catalogue, or this already ran') END AS guard;
 
 -- linear.app: compliant
@@ -74,16 +74,16 @@ SELECT id, 'unclear', NULL, NULL, 'unclear', NULL, NULL, 'unclear', 'unclear', N
   '{}'
 FROM tools WHERE domain = 'databricks.com';
 
--- snowflake.com: compliant
+-- snowflake.com: unrated
 INSERT INTO tools (name, domain, compliance_status, summary, data_retention, trains_on_user_data, gdpr_mentioned, opt_out_available, source_urls, verified, auto_published, shared_domain, sourced_from_archive, last_checked_at, manual_override)
 VALUES ('Snowflake Cortex AI',
   'snowflake.com',
-  'compliant',
-  'Rated on Snowflake''s AI features, from its documentation. The AI overview says: "Snowflake never uses your Customer Data to train models made available to our customer base." The Cortex Analyst page says: "Cortex Analyst does not train on Customer Data." That page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake''s AI terms and trust page could not be read.',
+  'unrated',
+  'Policy unclear: the pages read do not say whether the questions you type are used for training. Snowflake''s AI overview says: "Snowflake never uses your Customer Data to train models made available to our customer base." Its Cortex Analyst page says: "Cortex Analyst does not train on Customer Data." But that page classes the questions you type as Usage Data, not Customer Data, and neither page says how Usage Data is handled. Snowflake''s AI terms and trust page could not be read.',
   NULL,
-  0,
   NULL,
-  0,
+  NULL,
+  NULL,
   '["https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst","https://docs.snowflake.com/en/guides-overview-ai-features"]',
   1,
   0,
@@ -92,8 +92,8 @@ VALUES ('Snowflake Cortex AI',
   '2026-12-25T08:00:00.000Z',
   1);
 INSERT INTO tool_policy_facts (tool_id, trains_by_default, opt_out_method, opt_out_url, opt_out_available_on, retention_period, retention_days, zero_data_retention_offered, business_plan_differs, business_plan_note, source_url, last_verified_at, evidence)
-SELECT id, 'no', 'Not applicable (does not train by default)', NULL, 'not_applicable', NULL, NULL, 'unclear', 'unclear', NULL, 'https://docs.snowflake.com/en/guides-overview-ai-features', '2026-12-25',
-  '{"trains_by_default":{"quote":"Snowflake never uses your Customer Data to train models made available to our customer base.","url":["https://docs.snowflake.com/en/guides-overview-ai-features"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}'
+SELECT id, 'unclear', NULL, NULL, 'unclear', NULL, NULL, 'unclear', 'unclear', NULL, 'https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst', '2026-12-25',
+  '{}'
 FROM tools WHERE domain = 'snowflake.com';
 
 -- posthog.com: compliant_with_caveats
@@ -250,10 +250,10 @@ SELECT id, 'unclear', NULL, NULL, 'unclear', NULL, NULL, 'unclear', 'unclear', N
   '{}'
 FROM tools WHERE domain = 'qodo.ai';
 
--- hebbia.ai: compliant
+-- hebbia.com: compliant
 INSERT INTO tools (name, domain, compliance_status, summary, data_retention, trains_on_user_data, gdpr_mentioned, opt_out_available, source_urls, verified, auto_published, shared_domain, sourced_from_archive, last_checked_at, manual_override)
 VALUES ('Hebbia',
-  'hebbia.ai',
+  'hebbia.com',
   'compliant',
   'Hebbia''s security page says: "Your documents, prompts, and outputs are never used to train Hebbia''s models or any model provider we work with." Its services agreement (last updated 14 December 2026) says "Hebbia will not use, and will contractually require its third-party AI model providers not to use" customer materials, prompts or outputs "to train or fine-tune any artificial intelligence or machine learning model", unless the customer agrees in writing.',
   'Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination',
@@ -270,4 +270,4 @@ VALUES ('Hebbia',
 INSERT INTO tool_policy_facts (tool_id, trains_by_default, opt_out_method, opt_out_url, opt_out_available_on, retention_period, retention_days, zero_data_retention_offered, business_plan_differs, business_plan_note, source_url, last_verified_at, evidence)
 SELECT id, 'no', 'Not applicable (does not train by default)', NULL, 'not_applicable', 'Deleted within 30 days after termination', 30, 'unclear', 'unclear', NULL, 'https://www.hebbia.com/security', '2026-12-25',
   '{"trains_by_default":{"quote":"Your documents, prompts, and outputs are never used to train Hebbia''s models or any model provider we work with.","url":["https://www.hebbia.com/security"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"},"retention_period":{"quote":"Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination","url":["https://www.hebbia.com/dpa/"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"},"retention_days":{"quote":"Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination","url":["https://www.hebbia.com/dpa/"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}'
-FROM tools WHERE domain = 'hebbia.ai';
+FROM tools WHERE domain = 'hebbia.com';
