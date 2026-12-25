@@ -4,6 +4,7 @@ import type { Env } from "../index";
 import { getTrustedClientIp } from "../internalClient";
 import { handleSignAttestation } from "./attestation";
 import { handleAuditV2 } from "./auditV2";
+import { BADGE_PATH, cachedBadge, handleBadgeV2 } from "./badgeV2";
 import { handleChangesV2 } from "./changesV2";
 import { handleJwks } from "./jwks";
 import { handleLookupV2 } from "./lookupV2";
@@ -13,6 +14,8 @@ interface Route {
   method: "GET" | "POST";
   handle: (request: Request, env: Env, ctx: ExecutionContext) => Response | Promise<Response>;
   limiter?: (env: Env) => RateLimit | undefined;
+  /** A ready answer that costs no D1 read. It is served without counting against the limit. */
+  cached?: (request: Request) => Promise<Response | null>;
 }
 
 const ROUTES: Record<string, Route> = {
@@ -23,6 +26,13 @@ const ROUTES: Record<string, Route> = {
   "/v2/attestations/sign": { method: "POST", handle: handleSignAttestation, limiter: (env) => env.RL_V2_SIGN },
   "/.well-known/policypeek-jwks.json": { method: "GET", handle: (_, env) => handleJwks(env) },
 };
+/** /v2/badge/<host>.svg, the one route with a parameter in its path. */
+const BADGE_ROUTE: Route = { method: "GET", handle: handleBadgeV2, limiter: (env) => env.RL_V2_LOOKUP, cached: cachedBadge };
+
+function findRoute(pathname: string): Route | null {
+  if (Object.hasOwn(ROUTES, pathname)) return ROUTES[pathname];
+  return BADGE_PATH.test(pathname) ? BADGE_ROUTE : null;
+}
 
 const tooManyRequests = () =>
   Response.json(
@@ -35,10 +45,12 @@ const tooManyRequests = () =>
 
 /** Null when the path or method isn't a v2 route, so the caller's 404 applies. */
 export async function routeV2(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
-  if (!Object.hasOwn(ROUTES, pathname)) return null;
-  const route = ROUTES[pathname];
+  const route = findRoute(pathname);
+  if (!route) return null;
   if (request.method === "OPTIONS") return corsPreflightResponse();
   if (request.method !== route.method) return null;
+  const hit = await route.cached?.(request);
+  if (hit) return withCors(hit);
   // Before the handler, so a refused call reads no body, D1 row or key.
   if (await isRateLimited(route.limiter?.(env), await getTrustedClientIp(request, env))) return withCors(tooManyRequests());
   return withCors(await route.handle(request, env, ctx));
