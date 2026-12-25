@@ -60,5 +60,18 @@ test("auditPack.ts neutralizes CSV formula injection and builds RFC-4180 CSV", (
   });
   assert.match(csv, /^watchlist_name,account_email,plan,/);
   assert.match(csv, /Acme Stack,ops@acme\.io,starter,2026-12-22T21:00:00Z,openai\.com,ChatGPT,compliant_with_caveats/);
-  assert.equal(safeAuditFilename("Acme Client #1!", "2026-12-22T21:00:00Z"), "policypeek-audit-acme-client-1-2026-12-22.csv");
+  assert.equal(safeAuditFilename("Acme Client #1!", "2026-12-22T21:00:00Z"), "policypeek-watchlist-acme-client-1-2026-12-22.csv");
+});
+
+// The export is a list of verdicts and dates, alerts go out from a daily job, and the monthly
+// message only says which verdict changes were recorded.
+test("/watchlist/ and /stack/ don't promise attestations, audit packs or instant alerts", () => {
+  for (const page of ["watchlist", "stack"]) {
+    const html = readFileSync(resolve(HERE, `../dist/${page}/index.html`), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
+    assert.doesNotMatch(html, /all-?clear|compliance attestation|audit[- ](?:pack|csv|pdf|ready|trail)|evidence pack|instant (?:notification|alert)/i, page);
+  }
+  assert.match(readFileSync(DIST_WATCHLIST, "utf8"), /Monthly Verdict-Change Summary/);
+  // "Once a day" holds because the daily cron sends the alerts.
+  const index = readFileSync(resolve(HERE, "../../backend/src/index.ts"), "utf8");
+  assert.match(index, /case "due-rechecks":[\s\S]*?dispatchWatchlistChangeAlerts\(env[\s\S]*?return;/);
 });

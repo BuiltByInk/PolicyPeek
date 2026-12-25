@@ -16,7 +16,10 @@ real record, not an empty log.
 
 - **Starter:** monitors up to 25 tools, was 15. Price unchanged.
 - **Pricing page:** no longer promises priority rechecks, archived snapshots, "all-clear" attestations or audit-ready
-  evidence packs. It now describes the monthly summary and CSV export as they work today. Tests guard the wording.
+  evidence packs. It now describes the monthly summary and CSV export as they work today. `/watchlist/` and `/stack/`
+  match. Tests guard the wording.
+- **Monthly email and Slack message:** now the "Monthly Verdict-Change Summary", not "ALL CLEAR" or "Compliance
+  Attestation". The email shows when each tool was last checked and marks any not checked since the month began.
 - **Rechecks:** up to 5 catalog tools a day, was 3, so about 150 tools fit in 30 days. In the worst case a run exceeds the
   Workers Free limit of 50 outbound calls, so this relies on the Workers Paid plan.
 

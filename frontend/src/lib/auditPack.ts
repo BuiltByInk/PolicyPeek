@@ -76,5 +76,5 @@ export function safeAuditFilename(watchlistName: string, generatedAt: string): s
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 40) || "watchlist";
-  return `policypeek-audit-${slug}-${datePart}.csv`;
+  return `policypeek-watchlist-${slug}-${datePart}.csv`;
 }

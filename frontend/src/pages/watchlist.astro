@@ -9,19 +9,19 @@ const jsonLd = {
   "@type": "WebPage",
   name: "PolicyPeek Watchlist Dashboard",
   url: "https://getpolicypeek.com/watchlist/",
-  description: "Manage your monitored AI tools, email and Slack change alerts, and export dated compliance audit packs.",
+  description: "Manage your monitored AI tools, email and Slack change alerts, and export your watchlist as a dated CSV.",
 };
 ---
 <Layout
   title="Watchlist dashboard"
-  description="Manage your monitored AI stack, configure Email and Slack change alerts, and download dated CSV/PDF compliance audit packs."
+  description="Manage your monitored AI stack, configure Email and Slack change alerts, and download your watchlist as a dated CSV."
   jsonLd={jsonLd}
 >
   <div data-watchlist-root data-api-base={apiBase}>
-    <p class="eyebrow">AI Stack Watchlist · Alerts · Audit Packs</p>
+    <p class="eyebrow">AI Stack Watchlist · Alerts · Dated Exports</p>
     <h1>Your AI Policy Watchlist</h1>
     <p class="lead">
-      Monitor the exact AI and SaaS tools your team relies on, configure Email and Slack change alerts, and export dated evidence packs for security and privacy audits.
+      Monitor the exact AI and SaaS tools your team relies on, configure Email and Slack change alerts, and export a dated list with each tool's verdict and last-checked date.
     </p>
 
     <div class="status-banner" data-wl-banner hidden role="status">
@@ -75,8 +75,8 @@ const jsonLd = {
         <div class="panel-head">
           <h2 data-wl-active-name>Primary AI Stack</h2>
           <div class="actions no-print">
-            <button type="button" class="btn secondary" data-wl-export-csv>Download Audit CSV</button>
-            <button type="button" class="btn secondary" data-wl-print>Print / Save Audit PDF</button>
+            <button type="button" class="btn secondary" data-wl-export-csv>Download CSV</button>
+            <button type="button" class="btn secondary" data-wl-print>Print / Save as PDF</button>
           </div>
         </div>
         <p class="print-only small" data-wl-print-meta></p>
@@ -110,7 +110,7 @@ const jsonLd = {
 
       <section class="panel no-print">
         <h2>Alert channels (Email &amp; Slack)</h2>
-        <p class="muted small">Receive instant notifications when any monitored tool changes compliance status, plus a monthly "All-Clear" compliance attestation on the 1st of every month.</p>
+        <p class="muted small">Get a message when a monitored tool's published verdict changes (alerts go out once a day), plus a Monthly Verdict-Change Summary on the 1st, with the date each tool was last checked.</p>
         <form class="settings-form" data-wl-settings-form>
           <label>
             <span>Workspace name</span>

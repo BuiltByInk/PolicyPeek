@@ -283,33 +283,39 @@ export function formatMonthlyAttestation(
   changes: MonthlyChangeRow[],
   baseUrl: string,
 ): { subject: string; body: string } {
-  const allClear = changes.length === 0;
-  const subject = allClear
-    ? `[PolicyPeek All-Clear] ${watchlistName} — 0 AI policy changes in ${monthKey}`
-    : `[PolicyPeek Monthly Summary] ${watchlistName} — ${changes.length} AI policy change(s) in ${monthKey}`;
+  const recorded = `${changes.length} recorded verdict change${changes.length === 1 ? "" : "s"}`;
+  const subject = `[PolicyPeek] Monthly Verdict-Change Summary: ${watchlistName} (${recorded} in ${monthKey})`;
+
+  // "No recorded change" says nothing about a tool that wasn't checked, so the
+  // email counts the checked tools and marks the others.
+  const monthStart = `${monthKey}-01`;
+  const checkedSince = (t: MonitoredToolRow) => t.last_checked_at !== null && t.last_checked_at.slice(0, 10) >= monthStart;
 
   const lines = [
-    `PolicyPeek Monthly Compliance Attestation (${monthKey})`,
+    `PolicyPeek Monthly Verdict-Change Summary (${monthKey})`,
     `Watchlist: ${watchlistName}`,
     `Monitored tools: ${tools.length}`,
-    allClear
-      ? `Result: ALL CLEAR — No compliance status changes were recorded across your monitored tools during ${monthKey}.`
-      : `Result: ${changes.length} status change(s) were recorded during ${monthKey}:`,
+    `Checked since ${monthStart}: ${tools.filter(checkedSince).length} of ${tools.length}`,
+    changes.length === 0
+      ? `Result: no verdict changes were recorded for your monitored tools in ${monthKey}.`
+      : `Result: ${recorded} in ${monthKey}:`,
     "",
   ];
 
-  if (!allClear) {
+  if (changes.length > 0) {
     for (const c of changes) {
       lines.push(`- ${c.tool_name} (${c.domain}): ${c.old_status} -> ${c.new_status} (${c.changed_at.slice(0, 10)})`);
     }
     lines.push("");
   }
 
-  lines.push("Current monitored stack:");
+  lines.push("Your tools, with the date each was last checked:");
   for (const t of tools) {
     const label = t.tool_name ? `${t.tool_name} (${t.domain})` : t.domain;
     const status = t.compliance_status ?? "not_in_catalog_yet";
-    const checked = t.last_checked_at ? `last checked ${t.last_checked_at.slice(0, 10)}` : "pending check";
+    const checked = !t.last_checked_at
+      ? "no check on record"
+      : `last checked ${t.last_checked_at.slice(0, 10)}${checkedSince(t) ? "" : `, not since ${monthStart}`}`;
     lines.push(`- ${label}: ${status} (${checked})`);
   }
 
@@ -319,16 +325,17 @@ export function formatMonthlyAttestation(
     `Public change history: ${baseUrl}/changes/`,
     "",
     `Generated UTC: ${new Date().toISOString()}`,
-    "Note: PolicyPeek reports structured facts extracted from vendor policies; this attestation is for compliance record-keeping and is not legal advice.",
+    "Note: this lists the verdict changes PolicyPeek recorded. A policy may have changed since a tool was last checked. It is not legal advice or proof of compliance.",
   );
 
   return { subject, body: lines.join("\n") };
 }
 
 /**
- * Sends monthly "All-Clear" (or monthly change summary) attestation emails and
- * Slack digests for the completed previous calendar month to all active paid
+ * Sends the Monthly Verdict-Change Summary by email and Slack for the completed previous calendar month to all active paid
  * watchlists with at least one monitored tool. Idempotent per (watchlist, month, channel).
+ * "monthly_all_clear" is the stored alert type from before the rename: changing it
+ * needs a migration, and would let an already-sent month go out twice.
  */
 export async function sendMonthlyAllClearAttestations(
   env: Env,

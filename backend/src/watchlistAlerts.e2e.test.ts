@@ -68,7 +68,7 @@ const TEST_SLACK_WEBHOOK = [
 ].join("/");
 const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
 
-describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear attestations", () => {
+describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-Change Summary", () => {
   let db: SqliteDb;
   let env: Env;
   let sentEmails: Array<{ to: string[]; subject: string; text: string }>;
@@ -160,7 +160,9 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear at
     expect(sentSlack).toHaveLength(1);
   });
 
-  it("sends monthly All-Clear attestation when 0 changes occurred, and Monthly Summary when changes occurred", async () => {
+  it("sends the Monthly Verdict-Change Summary with and without changes, and shows which tools were not checked", async () => {
+    db.prepare("UPDATE tools SET last_checked_at = '2026-11-20T00:00:00Z' WHERE domain = 'claude.com'").run();
+    db.prepare("INSERT INTO watchlist_items (watchlist_id, domain) VALUES (1, 'unlisted.example')").run();
     // Run on 2027-01-01 for 2026-12 (no status changes in 2026-12).
     const clearRes = await sendMonthlyAllClearAttestations(env, new Date("2027-01-01T08:00:00.000Z"));
     expect(clearRes).toEqual({
@@ -170,17 +172,21 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear at
       slackSent: 1,
       failed: 0,
     });
-    expect(sentEmails[0].subject).toContain("[PolicyPeek All-Clear]");
-    expect(sentEmails[0].text).toContain("ALL CLEAR");
-    expect(sentEmails[0].text).toContain("OpenAI (openai.com)");
-    expect(sentEmails[0].text).toContain("Claude (claude.com)");
+    expect(sentEmails[0].subject).toBe("[PolicyPeek] Monthly Verdict-Change Summary: Acme Core Stack (0 recorded verdict changes in 2026-12)");
+    expect(sentEmails[0].text).toContain("PolicyPeek Monthly Verdict-Change Summary (2026-12)");
+    expect(sentEmails[0].text).toContain("no verdict changes were recorded");
+    expect(sentEmails[0].text).toContain("Checked since 2026-12-01: 1 of 3");
+    expect(sentEmails[0].text).toMatch(/OpenAI \(openai\.com\): \S+ \(last checked 2026-12-20\)/);
+    expect(sentEmails[0].text).toMatch(/Claude \(claude\.com\): \S+ \(last checked 2026-11-20, not since 2026-12-01\)/);
+    expect(sentEmails[0].text).toContain("unlisted.example: not_in_catalog_yet (no check on record)");
+    for (const sent of [sentEmails[0].subject, sentEmails[0].text, sentSlack[0].text]) expect(sent).not.toMatch(/all[- ]?clear|attestation/i);
 
     // Idempotent for the same month.
     const dupRes = await sendMonthlyAllClearAttestations(env, new Date("2027-01-01T09:00:00.000Z"));
     expect(dupRes.emailSent).toBe(0);
     expect(dupRes.slackSent).toBe(0);
 
-    // Record a change in 2027-01 and run monthly attestation on 2027-02-01.
+    // Record a change in 2027-01 and run the monthly summary on 2027-02-01.
     db.prepare(
       `INSERT INTO compliance_changelog (tool_id, old_status, new_status, note, changed_at)
        VALUES (1, 'compliant_with_caveats', 'not_compliant', 'Removed opt-out', '2027-01-15T12:00:00.000Z')`,
@@ -189,8 +195,8 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear at
     const summaryRes = await sendMonthlyAllClearAttestations(env, new Date("2027-02-01T08:00:00.000Z"));
     expect(summaryRes.monthKey).toBe("2027-01");
     expect(summaryRes.emailSent).toBe(1);
-    expect(sentEmails[1].subject).toContain("[PolicyPeek Monthly Summary]");
-    expect(sentEmails[1].text).toContain("1 status change(s)");
+    expect(sentEmails[1].subject).toContain("(1 recorded verdict change in 2027-01)");
+    expect(sentEmails[1].text).toContain("Result: 1 recorded verdict change in 2027-01:");
   });
 
   it("protects admin trigger endpoint and verifies rollback SQL cleanly", async () => {
