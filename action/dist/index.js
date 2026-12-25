@@ -195,10 +195,40 @@ var POLICY_PRESETS = {
     max_retention_days: null,
     allow_domains: [],
     deny_domains: []
+  },
+  "dpa-required": {
+    fail_on_status: ["not_compliant", "compliant_with_caveats"],
+    warn_on_status: ["unrated", "shared_domain_unverified"],
+    fail_on_unknown: false,
+    fail_on_unverified_tier: false,
+    require_zero_data_retention: false,
+    require_dpa: true,
+    allow_enterprise_only_dpa: true,
+    require_eu_data_residency: false,
+    max_retention_days: null,
+    allow_domains: [],
+    deny_domains: []
+  },
+  "enterprise-audit": {
+    fail_on_status: ["not_compliant", "compliant_with_caveats"],
+    warn_on_status: ["unrated", "shared_domain_unverified"],
+    fail_on_unknown: true,
+    fail_on_unverified_tier: true,
+    require_zero_data_retention: false,
+    require_dpa: false,
+    require_eu_data_residency: false,
+    max_retention_days: null,
+    allow_domains: [],
+    deny_domains: []
   }
 };
+var DPA_CONTEXTS = ["business_team", "api_sdk"];
 function resolvePolicyRules(config) {
-  const base = POLICY_PRESETS[config.preset ?? "startup-default"];
+  const preset = config.preset ?? "startup-default";
+  const base = { ...POLICY_PRESETS[preset] };
+  if (preset === "dpa-required" && config.context && !DPA_CONTEXTS.includes(config.context)) {
+    base.require_dpa = false;
+  }
   return {
     ...base,
     ...config.rules,
@@ -7402,7 +7432,17 @@ var MAX_SOURCE_BYTES = 256 * 1024;
 var MAX_CONFIG_BYTES = 2 * 1024 * 1024;
 var MAX_AGENT_CONFIG_BYTES = 256 * 1024;
 var MAX_FILES = 5e4;
+function isScannable(path) {
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  if (/^\.env/i.test(name) && !isEnvFile(name)) return false;
+  return isSourceFile(name) || isConfigFile(name, path);
+}
+var isConfigFile = (name, path) => isManifest(name) || isEnvFile(name) || isMcpConfig(name) || isAgentConfig(path) || isDockerfile(name) || isWorkflow(path) || isTerraform(name);
 function scanDirectory(root, options = {}) {
+  if (!statSync(root).isDirectory()) throw new Error(`Not a directory: ${root}`);
+  return scanWith(options, (scanFile, warnings) => walkDirectory(root, options, scanFile, warnings));
+}
+function scanWith(options, feed) {
   const registry = options.registry ?? CATALOG_REGISTRY;
   const findHosts = hostMatcher(registry);
   const goModules = new Set(registry.entries.flatMap((e) => e.go ?? []).map((m) => m.toLowerCase()));
@@ -7412,24 +7452,21 @@ function scanDirectory(root, options = {}) {
   const warnings = [];
   let filesScanned = 0;
   let truncated = false;
-  if (!statSync(root).isDirectory()) throw new Error(`Not a directory: ${root}`);
-  const scanFile = (name, path) => {
-    if (/^\.env/i.test(name) && !isEnvFile(name)) return;
-    const source = isSourceFile(name);
-    const config = isManifest(name) || isEnvFile(name) || isMcpConfig(name) || isAgentConfig(path) || isDockerfile(name) || isWorkflow(path) || isTerraform(name);
-    if (!source && !config) return;
+  const scanFile = (path, file) => {
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    if (!isScannable(path) || options.include && !options.include(path)) return true;
+    const config = isConfigFile(name, path);
     if (++filesScanned > MAX_FILES) {
       truncated = true;
-      return;
+      return false;
     }
-    const full = join2(root, path);
     const limit = isMcpConfig(name) || isAgentConfig(path) ? MAX_AGENT_CONFIG_BYTES : config ? MAX_CONFIG_BYTES : MAX_SOURCE_BYTES;
     try {
-      if (statSync(full).size > limit) {
+      if (file.size() > limit) {
         if (config) warnings.push(`${path}: too large, skipped`);
-        return;
+        return true;
       }
-      const text = readFileSync2(full, "utf8");
+      const text = file.text();
       if (isManifest(name)) inputs.push(...parseManifest(name, text, path));
       else if (isEnvFile(name)) {
         inputs.push(...parseEnvNames(name, text, path));
@@ -7445,33 +7482,9 @@ function scanDirectory(root, options = {}) {
     } catch {
       warnings.push(`${path}: could not be read, skipped`);
     }
+    return true;
   };
-  const walk = (dir, parentRules) => {
-    let entries;
-    try {
-      entries = readdirSync(join2(root, dir), { withFileTypes: true });
-    } catch {
-      warnings.push(`${dir || "."}: could not be read, skipped`);
-      return;
-    }
-    let rules = parentRules;
-    if (entries.some((e) => e.name === ".gitignore" && e.isFile())) {
-      try {
-        rules = [...rules, ...parseIgnore(readFileSync2(join2(root, dir, ".gitignore"), "utf8"), dir)];
-      } catch {
-        warnings.push(`${dir ? `${dir}/` : ""}.gitignore: could not be read`);
-      }
-    }
-    for (const entry of entries.sort((a, b) => a.name < b.name ? -1 : 1)) {
-      if (truncated) return;
-      const path = dir ? `${dir}/${entry.name}` : entry.name;
-      if (entry.isDirectory()) {
-        if (!isAlwaysIgnored(entry.name) && !isIgnored(rules, path, true) && !isIgnored(extra, path, true)) walk(path, rules);
-      } else if (entry.isFile() && !isIgnored(rules, path, false) && !isIgnored(extra, path, false)) scanFile(entry.name, path);
-    }
-  };
-  const extra = parseIgnore((options.ignorePaths ?? []).join("\n"));
-  walk("", []);
+  feed(scanFile, warnings);
   if (truncated) warnings.push(`Stopped after ${MAX_FILES} files. Use ignore_paths to narrow the scan.`);
   for (const input of inputs) {
     if (input.ecosystem === "go" && !goModules.has(input.identifier.toLowerCase())) {
@@ -7500,6 +7513,38 @@ function scanDirectory(root, options = {}) {
     filesScanned,
     warnings
   };
+}
+function walkDirectory(root, options, scanFile, warnings) {
+  const extra = parseIgnore((options.ignorePaths ?? []).join("\n"));
+  let full = false;
+  const walk = (dir, parentRules) => {
+    let entries;
+    try {
+      entries = readdirSync(join2(root, dir), { withFileTypes: true });
+    } catch {
+      warnings.push(`${dir || "."}: could not be read, skipped`);
+      return;
+    }
+    let rules = parentRules;
+    if (entries.some((e) => e.name === ".gitignore" && e.isFile())) {
+      try {
+        rules = [...rules, ...parseIgnore(readFileSync2(join2(root, dir, ".gitignore"), "utf8"), dir)];
+      } catch {
+        warnings.push(`${dir ? `${dir}/` : ""}.gitignore: could not be read`);
+      }
+    }
+    for (const entry of entries.sort((a, b) => a.name < b.name ? -1 : 1)) {
+      if (full) return;
+      const path = dir ? `${dir}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) {
+        if (!isAlwaysIgnored(entry.name) && !isIgnored(rules, path, true) && !isIgnored(extra, path, true)) walk(path, rules);
+      } else if (entry.isFile() && !isIgnored(rules, path, false) && !isIgnored(extra, path, false)) {
+        const file = join2(root, path);
+        full = !scanFile(path, { size: () => statSync(file).size, text: () => readFileSync2(file, "utf8") });
+      }
+    }
+  };
+  walk("", []);
 }
 function isPublicHost(host) {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(host) && !/(^|\.)(localhost|local|internal|intranet|lan|corp|home|test|invalid|localdomain)$/.test(host);

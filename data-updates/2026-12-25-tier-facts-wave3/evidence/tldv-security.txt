@@ -1,0 +1,6 @@
+Source: https://tldv.io/features/security-commitment/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none found
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Yes. Your meeting data is stored in Germany, AI processing runs in the EU by default, and your meetings are never used to train AI models. tl;dv can ask every participant for consent before recording, on every plan. Our SOC 2 report and DPA are available in the Trust Center.

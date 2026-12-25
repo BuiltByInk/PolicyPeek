@@ -1,0 +1,6 @@
+Source: https://www.descript.com/privacy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last Updated: April 14, 2025
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Note with Respect to the Use of Project Information: Notwithstanding the foregoing, we protect the information contained in the Projects you create using the Descript Service (the "Projects") as confidential information, and limit our use thereof, in accordance with the confidentiality obligations set forth in our Terms of Service. The Descript Service automatically processes your Projects, but it does not involve human access to your Projects unless: 1) you provide your consent; or 2) we are required to do so by law. We may also use your Projects to analyze and improve the Descript Service. You can opt out of having your Projects used to improve the Descript Service by disabling the Share Data with Descript setting (article here).

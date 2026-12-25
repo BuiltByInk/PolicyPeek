@@ -58,6 +58,8 @@ export const PRESETS = [
   { id: "startup-default", text: "Fails on vendors that train on your data with no opt-out." },
   { id: "api-zero-training", text: "Fails on any vendor that trains by default, even with an opt-out." },
   { id: "strict-gdpr", text: "Also fails on unclear, unrated or unverified vendors, no DPA, or retention over 30 days." },
+  { id: "dpa-required", text: "Fails on any default training, or no verified DPA on business and API plans." },
+  { id: "enterprise-audit", text: "Fails on any default training, unverified plan terms, or vendors not rated yet." },
 ];
 
 export const CONFIG_EXAMPLE = json({

@@ -1,0 +1,6 @@
+Source: https://www.harvey.ai/legal/platform-agreement
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last updated: January 9, 2026
+The quoted lines only, with markdown links and bold removed. Not a full page capture.
+
+8. No Training. Harvey will not train any AI models using Your Content or Customer Data. Subprocessors will not train any AI models using Your Content or Customer Data. Subprocessors, except for cloud storage providers, will not retain or log for human review Your Content or Customer Data.

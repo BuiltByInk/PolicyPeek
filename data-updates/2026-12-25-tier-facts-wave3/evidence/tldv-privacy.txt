@@ -1,0 +1,6 @@
+Source: https://tldv.io/privacy/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none found
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Tldx Solutions GmbH does not use Customer Content, including meeting recordings, transcripts, notes, files, or other data processed through the Services, to train, fine-tune, or improve foundation models, large language models, or other generative AI models for the benefit of tldx Solutions GmbH or any third party.

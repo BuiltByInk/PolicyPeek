@@ -1,0 +1,18 @@
+Source: https://dust.tt/home/platform-privacy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none found
+The quoted lines only, with markdown links and bold removed. Not a full page capture.
+
+It does not cover the Personal Data Dust collects, uses, and discloses when acting as a Data Processor under the GDPR on behalf of its Customers ("Customer Personal Data") and under their instructions in connection with Dust Platform. We invite you to contact your company or organization if you have any questions about its privacy practices.
+
+IP address, Cookie IDs, device IDs, as described by our Cookie Notice
+
+Purpose: Internal Development (as defined below)
+
+Domain server, type of device/operating system/browser used to access the Platform, local and language settings; session logging, heatmaps and scrolls; screen resolution, ISP, referring or exit pages; and date and time of your visit
+
+Web page interactions (clicks, browsing, zooms and other interactions), referring web page/source through which you accessed the Sites, and statistics associated with the interaction between device or browser and the Sites
+
+"Internal Development" means when Dust improves and better develops the Platform including testing, research, reporting, benchmarking, machine learning, performance analyses, predictions and trend analysis. We process anonymised and aggregated data to the extent possible.
+
+Foundational Model Providers (OpenAI, Anthropic, Mistral, Google, Fireworks) are prohibited from using any customer and personal data for model training. They apply a "Zero Data Retention" policy, meaning that Customer Content will not be logged for human review and will not be saved to disk or retained by those providers. Certificates can be found in the Sub-Processors list.

@@ -1,0 +1,10 @@
+Source: https://www.synthesia.io/legal/privacy-policy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Effective: October 1, 2026
+The quoted lines only, with markdown links and bold removed. Not a full page capture.
+
+Customer Data will be processed by Synthesia in accordance with Customer's instructions, including any applicable terms in the Agreement, and as required by applicable law. As explained above, in general, Synthesia is a processor of Customer Data and the Customer is the controller.
+
+8. Other information you choose to provide. We also receive Other Information when submitted to our Platform or in other ways, such as responses or opinions you provide if you participate in a focus group, contest, activity or event, feedback you provide about our products or services, information you provide if you apply for a job with Synthesia, enrol in a certification program or other educational program hosted by Synthesia or a vendor, request support, interact with our social media accounts or otherwise communicate with Synthesia. This may also include voice, video, image and text inputs provided when interacting with Synthesia's own AI powered experiences.
+
+It is in our interest to continuously improve our Platform for Users and enhance our models’ capabilities and safety.

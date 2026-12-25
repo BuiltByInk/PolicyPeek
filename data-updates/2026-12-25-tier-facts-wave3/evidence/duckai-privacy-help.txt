@@ -1,0 +1,6 @@
+Source: https://duckduckgo.com/duckduckgo-help-pages/duckai/ai-chat-privacy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none found
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+By default, Duck.ai does not record or store any of your chats, and your conversations are not used to train chat models by DuckDuckGo or the underlying model providers (for example, Open AI and Anthropic). You can choose to share a conversation with us when providing feedback, in which case we store and review it to improve our products. And if you use Sync & Backup or certain other optional features, your chats are stored in an end-to-end encrypted format that we can't read.

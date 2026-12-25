@@ -2,6 +2,13 @@
 import Layout from "../layouts/Layout.astro";
 import { ACTION_WORKFLOW, API_V2, CLI_QUICKSTART, CONFIG_EXAMPLE, DEV_TOOLS_RELEASED, MCP_SETUPS, PRESETS, quickstart, UNRELEASED_NOTE } from "../devtools";
 const API = import.meta.env.PUBLIC_API_BASE_URL;
+const SECTIONS = [
+  { id: "mcp", title: "MCP server", text: "For coding agents" },
+  { id: "cli", title: "Command line", text: "For your terminal" },
+  { id: "action", title: "GitHub Action", text: "For pull requests" },
+  { id: "editor", title: "VS Code & Cursor", text: "For your editor" },
+  { id: "api", title: "API", text: "For your own code" },
+];
 ---
 <Layout title="MCP server, CLI and API for developers" description="Check what AI vendors' published policies say about training on your data, from your coding agent, terminal, CI or code. MCP server, CLI, GitHub Action and API.">
   <h1>Check AI vendors from your agent, terminal or CI</h1>
@@ -10,18 +17,21 @@ const API = import.meta.env.PUBLIC_API_BASE_URL;
   {!DEV_TOOLS_RELEASED && <p class="notice" role="note"><strong>Preview.</strong> {UNRELEASED_NOTE}</p>}
 
   <nav aria-label="On this page" class="toc">
-    <a href="#quickstart">Quickstart</a> <a href="#mcp">MCP server</a> <a href="#cli">CLI</a> <a href="#action">GitHub Action</a> <a href="#api">API</a> <a href="#machine">Machine-readable</a>
+    <ul>
+      {SECTIONS.map((x) => <li><a href={`#${x.id}`}>{x.title}</a><span>{x.text}</span></li>)}
+    </ul>
+    <p>Start with the <a href="#quickstart">quickstart</a>, or see the <a href="#machine">machine-readable files</a>.</p>
   </nav>
 
   <section class="quickstart" aria-labelledby="quickstart">
     <h2 id="quickstart">30-second quickstart {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h2>
     <p>Run this in your project folder. You need Node.js, but no account, key or config file.</p>
-    <div class="snippet"><pre tabindex="0"><code data-quickstart>{quickstart(DEV_TOOLS_RELEASED)}</code></pre><button type="button" data-copy aria-label="Copy quickstart" hidden>Copy</button></div>
+    <div class="snippet"><button type="button" data-copy aria-label="Copy quickstart" hidden>Copy</button><pre tabindex="0"><code data-quickstart>{quickstart(DEV_TOOLS_RELEASED)}</code></pre></div>
     <p>The first command lists the AI vendors in your code and what their policies say about training on your data. The second writes the result to <code>AI-PRIVACY.md</code>, ready to commit.</p>
     {!DEV_TOOLS_RELEASED && <p>The commands are commented out until launch. For now, you can <a href="/stack/">import a <code>package.json</code> in your browser</a>.</p>}
   </section>
 
-  <h2 id="mcp">MCP server</h2>
+  <h2 id="mcp">MCP server {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h2>
   <p>Lets a coding agent look up a vendor, compare options, find the opt-out and audit a repo. The local server scans your repo on your machine and never reads secret values.</p>
   <div class="tabs" data-tabs>
     <div class="tablist" data-tablist aria-label="MCP client" hidden>
@@ -31,31 +41,39 @@ const API = import.meta.env.PUBLIC_API_BASE_URL;
       <section id={`mcp-${s.id}`} data-panel={s.id} aria-labelledby={`h-${s.id}`}>
         <h3 id={`h-${s.id}`}>{s.label}</h3>
         <p>{s.where}</p>
-        <div class="snippet"><pre tabindex="0"><code>{s.code}</code></pre><button type="button" data-copy hidden>Copy</button></div>
+        <div class="snippet"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{s.code}</code></pre></div>
       </section>
     ))}
   </div>
 
-  <h2 id="cli">Command line</h2>
-  <div class="snippet"><pre tabindex="0"><code>{CLI_QUICKSTART}</code></pre><button type="button" data-copy hidden>Copy</button></div>
+  <h2 id="cli">Command line {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h2>
+  <div class="snippet"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{CLI_QUICKSTART}</code></pre></div>
   <p>Reads manifests, env templates, MCP configs and API hosts. It sends only the vendors' domain names, or nothing with <code>--offline</code>.</p>
   <h3>policypeek.json</h3>
-  <div class="snippet"><pre tabindex="0"><code>{CONFIG_EXAMPLE}</code></pre><button type="button" data-copy hidden>Copy</button></div>
+  <div class="snippet"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{CONFIG_EXAMPLE}</code></pre></div>
   <dl class="presets">
     {PRESETS.map((p) => <><dt><code>{p.id}</code></dt><dd>{p.text}</dd></>)}
   </dl>
   <p>Preset names describe how strict a check is. Passing one is not a legal finding.</p>
 
-  <h2 id="action">GitHub Action</h2>
+  <h2 id="action">GitHub Action {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h2>
   <p>Marks the AI vendors a pull request adds, comments with the evidence, and fails the build when one breaks your policy.</p>
-  <div class="snippet"><pre tabindex="0"><code>{ACTION_WORKFLOW}</code></pre><button type="button" data-copy hidden>Copy</button></div>
+  <div class="snippet"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{ACTION_WORKFLOW}</code></pre></div>
+
+  <h2 id="editor">VS Code, Cursor and Windsurf {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h2>
+  <p>An editor extension that marks AI SDKs, API key names and MCP servers on the line where you add them.</p>
+  <ul>
+    <li>Hover to compare the consumer plan with your plan, with links to the vendor's own policy.</li>
+    <li>Uses the same <code>policypeek.json</code> as the command line.</li>
+    <li>Works from a bundled catalog. It uses no network by default and never opens a real <code>.env</code> file.</li>
+  </ul>
 
   <h2 id="api">API</h2>
   <p>Read-only, and no key is needed. Please keep usage reasonable; requests may be rate limited.</p>
-  <h3>v1: one verdict per domain</h3>
+  <h3>v1: one verdict per domain {!DEV_TOOLS_RELEASED && <span class="soon now">Live</span>}</h3>
   <pre tabindex="0"><code>GET https://api.getpolicypeek.com/v1/lookup?domain=ahrefs.com</code></pre>
   <p>Returns JSON with <code>name</code>, <code>compliance_status</code>, <code>summary</code>, <code>shared_domain</code> and <code>last_checked_at</code>. Unknown domains return 404.</p>
-  <h3>v2: by plan, with evidence</h3>
+  <h3>v2: by plan, with evidence {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h3>
   <div class="tablewrap">
     <table>
       <thead><tr><th scope="col">Endpoint</th><th scope="col">What it returns</th></tr></thead>
@@ -186,19 +204,31 @@ const API = import.meta.env.PUBLIC_API_BASE_URL;
 <style>
   .lead { max-width: 62ch; }
   .notice { border: 2px solid var(--line); border-left: 6px solid var(--amber-fg); background: var(--amber-bg); color: var(--amber-fg); padding: 0.75rem 1rem; }
-  .toc { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-weight: 700; margin: 1.25rem 0; }
+  .toc { margin: 1.25rem 0; }
+  .toc ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
+  .toc li { position: relative; border: 2px solid var(--line); padding: 0.6rem 0.7rem; }
+  .toc li:hover { background: var(--panel); }
+  .toc li a { display: block; font-weight: 700; line-height: 1.3; }
+  .toc li a::after { content: ""; position: absolute; inset: 0; }
+  .toc li span { font-size: 0.85rem; color: var(--muted); }
+  .toc p { margin: 0.75rem 0 0; }
+  @media (max-width: 768px) {
+    .toc ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .toc li:last-child { grid-column: 1 / -1; }
+  }
+  h2[id]:not(#quickstart) { margin-top: 2.5rem; padding-top: 1rem; border-top: 3px solid var(--line); }
   .quickstart { border: 3px solid var(--line); padding: 1rem 1.25rem; margin: 1.25rem 0; }
   .quickstart h2 { margin-top: 0; }
   .quickstart p:last-child { margin-bottom: 0; }
-  .soon { display: inline-block; vertical-align: middle; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; border: 1px solid var(--amber-fg); background: var(--amber-bg); color: var(--amber-fg); padding: 0.1rem 0.4rem; }
   .tablist { display: flex; flex-wrap: wrap; gap: 0.35rem; }
   .tablist[hidden] { display: none; }
   button { appearance: none; cursor: pointer; background: var(--bg); color: var(--fg); border: 2px solid var(--line); padding: 0.4rem 0.75rem; font-weight: 700; font-size: 0.9rem; }
   button:hover, button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
-  .snippet { position: relative; margin: 0.6rem 0 1rem; }
-  .snippet button { position: absolute; top: 0.5rem; right: 0.5rem; font-size: 0.78rem; padding: 0.2rem 0.5rem; }
+  .snippet { margin: 0.6rem 0 1rem; border: 2px solid var(--line); background: var(--panel); }
+  .snippet button { display: block; margin: 0.4rem 0.4rem 0 auto; font-size: 0.8rem; padding: 0.2rem 0.6rem; }
+  .snippet button[hidden] { display: none; }
   pre { overflow-x: auto; margin: 0.6rem 0 1rem; padding: 0.9rem 1rem; background: var(--panel); border: 2px solid var(--line); font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.5; }
-  .snippet pre { margin: 0; padding-right: 5rem; }
+  .snippet pre { margin: 0; border: 0; padding-top: 0.5rem; }
   .presets dt { margin-top: 0.5rem; }
   .presets dd { margin: 0.1rem 0 0; }
   .tablewrap { overflow-x: auto; }
@@ -206,9 +236,14 @@ const API = import.meta.env.PUBLIC_API_BASE_URL;
   th, td { text-align: left; padding: 0.5rem 0.65rem 0.5rem 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
   .tester { border: 3px solid var(--line); background: var(--panel); padding: 1rem 1.25rem; margin: 1.25rem 0; }
   .tester h3 { margin-top: 0; }
-  .tester label { display: inline-block; font-weight: 700; margin: 0 1rem 0.75rem 0; }
+  .tester label { display: inline-block; max-width: 100%; font-weight: 700; margin: 0 1rem 0.75rem 0; }
   .tester label[hidden] { display: none; }
   .tester input, .tester select { display: block; font: inherit; font-weight: 400; padding: 0.4rem 0.5rem; border: 2px solid var(--line); background: var(--bg); color: var(--fg); max-width: 100%; }
   .tester pre { max-height: 26rem; background: var(--bg); }
+  @media (max-width: 560px) {
+    .tester label { display: block; margin-right: 0; }
+    .tester input, .tester select { width: 100%; }
+    .quickstart, .tester { padding: 0.9rem 1rem; }
+  }
   .mono { font-family: var(--font-mono); font-size: 0.82rem; overflow-wrap: anywhere; }
 </style>

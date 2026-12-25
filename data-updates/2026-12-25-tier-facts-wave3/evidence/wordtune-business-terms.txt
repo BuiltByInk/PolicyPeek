@@ -1,0 +1,6 @@
+Source: https://www.wordtune.com/business/terms-of-use
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated December 6, 2023
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+8.1. Data Utilization Consent. By using the Service, Customer consents to Wordtune collecting and processing the Input and Output. Unless stated otherwise in the Subscription Plan, Wordtune may use the Input and Output on an anonymized basis to train its algorithms and improve the Service quality.. To the extent that Customer purchases a Subscription under the "Traceless Model" (as may be set forth in the applicable Subscription Plan), Wordtune will adopt a "Traceless Model" for your Input and Output. In this model, all Input and Output will be automatically deleted a few seconds after generation, ensuring that Wordtune neither stores nor utilizes it for training its algorithms or any other purpose.

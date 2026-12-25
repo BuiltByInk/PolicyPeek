@@ -1,0 +1,6 @@
+Source: https://www.apollo.io/ai-policy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last Updated: 08/10/2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Apollo develops and operates its own proprietary machine learning models to power certain product features. These models are trained and run on Apollo’s infrastructure and are not shared with third parties. Apollo may use Customer Data (as defined in Apollo’s Terms of Service) and its proprietary data as inputs to train these internal models to provide more accurate and relevant recommendations.

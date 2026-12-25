@@ -47,6 +47,8 @@ test("/privacy/ covers blocker 1: who, purpose, lawful basis, retention, recipie
     "IP address",
     // Domain counts: backend/src/v2/unknownDemand.ts.
     "We don't record who asked", "about 14 days after", "about 90 days after the last request", "The extension's lookups aren't counted",
+    // Extension 0.3.0: the button on listed tools, and the team policy (extension/popup.js, policy.js).
+    'press "Get DPA and latest facts", which sends that tool\'s domain name', "it is stored on your device only and never sent to us",
     "Information Commissioner's Office", "ico.org.uk/make-a-complaint",
     "Reply \"stop\"", "object",
     "The use of information received from Chrome APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.",
@@ -66,8 +68,11 @@ test("/privacy/ makes no ICO-registration, InkLLM, sales or paid claims, and no 
     assert.ok(!t.includes(bad), `must not contain: ${bad}`);
   assert.match(t, /cloudflare is a us company; transfers rely on the uk extension/);
   assert.ok(!/\[[^\]]*(confirm|tbc|todo)[^\]]*\]/.test(t), "no visible placeholders");
+  // The site menus link to /pricing/ on every page, so this checks everything except <nav>.
+  const notice = text(read("privacy/index.html").replace(/<nav[\s\S]*?<\/nav>/g, " ")).toLowerCase();
+  assert.ok(notice.includes("legitimate interests"));
   for (const bad of ["registered with the ico", "ico registration", "registration number", "inkllm", "gumroad", "pricing", "buy ", "paid plan", "premium", "subscribe"])
-    assert.ok(!t.includes(bad), `must not contain: ${bad}`);
+    assert.ok(!notice.includes(bad), `must not contain: ${bad}`);
 });
 
 test("every page's footer links the privacy notice", () => {

@@ -33,11 +33,18 @@ test("the directory copy lists every tool, and the Cursor files and link agree",
 test("the extension and Action answers match their manifests", () => {
   const manifest = json("extension/manifest.json");
   const doc = kit("extension-privacy.md");
-  assert.equal(manifest.version, "0.2.0");
+  assert.equal(manifest.version, "0.3.0");
   assert.deepEqual(manifest.permissions, ["activeTab", "storage", "alarms"]);
   assert.deepEqual(manifest.host_permissions, ["https://api.getpolicypeek.com/*"]);
   assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions, { required: ["browsingActivity"] });
   assert.ok(doc.includes(`${manifest.content_scripts[0].matches.length} named sites`));
+  assert.ok(doc.startsWith(`# Extension ${manifest.version}:`));
+  // Every button that sends something is in the privacy answers under its real name.
+  for (const label of ["Get DPA and latest facts", "Check this site"]) {
+    assert.ok(text("extension/popup.js").includes(label), label);
+    assert.ok(doc.includes(`presses "${label}"`), label);
+  }
+  assert.match(doc, /A team policy pasted into the popup stays on the device/);
   const action = text("action/action.yml");
   assert.match(action, /^ {2}icon: eye\n {2}color: green$/m);
   assert.ok(kit("github-marketplace.md").includes(action.match(/^name: (.*)$/m)[1]));

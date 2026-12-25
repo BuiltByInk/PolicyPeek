@@ -1,0 +1,6 @@
+Source: https://pictory.ai/terms-of-service
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none found
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+4. Pictory will not use your Customer Content or Pictoried Content to train or fine-tune its general artificial intelligence or machine learning models, except as expressly agreed by you in writing.

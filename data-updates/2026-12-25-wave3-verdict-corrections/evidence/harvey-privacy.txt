@@ -1,0 +1,8 @@
+Source: https://www.harvey.ai/legal/privacy-policy
+Read: 2026-12-24, live page, through the WebFetch tool. The fetch returned the first part of the page word for word and only a summary of the rest.
+Date on the page: Last updated: July 13, 2026
+The quoted lines only, with markdown links and bold removed. Not a full page capture.
+
+Harvey’s Services are offered to businesses, companies and/or other entities, and/or individual professionals (our “Customers”) for professional use. We enter into customer agreements (for example, our platform agreement, pilot agreement, evaluation agreement, terms of service, data processing addendum etc.,) with our Customers. These agreements govern the delivery and use of the Services (the “Customer Agreement”). This Privacy Policy does not apply to any input or output generated on our online platform, or documents uploaded to our platform. We process that data on behalf of Customers and we call it (“Customer Data” and “Content”). Harvey’s use of Customer Data and Content received through the Services is governed by the relevant Customer Agreement. Harvey processes Customer Data and Content received through the Services as a Data Processor so any queries related to this data should be directed to our Customers who are the Data Controllers.
+
+We use publicly available information (for example, judgments, decisions, public filings, etc.,) to develop, train, and improve our AI platform (“Publicly Available Information”).

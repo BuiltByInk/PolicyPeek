@@ -1,0 +1,6 @@
+Source: https://stability.ai/privacypolicy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: effective September 30, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+* Objection: You have the right to object to how we process your personal data. If we use your information for marketing, you can opt out of future marketing messages using the unsubscribe link in those messages. If we use your information for training our models, you can opt-out from your Account Settings. Learn more.

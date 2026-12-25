@@ -7,7 +7,13 @@ import type {
 import { normalizeHost } from "./tierFactsDb";
 
 export const CONTEXTS: readonly UsageContext[] = ["consumer_free", "paid_personal", "business_team", "api_sdk"];
-export const PRESETS: readonly PolicyRulePreset[] = ["strict-gdpr", "api-zero-training", "startup-default"];
+export const PRESETS: readonly PolicyRulePreset[] = [
+  "strict-gdpr",
+  "api-zero-training",
+  "startup-default",
+  "dpa-required",
+  "enterprise-audit",
+];
 export const STATUSES: readonly ComplianceStatus[] = [
   "not_compliant",
   "compliant",

@@ -1,0 +1,6 @@
+Source: https://www.freshworks.com/terms/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Effective Date: April 1, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+b. Data Security and Privacy. The parties will comply with the terms of the DPA, which is incorporated into this Agreement by this reference, with respect to the provision and processing of Personal Data as defined in the DPA. Freshworks will use appropriate technical and organizational measures in the Services to protect the Customer Data from unauthorized access, processing, loss, or disclosure. Freshworks measures are designed to provide a level of security appropriate to the risk of processing the Customer Data within the Services. Customer understands that Freshworks and its Affiliates will process Customer Data in accordance with applicable data protection laws, this Agreement, including the DPA.

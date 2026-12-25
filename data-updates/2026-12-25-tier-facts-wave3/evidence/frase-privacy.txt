@@ -1,0 +1,6 @@
+Source: https://www.frase.io/company/privacy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last Updated: 20 September 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Frase does not use Customer Data obtained through Google APIs or any other platform to develop, improve, or train generalized AI and/or machine learning (ML) models. Any data accessed through these APIs is used solely for the purpose of providing services to you, and we ensure that no data is retained for any purpose related to training AI/ML models. Frase explicitly affirms that the data is handled in compliance with Google's policies and that no user data is used to develop generalized AI models.

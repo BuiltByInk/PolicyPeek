@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { CliError } from "../errors.ts";
+import { formatHtml } from "../formatters/html.ts";
 import { formatMarkdown } from "../formatters/markdown.ts";
 import type { Io } from "../io.ts";
 import { runScan, type ScanFlags } from "./scan.ts";
@@ -8,7 +10,14 @@ export const REPORT_FILE = "AI-PRIVACY.md";
 
 /** Never fails on policy violations: this describes the repo, `scan` judges it. */
 export async function reportCommand(io: Io, dir: string | undefined, flags: ScanFlags & { check?: boolean }): Promise<number> {
+  const format = flags.format ?? "markdown";
+  if (format !== "markdown" && format !== "html") throw new CliError(`Unknown format "${format}". report supports markdown and html`);
+  if (format === "html" && flags.check) throw new CliError("--check works on the markdown report only: the HTML report carries the date it was made");
   const audit = await runScan(io, dir, flags);
+  if (format === "html") {
+    io.write(formatHtml(audit), flags.out);
+    return 0;
+  }
   const text = formatMarkdown(audit);
   if (!flags.check) {
     io.write(text, flags.out);

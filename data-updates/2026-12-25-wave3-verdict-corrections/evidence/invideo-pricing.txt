@@ -1,0 +1,6 @@
+Source: https://invideo.io/pricing/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none found
+The quoted lines only, with markdown links and bold removed. Not a full page capture.
+
+If you upgrade to a higher plan, any unused credits from your previous plan will be rolled over to the new plan. If you downgrade or cancel your subscription, your subscription will remain active until the end of the current billing cycle. After that, your account will be downgraded to the Free plan and any unused paid credits will expire.

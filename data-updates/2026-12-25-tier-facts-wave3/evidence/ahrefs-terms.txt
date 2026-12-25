@@ -1,0 +1,6 @@
+Source: https://ahrefs.com/legal/terms
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last modified: December 8, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+13.3. You agree that we may use User Content, including any content you provide to us in connection with your use of AI Tools, to train our machine learning models and support and develop AI Tools.

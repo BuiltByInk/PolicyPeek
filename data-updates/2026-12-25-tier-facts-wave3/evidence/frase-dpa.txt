@@ -1,0 +1,6 @@
+Source: https://www.frase.io/company/dpa
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Effective: December 23, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+This Data Processing Addendum (“DPA”) is entered into between the customer entity agreeing to the Frase Terms of Service, Order Form, or Master Services Agreement (“Customer”) and Copysmith AI, Inc. (d/b/a Frase), located at 2127 Morris Avenue, Birmingham, AL 35203, United States (“Frase”). This DPA applies whenever Frase processes Customer Personal Data on behalf of Customer in the course of providing the Frase platform, including `frase.io`, `next.frase.io`, `app.frase.io`, FraseCMS, Frase Answers, the Frase API, and hosted MCP services (collectively, the “Services”).

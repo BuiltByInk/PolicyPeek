@@ -1,0 +1,6 @@
+Source: https://www.descript.com/terms
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last Updated: February 25, 2025
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+(e) You also acknowledge and agree that we and any vendors, contractors, or other third parties who provide any artificial intelligence technologies or services used to provide the Generative Tools (collectively “Third-Party Providers”), may access and use your Input and Output in order to create and operate Descript and as otherwise permitted under these Terms. This includes use by Descript to train, improve, and develop its models and technologies (unless you have opted out of such use) and the Descript Service and for other research and development purposes. However, our agreements with Third-Party Providers prohibits them from using such Inputs and Outputs to train their models.
