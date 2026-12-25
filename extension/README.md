@@ -9,7 +9,8 @@ the code does now.
 ## What it does
 
 - **Label and toolbar icon** on the catalog's own sites, worked out on the device.
-- **Plan switcher** in the popup: Consumer Free, Paid Personal, Business & Team, API. Each plan
+- **Plan switcher** in the popup: Free, Paid, Business, API (Consumer Free, Paid Personal,
+  Business & Team and API in full). Each plan
   shows its verdict, whether it trains by default, the opt-out, the DPA, a quote and the source.
   A plan nobody checked says "Not checked separately".
 - **Team policy**: paste your company's `policypeek.json` and the popup warns on sites that break it.
@@ -75,6 +76,13 @@ Limits:
 - Once a day it downloads one public file, the same for everyone. You can turn that off.
 - "Check this site" sends the domain and the page address, without its query string.
 - API text is only ever written as text, and links must be `https`.
+
+## Design
+
+The popup and the label on pages use the website's look (`frontend/src/styles/global.css`): same
+colours, verdict shapes and type. Geist is bundled in `fonts/` (SIL OFL 1.1), so nothing is
+downloaded. The colours are copied by hand, and `tests/design.test.mjs` fails if they differ from
+the site or fall below WCAG AA contrast.
 
 ## Development
 

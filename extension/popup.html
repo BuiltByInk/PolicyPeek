@@ -11,27 +11,29 @@
     </header>
     <main>
       <div id="policy-banner" role="alert" hidden></div>
-      <div id="badge" class="badge gray solid">—</div>
-      <p id="status">Checking…</p>
-      <div id="details" hidden>
-        <div class="tabs" id="plans" role="tablist" aria-label="Plan"></div>
-        <div id="plan" role="tabpanel"></div>
-        <div id="links"></div>
-      </div>
+      <section class="card">
+        <p id="status">Checking…</p>
+        <div class="tabs" id="plans" role="tablist" aria-label="Plan" hidden></div>
+        <div id="badge" class="badge gray ring">Checking…</div>
+        <div id="plan" role="tabpanel" hidden></div>
+      </section>
+      <div id="links" hidden></div>
       <div id="actions"></div>
     </main>
     <footer>
       <details id="settings">
         <summary>Settings and team policy</summary>
-        <label class="row"><input type="checkbox" id="daily" /> Update the list once a day</label>
-        <label for="policy">Team policy: paste your company's <code>policypeek.json</code></label>
-        <textarea id="policy" rows="8" spellcheck="false" autocomplete="off" aria-describedby="policy-hint" placeholder='{ "version": "1", "context": "business_team", "rules": { "deny_domains": ["example.com"] } }'></textarea>
-        <p class="hint" id="policy-hint">Stays on this device. It warns you; it doesn't stop pages from loading.</p>
-        <div class="buttons">
-          <button type="button" class="secondary" id="policy-save">Save policy</button>
-          <button type="button" class="secondary" id="policy-remove" hidden>Remove</button>
+        <div class="drawer">
+          <label class="check"><input type="checkbox" id="daily" /> Update the list once a day</label>
+          <label class="field" for="policy">Team policy</label>
+          <p class="hint" id="policy-hint">Paste your company's <code>policypeek.json</code>. It stays on this device. It warns you; it doesn't stop pages from loading.</p>
+          <textarea id="policy" rows="7" spellcheck="false" autocomplete="off" aria-describedby="policy-hint" placeholder='{ "version": "1", "context": "business_team", "rules": { "deny_domains": ["example.com"] } }'></textarea>
+          <div class="buttons">
+            <button type="button" class="secondary" id="policy-save">Save policy</button>
+            <button type="button" class="secondary" id="policy-remove" hidden>Remove</button>
+          </div>
+          <div id="policy-status" role="status"></div>
         </div>
-        <div id="policy-status" role="status"></div>
       </details>
       <p class="hint">Not legal advice.</p>
     </footer>

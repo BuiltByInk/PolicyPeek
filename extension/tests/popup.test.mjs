@@ -62,7 +62,8 @@ describe("popup", () => {
   it("switches plans on a listed site without a request", async () => {
     const p = await open("https://claude.com/chat/secret");
     assert.equal(p.byId.badge.textContent, "Trains by default, you can opt out");
-    assert.deepEqual(p.byId.plans.children.map((t) => t.textContent), ["Consumer Free", "Paid Personal", "Business & Team", "API"]);
+    assert.deepEqual(p.byId.plans.children.map((t) => t.textContent), ["Free", "Paid", "Business", "API"]);
+    assert.deepEqual(p.byId.plans.children.map((t) => t.getAttribute("aria-label")), ["Consumer Free", "Paid Personal", "Business & Team", "API"]);
     await p.plan("business_team");
     assert.equal(p.byId.badge.textContent, "Doesn't train on your data");
     assert.equal(p.byId.plans.children[2].getAttribute("aria-selected"), "true");

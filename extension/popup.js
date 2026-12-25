@@ -2,13 +2,15 @@ import { API_BASE_URL } from "./config.js";
 import { BADGE_COPY, iconPathsFor } from "./badgeCopy.js";
 import { findEntry, loadCatalog } from "./catalog.js";
 import { lookUp } from "./lookup.js";
-import { describePlan, fromCatalog, fromV1, isVerdict, PLANS, snippetFor, stackUrl } from "./plans.js";
+import { describePlan, fromCatalog, fromV1, isVerdict, PLAN_TABS, PLANS, snippetFor, stackUrl } from "./plans.js";
 import { BLOCKED, loadPolicy, markTab, parsePolicy, POLICY_KEY, uncheckedRules, violation } from "./policy.js";
 
 const badgeEl = document.getElementById("badge");
 const statusEl = document.getElementById("status");
 const actionsEl = document.getElementById("actions");
-const detailsEl = document.getElementById("details");
+const plansEl = document.getElementById("plans");
+const panelEl = document.getElementById("plan");
+const linksEl = document.getElementById("links");
 const bannerEl = document.getElementById("policy-banner");
 const policyBox = document.getElementById("policy");
 const policyStatus = document.getElementById("policy-status");
@@ -38,6 +40,10 @@ function applyPolicy() {
 
 function showMessage(text) {
   statusEl.textContent = text;
+}
+
+function showDetails(on) {
+  for (const el of [plansEl, panelEl, linksEl]) el.hidden = !on;
 }
 
 function clearActions() {
@@ -104,6 +110,7 @@ function renderCheckButton(tab, hostname) {
   clearActions();
 
   const button = document.createElement("button");
+  button.className = "primary";
   button.textContent = "Check this site";
   button.addEventListener("click", () => submitCheck(tab, hostname, button));
   actionsEl.appendChild(button);
@@ -233,8 +240,8 @@ function showNotInCatalog(tab, hostname) {
   current = { tab, hostname, state: "not_in_catalog", result: null };
   renderBadge(BADGE_COPY.not_in_catalog);
   setTabIcon(tab.id, "not_in_catalog");
-  detailsEl.hidden = true;
-  showMessage(`${hostname} isn't in the catalog yet.`);
+  showDetails(false);
+  statusEl.replaceChildren(node("span", { className: "mono", textContent: hostname }), " isn't in the catalog yet.");
   renderCheckButton(tab, hostname);
   applyPolicy();
 }
@@ -245,7 +252,10 @@ function showResult(tab, hostname, result) {
   const state = result.views.consumer_free.status;
   current = { tab, hostname, state, result };
   setTabIcon(tab.id, state);
-  showMessage(result.name ? `${result.name} — ${hostname}` : hostname);
+  statusEl.replaceChildren(
+    ...(result.name ? [node("strong", { className: "name", textContent: result.name })] : []),
+    node("span", { className: "mono", textContent: hostname }),
+  );
   clearActions();
   renderDetails(result);
   applyPolicy();
@@ -287,11 +297,10 @@ function node(tag, props = {}, ...children) {
 }
 const linkTo = (href, text, className = "") => node("a", { href, className, textContent: text, target: "_blank", rel: "noopener noreferrer" });
 
-const plansEl = document.getElementById("plans");
-const panelEl = document.getElementById("plan");
 const planTabs = Object.entries(PLANS).map(([plan, label], i, all) => {
-  const tab = node("button", { type: "button", id: `tab-${plan}`, textContent: label });
+  const tab = node("button", { type: "button", id: `tab-${plan}`, textContent: PLAN_TABS[plan] });
   tab.setAttribute("role", "tab");
+  tab.setAttribute("aria-label", label);
   tab.setAttribute("aria-controls", "plan");
   tab.addEventListener("click", () => showPlan(plan));
   tab.addEventListener("keydown", (e) => {
@@ -317,13 +326,13 @@ function showPlan(plan, focus) {
   renderBadge(d.badge);
   const parts = [];
   if (d.facts.length) {
-    parts.push(node("dl", {}, ...d.facts.flatMap(([term, answer, href]) => [node("dt", { textContent: term }), node("dd", {}, href ? linkTo(href, answer) : answer)])));
+    parts.push(node("dl", {}, ...d.facts.map(([term, answer, href]) => node("div", {}, node("dt", { textContent: term }), node("dd", {}, href ? linkTo(href, answer) : answer)))));
   }
   if (d.optOutUrl) parts.push(linkTo(d.optOutUrl, "Opt out of training", "primary"));
   if (d.note) parts.push(node("p", { className: "hint", textContent: d.note }));
   if (d.quote) parts.push(node("blockquote", { textContent: d.quote }));
   const checked = formatChecked(d.checked);
-  if (d.source) parts.push(node("p", { className: "hint" }, linkTo(d.source, "Source"), checked ? `, checked ${checked}` : ""));
+  if (d.source) parts.push(node("p", { className: "hint" }, linkTo(d.source, "Source"), ...(checked ? [", checked ", node("span", { className: "mono", textContent: checked })] : [])));
   else if (checked) parts.push(node("p", { className: "hint", textContent: `Checked ${checked}` }));
   panelEl.replaceChildren(...parts);
 }
@@ -338,13 +347,13 @@ function renderDetails(result) {
       copy.textContent = "Copy failed";
     }
   });
-  document.getElementById("links").replaceChildren(
+  linksEl.replaceChildren(
     ...(result.via === "device" ? [moreFactsButton(result.domain)] : []),
     copy,
-    linkTo(`https://getpolicypeek.com/tools/${encodeURIComponent(result.domain)}/`, "Open on PolicyPeek"),
-    linkTo(stackUrl(result.domain), "Open in your stack"),
+    linkTo(`https://getpolicypeek.com/tools/${encodeURIComponent(result.domain)}/`, "Open on PolicyPeek", "secondary"),
+    linkTo(stackUrl(result.domain), "Open in your stack", "secondary"),
   );
-  detailsEl.hidden = false;
+  showDetails(true);
   showPlan(policy?.context ?? "consumer_free");
 }
 
@@ -422,7 +431,7 @@ async function setUpDailyUpdate() {
   setUpPolicy();
   const page = await getHostnameForActiveTab();
   if (!page) {
-    renderBadge({ label: "—", color: "gray", shape: "solid" });
+    badgeEl.hidden = true; // Nothing was checked, so there is no verdict to show.
     showMessage("PolicyPeek can't check this page.");
     return;
   }
