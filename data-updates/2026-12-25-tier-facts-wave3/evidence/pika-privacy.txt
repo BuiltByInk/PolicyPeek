@@ -1,0 +1,6 @@
+Source: https://pika.art/privacy-policy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last modified: 11/25/2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+Where permitted by applicable law or with your consent, we may also use content you submit—including Inputs and Outputs—to improve our artificial intelligence models and related technologies. This includes using associated metadata (such as tags or location information), and usage data (such as API call volumes, feature usage, performance metrics, error logs, and other technical or operational data) for training, evaluation, moderation, and optimization purposes. Notwithstanding the foregoing, any personal information included in the Inputs used to create an AI Self (including your likeness, voice samples, and personal characteristics) will only be used to develop, operate, improve and train your AI Self and will not be used to train other artificial intelligence models or create artificial intelligence representations for other users. On the other hand, personal information that you include in Inputs through the API platform will generally be used to improve and train artificial intelligence models.

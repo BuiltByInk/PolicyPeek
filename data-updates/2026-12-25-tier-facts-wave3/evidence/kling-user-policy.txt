@@ -1,0 +1,10 @@
+Source: https://kling.ai/docs/user-policy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last Updated Date: 2026/12/18
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+4.7.3 Without limiting the generality of the foregoing license, Kling AI may process usage data, aggregated data, or Input for its lawful business purposes, in accordance with applicable laws including but not limited to the following:
+
+(f) create, test, improve, train, or otherwise develop the artificial intelligence or machine learning models, systems, architecture, weights or related technology used by Kling AI in connection with the Services; and
+
+4.7.4 If you do not wish us to continue using all or part of the Content, you may notify us to revoke the authorization by sending an email to support@kling.ai.

@@ -1,0 +1,6 @@
+Source: https://monday.com/l/privacy/dpa/
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated December 20, 2023
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+This Data Processing Addendum (“DPA”) is incorporated by reference into monday.com’s Terms of Service available at www.monday.com/terms/tos or other agreement governing the use of monday.com’s services (“Agreement”) entered by and between you, the Customer (as defined in the Agreement) (collectively, “you”, “your”, “Customer”), and monday.com Ltd. (“monday.com”, “us”, “we”, “our”) to reflect the parties’ agreement with regard to the Processing of Personal Data by monday.com solely on behalf of the Customer. Both parties shall be referred to as the “Parties” and each, a “Party”.

@@ -1,0 +1,6 @@
+Source: https://www.apollo.io/terms
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last Updated: August 10, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+1. Data Processing Addendum. The Apollo DPA is hereby incorporated by reference into these Terms. The parties shall comply with the terms of the Apollo DPA as it relates to all processing of Personal Information in connection with these Terms.

@@ -1,0 +1,6 @@
+Source: https://help.kagi.com/kagi/ai/assistant.html
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: none found
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+When you use the Assistant by Kagi, your data is never used to train AI models (not by us or by the LLM providers), and no account information is shared with the LLM providers. By default, threads are deleted after 24 hours of inactivity. This behavior can be adjusted in the settings.

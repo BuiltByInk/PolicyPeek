@@ -1,0 +1,6 @@
+Source: https://www.tealhq.com/terms
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: Last Updated: November 30, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+AI Training. We do not use your resume content, cover letters, or other career content to train AI models. We may use aggregated, de-identified usage patterns, such as which features are used, to improve our AI Features.

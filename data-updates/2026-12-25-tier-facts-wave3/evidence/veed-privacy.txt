@@ -1,0 +1,8 @@
+Source: https://www.veed.io/privacy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated on: November, 2026
+The quoted paragraphs only, in page order, with markdown links and bold removed. Not a full page capture.
+
+To develop or improve our Applications and any of our related products and services using relevant personal data included in content submitted or uploaded to our Applications by users under a ‘Free’ subscription. For the avoidance of doubt, this does not include any content submitted or uploaded via our mobile applications. This processing activity includes training and developing any relevant artificial intelligence models (including associated pre-training, testing, benchmarking, adaptation and refinement), as well as creating, training and developing (as described above) new, improved or augmented algorithms and models. We call this processing activity “Development and Improvement Processing”
+
+If you are or have been a free-tier user and you wish to object and opt-out of the Development and Improvement Processing and associated use of your personal data contained in content uploaded to our Applications under your ‘Free’ subscription, you may do so at any time. However, if you do object and opt-out of the Development and Improvement Processing during the term of your ‘Free’ subscription, please note that you cannot continue to use our Applications under that ‘Free’ tier, and must either delete your account or upgrade to a paid-for subscription.
