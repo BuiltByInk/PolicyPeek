@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ToolRecordV2, UsageContext } from "../../../packages/core/src/types.ts";
+import type { ComplianceStatus, ToolRecordV2, UsageContext } from "../../../packages/core/src/types.ts";
 import { SECURITY_HEADERS } from "../securityHeaders";
 import { badgeFor, escapeXml, renderBadge } from "./badgeV2";
-import { json, seedTier, setup, type SqliteDb } from "./testDb";
+import { json, readRepo, seedTier, setup, type SqliteDb } from "./testDb";
 
 const EMERALD = "#1e7a34";
 const TEAL = "#12586f";
 const CRIMSON = "#b3261e";
+const AMBER = "#92600a";
 const SLATE = "#40464f";
 
 /** The two visible texts and the colour behind the second. */
@@ -47,11 +48,11 @@ describe("GET /v2/badge/:domain.svg", () => {
     const { db, call } = await setup();
     db.exec("INSERT INTO tools (name, domain, compliance_status, source_urls) VALUES ('shop', 'shop.com', 'not_ai_tool', '[]')");
     const cases: [string, string, string, string][] = [
-      ["claude.com", "PolicyPeek · claude", "No training by default", EMERALD],
+      ["claude.com", "PolicyPeek · claude", "Doesn&#39;t train on your data", EMERALD],
       ["openai.com", "PolicyPeek · openai", "Trains by default, you can opt out", TEAL],
       ["ahrefs.com", "PolicyPeek · ahrefs", "Trains on your data, no opt-out", CRIMSON],
-      ["vague.ai", "PolicyPeek · vague", "Policy unclear", SLATE],
-      ["google.com", "PolicyPeek · google", "Company-wide policy", SLATE],
+      ["vague.ai", "PolicyPeek · vague", "Policy unclear", AMBER],
+      ["google.com", "PolicyPeek · google", "Company-wide policy", AMBER],
       ["shop.com", "PolicyPeek · shop", "Not an AI tool", SLATE],
     ];
     for (const [domain, ...expected] of cases) {
@@ -61,6 +62,16 @@ describe("GET /v2/badge/:domain.svg", () => {
       expect(read(svg)).toEqual(expected);
       expectOnlyBadgeMarkup(svg);
     }
+  });
+
+  it("uses the website's labels and badge colours", () => {
+    const labels = [...readRepo("frontend/src/verdicts.ts").matchAll(/status: "(\w+)", label: "([^"]+)"/g)];
+    expect(labels).toHaveLength(6);
+    for (const [, status, label] of labels) {
+      expect(badgeFor(tool({ compliance_status: status as ComplianceStatus }), "consumer_free").message).toBe(label);
+    }
+    const site = readRepo("frontend/src/lib/stackBadge.ts") + readRepo("frontend/src/styles/global.css");
+    for (const colour of [EMERALD, TEAL, CRIMSON, AMBER, SLATE]) expect(site).toContain(colour);
   });
 
   it("sends the image, cache, CORS and security headers", async () => {
@@ -86,9 +97,9 @@ describe("GET /v2/badge/:domain.svg", () => {
     seedTier(db, "openai.com", "business_team", { trains_by_default: "yes", opt_out_available: "no" });
     seedTier(db, "openai.com", "paid_personal", { trains_by_default: "unclear", opt_out_available: "unclear" });
     const badge = async (query: string) => read(await (await call(`/v2/badge/openai.com.svg${query}`)).text());
-    expect(await badge("?tier=api_sdk")).toEqual(["PolicyPeek · OpenAI (API)", "No training by default", EMERALD]);
+    expect(await badge("?tier=api_sdk")).toEqual(["PolicyPeek · OpenAI (API)", "Doesn&#39;t train on your data", EMERALD]);
     expect(await badge("?tier=business_team")).toEqual(["PolicyPeek · OpenAI (Business)", "Trains on your data, no opt-out", CRIMSON]);
-    expect(await badge("?tier=paid_personal")).toEqual(["PolicyPeek · OpenAI (Paid)", "Policy unclear", SLATE]);
+    expect(await badge("?tier=paid_personal")).toEqual(["PolicyPeek · OpenAI (Paid)", "Policy unclear", AMBER]);
     expect(await badge("?tier=consumer_free")).toEqual(["PolicyPeek · OpenAI", "Trains by default, you can opt out", TEAL]);
     expect(await badge("")).toEqual(await badge("?tier=consumer_free"));
   });
@@ -104,7 +115,7 @@ describe("GET /v2/badge/:domain.svg", () => {
   it("never scopes a shared domain to one plan, even if tier facts exist", async () => {
     const { db, call } = await setup();
     seedTier(db, "google.com", "api_sdk");
-    expect(read(await (await call("/v2/badge/google.com.svg?tier=api_sdk")).text())).toEqual(["PolicyPeek · google (API)", "Company-wide policy", SLATE]);
+    expect(read(await (await call("/v2/badge/google.com.svg?tier=api_sdk")).text())).toEqual(["PolicyPeek · google (API)", "Company-wide policy", AMBER]);
   });
 
   it("normalizes the domain and matches a parent domain", async () => {
@@ -172,7 +183,7 @@ describe("GET /v2/badge/:domain.svg", () => {
     expect((await call("/v2/badge/openai.com.svg", { method: "OPTIONS" })).status).toBe(204);
   });
 
-  it("shares the /v2/lookup limit, and a refused call reads no D1", async () => {
+  it("shares the /v2/lookup limit when not cached, and a refused call reads no D1", async () => {
     const keys: string[] = [];
     const limiter = { limit: async ({ key }: { key: string }) => ({ success: keys.push(key) <= 2 }) };
     const { call, log } = await setup({ env: { RL_V2_LOOKUP: limiter } });
@@ -225,6 +236,27 @@ describe("edge cache", () => {
     }
     await settle();
     expect(store.size).toBe(4);
+  });
+
+  it("serves hits without counting them, and limits misses", async () => {
+    stubCache();
+    const keys: string[] = [];
+    const limiter = { limit: async ({ key }: { key: string }) => ({ success: keys.push(key) <= 1 }) };
+    const { call, log, settle } = await setup({ env: { RL_V2_LOOKUP: limiter } });
+    expect((await call("/v2/badge/openai.com.svg")).status).toBe(200);
+    await settle();
+    log.length = 0;
+    for (let i = 0; i < 5; i++) expect((await call("/v2/badge/openai.com.svg")).status).toBe(200);
+    expect(keys).toHaveLength(1);
+    // Over the limit: anything not cached is refused, and what is cached still works.
+    for (const path of ["claude.com.svg", "openai.com.svg?tier=api_sdk", "nope.svg"]) {
+      expect([path, (await call(`/v2/badge/${path}`)).status]).toEqual([path, 429]);
+    }
+    expect((await call("/v2/badge/openai.com.svg")).status).toBe(200);
+    expect(log).toEqual([]);
+    // A 429 is never stored.
+    await settle();
+    expect((await call("/v2/badge/claude.com.svg")).status).toBe(429);
   });
 
   it("still answers when the cache fails", async () => {

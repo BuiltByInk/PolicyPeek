@@ -8,21 +8,22 @@ export const BADGE_PATH = /^\/v2\/badge\/([^/]+)\.svg$/;
 export const BADGE_STYLES = ["flat", "flat-square"] as const;
 export type BadgeStyle = (typeof BADGE_STYLES)[number];
 
-// The site's own colours (frontend/src/vendorBadge.ts and global.css).
+// The site's own colours (frontend/src/vendorBadge.ts, lib/stackBadge.ts and global.css).
 const EMERALD = "#1e7a34";
 const TEAL = "#12586f";
 const CRIMSON = "#b3261e";
+const AMBER = "#92600a";
 const SLATE = "#40464f";
 const INK = "#111318";
 
-// Slate is for everything that isn't a finding about training. Wording follows
-// frontend/src/verdicts.ts and never claims legal compliance.
+// Labels are the ones in frontend/src/verdicts.ts, word for word (badgeV2.test.ts checks).
+// Slate is for "not an AI tool" and for badges that carry no verdict.
 const VERDICTS: Record<ComplianceStatus, { text: string; fill: string }> = {
-  compliant: { text: "No training by default", fill: EMERALD },
+  compliant: { text: "Doesn't train on your data", fill: EMERALD },
   compliant_with_caveats: { text: "Trains by default, you can opt out", fill: TEAL },
   not_compliant: { text: "Trains on your data, no opt-out", fill: CRIMSON },
-  unrated: { text: "Policy unclear", fill: SLATE },
-  shared_domain_unverified: { text: "Company-wide policy", fill: SLATE },
+  unrated: { text: "Policy unclear", fill: AMBER },
+  shared_domain_unverified: { text: "Company-wide policy", fill: AMBER },
   not_ai_tool: { text: "Not an AI tool", fill: SLATE },
 };
 const TIER_SUFFIX: Record<UsageContext, string> = {
@@ -111,11 +112,16 @@ export function renderBadge({ label, message, fill }: Badge, style: BadgeStyle):
 // edge: the Worker has to use the Cache API. There is none under vitest.
 const edgeCache = (): Cache | null => (typeof caches === "undefined" ? null : caches.default);
 
-/**
- * GET /v2/badge/<host>.svg?tier=<usage context>&style=flat|flat-square. Public, no key.
- * Read-only: unlike /v2/lookup, an unknown domain is not counted in unknown_tool_demand.
- */
-export async function handleBadgeV2(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+interface BadgeRequest {
+  host: string;
+  tier: UsageContext;
+  style: BadgeStyle;
+  /** Built from the checked values only, so extra query parameters can't dodge the cache. */
+  key: string;
+}
+
+/** The checked request, or the 400 that refuses it. */
+function parseBadgeRequest(request: Request): BadgeRequest | Response {
   const url = new URL(request.url);
   let host: string | null = null;
   try {
@@ -131,11 +137,30 @@ export async function handleBadgeV2(request: Request, env: Env, ctx: ExecutionCo
   const style = BADGE_STYLES.find((s) => s === (url.searchParams.get("style") ?? "flat"));
   if (!style) return badRequest("invalid_style", `style must be one of ${BADGE_STYLES.join(", ")}`);
 
-  // Built from the checked values only, so extra query parameters can't dodge the cache.
-  const key = `${url.origin}/v2/badge/${host}.svg?tier=${tier}&style=${style}`;
+  return { host, tier, style, key: `${url.origin}/v2/badge/${host}.svg?tier=${tier}&style=${style}` };
+}
+
+/**
+ * The edge-cached badge, if there is one. The router asks for it before the rate limiter:
+ * image proxies such as GitHub's fetch for many readers from few addresses, and a hit
+ * reads no D1.
+ */
+export async function cachedBadge(request: Request): Promise<Response | null> {
   const cache = edgeCache();
-  const hit = await cache?.match(key).catch(() => undefined);
-  if (hit) return hit;
+  if (!cache) return null;
+  const parsed = parseBadgeRequest(request);
+  if (parsed instanceof Response) return null;
+  return (await cache.match(parsed.key).catch(() => undefined)) ?? null;
+}
+
+/**
+ * GET /v2/badge/<host>.svg?tier=<usage context>&style=flat|flat-square. Public, no key.
+ * Read-only: unlike /v2/lookup, an unknown domain is not counted in unknown_tool_demand.
+ */
+export async function handleBadgeV2(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const parsed = parseBadgeRequest(request);
+  if (parsed instanceof Response) return parsed;
+  const { host, tier, style, key } = parsed;
 
   const tool = (await loadTools(env, [host])).get(host);
   const response = new Response(renderBadge(badgeFor(tool, tier), style), {
@@ -144,6 +169,7 @@ export async function handleBadgeV2(request: Request, env: Env, ctx: ExecutionCo
       "Cache-Control": "public, max-age=3600, s-maxage=3600",
     },
   });
+  const cache = edgeCache();
   if (cache) {
     ctx.waitUntil(cache.put(key, response.clone()).catch(() => console.warn("[badge] edge cache write failed")));
   }
