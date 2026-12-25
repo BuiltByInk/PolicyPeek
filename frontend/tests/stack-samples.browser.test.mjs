@@ -115,7 +115,7 @@ test("the CSV downloads for the chosen plan", { skip }, async () => {
   assert.equal(lines[0], CSV_COLUMNS.join(","));
   assert.equal(lines.length, 7);
   assert.ok(lines.slice(1, 6).every((l) => l.includes(",Business / team,")));
-  assert.match(text, /\r\nSupabase,supabase\.com,Business \/ team,"Not checked for this plan\. /);
+  assert.match(text, /\r\nSupabase,supabase\.com,Business \/ team,"?Doesn't train on your data/);
   assert.deepEqual(errors, []);
 });
 

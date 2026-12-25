@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-24T00:00:00.000Z",
+  "generated_at": "2026-12-25T00:00:00.000Z",
   "entries": [
     {
       "domain": "abacus.ai",
@@ -21,6 +21,15 @@
       "mcp_servers": ["@ahrefs/mcp"]
     },
     {
+      "domain": "airtable.com",
+      "name": "Airtable",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["airtable", "@airtable/blocks"],
+      "env_keys": ["AIRTABLE_API_KEY"],
+      "api_hosts": ["api.airtable.com"]
+    },
+    {
       "domain": "amazon.com",
       "name": "Amazon Q Developer",
       "category": "coding-assistant",
@@ -36,6 +45,15 @@
       "api_hosts": ["api.apollo.io"]
     },
     {
+      "domain": "arize.com",
+      "name": "Arize AI",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "pypi": ["arize", "arize-otel"],
+      "env_keys": ["ARIZE_API_KEY", "ARIZE_SPACE_ID"],
+      "api_hosts": ["api.arize.com", "otlp.arize.com", "otlp.eu-west-1a.arize.com", "app.phoenix.arize.com"]
+    },
+    {
       "domain": "asana.com",
       "name": "Asana AI",
       "category": "productivity-saas",
@@ -49,6 +67,34 @@
       "mcp_servers": ["https://mcp.asana.com/sse"]
     },
     {
+      "domain": "assemblyai.com",
+      "name": "AssemblyAI",
+      "category": "audio-voice",
+      "default_context": "api_sdk",
+      "npm": ["assemblyai", "@ai-sdk/assemblyai"],
+      "pypi": ["assemblyai"],
+      "go": ["github.com/AssemblyAI/assemblyai-go-sdk"],
+      "env_keys": ["ASSEMBLYAI_API_KEY"],
+      "api_hosts": ["api.assemblyai.com", "streaming.assemblyai.com", "streaming.eu.assemblyai.com", "llm-gateway.assemblyai.com"]
+    },
+    {
+      "domain": "atlassian.com",
+      "name": "Atlassian (Jira, Confluence, Rovo)",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["@forge/api", "@forge/llm"]
+    },
+    {
+      "domain": "augmentcode.com",
+      "name": "Augment Code",
+      "category": "coding-assistant",
+      "default_context": "api_sdk",
+      "npm": ["@augmentcode/auggie", "@augmentcode/auggie-sdk"],
+      "pypi": ["auggie-sdk", "augment-sdk"],
+      "env_keys": ["AUGMENT_API_TOKEN", "AUGMENT_API_URL", "AUGMENT_SESSION_AUTH"],
+      "api_hosts": ["api.augmentcode.com"]
+    },
+    {
       "domain": "base44.com",
       "name": "Base44",
       "category": "coding-assistant",
@@ -56,10 +102,49 @@
       "npm": ["@base44/sdk", "base44"]
     },
     {
+      "domain": "bfl.ai",
+      "name": "Black Forest Labs (FLUX)",
+      "category": "design-media",
+      "default_context": "api_sdk",
+      "npm": ["@ai-sdk/black-forest-labs"],
+      "env_keys": ["BFL_API_KEY"],
+      "api_hosts": ["api.bfl.ai"]
+    },
+    {
       "domain": "bolt.new",
       "name": "Bolt.new",
       "category": "coding-assistant",
       "default_context": "api_sdk"
+    },
+    {
+      "domain": "box.com",
+      "name": "Box",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["box-node-sdk", "box-typescript-sdk-gen", "box-ui-elements"],
+      "pypi": ["boxsdk", "box-sdk-gen"],
+      "api_hosts": ["api.box.com", "upload.box.com", "account.box.com"]
+    },
+    {
+      "domain": "braintrust.dev",
+      "name": "Braintrust",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["braintrust"],
+      "pypi": ["braintrust"],
+      "env_keys": ["BRAINTRUST_API_KEY", "BRAINTRUST_API_URL", "BRAINTRUST_APP_URL"],
+      "api_hosts": ["api.braintrust.dev", "gateway.braintrust.dev"]
+    },
+    {
+      "domain": "browserbase.com",
+      "name": "Browserbase",
+      "category": "automation-agents",
+      "default_context": "api_sdk",
+      "npm": ["@browserbasehq/sdk"],
+      "pypi": ["browserbase"],
+      "env_keys": ["BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID", "BROWSERBASE_BASE_URL"],
+      "api_hosts": ["api.browserbase.com", "api.stagehand.browserbase.com", "mcp.browserbase.com"],
+      "mcp_servers": ["@browserbasehq/mcp", "@browserbasehq/mcp-server-browserbase"]
     },
     {
       "domain": "buffer.com",
@@ -78,6 +163,26 @@
       "mcp_servers": ["https://mcp.canva.com/mcp"]
     },
     {
+      "domain": "cartesia.ai",
+      "name": "Cartesia",
+      "category": "audio-voice",
+      "default_context": "api_sdk",
+      "npm": ["@cartesia/cartesia-js"],
+      "pypi": ["cartesia"],
+      "env_keys": ["CARTESIA_API_KEY"],
+      "api_hosts": ["api.cartesia.ai"]
+    },
+    {
+      "domain": "cerebras.ai",
+      "name": "Cerebras",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["@cerebras/cerebras_cloud_sdk", "@ai-sdk/cerebras"],
+      "pypi": ["cerebras-cloud-sdk", "langchain-cerebras"],
+      "env_keys": ["CEREBRAS_API_KEY"],
+      "api_hosts": ["api.cerebras.ai"]
+    },
+    {
       "domain": "claude.com",
       "name": "Claude",
       "category": "llm-api",
@@ -92,6 +197,41 @@
       "api_hosts": ["api.anthropic.com"]
     },
     {
+      "domain": "clay.com",
+      "name": "Clay",
+      "category": "writing-marketing",
+      "default_context": "api_sdk"
+    },
+    {
+      "domain": "clickup.com",
+      "name": "ClickUp",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.clickup.com"]
+    },
+    {
+      "domain": "coda.io",
+      "name": "Coda (Superhuman Docs)",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["@codahq/packs-sdk"],
+      "env_keys": ["CODA_PACKS_API_KEY"]
+    },
+    {
+      "domain": "coderabbit.ai",
+      "name": "CodeRabbit",
+      "category": "coding-assistant",
+      "default_context": "api_sdk",
+      "npm": ["coderabbit"]
+    },
+    {
+      "domain": "cognition.ai",
+      "name": "Cognition (Devin)",
+      "category": "coding-assistant",
+      "default_context": "api_sdk",
+      "npm": ["devin"]
+    },
+    {
       "domain": "cohere.com",
       "name": "Cohere",
       "category": "llm-api",
@@ -103,6 +243,15 @@
       "rubygems": ["cohere-ruby"],
       "env_keys": ["COHERE_API_KEY", "CO_API_KEY"],
       "api_hosts": ["api.cohere.com", "api.cohere.ai"]
+    },
+    {
+      "domain": "continue.dev",
+      "name": "Continue",
+      "category": "coding-assistant",
+      "default_context": "api_sdk",
+      "npm": ["@continuedev/sdk"],
+      "env_keys": ["CONTINUE_API_KEY"],
+      "api_hosts": ["api.continue.dev", "proxy.continue.dev"]
     },
     {
       "domain": "copy.ai",
@@ -119,6 +268,37 @@
       "npm": ["@cursor/sdk"],
       "env_keys": ["CURSOR_API_KEY"],
       "api_hosts": ["api.cursor.com"]
+    },
+    {
+      "domain": "databricks.com",
+      "name": "Databricks",
+      "category": "security-data",
+      "default_context": "api_sdk",
+      "npm": ["@databricks/sql", "@databricks/sdk-experimental", "@databricks/ai-sdk-provider"],
+      "pypi": ["databricks-sdk", "databricks-sql-connector", "databricks-langchain"],
+      "env_keys": ["DATABRICKS_HOST", "DATABRICKS_TOKEN", "DATABRICKS_CLIENT_SECRET"]
+    },
+    {
+      "domain": "datadoghq.com",
+      "name": "Datadog",
+      "category": "security-data",
+      "default_context": "api_sdk",
+      "npm": ["dd-trace", "@datadog/datadog-api-client", "@datadog/browser-rum"],
+      "pypi": ["ddtrace", "datadog", "datadog-api-client"],
+      "env_keys": ["DD_API_KEY", "DD_APP_KEY", "DD_SITE", "DATADOG_API_KEY", "DATADOG_APP_KEY"],
+      "api_hosts": ["api.datadoghq.com", "api.datadoghq.eu", "api.us3.datadoghq.com"]
+    },
+    {
+      "domain": "deepgram.com",
+      "name": "Deepgram",
+      "category": "audio-voice",
+      "default_context": "api_sdk",
+      "npm": ["@deepgram/sdk", "@ai-sdk/deepgram"],
+      "pypi": ["deepgram-sdk"],
+      "go": ["github.com/deepgram/deepgram-go-sdk/v3"],
+      "cargo": ["deepgram"],
+      "env_keys": ["DEEPGRAM_API_KEY", "DEEPGRAM_ACCESS_TOKEN", "DEEPGRAM_TOKEN"],
+      "api_hosts": ["api.deepgram.com", "agent.deepgram.com"]
     },
     {
       "domain": "deepl.com",
@@ -151,6 +331,25 @@
       "default_context": "api_sdk"
     },
     {
+      "domain": "docusign.com",
+      "name": "Docusign",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["docusign-esign", "@docusign/iam-sdk"],
+      "pypi": ["docusign-esign"],
+      "env_keys": ["DOCUSIGN_IAM_CLIENT_ACCESS_TOKEN"],
+      "api_hosts": ["api.docusign.com", "account.docusign.com", "www.docusign.net"]
+    },
+    {
+      "domain": "dropbox.com",
+      "name": "Dropbox",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["dropbox"],
+      "pypi": ["dropbox"],
+      "env_keys": ["DROPBOX_ACCESS_TOKEN"]
+    },
+    {
       "domain": "duckduckgo.com",
       "name": "Duck.ai (DuckDuckGo AI Chat)",
       "category": "llm-api",
@@ -163,6 +362,16 @@
       "default_context": "api_sdk",
       "npm": ["@dust-tt/client", "@dust-tt/dust-cli"],
       "env_keys": ["DUST_API_KEY", "DUST_WORKSPACE_ID"]
+    },
+    {
+      "domain": "e2b.dev",
+      "name": "E2B",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["e2b", "@e2b/code-interpreter", "@e2b/desktop", "@e2b/cli"],
+      "pypi": ["e2b", "e2b-code-interpreter", "e2b-desktop"],
+      "env_keys": ["E2B_API_KEY", "E2B_ACCESS_TOKEN", "E2B_DOMAIN", "E2B_API_URL"],
+      "api_hosts": ["api.e2b.app", "workspace-api.e2b.dev"]
     },
     {
       "domain": "elevenlabs.io",
@@ -178,6 +387,28 @@
       "mcp_servers": ["elevenlabs-mcp"]
     },
     {
+      "domain": "exa.ai",
+      "name": "Exa",
+      "category": "search-research",
+      "default_context": "api_sdk",
+      "npm": ["exa-js", "@exalabs/ai-sdk"],
+      "pypi": ["exa-py", "langchain-exa"],
+      "env_keys": ["EXA_API_KEY", "EXA_BASE_URL"],
+      "api_hosts": ["api.exa.ai", "api.eu.exa.ai", "mcp.exa.ai"],
+      "mcp_servers": ["exa-mcp-server"]
+    },
+    {
+      "domain": "fal.ai",
+      "name": "fal",
+      "category": "design-media",
+      "default_context": "api_sdk",
+      "npm": ["@fal-ai/client", "@fal-ai/serverless-client", "@ai-sdk/fal"],
+      "pypi": ["fal-client", "fal"],
+      "cargo": ["fal"],
+      "env_keys": ["FAL_KEY", "FAL_KEY_ID", "FAL_KEY_SECRET"],
+      "api_hosts": ["fal.run"]
+    },
+    {
       "domain": "figma.com",
       "name": "Figma AI",
       "category": "design-media",
@@ -188,12 +419,41 @@
       "mcp_servers": ["https://mcp.figma.com/mcp", "figma-developer-mcp"]
     },
     {
+      "domain": "firecrawl.dev",
+      "name": "Firecrawl",
+      "category": "search-research",
+      "default_context": "api_sdk",
+      "npm": ["firecrawl", "@mendable/firecrawl-js", "firecrawl-cli"],
+      "pypi": ["firecrawl", "firecrawl-py"],
+      "env_keys": ["FIRECRAWL_API_KEY", "FIRECRAWL_API_URL"],
+      "api_hosts": ["api.firecrawl.dev", "mcp.firecrawl.dev"],
+      "mcp_servers": ["firecrawl-mcp"]
+    },
+    {
       "domain": "fireflies.ai",
       "name": "Fireflies.ai",
       "category": "meetings-notes",
       "default_context": "api_sdk",
       "env_keys": ["FIREFLIES_API_KEY"],
       "api_hosts": ["api.fireflies.ai"]
+    },
+    {
+      "domain": "fireworks.ai",
+      "name": "Fireworks AI",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["@ai-sdk/fireworks"],
+      "pypi": ["fireworks-ai", "langchain-fireworks"],
+      "env_keys": ["FIREWORKS_API_KEY", "FIREWORKS_ACCOUNT_ID"],
+      "api_hosts": ["api.fireworks.ai"]
+    },
+    {
+      "domain": "framer.com",
+      "name": "Framer",
+      "category": "design-media",
+      "default_context": "api_sdk",
+      "npm": ["framer", "framer-plugin", "framer-api"],
+      "env_keys": ["FRAMER_API_KEY"]
     },
     {
       "domain": "frase.io",
@@ -220,6 +480,22 @@
       "go": ["github.com/github/copilot-sdk/go"],
       "env_keys": ["COPILOT_GITHUB_TOKEN"],
       "api_hosts": ["api.githubcopilot.com"]
+    },
+    {
+      "domain": "glean.com",
+      "name": "Glean",
+      "category": "search-research",
+      "default_context": "api_sdk",
+      "npm": ["@gleanwork/api-client"],
+      "pypi": ["glean-api-client", "glean-indexing-sdk"],
+      "env_keys": ["GLEAN_API_TOKEN", "GLEAN_INSTANCE", "GLEAN_SERVER_URL", "GLEAN_INDEXING_API_TOKEN"],
+      "mcp_servers": ["@gleanwork/mcp-server", "@gleanwork/local-mcp-server"]
+    },
+    {
+      "domain": "gong.io",
+      "name": "Gong",
+      "category": "meetings-notes",
+      "default_context": "api_sdk"
     },
     {
       "domain": "google.com",
@@ -251,10 +527,37 @@
       "default_context": "api_sdk"
     },
     {
+      "domain": "groq.com",
+      "name": "Groq",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["groq-sdk", "@ai-sdk/groq"],
+      "pypi": ["groq", "langchain-groq"],
+      "env_keys": ["GROQ_API_KEY"],
+      "api_hosts": ["api.groq.com"]
+    },
+    {
       "domain": "harvey.ai",
       "name": "Harvey",
       "category": "productivity-saas",
       "default_context": "api_sdk"
+    },
+    {
+      "domain": "hebbia.com",
+      "name": "Hebbia",
+      "category": "search-research",
+      "default_context": "api_sdk"
+    },
+    {
+      "domain": "helicone.ai",
+      "name": "Helicone",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@helicone/helpers", "@helicone/async", "@helicone/ai-sdk-provider"],
+      "pypi": ["helicone", "helicone-async", "helicone-helpers"],
+      "env_keys": ["HELICONE_API_KEY"],
+      "api_hosts": ["api.helicone.ai", "oai.hconeai.com"],
+      "mcp_servers": ["@helicone/mcp"]
     },
     {
       "domain": "heygen.com",
@@ -277,6 +580,17 @@
       "env_keys": ["HUBSPOT_ACCESS_TOKEN", "HUBSPOT_API_KEY"],
       "api_hosts": ["api.hubapi.com", "mcp.hubspot.com"],
       "mcp_servers": ["@hubspot/mcp-server"]
+    },
+    {
+      "domain": "huggingface.co",
+      "name": "Hugging Face",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["@huggingface/inference", "@huggingface/hub", "@ai-sdk/huggingface"],
+      "pypi": ["huggingface-hub", "langchain-huggingface"],
+      "cargo": ["hf-hub"],
+      "env_keys": ["HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"],
+      "api_hosts": ["router.huggingface.co", "api-inference.huggingface.co"]
     },
     {
       "domain": "ideogram.ai",
@@ -347,6 +661,49 @@
       "npm": ["@ai-sdk/klingai"],
       "env_keys": ["KLINGAI_ACCESS_KEY", "KLINGAI_SECRET_KEY"],
       "api_hosts": ["api.klingai.com"]
+    },
+    {
+      "domain": "krea.ai",
+      "name": "Krea",
+      "category": "design-media",
+      "default_context": "api_sdk"
+    },
+    {
+      "domain": "langchain.com",
+      "name": "LangChain (LangSmith)",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["langsmith"],
+      "pypi": ["langsmith"],
+      "go": ["github.com/langchain-ai/langsmith-go"],
+      "env_keys": ["LANGSMITH_API_KEY", "LANGCHAIN_API_KEY"],
+      "api_hosts": ["api.smith.langchain.com"]
+    },
+    {
+      "domain": "langfuse.com",
+      "name": "Langfuse",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["langfuse", "@langfuse/client", "@langfuse/tracing", "@langfuse/otel", "@langfuse/openai", "langfuse-langchain"],
+      "pypi": ["langfuse"],
+      "cargo": ["langfuse"],
+      "env_keys": ["LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_HOST", "LANGFUSE_BASE_URL"],
+      "api_hosts": ["cloud.langfuse.com"]
+    },
+    {
+      "domain": "linear.app",
+      "name": "Linear",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["@linear/sdk"],
+      "api_hosts": ["mcp.linear.app"]
+    },
+    {
+      "domain": "loom.com",
+      "name": "Loom",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["@loomhq/record-sdk", "@loomhq/loom-embed"]
     },
     {
       "domain": "lovable.dev",
@@ -425,6 +782,18 @@
       "api_hosts": ["api.mistral.ai", "codestral.mistral.ai"]
     },
     {
+      "domain": "modal.com",
+      "name": "Modal",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["modal"],
+      "pypi": ["modal"],
+      "go": ["github.com/modal-labs/modal-client/go", "github.com/modal-labs/libmodal/modal-go"],
+      "cargo": ["modal-rs"],
+      "env_keys": ["MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"],
+      "api_hosts": ["api.modal.com"]
+    },
+    {
       "domain": "moises.ai",
       "name": "Moises",
       "category": "audio-voice",
@@ -479,6 +848,18 @@
       "api_hosts": ["api.openai.com"]
     },
     {
+      "domain": "openrouter.ai",
+      "name": "OpenRouter",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["@openrouter/sdk", "@openrouter/ai-sdk-provider", "@openrouter/agent"],
+      "pypi": ["openrouter", "langchain-openrouter"],
+      "go": ["github.com/OpenRouterTeam/go-sdk"],
+      "cargo": ["openrouter-rs", "openrouter"],
+      "env_keys": ["OPENROUTER_API_KEY"],
+      "api_hosts": ["openrouter.ai"]
+    },
+    {
       "domain": "otter.ai",
       "name": "Otter.ai",
       "category": "meetings-notes",
@@ -516,6 +897,19 @@
       "default_context": "api_sdk"
     },
     {
+      "domain": "pinecone.io",
+      "name": "Pinecone",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@pinecone-database/pinecone"],
+      "pypi": ["pinecone", "pinecone-client", "langchain-pinecone"],
+      "go": ["github.com/pinecone-io/go-pinecone/v5", "github.com/pinecone-io/go-pinecone/v4"],
+      "cargo": ["pinecone-sdk"],
+      "env_keys": ["PINECONE_API_KEY"],
+      "api_hosts": ["api.pinecone.io"],
+      "mcp_servers": ["@pinecone-database/mcp"]
+    },
+    {
       "domain": "poe.com",
       "name": "Poe",
       "category": "llm-api",
@@ -523,6 +917,36 @@
       "pypi": ["fastapi-poe"],
       "env_keys": ["POE_API_KEY"],
       "api_hosts": ["api.poe.com"]
+    },
+    {
+      "domain": "portkey.ai",
+      "name": "Portkey",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["portkey-ai", "@portkey-ai/vercel-provider"],
+      "pypi": ["portkey-ai"],
+      "env_keys": ["PORTKEY_API_KEY", "PORTKEY_BASE_URL"],
+      "api_hosts": ["api.portkey.ai"]
+    },
+    {
+      "domain": "posthog.com",
+      "name": "PostHog",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["posthog-js", "posthog-node", "@posthog/ai"],
+      "pypi": ["posthog"],
+      "env_keys": ["POSTHOG_API_KEY"],
+      "api_hosts": ["us.i.posthog.com", "eu.i.posthog.com", "us.posthog.com", "eu.posthog.com"],
+      "mcp_servers": ["@posthog/mcp"]
+    },
+    {
+      "domain": "qodo.ai",
+      "name": "Qodo",
+      "category": "coding-assistant",
+      "default_context": "api_sdk",
+      "npm": ["@qodo/command", "@qodo/gen"],
+      "env_keys": ["QODO_API_KEY"],
+      "api_hosts": ["api.qodo.ai", "api.gen.qodo.ai", "api.ng.command.qodo.ai"]
     },
     {
       "domain": "raycast.com",
@@ -555,12 +979,34 @@
       "api_hosts": ["api.remove.bg"]
     },
     {
+      "domain": "replicate.com",
+      "name": "Replicate",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["replicate", "@ai-sdk/replicate"],
+      "pypi": ["replicate"],
+      "go": ["github.com/replicate/replicate-go"],
+      "cargo": ["replicate-rust"],
+      "env_keys": ["REPLICATE_API_TOKEN"],
+      "api_hosts": ["api.replicate.com"]
+    },
+    {
       "domain": "replit.com",
       "name": "Replit AI",
       "category": "coding-assistant",
       "default_context": "api_sdk",
       "npm": ["@replit/database", "@replit/object-storage", "@replit/extensions"],
       "pypi": ["replit"]
+    },
+    {
+      "domain": "retellai.com",
+      "name": "Retell AI",
+      "category": "audio-voice",
+      "default_context": "api_sdk",
+      "npm": ["retell-sdk", "retell-client-js-sdk"],
+      "pypi": ["retell-sdk"],
+      "env_keys": ["RETELL_API_KEY"],
+      "api_hosts": ["api.retellai.com"]
     },
     {
       "domain": "retool.com",
@@ -597,6 +1043,17 @@
       "api_hosts": ["api.semrush.com", "mcp.semrush.com"]
     },
     {
+      "domain": "sentry.io",
+      "name": "Sentry",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@sentry/node", "@sentry/browser", "@sentry/cli"],
+      "pypi": ["sentry-sdk"],
+      "env_keys": ["SENTRY_DSN", "SENTRY_AUTH_TOKEN"],
+      "api_hosts": ["us.sentry.io", "de.sentry.io", "mcp.sentry.dev"],
+      "mcp_servers": ["@sentry/mcp-server"]
+    },
+    {
       "domain": "slack.com",
       "name": "Slack AI",
       "category": "productivity-saas",
@@ -609,6 +1066,15 @@
       "env_keys": ["SLACK_BOT_TOKEN", "SLACK_APP_TOKEN", "SLACK_SIGNING_SECRET", "SLACK_WEBHOOK_URL"],
       "api_hosts": ["hooks.slack.com", "api.slack.com", "mcp.slack.com"],
       "mcp_servers": ["@modelcontextprotocol/server-slack"]
+    },
+    {
+      "domain": "snowflake.com",
+      "name": "Snowflake Cortex AI",
+      "category": "security-data",
+      "default_context": "api_sdk",
+      "npm": ["snowflake-sdk"],
+      "pypi": ["snowflake-connector-python", "snowflake-ml-python", "snowflake-snowpark-python"],
+      "env_keys": ["SNOWFLAKE_ACCOUNT", "SNOWFLAKE_HOST", "SNOWFLAKE_TOKEN", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD"]
     },
     {
       "domain": "sourcegraph.com",
@@ -667,6 +1133,17 @@
       "default_context": "api_sdk"
     },
     {
+      "domain": "tavily.com",
+      "name": "Tavily",
+      "category": "search-research",
+      "default_context": "api_sdk",
+      "npm": ["@tavily/core", "@tavily/ai-sdk", "@langchain/tavily"],
+      "pypi": ["tavily-python", "langchain-tavily"],
+      "env_keys": ["TAVILY_API_KEY"],
+      "api_hosts": ["api.tavily.com", "mcp.tavily.com"],
+      "mcp_servers": ["tavily-mcp"]
+    },
+    {
       "domain": "tealhq.com",
       "name": "Teal",
       "category": "productivity-saas",
@@ -679,6 +1156,27 @@
       "default_context": "api_sdk"
     },
     {
+      "domain": "together.ai",
+      "name": "Together AI",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["together-ai", "@ai-sdk/togetherai"],
+      "pypi": ["together", "langchain-together"],
+      "go": ["github.com/togethercomputer/together-go"],
+      "env_keys": ["TOGETHER_API_KEY"],
+      "api_hosts": ["api.together.ai"]
+    },
+    {
+      "domain": "typeform.com",
+      "name": "Typeform",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["@typeform/embed", "@typeform/embed-react", "@typeform/api-client"],
+      "pypi": ["typeform"],
+      "env_keys": ["TYPEFORM_TOKEN"],
+      "api_hosts": ["api.typeform.com"]
+    },
+    {
       "domain": "v0.app",
       "name": "v0",
       "category": "coding-assistant",
@@ -686,6 +1184,17 @@
       "npm": ["v0-sdk", "@v0-sdk/react", "@ai-sdk/vercel"],
       "env_keys": ["V0_API_KEY"],
       "api_hosts": ["api.v0.dev"]
+    },
+    {
+      "domain": "vapi.ai",
+      "name": "Vapi",
+      "category": "audio-voice",
+      "default_context": "api_sdk",
+      "npm": ["@vapi-ai/server-sdk", "@vapi-ai/web", "@vapi-ai/cli"],
+      "pypi": ["vapi-server-sdk", "vapi-python"],
+      "env_keys": ["VAPI_API_KEY", "VAPI_TOKEN"],
+      "api_hosts": ["api.vapi.ai", "mcp.vapi.ai"],
+      "mcp_servers": ["@vapi-ai/mcp-server"]
     },
     {
       "domain": "veed.io",
@@ -701,6 +1210,49 @@
       "npm": ["venice-ai-sdk-provider"],
       "env_keys": ["VENICE_API_KEY"],
       "api_hosts": ["api.venice.ai"]
+    },
+    {
+      "domain": "vercel.com",
+      "name": "Vercel",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["vercel", "@vercel/sdk", "@ai-sdk/gateway"],
+      "env_keys": ["VERCEL_TOKEN", "AI_GATEWAY_API_KEY", "VERCEL_OIDC_TOKEN"],
+      "api_hosts": ["api.vercel.com", "ai-gateway.vercel.sh"]
+    },
+    {
+      "domain": "voyageai.com",
+      "name": "Voyage AI",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["voyageai"],
+      "pypi": ["voyageai", "langchain-voyageai"],
+      "cargo": ["voyageai"],
+      "env_keys": ["VOYAGE_API_KEY"],
+      "api_hosts": ["api.voyageai.com"]
+    },
+    {
+      "domain": "wandb.ai",
+      "name": "Weights & Biases",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@wandb/sdk", "weave"],
+      "pypi": ["wandb", "weave"],
+      "go": ["github.com/wandb/wandb"],
+      "cargo": ["wandb"],
+      "env_keys": ["WANDB_API_KEY"],
+      "api_hosts": ["api.wandb.ai"]
+    },
+    {
+      "domain": "webflow.com",
+      "name": "Webflow",
+      "category": "design-media",
+      "default_context": "api_sdk",
+      "npm": ["webflow-api", "@webflow/webflow-cli"],
+      "pypi": ["webflow"],
+      "env_keys": ["WEBFLOW_API_TOKEN", "WEBFLOW_SITE_API_TOKEN", "WEBFLOW_WORKSPACE_API_TOKEN", "WEBFLOW_TOKEN"],
+      "api_hosts": ["api.webflow.com", "api.eu.webflow.com", "api-cdn.webflow.com"],
+      "mcp_servers": ["webflow-mcp-server"]
     },
     {
       "domain": "windsurf.com",

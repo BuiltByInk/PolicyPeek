@@ -87,7 +87,7 @@ describe("visiting a page", () => {
     assert.equal(info.entry.domain, "claude.com");
     assert.equal(info.badge.label, "Trains by default, you can opt out");
     assert.equal(info.api, "Doesn't train on your data");
-    assert.equal((await page("https://elevenlabs.io/")).api, "Not checked separately");
+    assert.equal((await page("https://otter.ai/")).api, "Not checked separately");
     assert.deepEqual([icons[0].tabId, icons[0].path[16]], [5, "icons/compliant_with_caveats-16.png"]);
     assert.deepEqual(requests, []);
     assert.deepEqual(store, {}, "no visit is recorded");
@@ -156,7 +156,7 @@ describe("popup details", () => {
   it("quotes the evidence, and gives no verdict for an unchecked plan", () => {
     const consumer = describePlan(fromCatalog(entry), "consumer_free");
     assert.ok(consumer.quote && consumer.source.startsWith("https://"));
-    const unchecked = fromCatalog(findEntry(catalog.domains, "elevenlabs.io"));
+    const unchecked = fromCatalog(findEntry(catalog.domains, "otter.ai"));
     for (const plan of ["paid_personal", "business_team", "api_sdk"]) assert.equal(describePlan(unchecked, plan).badge.label, "Not checked separately");
     const checked = describePlan(fromCatalog(entry), "api_sdk");
     assert.equal(checked.badge.label, "Doesn't train on your data");

@@ -40,8 +40,8 @@ test("guide Markdown present-tense catalog counts use build-time tokens, not a s
     );
     assert.deepEqual(current, [], `${f} still says "61 tools" after substitution`);
   }
-  assert.equal(COUNT_TOKENS.TOOL_COUNT, "87");
-  assert.equal(COUNT_TOKENS.RATED_COUNT, "86");
+  assert.equal(COUNT_TOKENS.TOOL_COUNT, "144");
+  assert.equal(COUNT_TOKENS.RATED_COUNT, "143");
 });
 
 test("homepage keeps the don't-train guide and adds Marketing's four anchors", () => {

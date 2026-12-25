@@ -42,7 +42,7 @@ A team policy pasted into the popup stays on the device. Neither the policy nor 
 | `storage` | Keeps the daily list update, recent results, the update setting, the sites where the user has hidden the label, and a team policy if the user pastes one. All on the device. |
 | `alarms` | Runs the once-a-day update of the public list. The user can turn it off. |
 | Host: `api.getpolicypeek.com` | Looks up a site that isn't in the bundled list when the user opens the popup. Gets the latest facts on a listed tool, or submits a check, only when the user presses the button for it. |
-| Content script on 83 named sites | Shows a small label with the verdict on AI tools in our catalog. The match is made on the device. It doesn't read the page and sends nothing. |
+| Content script on 138 named sites | Shows a small label with the verdict on AI tools in our catalog. The match is made on the device. It doesn't read the page and sends nothing. |
 
 **Remote code:** No. All code is in the package. The daily download is data (JSON) and is never run as code.
 

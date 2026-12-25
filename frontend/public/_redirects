@@ -12,10 +12,6 @@
 /reports /tools/ 301
 /reports/ /tools/ 301
 
-# v0 card re-keyed from vercel.com to v0.app (2 Dec 2026): v0's own policy lives on v0.app.
-/tools/vercel.com /tools/v0.app/ 301
-/tools/vercel.com/ /tools/v0.app/ 301
-
 # Common aliases for existing catalog cards (13 Nov 2026).
 # stackblitz.com was an old catalog domain; the live card is bolt.new
 # (StackBlitz's product). Added 17 Nov 2026 after a live 404.

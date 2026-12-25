@@ -94,9 +94,9 @@ describe("MCP over HTTP", () => {
 
   it("finds alternatives verified on the API plan without a key, and caches the answer", async () => {
     for (let i = 0; i < 2; i++) {
-      const r = (await tool("find_compliant_alternatives", { domain: "mistral.ai" })).structuredContent;
+      const r = (await tool("find_compliant_alternatives", { domain: "mistral.ai", limit: 15 })).structuredContent;
       expect(r.tier).toBe("api_sdk");
-      expect(r.alternatives.map((a: { domain: string }) => a.domain)).toEqual(["openai.com", "claude.com"]);
+      expect(r.alternatives.map((a: { domain: string }) => a.domain)).toEqual(expect.arrayContaining(["openai.com", "claude.com"]));
       for (const a of r.alternatives) {
         expect(a).toMatchObject({ status: "compliant", verified_for_this_plan: true });
         expect([a.source_urls[0], a.last_verified_at, a.dpa_status]).toEqual([expect.stringMatching(/^https:/), expect.stringMatching(/^\d{4}-/), expect.any(String)]);

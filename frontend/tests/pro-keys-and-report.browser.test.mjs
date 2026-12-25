@@ -242,7 +242,7 @@ const copyReportLink = async (page) => {
 const title = (page) => page.textContent("[data-report-title]");
 
 test("an unsigned report says so, is shareable, and offers the upgrade", { skip }, async () => {
-  const { page, errors } = await open("/stack/?tools=claude.com,elevenlabs.io", jwksApi);
+  const { page, errors } = await open("/stack/?tools=claude.com,otter.ai", jwksApi);
   await page.click('input[value="api_sdk"]');
   await page.click("[data-open-report]");
   await page.waitForSelector("[data-report]:visible");

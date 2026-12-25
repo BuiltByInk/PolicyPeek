@@ -103,7 +103,7 @@ test("tool page: Policy facts block shows each value with its source link and ch
     for (const [k, e] of Object.entries(f.evidence)) {
       const row = rows.find((m) => m[1] === k);
       if (!row) continue;
-      for (const u of e.url) assert.ok(row[2].includes(`href="${new URL(u).href}"`), `${t.domain}.${k}: source link`);
+      for (const u of e.url) assert.ok(row[2].includes(`href="${new URL(u).href.replaceAll("&", "&amp;")}"`), `${t.domain}.${k}: source link`);
       assert.ok(row[2].includes(`datetime="${e.checked}"`), `${t.domain}.${k}: checked date`);
       if (e.quote) assert.ok(decode(row[2]).includes(e.quote), `${t.domain}.${k}: vendor wording shown verbatim`);
     }

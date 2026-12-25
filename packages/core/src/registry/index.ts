@@ -6,11 +6,13 @@ import catalogFingerprints from "./catalog-fingerprints.json" with { type: "json
  * `frontend/data/tools.json` (`not_ai_tool` rows excluded).
  *
  * Every package name was confirmed to exist in its public registry (npm, PyPI,
- * Go proxy, crates.io, RubyGems, Packagist) on 2026-12-24, and checked to belong
- * to the vendor or to be a client for that vendor's API. Names that merely
+ * Go proxy, crates.io, RubyGems, Packagist) on 24 or 25 December 2026,
+ * and checked to belong to the vendor or to be a client for that vendor's API. Names that merely
  * collide with a vendor are left out on purpose (PyPI `pika` is an AMQP client,
  * `jasper` a test framework, `descript` a file parser). A tool without a known
- * SDK keeps an entry with no identifiers rather than a guessed one.
+ * SDK keeps an entry with no identifiers rather than a guessed one. Open-source
+ * libraries that work without the vendor's service are left out too (`langchain`,
+ * `transformers`, Stagehand, Arize Phoenix), because finding one doesn't show use.
  *
  * `env_keys` are variable NAMES. Scanners must never read values.
  */

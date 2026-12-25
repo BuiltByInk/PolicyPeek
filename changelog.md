@@ -12,6 +12,19 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-25: Launch catalogue brought into the repo (runbook step 3k; built and tested locally, not deployed)
+
+- **Catalogue:** `tools.json` now matches the live pull: 144 entries, 143 of them AI tools (was 87 and 86). The 57 new vendors
+  come from packages 3g to 3j. Policy facts, evidence and the CSV were rebuilt from `facts.source.mjs`.
+- **Scanner:** 57 new entries in `catalog-fingerprints.json` (143 in total). Open-source libraries that run without the
+  vendor's service are left out on purpose.
+- **Plan facts:** waves 1 to 3 and the new vendors' plan facts are in the bundled snapshot (187 facts). Waves 2 and 3 are
+  marked approved. The Action bundle and the extension's list and page matches (138, was 81) were rebuilt.
+- **Site:** `/tools/vercel.com` no longer redirects. New "AI developer platforms" category. The coding-tools guide covers 20
+  tools (was 15), and the plan comparison has checked verdicts for Copilot Pro and Replit's business plan.
+- **Shared-domain cards** (Atlassian, Vercel) never show the plan table, even when plan facts exist.
+- **Quoted clauses** on tool pages leave out fragments under five words.
+
 ## 2026-12-25: Starter limit, pricing wording and recheck rate (built and tested locally; not deployed)
 
 - **Starter:** monitors up to 25 tools, was 15. Price unchanged.

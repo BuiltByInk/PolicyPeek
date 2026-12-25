@@ -19,11 +19,37 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { evaluateContext } from "../packages/core/src/index.ts";
 import { CATALOG_REGISTRY, validateRegistry } from "../packages/core/src/registry/index.ts";
-import { buildRows } from "../data-updates/2026-12-24-tier-facts/generate.mjs";
-import { STATUS } from "../data-updates/2026-12-24-tier-facts/sources.mjs";
+import { buildRows as wave1 } from "../data-updates/2026-12-24-tier-facts/generate.mjs";
+import { STATUS as WAVE1 } from "../data-updates/2026-12-24-tier-facts/sources.mjs";
+import { buildRows as wave2 } from "../data-updates/2026-12-24-tier-facts-wave2/generate.mjs";
+import { STATUS as WAVE2 } from "../data-updates/2026-12-24-tier-facts-wave2/sources.mjs";
+import { buildRows as wave3 } from "../data-updates/2026-12-25-tier-facts-wave3/generate.mjs";
+import { STATUS as WAVE3 } from "../data-updates/2026-12-25-tier-facts-wave3/sources.mjs";
+import { buildTools as devVendors } from "../data-updates/2026-12-25-new-dev-ai-vendors/generate.mjs";
+import { ROWS as WAVE6_VENDORS } from "../data-updates/2026-12-25-new-wave6-vendors/generate.mjs";
+import { ROWS as WAVE7_VENDORS } from "../data-updates/2026-12-25-new-wave7-vendors/generate.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (p) => JSON.parse(readFileSync(resolve(root, p), "utf8"));
+
+/** Plan rows of the new-vendor packages, which Elliot applied to the live D1 on 25 December 2026. */
+const vendorRows = () =>
+  [...devVendors(), ...WAVE6_VENDORS, ...WAVE7_VENDORS].flatMap(({ card, tiers }) =>
+    tiers.map((t) => ({ domain: card.domain, ...t, evidence: JSON.parse(t.evidence) })),
+  );
+
+/** Every approved plan fact, one row per tool and plan. */
+export function approvedTierRows() {
+  const rows = [[WAVE1, wave1], [WAVE2, wave2], [WAVE3, wave3]].flatMap(([status, build]) => (status === "approved" ? build() : []));
+  rows.push(...vendorRows());
+  const seen = new Set();
+  for (const r of rows) {
+    const id = `${r.domain}/${r.tier}`;
+    if (seen.has(id)) throw new Error(`${id}: two packages hold plan facts for it`);
+    seen.add(id);
+  }
+  return rows;
+}
 
 const TIERS = ["consumer_free", "paid_personal", "business_team", "api_sdk"];
 
@@ -97,7 +123,8 @@ function main() {
   }
 
   const snapshotDate = tools.map((t) => (t.last_checked_at ?? "").slice(0, 10)).sort().at(-1) || null;
-  const records = toolRecords(tools, readJson("frontend/data/policy-facts-evidence.json"), STATUS === "approved" ? buildRows() : []);
+  const tierRows = approvedTierRows();
+  const records = toolRecords(tools, readJson("frontend/data/policy-facts-evidence.json"), tierRows);
   const files = {
     "packages/cli/src/data/catalog-snapshot.json": `${JSON.stringify({ snapshot_date: snapshotDate, tools: records }, null, 1)}\n`,
     "extension/catalog-domains.json": `${JSON.stringify(extensionCatalog(records, snapshotDate), null, 1)}\n`,
@@ -122,7 +149,7 @@ function main() {
     console.error(`Out of date: ${stale.join(", ")}. Run node scripts/generate-registry-snapshot.mjs`);
     process.exit(1);
   }
-  console.log(`${CATALOG_REGISTRY.entries.length} fingerprints valid, ${records.length} catalog rows, snapshot ${snapshotDate}, tier facts ${STATUS}.`);
+  console.log(`${CATALOG_REGISTRY.entries.length} fingerprints valid, ${records.length} catalog rows, snapshot ${snapshotDate}, ${tierRows.length} plan facts.`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

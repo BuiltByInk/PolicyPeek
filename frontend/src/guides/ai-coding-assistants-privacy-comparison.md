@@ -1,8 +1,8 @@
 # AI Coding Assistants Privacy Comparison (2026)
 
-*Published 25 December 2026 · Based on PolicyPeek's catalog as of 23 December 2026*
+*Published 25 December 2026 · Based on PolicyPeek's catalog as of 25 December 2026*
 
-Of eight AI coding assistants in PolicyPeek's catalog, Tabnine and Sourcegraph Cody say they don't train on your code. GitHub Copilot and JetBrains AI Assistant train by default on their individual or free plans, with an opt-out. Windsurf trains on its Free plan with no opt-out. Cursor and Replit AI are unclear, and Amazon Q Developer only has a company-wide policy.
+Of the eight AI coding assistants compared here, Tabnine and Sourcegraph Cody say they don't train on your code. GitHub Copilot and JetBrains AI Assistant train by default on their individual or free plans, with an opt-out. Windsurf trains on its Free plan with no opt-out. Cursor and Replit AI are rated unclear, and Amazon Q Developer only has a company-wide policy.
 
 For teams the picture changes, so this page compares plan by plan. For how to opt out of each tool, and for app builders such as Lovable and Bolt.new, see [Which AI coding tools train on your code?](https://getpolicypeek.com/guides/which-ai-coding-tools-train-on-your-code/) This is not legal advice.
 
@@ -15,10 +15,10 @@ For teams the picture changes, so this page compares plan by plan. For how to op
 | [Tabnine](https://getpolicypeek.com/tools/tabnine.com/) | **Doesn't train on your data** | Not checked separately | Doesn't train on your data | 2026-10-24 |
 | [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) | **Doesn't train on your data** | Not checked separately | Doesn't train on your data | 2026-11-30 |
 | [JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/) | **Trains by default, you can opt out** | Doesn't train on your data | Doesn't train on your data | 2026-10-28 |
-| [GitHub Copilot](https://getpolicypeek.com/tools/github.com/) | **Trains by default, you can opt out** | Not checked separately | Not checked separately | 2026-10-24 |
+| [GitHub Copilot](https://getpolicypeek.com/tools/github.com/) | **Trains by default, you can opt out** | Trains by default, you can opt out | Not checked separately | 2026-10-24 |
 | [Windsurf (now Devin Desktop)](https://getpolicypeek.com/tools/windsurf.com/) | **Trains on your data, no opt-out** | Trains by default, you can opt out | Trains by default, you can opt out | 2026-12-12 |
 | [Cursor (now the Grok Build desktop app)](https://getpolicypeek.com/tools/cursor.com/) | **Policy unclear** | Not checked separately | Doesn't train on your data | 2026-12-15 |
-| [Replit AI](https://getpolicypeek.com/tools/replit.com/) | **Policy unclear** | Not checked separately | Not checked separately | 2026-09-03 |
+| [Replit AI](https://getpolicypeek.com/tools/replit.com/) | **Policy unclear** | Not checked separately | Trains by default, you can opt out | 2026-09-03 |
 | [Amazon Q Developer](https://getpolicypeek.com/tools/amazon.com/) | **Company-wide policy** | Not checked separately | Not checked separately | 2026-11-21 |
 
 ## Assistants that say they don't train on your code
@@ -33,20 +33,20 @@ For teams the picture changes, so this page compares plan by plan. For how to op
 
 **JetBrains AI Assistant.** The training default PolicyPeek recorded is for the free Non-commercial licence, which has an opt-out in the product settings. For companies, JetBrains says collecting detailed code-related data "is disallowed by default and can only be enabled by a company admin." ([JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/))
 
-**GitHub Copilot.** The badge covers Copilot Free, Pro and Pro+, which GitHub uses for training unless you opt out in your settings under "Privacy". GitHub also says: "Copilot Business and Copilot Enterprise users are not affected by this update." PolicyPeek hasn't rated those two plans separately, so the table doesn't give them a verdict. ([GitHub Copilot](https://getpolicypeek.com/tools/github.com/))
+**GitHub Copilot.** The badge covers Copilot Free, Pro and Pro+, which GitHub uses for training unless you opt out in your settings under "Privacy". GitHub also says: "Copilot Business and Copilot Enterprise users are not affected by this update." PolicyPeek has checked the paid personal plans, Pro and Pro+, but hasn't rated Business or Enterprise separately, so the table doesn't give those two a verdict. ([GitHub Copilot](https://getpolicypeek.com/tools/github.com/))
 
 **Windsurf.** The Free plan has no opt-out. Paid plans also start with training on, but can turn it off, and on Teams only an administrator can. For Enterprise, the vendor says: "we will never train on your data without your express prior written consent." ([Windsurf](https://getpolicypeek.com/tools/windsurf.com/))
 
-## Assistants without a clear answer
+**Replit AI.** The badge is Policy unclear because Replit's published policy doesn't clearly say whether code on its other plans is used for training. The [agreement PolicyPeek checked for its business plan](https://replit.com/pro-agreement) is clearer: training is on by default, and "Customers can opt out of the use of Customer Content to develop, train, and improve models and AI Features through the settings page." ([Replit AI](https://getpolicypeek.com/tools/replit.com/))
 
-**Replit AI** is rated Policy unclear because its published policy doesn't clearly say whether your code is used for training. ([Replit AI](https://getpolicypeek.com/tools/replit.com/))
+## An assistant without a product-specific answer
 
 **Amazon Q Developer** is rated Company-wide policy. The policy text is shared across Amazon products, so PolicyPeek doesn't give this product a training verdict. ([Amazon Q Developer](https://getpolicypeek.com/tools/amazon.com/))
 
 ## Questions to ask before you choose
 
 1. **Which plan will developers really use?** A business plan doesn't cover a personal account on the same laptop.
-2. **Is training off by default, or does someone have to turn it off?** On Windsurf Teams, an admin has to.
+2. **Is training off by default, or does someone have to turn it off?** On Windsurf Teams, an admin has to turn it off.
 3. **Can an admin enforce the setting?** Check this before you rely on a per-user switch.
 4. **What does the vendor say about retention and DPAs?** PolicyPeek doesn't have these for most coding assistants. Ask for them in writing.
 

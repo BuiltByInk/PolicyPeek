@@ -8,9 +8,9 @@
  * - A claim quotes one page only. A quote array means separate pieces of that page,
  *   joined with " […] ".
  *
- * STATUS stays "held" until Elliot approves the rows.
+ * STATUS is "approved": Elliot ran this package on the live D1 on 25 December 2026.
  */
-export const STATUS = "held";
+export const STATUS = "approved";
 export const PACKAGE_ID = "tier-facts-2026-12-24-wave2";
 
 const CHECKED = "2026-12-24";
