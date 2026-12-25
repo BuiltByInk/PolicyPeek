@@ -1,0 +1,5 @@
+Source: https://university.clay.com/docs/ai-in-clay
+Read: 2026-12-25T12:38:45.396Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Clay has contractual agreements with all AI providers (OpenAI, Anthropic, Google, and others) that strictly prohibit using customer data to train their models.

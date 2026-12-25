@@ -1,0 +1,7 @@
+Source: https://superhuman.com/legal/privacy-policy
+Read: 2026-12-25T12:43:24.605Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Unless we tell you a different policy applies, this Privacy Policy covers our products, including those offered as “Grammarly”, “Docs” (formerly known as “Coda”), “Superhuman Go”, “Superhuman Mail”, and “GPTZero”. It also covers your interactions with and on our online marketplace (if you build, access, use, purchase, or integrate third-party products in our marketplace, additional terms will apply).
+
+Develop and improve AI. We also use information we collect to train our AI models. You can decide whether Superhuman can use your user content to train our AI models by adjusting the available training control(s) in your account settings.

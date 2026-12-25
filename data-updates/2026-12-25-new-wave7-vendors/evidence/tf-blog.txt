@@ -1,0 +1,5 @@
+Source: https://www.typeform.com/blog/typeform-launches-ai-engagement-platform
+Read: 2026-12-25T12:38:29.130Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Typeform AI: Now available in beta, Typeform AI creates high-performing forms and workflows trained on insights from over 1 billion anonymized responses, all from a chat-based prompt. It optimizes structure, tone, and flow to maximize completion rates and data quality. 

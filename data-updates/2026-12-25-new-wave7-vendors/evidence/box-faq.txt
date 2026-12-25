@@ -1,0 +1,7 @@
+Source: https://support.box.com/hc/en-us/articles/45720614801171-Box-AI-Frequently-Asked-Questions
+Read: 2026-12-25T12:38:32.250Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Box model providers do not log or store any information that a customer submits. The model provider processes the query and keeps the information in memory only for the time needed to return the response. Box does not train on any data, nor do any vendors train on any data that is sent from Box. Box AI will only ever train on data with customer approval.
+
+No. Box’s model providers do not train on any data that they receive from Box. Box also does not train AI models based on customer data. This is a critical pillar to our AI principles and for our customers to know that it is safe to use AI without worrying their data will be leaked into a model and released. Note that in the future, customers may wish to have custom-trained AI models based on some of their content, but if Box releases this type of feature, the customer will explicitly approve that they want this type of trained model.

@@ -1,0 +1,5 @@
+Source: https://webflow.com/legal/product-terms
+Read: 2026-12-25T12:38:15.943Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+As between Webflow and Customer, Customer owns all rights, title, and interests, including all Intellectual Property Rights, in and to the Customer Activity Data. Customer grants Webflow and its service providers a non-exclusive, royalty-free, perpetual, and irrevocable license to store, use, modify, copy, distribute copies of and make derivative works based upon the Customer Activity Data in connection with (i) providing Webflow Optimize for the benefit of Customer and its Authorized Users; and (ii) improving and enhancing the functionality of Webflow Optimize (which, for clarity, excludes any use related to training Webflow’s generative artificial intelligence models). Notwithstanding any other term of the Agreement, Webflow’s exercise of its rights to the Customer Activity Data as described herein will not be a breach of its confidentiality obligations under the Agreement.

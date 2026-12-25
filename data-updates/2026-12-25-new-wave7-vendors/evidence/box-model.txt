@@ -1,0 +1,5 @@
+Source: https://support.box.com/hc/en-us/articles/55414179268243-Admin-model-controls-for-the-Box-Agent-Sept-2026
+Read: 2026-12-25T12:38:37.338Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Zero Training on Customer Content: Enterprise files are never used to train or improve Box or third-party AI models.

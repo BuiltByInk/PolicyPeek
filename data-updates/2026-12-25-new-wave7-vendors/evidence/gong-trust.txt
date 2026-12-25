@@ -1,0 +1,5 @@
+Source: https://www.gong.io/platform/trust
+Read: 2026-12-25T12:38:37.636Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Drive smarter decisions and better outcomes knowing Gong Revenue AI was built responsibly. Gong is ISO 42001-certified, purpose-built for revenue teams, and guided by a dedicated governance team focused on ethical use, human validation, and clear model oversight. Understand how insights are generated — and trust that your data is never used to train generative models.

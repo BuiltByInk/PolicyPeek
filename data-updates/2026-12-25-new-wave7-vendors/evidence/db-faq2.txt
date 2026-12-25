@@ -1,0 +1,5 @@
+Source: https://help.dropbox.com/security/privacy-policy-faq
+Read: 2026-12-25T12:42:44.438Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+We may build models that identify keywords and topics from a given document. These models may be trained on your documents and metadata, and power features within Dropbox such as improved search relevance, auto-sorting and organization features, and document summaries.

@@ -1,0 +1,5 @@
+Source: https://superhuman.com/legal/terms/customer-business-agreement
+Read: 2026-12-25T12:43:24.919Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+5.4. Prohibition on Training AI Models. Superhuman (and its Affiliates) will not use Customer Data to train any generative artificial intelligence models without Customer’s prior written consent. 
