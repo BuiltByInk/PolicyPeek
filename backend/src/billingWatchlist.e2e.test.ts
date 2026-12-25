@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import worker, { type Env } from "./index";
 import { resetMagicLinkIpRateLimitForTests } from "./customerAuth";
-import { validateSlackWebhookUrl } from "./watchlist";
+import { validateSlackWebhookUrl } from "./webhooks";
 
 const NODE_FS: string = "node:fs";
 const NODE_SQLITE: string = "node:sqlite";

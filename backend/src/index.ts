@@ -33,6 +33,7 @@ import {
   handleCreateWatchlist,
   handleListWatchlists,
   handleRemoveWatchlistItem,
+  handleTestWebhook,
   handleUpdateWatchlist,
 } from "./watchlist";
 import {
@@ -186,6 +187,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     const watchlistUpdateMatch = url.pathname.match(/^\/v1\/watchlist\/(\d+)$/);
     if (watchlistUpdateMatch && request.method === "PUT") {
       return withAuthedCors(request, await handleUpdateWatchlist(request, env, Number(watchlistUpdateMatch[1])));
+    }
+    const watchlistTestMatch = url.pathname.match(/^\/v1\/watchlist\/(\d+)\/test-webhook$/);
+    if (watchlistTestMatch && request.method === "POST") {
+      return withAuthedCors(request, await handleTestWebhook(request, env, Number(watchlistTestMatch[1])));
     }
     const watchlistAddItemMatch = url.pathname.match(/^\/v1\/watchlist\/(\d+)\/items$/);
     if (watchlistAddItemMatch && request.method === "POST") {

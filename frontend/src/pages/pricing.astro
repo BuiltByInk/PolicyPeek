@@ -11,7 +11,7 @@ const COMPARISON: { feature: string; free: string; starter: string; pro: string;
   { feature: "Catalog lookups, sources and quotes", free: "Unlimited", starter: "Unlimited", pro: "Unlimited" },
   { feature: "Public policy change history, with word-by-word diffs", free: "Yes", starter: "Yes", pro: "Yes" },
   { feature: "AI Privacy Trust Report, to print or share", free: "Unsigned", starter: "Unsigned", pro: "Unsigned" },
-  { feature: "Email and Slack alerts when a tool's published verdict changes", free: "No", starter: "Yes", pro: "Yes" },
+  { feature: "Email, Slack, Microsoft Teams, Discord & webhook alerts when a tool's published verdict changes", free: "No", starter: "Yes", pro: "Yes" },
   { feature: "Monitored tools", free: "None", starter: "Up to 25", pro: "Up to 75" },
   { feature: "Watchlists (one per client or team)", free: "None", starter: "1", pro: "Up to 25" },
   { feature: "Save private DPA links (not monitored)", free: "No", starter: "No", pro: "Yes" },
@@ -31,7 +31,7 @@ const jsonLd = {
 ---
 <Layout
   title="Monitoring plans & pricing"
-  description="Watchlists for your AI & SaaS tools, email and Slack alerts when a tool's published verdict changes, a monthly summary, and dated CSV exports."
+  description="Email, Slack, Microsoft Teams, Discord & webhook alerts when a tool's published verdict changes, plus watchlists, a monthly summary and CSV exports."
   jsonLd={jsonLd}
 >
   <div data-pricing-root data-api-base={apiBase}>
@@ -82,7 +82,7 @@ const jsonLd = {
         <ul>
           <li><strong>Up to 25 monitored tools</strong> in your watchlist</li>
           <li>Rechecks by PolicyPeek: up to {MAX_PER_RUN} catalog tools a day, longest overdue first</li>
-          <li><strong>Email &amp; Slack alerts</strong> when a tool's published verdict changes</li>
+          <li><strong>Email, Slack, Microsoft Teams, Discord &amp; webhook alerts</strong> when a tool's published verdict changes</li>
           <li><strong>Monthly summary</strong> of recorded verdict changes, sent even when there are none</li>
           <li>Dated <strong>CSV export</strong> and printable watchlist: each tool's verdict and last-checked date</li>
           <li>Self-serve Stripe billing &amp; VAT invoices</li>
@@ -100,7 +100,7 @@ const jsonLd = {
         <p class="tier-desc">For larger stacks, and consultancies managing multiple clients.</p>
         <ul>
           <li><strong>Up to 75 monitored tools</strong> across watchlists</li>
-          <li>Everything in Starter (Email/Slack alerts, monthly summary, CSV export)</li>
+          <li>Everything in Starter (all alert channels, monthly summary, CSV export)</li>
           <li><strong>Save private DPA links</strong> (not monitored, and never published)</li>
           <li><strong>Multi-client workspaces</strong> &amp; per-client CSV exports</li>
         </ul>
@@ -205,7 +205,7 @@ const jsonLd = {
       <dl>
         <div>
           <dt>Why pay when the public catalog and /changes/ are free?</dt>
-          <dd>The public catalog is built for quick lookups and open citations. Paid plans filter out the noise to watch <em>your</em> exact stack, send Email/Slack alerts when a tool's published verdict changes, send a monthly summary of recorded verdict changes, and export your watchlist as a dated CSV.</dd>
+          <dd>The public catalog is built for quick lookups and open citations. Paid plans filter out the noise to watch <em>your</em> exact stack, send email, Slack, Microsoft Teams, Discord or webhook alerts when a tool's published verdict changes, send a monthly summary of recorded verdict changes, and export your watchlist as a dated CSV.</dd>
         </div>
         <div>
           <dt>How do billing, VAT invoices, and cancellation work?</dt>

@@ -1,7 +1,15 @@
 import type { Env } from "./index";
 import { cleanText } from "./textUtil";
 import { VERDICT_LABELS, verdictLabel } from "./verdictLabels";
-import { validateSlackWebhookUrl } from "./watchlist";
+import {
+  TIMED_OUT,
+  firstSourceUrl,
+  sendWebhook,
+  webhookTarget,
+  type WebhookColumns,
+  type WebhookMessage,
+  type WebhookType,
+} from "./webhooks";
 
 // One verdict change can leave two changelog rows: one from the database trigger
 // and one from the publish or demote code. A row is a repeat when the row just
@@ -14,7 +22,7 @@ const NOT_A_REPEAT = `NOT EXISTS (
              AND prev.old_status IS cl.old_status
              AND prev.new_status = cl.new_status)`;
 
-interface PendingChangeAlertRow {
+interface PendingChangeAlertRow extends WebhookColumns {
   changelog_id: number;
   old_status: string;
   new_status: string;
@@ -23,17 +31,17 @@ interface PendingChangeAlertRow {
   domain: string;
   tool_name: string;
   tool_summary: string | null;
+  last_checked_at: string | null;
+  source_urls: string | null;
   watchlist_id: number;
   watchlist_name: string;
   alert_email: string | null;
-  slack_webhook_url: string | null;
 }
 
-interface ActiveWatchlistRow {
+interface ActiveWatchlistRow extends WebhookColumns {
   watchlist_id: number;
   watchlist_name: string;
   alert_email: string | null;
-  slack_webhook_url: string | null;
   plan: string;
 }
 
@@ -42,6 +50,7 @@ interface MonitoredToolRow {
   tool_name: string | null;
   compliance_status: string | null;
   last_checked_at: string | null;
+  source_urls: string | null;
 }
 
 interface MonthlyChangeRow {
@@ -56,6 +65,8 @@ export interface AlertDispatchResult {
   checked: number;
   emailSent: number;
   slackSent: number;
+  /** Teams, Discord and generic webhooks. */
+  webhookSent: number;
   failed: number;
 }
 
@@ -64,6 +75,8 @@ export interface MonthlyAttestationResult {
   watchlistsProcessed: number;
   emailSent: number;
   slackSent: number;
+  /** Teams, Discord and generic webhooks. */
+  webhookSent: number;
   failed: number;
 }
 
@@ -71,18 +84,25 @@ function appBaseUrl(env: Env): string {
   return (env.APP_BASE_URL || "https://getpolicypeek.com").replace(/\/+$/, "");
 }
 
+type AlertType = "change_alert" | "monthly_all_clear";
+type Channel = "email" | WebhookType;
+
+// alert_deliveries only accepts email and slack. The other channels have the same log in
+// webhook_deliveries. Both names are fixed here, never taken from input.
+const logTable = (channel: Channel) => (channel === "email" || channel === "slack" ? "alert_deliveries" : "webhook_deliveries");
+
 async function claimDeliverySlot(
   env: Env,
   watchlistId: number,
-  alertType: "change_alert" | "monthly_all_clear",
+  alertType: AlertType,
   refKey: string,
-  channel: "email" | "slack",
+  channel: Channel,
 ): Promise<boolean> {
   // Atomically claim a new slot BEFORE outbound fetch() so concurrent runs
   // cannot double-send. Uses schema-valid status 'sent' with 'in_progress'
   // error_note until finalizeDelivery() records the final outcome.
   const inserted = await env.DB.prepare(
-    `INSERT OR IGNORE INTO alert_deliveries (watchlist_id, alert_type, ref_key, channel, status, error_note, sent_at)
+    `INSERT OR IGNORE INTO ${logTable(channel)} (watchlist_id, alert_type, ref_key, channel, status, error_note, sent_at)
      VALUES (?, ?, ?, ?, 'sent', 'in_progress', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`,
   )
     .bind(watchlistId, alertType, refKey, channel)
@@ -91,7 +111,7 @@ async function claimDeliverySlot(
 
   // Atomically reclaim a previously failed delivery for retry.
   const reclaimed = await env.DB.prepare(
-    `UPDATE alert_deliveries
+    `UPDATE ${logTable(channel)}
         SET status = 'sent',
             error_note = 'in_progress',
             sent_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
@@ -109,15 +129,15 @@ async function claimDeliverySlot(
 async function finalizeDelivery(
   env: Env,
   watchlistId: number,
-  alertType: "change_alert" | "monthly_all_clear",
+  alertType: AlertType,
   refKey: string,
-  channel: "email" | "slack",
+  channel: Channel,
   status: "sent" | "failed",
   errorNote: string | null = null,
 ): Promise<void> {
   const safeError = errorNote ? cleanText(errorNote, 400) : null;
   await env.DB.prepare(
-    `UPDATE alert_deliveries
+    `UPDATE ${logTable(channel)}
         SET status = ?,
             error_note = ?,
             sent_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
@@ -156,26 +176,45 @@ async function sendResendEmail(
   }
 }
 
-async function sendSlackMessage(
-  webhookUrl: string,
-  text: string,
-): Promise<{ ok: boolean; error?: string }> {
-  const validUrl = validateSlackWebhookUrl(webhookUrl);
-  if (!validUrl) {
-    return { ok: false, error: "Blocked non-Slack webhook URL" };
+/** Claims the slot, sends, and records the outcome. "skipped" means it was already sent, or is being sent now. */
+async function deliverOnce(
+  env: Env,
+  watchlistId: number,
+  alertType: AlertType,
+  refKey: string,
+  channel: Channel,
+  send: () => Promise<{ ok: boolean; error?: string }>,
+): Promise<{ status: "sent" | "failed" | "skipped"; error?: string }> {
+  if (!(await claimDeliverySlot(env, watchlistId, alertType, refKey, channel))) return { status: "skipped" };
+  const res = await send();
+  const status = res.ok ? "sent" : "failed";
+  await finalizeDelivery(env, watchlistId, alertType, refKey, channel, status, res.ok ? null : res.error ?? null);
+  return { status, error: res.error };
+}
+
+/** Sends one alert by email and to the watchlist's webhook, and adds the outcome to the totals. */
+async function deliverAlert(
+  env: Env,
+  wl: WebhookColumns & { watchlist_id: number; alert_email: string | null },
+  alert: { type: AlertType; refKey: string; emailBody: string; message: WebhookMessage },
+  totals: { emailSent: number; slackSent: number; webhookSent: number; failed: number },
+  /** Watchlists whose webhook timed out in this run. The rest of theirs wait for the next run, so one dead server can't hold up everyone's alerts. */
+  stalled: Set<number>,
+): Promise<void> {
+  const { type, refKey, message } = alert;
+  const to = wl.alert_email;
+  if (to && env.RESEND_API_KEY) {
+    const { status } = await deliverOnce(env, wl.watchlist_id, type, refKey, "email", () => sendResendEmail(env, to, message.subject, alert.emailBody));
+    if (status === "sent") totals.emailSent += 1;
+    if (status === "failed") totals.failed += 1;
   }
-  try {
-    const res = await fetch(validUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-      redirect: "error",
-    });
-    if (!res.ok) return { ok: false, error: `Slack HTTP ${res.status}` };
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Slack fetch error" };
-  }
+
+  const target = webhookTarget(wl);
+  if (!target || stalled.has(wl.watchlist_id)) return;
+  const { status, error } = await deliverOnce(env, wl.watchlist_id, type, refKey, target.type, () => sendWebhook(target, message));
+  if (status === "sent") totals[target.type === "slack" ? "slackSent" : "webhookSent"] += 1;
+  if (status === "failed") totals.failed += 1;
+  if (error?.endsWith(TIMED_OUT)) stalled.add(wl.watchlist_id);
 }
 
 /**
@@ -214,14 +253,14 @@ export function formatChangeAlertText(row: PendingChangeAlertRow, baseUrl: strin
 }
 
 /**
- * Dispatches Email and Slack change alerts for recent compliance_changelog
- * status transitions affecting paid watchlists. Idempotent via alert_deliveries.
+ * Dispatches email and webhook change alerts for recent compliance_changelog
+ * status transitions affecting paid watchlists. Idempotent via alert_deliveries and webhook_deliveries.
  */
 export async function dispatchWatchlistChangeAlerts(
   env: Env,
   lookbackHours = 48,
 ): Promise<AlertDispatchResult> {
-  const result: AlertDispatchResult = { checked: 0, emailSent: 0, slackSent: 0, failed: 0 };
+  const result: AlertDispatchResult = { checked: 0, emailSent: 0, slackSent: 0, webhookSent: 0, failed: 0 };
   const baseUrl = appBaseUrl(env);
 
   const { results } = await env.DB.prepare(
@@ -233,10 +272,15 @@ export async function dispatchWatchlistChangeAlerts(
             t.domain,
             t.name AS tool_name,
             t.summary AS tool_summary,
+            t.last_checked_at,
+            t.source_urls,
             w.id AS watchlist_id,
             w.name AS watchlist_name,
             w.alert_email,
-            w.slack_webhook_url
+            w.slack_webhook_url,
+            w.webhook_type,
+            w.webhook_url,
+            w.webhook_secret
        FROM compliance_changelog cl
        JOIN tools t ON t.id = cl.tool_id
        JOIN watchlist_items wi ON wi.domain = t.domain
@@ -254,37 +298,21 @@ export async function dispatchWatchlistChangeAlerts(
 
   result.checked = results.length;
 
+  const stalled = new Set<number>();
   for (const row of results) {
     const refKey = `changelog:${row.changelog_id}`;
     const { subject, body } = formatChangeAlertText(row, baseUrl);
-
-    if (row.alert_email && env.RESEND_API_KEY) {
-      if (await claimDeliverySlot(env, row.watchlist_id, "change_alert", refKey, "email")) {
-        const res = await sendResendEmail(env, row.alert_email, subject, body);
-        if (res.ok) {
-          await finalizeDelivery(env, row.watchlist_id, "change_alert", refKey, "email", "sent");
-          result.emailSent += 1;
-        } else {
-          await finalizeDelivery(env, row.watchlist_id, "change_alert", refKey, "email", "failed", res.error ?? null);
-          result.failed += 1;
-        }
-      }
-    }
-
-    const slackUrl = validateSlackWebhookUrl(row.slack_webhook_url);
-    if (slackUrl) {
-      if (await claimDeliverySlot(env, row.watchlist_id, "change_alert", refKey, "slack")) {
-        const slackText = `*${subject}*\nWatchlist: ${row.watchlist_name}\n${baseUrl}/tools/${encodeURIComponent(row.domain)}/`;
-        const res = await sendSlackMessage(slackUrl, slackText);
-        if (res.ok) {
-          await finalizeDelivery(env, row.watchlist_id, "change_alert", refKey, "slack", "sent");
-          result.slackSent += 1;
-        } else {
-          await finalizeDelivery(env, row.watchlist_id, "change_alert", refKey, "slack", "failed", res.error ?? null);
-          result.failed += 1;
-        }
-      }
-    }
+    const message: WebhookMessage = {
+      event: "verdict_changed",
+      id: `${row.watchlist_id}:${refKey}`,
+      subject,
+      watchlist: { id: row.watchlist_id, name: row.watchlist_name },
+      baseUrl,
+      change: row,
+      last_checked_at: row.last_checked_at,
+      source_url: firstSourceUrl(row.source_urls),
+    };
+    await deliverAlert(env, row, { type: "change_alert", refKey, emailBody: body, message }, result, stalled);
   }
 
   return result;
@@ -301,26 +329,27 @@ export function previousMonthWindow(now: Date): { monthKey: string; periodStart:
   return { monthKey, periodStart: start.toISOString(), periodEnd: end.toISOString() };
 }
 
+/** "No recorded change" says nothing about a tool that wasn't checked, so the summary counts the checked ones. */
+const checkedSince = (t: MonitoredToolRow, monthStart: string) => t.last_checked_at !== null && t.last_checked_at.slice(0, 10) >= monthStart;
+
 export function formatMonthlyAttestation(
   watchlistName: string,
   monthKey: string,
   tools: MonitoredToolRow[],
   changes: MonthlyChangeRow[],
   baseUrl: string,
-): { subject: string; body: string } {
+): { subject: string; body: string; checked: number } {
   const recorded = `${changes.length} recorded verdict change${changes.length === 1 ? "" : "s"}`;
   const subject = `[PolicyPeek] Monthly Verdict-Change Summary: ${watchlistName} (${recorded} in ${monthKey})`;
 
-  // "No recorded change" says nothing about a tool that wasn't checked, so the
-  // email counts the checked tools and marks the others.
   const monthStart = `${monthKey}-01`;
-  const checkedSince = (t: MonitoredToolRow) => t.last_checked_at !== null && t.last_checked_at.slice(0, 10) >= monthStart;
+  const checked = tools.filter((t) => checkedSince(t, monthStart)).length;
 
   const lines = [
     `PolicyPeek Monthly Verdict-Change Summary (${monthKey})`,
     `Watchlist: ${watchlistName}`,
     `Monitored tools: ${tools.length}`,
-    `Checked since ${monthStart}: ${tools.filter(checkedSince).length} of ${tools.length}`,
+    `Checked since ${monthStart}: ${checked} of ${tools.length}`,
     changes.length === 0
       ? `Result: no verdict changes were recorded for your monitored tools in ${monthKey}.`
       : `Result: ${recorded} in ${monthKey}:`,
@@ -338,10 +367,10 @@ export function formatMonthlyAttestation(
   for (const t of tools) {
     const label = t.tool_name ? `${t.tool_name} (${t.domain})` : t.domain;
     const status = t.compliance_status ? verdictLabel(t.compliance_status) : "Not in the catalog yet";
-    const checked = !t.last_checked_at
+    const checkedText = !t.last_checked_at
       ? "no check on record"
-      : `last checked ${t.last_checked_at.slice(0, 10)}${checkedSince(t) ? "" : `, not since ${monthStart}`}`;
-    lines.push(`- ${label}: ${status} (${checked})`);
+      : `last checked ${t.last_checked_at.slice(0, 10)}${checkedSince(t, monthStart) ? "" : `, not since ${monthStart}`}`;
+    lines.push(`- ${label}: ${status} (${checkedText})`);
   }
 
   lines.push(
@@ -353,11 +382,11 @@ export function formatMonthlyAttestation(
     "Note: this lists the verdict changes PolicyPeek recorded. A policy may have changed since a tool was last checked. It is not legal advice or proof of compliance.",
   );
 
-  return { subject, body: lines.join("\n") };
+  return { subject, body: lines.join("\n"), checked };
 }
 
 /**
- * Sends the Monthly Verdict-Change Summary by email and Slack for the completed previous calendar month to all active paid
+ * Sends the Monthly Verdict-Change Summary by email and webhook for the completed previous calendar month to all active paid
  * watchlists with at least one monitored tool. Idempotent per (watchlist, month, channel).
  * "monthly_all_clear" is the stored alert type from before the rename: changing it
  * needs a migration, and would let an already-sent month go out twice.
@@ -374,6 +403,7 @@ export async function sendMonthlyAllClearAttestations(
     watchlistsProcessed: 0,
     emailSent: 0,
     slackSent: 0,
+    webhookSent: 0,
     failed: 0,
   };
 
@@ -382,6 +412,9 @@ export async function sendMonthlyAllClearAttestations(
             w.name AS watchlist_name,
             w.alert_email,
             w.slack_webhook_url,
+            w.webhook_type,
+            w.webhook_url,
+            w.webhook_secret,
             u.plan
        FROM watchlists w
        JOIN users u ON u.id = w.user_id
@@ -391,6 +424,7 @@ export async function sendMonthlyAllClearAttestations(
       ORDER BY w.id ASC`,
   ).all<ActiveWatchlistRow>();
 
+  const stalled = new Set<number>();
   for (const wl of watchlists) {
     result.watchlistsProcessed += 1;
 
@@ -398,7 +432,8 @@ export async function sendMonthlyAllClearAttestations(
       `SELECT wi.domain,
               t.name AS tool_name,
               t.compliance_status,
-              t.last_checked_at
+              t.last_checked_at,
+              t.source_urls
          FROM watchlist_items wi
          LEFT JOIN tools t ON t.domain = wi.domain
         WHERE wi.watchlist_id = ?
@@ -426,35 +461,19 @@ export async function sendMonthlyAllClearAttestations(
       .bind(wl.watchlist_id, periodStart, periodEnd)
       .all<MonthlyChangeRow>();
 
-    const { subject, body } = formatMonthlyAttestation(wl.watchlist_name, monthKey, tools, changes, baseUrl);
-
-    if (wl.alert_email && env.RESEND_API_KEY) {
-      if (await claimDeliverySlot(env, wl.watchlist_id, "monthly_all_clear", refKey, "email")) {
-        const res = await sendResendEmail(env, wl.alert_email, subject, body);
-        if (res.ok) {
-          await finalizeDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "email", "sent");
-          result.emailSent += 1;
-        } else {
-          await finalizeDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "email", "failed", res.error ?? null);
-          result.failed += 1;
-        }
-      }
-    }
-
-    const slackUrl = validateSlackWebhookUrl(wl.slack_webhook_url);
-    if (slackUrl) {
-      if (await claimDeliverySlot(env, wl.watchlist_id, "monthly_all_clear", refKey, "slack")) {
-        const slackText = `*${subject}*\nMonitored tools: ${tools.length}\n${baseUrl}/changes/`;
-        const res = await sendSlackMessage(slackUrl, slackText);
-        if (res.ok) {
-          await finalizeDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "slack", "sent");
-          result.slackSent += 1;
-        } else {
-          await finalizeDelivery(env, wl.watchlist_id, "monthly_all_clear", refKey, "slack", "failed", res.error ?? null);
-          result.failed += 1;
-        }
-      }
-    }
+    const { subject, body, checked } = formatMonthlyAttestation(wl.watchlist_name, monthKey, tools, changes, baseUrl);
+    const message: WebhookMessage = {
+      event: "monthly_summary",
+      id: `${wl.watchlist_id}:${refKey}`,
+      subject,
+      watchlist: { id: wl.watchlist_id, name: wl.watchlist_name },
+      baseUrl,
+      month: monthKey,
+      checked,
+      tools: tools.map(({ source_urls, ...t }) => ({ ...t, source_url: firstSourceUrl(source_urls) })),
+      changes,
+    };
+    await deliverAlert(env, wl, { type: "monthly_all_clear", refKey, emailBody: body, message }, result, stalled);
   }
 
   return result;

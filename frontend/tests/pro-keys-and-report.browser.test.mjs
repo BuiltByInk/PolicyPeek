@@ -1,4 +1,4 @@
-// Real-browser tests of "API & MCP Keys" on /watchlist/ and the Trust Report on
+// Real-browser tests of "API & MCP Keys" and the alert webhook on /watchlist/ and the Trust Report on
 // /stack/. The API is mocked. Skips itself without Playwright, like submit-form.test.mjs.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
@@ -135,6 +135,102 @@ test("signing out wipes a new key, and other plans never see the section", { ski
   await starter.page.waitForSelector("[data-wl-user-plan]:visible");
   assert.equal(await starter.page.isVisible("[data-wl-keys]"), false);
   assert.ok(!starter.requests.some((u) => u.includes("api-keys")));
+});
+
+const HOOK = "https://hooks.example.com/policypeek";
+const SECRET = `ppwh_${"s".repeat(43)}`;
+
+/** A Starter account whose settings are really saved, like the backend does. */
+function hookAccount() {
+  const wl = { id: 1, name: "Main", alert_email: null, slack_webhook_url: null, webhook_type: null, webhook_url: null, webhook_has_secret: false, items: [] };
+  const other = { ...wl, id: 2, name: "Second", webhook_type: "slack", webhook_url: "https://hooks.slack.com/services/saved" };
+  const puts = [];
+  const tests = [];
+  const plain = account(false).api;
+  const api = (method, path, body) => {
+    if (path === "/v1/watchlist") return { json: { ...plain(method, path).json, watchlists: [wl, other] } };
+    if (path === "/v1/watchlist/1/test-webhook") {
+      tests.push(method);
+      return tests.length === 1 ? { json: { ok: true, message: "Test sent. Check your server." } } : { status: 429, json: { error: "rate_limited", message: "Wait a moment and try again." } };
+    }
+    if (path === "/v1/watchlist/1") {
+      puts.push(body);
+      if (body.webhook_url?.includes("bad")) return { status: 400, json: { error: "invalid_webhook_url", message: "Use an https:// address." } };
+      Object.assign(wl, { webhook_type: body.webhook_type, webhook_url: body.webhook_url });
+      if (body.webhook_secret_action || body.webhook_type !== "generic") wl.webhook_has_secret = body.webhook_secret_action === "generate";
+      return { json: { ok: true, watchlist: wl, ...(body.webhook_secret_action === "generate" ? { webhook_secret: SECRET } : {}) } };
+    }
+    return plain(method, path, body);
+  };
+  return { api, puts, tests };
+}
+
+test("a Starter customer saves a signed webhook, sees the secret once, and sends a test", { skip }, async () => {
+  const { api, puts, tests } = hookAccount();
+  const { page } = await open("/watchlist/", api, signIn);
+  await page.waitForSelector("[data-wl-hook-type]:visible");
+  assert.deepEqual([await page.isVisible("[data-wl-hook]"), await page.isVisible("[data-wl-hook-test]")], [false, false]);
+  const msg = (text) => page.waitForFunction((t) => document.querySelector("[data-wl-settings-msg]").textContent.includes(t), text);
+  const submit = () => page.click("[data-wl-settings-form] button[type=submit]");
+
+  for (const type of ["slack", "teams", "discord"]) {
+    await page.selectOption("[data-wl-hook-type]", type);
+    assert.deepEqual([await page.isVisible("[data-wl-hook-url]"), await page.isVisible("[data-wl-sign]")], [true, false], type);
+  }
+  await page.selectOption("[data-wl-hook-type]", "generic");
+  await page.fill("[data-wl-hook-url]", "https://bad.example.com/");
+  await submit();
+  await msg("Not saved. Use an https:// address.");
+
+  await page.fill("[data-wl-hook-url]", HOOK);
+  await page.check("[data-wl-sign-on]");
+  await submit();
+  await msg("Alert settings saved.");
+  assert.deepEqual(puts.at(-1), { name: "Main", alert_email: null, webhook_type: "generic", webhook_url: HOOK, webhook_secret_action: "generate" });
+  assert.equal(await page.inputValue("[data-wl-secret-value]"), SECRET);
+  await page.click("[data-wl-secret-copy]");
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), SECRET);
+  assert.ok(!(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href]))).includes("ppwh_"), "never stored or put in the address");
+  await page.click("[data-wl-secret-done]");
+  assert.deepEqual([await page.isVisible("[data-wl-secret]"), await page.inputValue("[data-wl-secret-value]")], [false, ""]);
+
+  await page.click("[data-wl-hook-test]");
+  await msg("Test sent. Check your server.");
+  await page.click("[data-wl-hook-test]");
+  await msg("Wait a moment and try again.");
+  await page.fill("[data-wl-hook-url]", `${HOOK}2`);
+  await page.click("[data-wl-hook-test]");
+  await msg("Save your changes first");
+  assert.equal(tests.length, 2);
+
+  // Saving again keeps the secret, and unticking removes it.
+  await page.fill("[data-wl-hook-url]", HOOK);
+  await submit();
+  await msg("Alert settings saved.");
+  assert.ok(!("webhook_secret_action" in puts.at(-1)));
+  await page.uncheck("[data-wl-sign-on]");
+  await submit();
+  await msg("Alert settings saved.");
+  assert.equal(puts.at(-1).webhook_secret_action, "remove");
+
+  await page.selectOption("[data-wl-hook-type]", "");
+  await submit();
+  await msg("Alert settings saved.");
+  assert.deepEqual([puts.at(-1).webhook_type, puts.at(-1).webhook_url], [null, null]);
+});
+
+test("a new signing secret disappears when the workspace changes, and a saved Slack webhook still shows", { skip }, async () => {
+  const { page, errors } = await open("/watchlist/", hookAccount().api, signIn);
+  await page.waitForSelector("[data-wl-hook-type]:visible");
+  await page.selectOption("[data-wl-hook-type]", "generic");
+  await page.fill("[data-wl-hook-url]", HOOK);
+  await page.check("[data-wl-sign-on]");
+  await page.click("[data-wl-settings-form] button[type=submit]");
+  await page.waitForSelector("[data-wl-secret]:visible");
+  await page.selectOption("[data-wl-select]", "2");
+  assert.equal(await page.inputValue("[data-wl-secret-value]"), "");
+  assert.deepEqual([await page.inputValue("[data-wl-hook-type]"), await page.inputValue("[data-wl-hook-url]")], ["slack", "https://hooks.slack.com/services/saved"]);
+  assert.deepEqual(errors, []);
 });
 
 const jwksApi = () => ({ json: { keys: [pair.publicJwk] } });
