@@ -1,0 +1,5 @@
+Source: https://continue.dev/terms-conditions/
+Read: 2026-12-25T12:33:54.651Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Subject to your compliance with these Terms, as between us and you, you own the output you create through your use of the Services (“Output”). Customer grants us a royalty-free, sublicensable, transferable, perpetual, irrevocable, worldwide, non-exclusive, license to access, use, host, store, reproduce, modify, publish, list information regarding, translate, process, copy, distribute, perform, export, display, and make derivative works of all Output for our business purposes, including improvement of our products and services. Further, you represent and warrant that (i) you will not represent that Output was human-generated or use the Output to train your own machine learning models and (ii) you will only use the Output in accordance with Applicable Law.

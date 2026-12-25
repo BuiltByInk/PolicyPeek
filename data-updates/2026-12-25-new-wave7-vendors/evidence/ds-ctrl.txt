@@ -1,0 +1,9 @@
+Source: https://support.docusign.com/s/document-item?language=en_US&bundleId=fzd1707173174972&topicId=dcs1708531444159.html&_LANG=enus
+Read: 2026-12-25T12:38:25.251Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+If your organization has consented to sharing data, the AI data controls setting is turned on by default. This setting can be turned off at any time by your account administrator.
+
+When customers purchase an IAM or eSignature plan on the Docusign website, they consent to sharing anonymized data for AI improvement in their Docusign service agreement.
+
+The AI data controls setting (toggle) is located on the AI Control Settings page under the Admin menu:

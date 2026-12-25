@@ -1,0 +1,5 @@
+Source: https://www.dropbox.com/ai-principles
+Read: 2026-12-25T12:38:30.977Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Customer trust and the privacy of their data are our foundation. We will not build generative AI models using customer content without consent.

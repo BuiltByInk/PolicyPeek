@@ -12,6 +12,7 @@ import { ROWS as SUPABASE_COHERE } from "../../data-updates/2026-12-24-supabase-
 import { buildTools } from "../../data-updates/2026-12-25-new-dev-ai-vendors/generate.mjs";
 import { ROWS as ENTERPRISE } from "../../data-updates/2026-12-25-new-enterprise-ai-vendors/generate.mjs";
 import { ROWS as WAVE6 } from "../../data-updates/2026-12-25-new-wave6-vendors/generate.mjs";
+import { ROWS as WAVE7 } from "../../data-updates/2026-12-25-new-wave7-vendors/generate.mjs";
 
 const url = (p) => new URL(`../../${p}`, import.meta.url);
 const read = (p) => readFileSync(url(p), "utf8");
@@ -49,9 +50,10 @@ const LAUNCH = [
   pkg("2026-12-25-new-dev-ai-vendors", 78),
   pkg("2026-12-25-new-enterprise-ai-vendors", 13),
   pkg("2026-12-25-new-wave6-vendors", 19),
+  pkg("2026-12-25-new-wave7-vendors", 11),
   migration("2026-12-24-add-unknown-tool-demand"),
 ];
-const NEW_CARDS = [...buildTools(), ...ENTERPRISE, ...WAVE6].map((r) => r.card);
+const NEW_CARDS = [...buildTools(), ...ENTERPRISE, ...WAVE6, ...WAVE7].map((r) => r.card);
 
 const TABLES = ["tools", "tool_policy_facts", "tool_tier_facts", "compliance_changelog", "api_keys", "users", "unknown_tool_demand"];
 const bit = (v) => (v === null || v === undefined ? null : Number(v));
@@ -220,7 +222,7 @@ test("the runbook runs the same files in the same order", () => {
 
 test("the runbook's count table matches the rehearsal", () => {
   const db = preLaunchDb();
-  const table = [...read(RUNBOOK).matchAll(/^\| (3[a-i]) \| (\d+) \| (\d+) \|/gm)].map((m) => [m[1], Number(m[2]), Number(m[3])]);
+  const table = [...read(RUNBOOK).matchAll(/^\| (3[a-j]) \| (\d+) \| (\d+) \|/gm)].map((m) => [m[1], Number(m[2]), Number(m[3])]);
   const cards = db.prepare("SELECT COUNT(*) AS n FROM tools").get().n;
   const counts = [];
   for (const step of LAUNCH) {
@@ -228,7 +230,7 @@ test("the runbook's count table matches the rehearsal", () => {
     if (step.verify) counts.push(Object.values(db.prepare("SELECT (SELECT COUNT(*) FROM tool_tier_facts) AS f, (SELECT COUNT(*) FROM tools) AS t").get()));
   }
   // The runbook starts from 87 tools. Compare growth, so a tool published later doesn't break this.
-  assert.deepEqual(table, counts.map(([f, t], i) => [`3${"abcdefghi"[i]}`, f, t - cards + 87]));
+  assert.deepEqual(table, counts.map(([f, t], i) => [`3${"abcdefghij"[i]}`, f, t - cards + 87]));
 });
 
 test("migrations rebuild schema.sql exactly", () => {
@@ -246,6 +248,7 @@ const VERDICT_CHANGES = {
   "2026-12-25-new-dev-ai-vendors": verdictsOf(buildTools().map((r) => r.card)),
   "2026-12-25-new-enterprise-ai-vendors": verdictsOf(ENTERPRISE.map((r) => r.card)),
   "2026-12-25-new-wave6-vendors": verdictsOf(WAVE6.map((r) => r.card)),
+  "2026-12-25-new-wave7-vendors": verdictsOf(WAVE7.map((r) => r.card)),
 };
 
 // Every package after the approved first one is Elliot's choice, so skipping any of them must work too.

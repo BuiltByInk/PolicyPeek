@@ -1,0 +1,5 @@
+Source: https://webflow.com/legal/ai-terms
+Read: 2026-12-25T12:38:09.102Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Webflow will use Inputs and Outputs solely to provide the AI Offerings to Customer. Webflow will not (and will not permit its subcontractors to) use them to train, improve, or fine-tune the AI Offerings or any underlying models without Customer’s prior consent.

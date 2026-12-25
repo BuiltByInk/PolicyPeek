@@ -1,0 +1,9 @@
+Source: https://www.docusign.com/legal/terms-and-conditions/ai-attachment-docusign-services
+Read: 2026-12-25T12:38:21.135Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+New customers who purchased eSignature on or after July 8, 2026
+
+** For Docusign eSignature customers with a Master Services Agreement, when used as a standalone service, Section 4 below will not apply, and therefore Docusign is not obtaining consent through this AI Attachment to train on Customer Data nor create AI Improvement Data.
+
+4.1 AI Training. Subject to Section 4.2, Customer hereby grants Docusign a perpetual, non-revocable, non-exclusive, worldwide, royalty-free right and license, with the right to sublicense, to use, host, reproduce, display, perform, and modify Customer Data and AI Output, in all Docusign Services used by Customer, to create AI Improvement Data for the purposes of improving the AI Services and Docusign Services generally, including, without limitation, training artificial intelligence and computational algorithms, machine learning models, for creating outputs and datasets, and for other machine learning purposes (“Docusign’s AI Training”). Docusign will exclusively own and retain all rights, title, and interest, and intellectual property rights, in and to AI Improvement Data. For clarity, prior to performing Docusign’s AI Training, Docusign will anonymize and aggregate all Customer Data and AI Output used for such purposes. This Section shall survive expiration or termination of the Agreement, and Docusign has no obligation to delete existing AI Improvement Data upon expiration or termination of the Agreement.
