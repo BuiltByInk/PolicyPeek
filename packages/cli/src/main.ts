@@ -1,5 +1,6 @@
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 import { diffCommand } from "./commands/diff.ts";
+import { fixCommand } from "./commands/fix.ts";
 import { initCommand } from "./commands/init.ts";
 import { lookupCommand } from "./commands/lookup.ts";
 import { reportCommand } from "./commands/report.ts";
@@ -12,7 +13,8 @@ const HELP = `policypeek ${VERSION}
 Find the AI vendors in a repo and check what their published policies say.
 
   policypeek scan [dir]          check a repo against your policy
-  policypeek init [dir]          create policypeek.json
+  policypeek fix [dir]           ways to resolve each failing or warning vendor
+  policypeek init [dir]          create policypeek.json, agent rules or a hook
   policypeek lookup <vendor>     one vendor, by domain or package name
   policypeek report [dir]        write an AI-PRIVACY.md disclosure, or an HTML report
   policypeek diff <base-ref>     AI vendors added since a branch, tag or commit
@@ -38,8 +40,15 @@ report
 diff
   --format <type>     pretty, json
   --no-fail           exit 0 even when a new vendor fails the policy
+fix
+  --json, --markdown  other output formats
+  --config, --context, --preset, --out as above. Always offline, changes no files
 init
   --yes               no questions; --context, --preset, --workflow, --force
+  --agent-rules       write POLICYPEEK_AGENT_RULES.md for AI coding agents, or
+                      add a block to a file: --target claude (CLAUDE.md),
+                      --target cursor (.cursorrules)
+  --pre-commit        print a git pre-commit hook, writes nothing
 lookup
   --offline, --format pretty|json
 verify
@@ -57,7 +66,8 @@ const SCAN = { config: text, context: text, preset: text, offline: flag, "api-ba
 
 const COMMANDS: Record<string, { options: ParseArgsOptionsConfig; run: (io: Io, arg: string | undefined, flags: never) => Promise<number> }> = {
   scan: { options: { ...SCAN, format: text, sign: flag, "no-fail": flag }, run: scanCommand },
-  init: { options: { yes: { ...flag, short: "y" }, context: text, preset: text, workflow: flag, force: flag }, run: initCommand },
+  init: { options: { yes: { ...flag, short: "y" }, context: text, preset: text, workflow: flag, force: flag, "agent-rules": flag, target: text, "pre-commit": flag }, run: initCommand },
+  fix: { options: { config: text, context: text, preset: text, out: text, offline: flag, json: flag, markdown: flag }, run: fixCommand },
   lookup: { options: { offline: flag, "api-base": text, format: text }, run: lookupCommand },
   verify: { options: { jwks: text, "api-base": text }, run: verifyCommand },
   report: { options: { ...SCAN, format: text, check: flag }, run: reportCommand },
