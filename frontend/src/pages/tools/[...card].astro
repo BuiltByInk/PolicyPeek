@@ -254,7 +254,7 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
       <p class="capsule-text">{capsule.text}</p>
     </aside>
     <p class="answer">{plainAnswer}{blufMid.length > 0 && ` ${blufMid.join(" ")}`}{asOf && <> <span class="asof">{asOfDate && <>Last checked: <time datetime={lastCheckedDate!.toISOString().slice(0, 10)}>{asOfDate}</time>.</>}{asOfDate && primary && " "}{primary && <>Source: <a href={primary.href} rel="nofollow noopener noreferrer">{primary.host}</a>.</>}</span></>}</p>
-    <div class="tablewrap">
+    <div class={`tablewrap brief${tiers ? "" : ` b-${vclass[tool.compliance_status]}`}`}>
       <table class="verdict-summary">
         <caption class="sr-only">{tool.name} verdict summary</caption>
         <tbody>
@@ -494,7 +494,7 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
   )}
 
   {sources.length > 0 && (
-    <>
+    <section class="src-list">
       <h2>Sources</h2>
       <ul class="sources">
         {sources.map(({ raw, href }) => (
@@ -505,7 +505,7 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
           </li>
         ))}
       </ul>
-    </>
+    </section>
   )}
 
   {history.length > 0 && (
@@ -610,261 +610,165 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
 </Layout>
 
 <style>
-  .related ul { list-style: none; padding: 0; margin: 0.5rem 0; }
-  .related li { margin: 0.35rem 0; }
-  .guides-for ul, .compare-for ul { list-style: none; padding: 0; margin: 0.5rem 0; }
-  .compare-for li { margin: 0.35rem 0; }
-  .cmp-other { color: var(--muted); font-size: 0.9rem; }
-  .guides-for li { margin: 0.35rem 0; }
-  .back { display: inline-block; color: var(--muted); font-size: 0.9rem; padding: 0.3rem 0; }
-  .detail-head { margin: 0.75rem 0 1.25rem; }
-  .detail-head h1 {
-    margin: 0;
-    font-size: clamp(2rem, 6vw, 3rem);
-    line-height: 1;
-    overflow-wrap: anywhere;
+  .detail-head { margin: 0 0 3.5rem; }
+  .detail-head h1 { margin: 0; font-size: clamp(2.1rem, 5.6vw, 3.4rem); line-height: 1.02; letter-spacing: -0.045em; overflow-wrap: anywhere; }
+  .domain { margin: 0.75rem 0 0; font-family: var(--font-mono); font-size: 0.92rem; color: var(--muted); overflow-wrap: anywhere; }
+
+  /* ---- the brief: verdict and key facts, beside the answer on wide screens ---- */
+  .brief { margin: 1.5rem 0 0; border-radius: var(--r-lg); box-shadow: var(--shadow); }
+  table.verdict-summary { width: 100%; border-collapse: collapse; font-size: 0.93rem; line-height: 1.5; }
+  table.verdict-summary th, table.verdict-summary td { padding: 0.7rem 1.1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+  table.verdict-summary th { width: 42%; padding-right: 0; color: var(--muted); font-weight: 450; }
+  table.verdict-summary td { font-weight: 550; overflow-wrap: anywhere; }
+  .brief tr:first-child th, .brief tr:first-child td { padding-block: 1.05rem; }
+  .brief tr:first-child td { font-weight: 650; font-size: 1.05rem; line-height: 1.35; letter-spacing: -0.015em; }
+  .b-green tr:first-child { background: var(--green-bg); color: var(--green-fg); }
+  .b-red tr:first-child { background: var(--red-bg); color: var(--red-fg); }
+  .b-caveat tr:first-child { background: var(--caveat-bg); color: var(--caveat-fg); }
+  .b-caveat tr:first-child > * { border-bottom: 3px double var(--caveat-fg); }
+  .b-amber tr:first-child { background: var(--amber-bg); color: var(--amber-fg); }
+  .b-shared tr:first-child { color: var(--amber-fg); }
+  .b-shared tr:first-child > * { border-bottom: 1px dashed var(--amber-fg); }
+  .b-gray tr:first-child { background: var(--gray-bg); color: var(--gray-fg); }
+  .brief[class*="b-"] tr:first-child th { color: inherit; }
+
+  .citation-capsule { margin: 1.5rem 0 0; }
+  .capsule-k { margin: 0 0 0.45rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+  .capsule-text { margin: 0; font-size: 1.14rem; line-height: 1.6; letter-spacing: -0.008em; }
+  .answer { margin: 1.25rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--edge); line-height: 1.6; }
+  .asof { font-size: 0.9rem; color: var(--muted); }
+
+  /* ---- exhibits: the vendor's own words, always in mono on a plain card ---- */
+  .clause { margin: 1.5rem 0 0; border: 1px solid var(--edge); border-radius: var(--r); background: var(--bg); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .clause .qk { padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--line-soft); background: var(--panel); font-size: 0.9rem; font-weight: 550; }
+  .clause blockquote { margin: 0; padding: 0.4rem 1.1rem; }
+  .clause blockquote p { margin: 0; padding: 0.75rem 0; }
+  .clause blockquote p + p { border-top: 1px solid var(--line-soft); }
+  .clause-src { margin: 0; padding: 0.65rem 1.1rem; border-top: 1px solid var(--line-soft); font-size: 0.88rem; color: var(--muted); }
+  .cite-row { margin: 1rem 0 0; }
+  .cite, .share, .again button {
+    cursor: pointer; padding: 0.5rem 0.9rem; border: 1px solid var(--field); border-radius: var(--r-sm);
+    background: var(--bg); color: var(--fg); box-shadow: var(--shadow-sm); font-size: 0.9rem; font-weight: 550; line-height: 1.4;
   }
-  .tool-summary { margin: 0.7rem 0 0; max-width: 46rem; line-height: 1.55; overflow-wrap: anywhere; }
-  .qa-link { margin: 0.6rem 0 0; font-weight: 600; }
-  .citation-capsule {
-    margin: 0.9rem 0 0;
-    padding: 0.85rem 1rem;
-    max-width: 46rem;
-    border: 2px solid var(--line);
-    border-left: 6px solid var(--line);
-    background: var(--panel);
-  }
-  .capsule-k {
-    margin: 0 0 0.35rem;
-    font-family: var(--font-head);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .capsule-text { margin: 0; font-size: 1rem; line-height: 1.55; }
-  .answer { margin: 0.8rem 0 0; font-size: 1.08rem; line-height: 1.55; max-width: 44em; }
-  /* Answer-first summary table, verbatim clause and cite button (10 Dec 2026). */
-  .detail-head .tablewrap { overflow-x: auto; max-width: 46rem; margin: 1rem 0 0; }
-  table.verdict-summary { border-collapse: collapse; width: 100%; font-size: 0.95rem; border: 3px solid var(--line); }
-  table.verdict-summary th, table.verdict-summary td { padding: 0.45rem 0.7rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
-  table.verdict-summary th { width: 13rem; font-family: var(--font-head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.85rem; }
-  table.verdict-summary tr:first-child td { font-weight: 700; }
-  @media (max-width: 480px) { table.verdict-summary th { width: 42%; } }
-  .clause { margin: 1rem 0 0; max-width: 46rem; }
-  .clause .qk { font-weight: 600; }
-  .clause blockquote { margin: 0.5rem 0; padding: 0.2rem 0 0.2rem 1rem; border-left: 4px solid var(--line); overflow-wrap: anywhere; }
-  .clause blockquote p { margin: 0.4rem 0; }
-  .clause-src { font-size: 0.9rem; margin: 0.3rem 0 0; }
-  .cite-row { margin: 0.9rem 0 0; }
-  .cite {
-    font: inherit; font-family: var(--font-head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-    padding: 0.45rem 0.9rem; border: 3px solid var(--line); border-radius: 0; cursor: pointer; background: var(--bg); color: var(--fg);
-  }
+  .cite:hover, .share:hover { background: var(--panel); border-color: var(--fg); }
   .cite-msg { font-size: 0.9rem; color: var(--muted); overflow-wrap: anywhere; }
-  .asof { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
-  .aeo { max-width: 46rem; margin: 0 0 1.5rem; }
-  .aeo blockquote { margin: 0.5rem 0; padding: 0.2rem 0 0.2rem 1rem; border-left: 4px solid var(--line); overflow-wrap: anywhere; }
-  .aeo blockquote p { margin: 0.4rem 0; }
-  .aeo .qk { margin: 0.8rem 0 0; font-weight: 600; }
-  /* Template v2 (D1): by-plan table, numbered opt-out steps, source links. */
-  .aeo .tablewrap { overflow-x: auto; }
+  .tool-summary { margin: 1.25rem 0 0; font-size: 0.95rem; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere; }
+  .qa-link { margin: 1rem 0 0; font-weight: 550; }
+
+  /* ---- dossier sections: heading in the margin, contents beside it ---- */
+  .aeo, .tool-faq, .pf, .src-list, .history, .compare-for, .guides-for, .related { margin: 0; padding: 2.5rem 0; border-top: 1px solid var(--edge); }
+  .aeo > h2, .tool-faq > h2, .pf > h2, .src-list > h2, .history > h2, .compare-for > h2, .guides-for > h2, .related > h2 { margin: 0 0 1rem; font-size: 1.3rem; line-height: 1.25; }
+  @media (min-width: 960px) {
+    .detail-head { display: grid; grid-template-columns: minmax(0, 1fr) 21.5rem; column-gap: 3.5rem; align-items: start; }
+    .detail-head > * { grid-column: 1; }
+    .detail-head > h1, .detail-head > .domain { grid-column: 1 / -1; }
+    .detail-head > .brief { grid-column: 2; grid-row: 3 / span 12; margin-top: 1.75rem; }
+    .aeo, .tool-faq, .pf, .src-list, .history, .compare-for, .guides-for, .related { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); column-gap: 3rem; align-items: start; }
+    .aeo > *, .tool-faq > *, .pf > *, .src-list > *, .history > *, .compare-for > *, .guides-for > *, .related > * { grid-column: 2; min-width: 0; }
+    .aeo > h2, .tool-faq > h2, .pf > h2, .src-list > h2, .history > h2, .compare-for > h2, .guides-for > h2, .related > h2 { grid-column: 1; grid-row: 1 / span 60; margin: 0; }
+  }
+  .aeo > h2 + *, .tool-faq > h2 + *, .pf > h2 + *, .src-list > h2 + *, .history > h2 + *, .compare-for > h2 + *, .guides-for > h2 + *, .related > h2 + * { margin-top: 0; }
+
+  .aeo blockquote { margin: 0.25rem 0 0.75rem; padding: 0.4rem 1.1rem; border: 1px solid var(--edge); border-radius: var(--r); background: var(--bg); }
+  .aeo blockquote p { margin: 0; padding: 0.7rem 0; }
+  .aeo blockquote p + p { border-top: 1px solid var(--line-soft); }
+  .aeo .qk { margin: 0.8rem 0 0; }
   .aeo table.plans { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
-  .aeo table.plans th, .aeo table.plans td { border: 1px solid var(--line-soft); padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+  .aeo table.plans th, .aeo table.plans td { padding: 0.75rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
   .aeo .note { font-size: 0.9rem; color: var(--muted); }
   .opt-steps { padding-left: 1.4rem; }
   .opt-steps li { margin-bottom: 0.35rem; }
   .src { font-size: 0.85rem; }
-  .aeo .tp { margin: 0.6rem 0; }
-  .aeo .tp div { display: flex; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px solid var(--line-soft); }
-  .aeo .tp dt { flex: 0 0 13rem; font-weight: 700; }
-  .aeo .tp dd { margin: 0; }
-  @media (max-width: 480px) { .aeo .tp div { flex-direction: column; gap: 0.15rem; } .aeo .tp dt { flex-basis: auto; } }
-  .more summary { cursor: pointer; color: var(--id); font-family: var(--font-body); }
-  .more[open] summary { margin-bottom: 0.4rem; }
-  .next { margin: 2rem 0 0; border-top: 3px solid var(--line); padding-top: 1.2rem; max-width: 46rem; }
-  .again label {
-    display: block; margin-bottom: 0.35rem; font-family: var(--font-head); font-size: 0.85rem;
-    font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
-  }
-  .again-row { display: flex; max-width: 34rem; }
-  .again input {
-    flex: 1 1 auto; min-width: 0; font: inherit; font-family: var(--font-mono); padding: 0.6rem 0.7rem;
-    border: 3px solid var(--line); border-right: none; border-radius: 0; background: var(--bg); color: var(--fg);
-  }
-  .again button, .share {
-    font: inherit; font-family: var(--font-head); font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.05em; padding: 0.6rem 1rem; border: 3px solid var(--fg); border-radius: 0; cursor: pointer;
-  }
-  .again button { background: var(--fg); color: var(--bg); }
-  .share { margin-top: 1rem; background: var(--bg); color: var(--fg); border-color: var(--line); }
-  .share-msg { min-height: 1.2em; font-size: 0.9rem; color: var(--muted); }
-  .domain { color: var(--muted); font-family: var(--font-mono); font-size: 0.9rem; margin: 0.4rem 0 0; overflow-wrap: anywhere; }
+  .aeo .tp { margin: 0.5rem 0 0.75rem; border: 1px solid var(--edge); border-radius: var(--r); background: var(--bg); }
+  .aeo .tp div { display: flex; gap: 1rem; padding: 0.75rem 1.1rem; }
+  .aeo .tp div + div { border-top: 1px solid var(--line-soft); }
+  .aeo .tp dt { flex: 0 0 13rem; color: var(--muted); }
+  .aeo .tp dd { margin: 0; font-weight: 550; }
+  .tool-faq h3 { margin: 1.5rem 0 0.35rem; font-size: 1.02rem; }
+  .tool-faq p { margin: 0; color: var(--muted); }
 
-  /* ---- the label ---- */
-  .label { border: 3px solid var(--line); margin: 0 0 1.5rem; max-width: 46rem; }
-  .slab {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    padding: 0.55rem 1rem;
-    border-bottom: 6px solid var(--line);
-  }
-  .k {
-    margin: 0;
-    font-family: var(--font-head);
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    line-height: 1.3;
-  }
-  h2.k { color: var(--fg); }
-  span.k { color: var(--muted); }
-
-  .verdict { padding: 1rem 1rem 1.1rem; border-bottom: 3px solid var(--line); }
-  .v-word {
-    margin: 0;
-    font-family: var(--font-head);
-    font-weight: 800;
-    font-size: clamp(2.2rem, 9vw, 3.4rem);
-    line-height: 0.95;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
-  }
-  .rule { display: block; margin-top: 0.6rem; }
-  .v-meaning { margin: 0.7rem 0 0; font-size: 0.95rem; max-width: 60ch; text-wrap: pretty; }
-
+  /* ---- the label: the full record on one card ---- */
+  .label { margin: 1rem 0 3rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow); overflow: hidden; }
+  .slab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.85rem 1.5rem; border-bottom: 1px solid var(--edge); }
+  .k { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; letter-spacing: -0.01em; }
+  span.k { color: var(--muted); font-size: 0.88rem; font-weight: 450; }
+  .verdict { padding: 1.75rem 1.5rem; border-bottom: 1px solid var(--edge); }
+  .v-word { margin: 0; font-weight: 650; font-size: clamp(1.75rem, 5.2vw, 2.7rem); line-height: 1.05; letter-spacing: -0.042em; overflow-wrap: anywhere; }
+  .rule { display: block; width: 4.5rem; margin-top: 1.1rem; }
+  .v-meaning { margin: 1rem 0 0; font-size: 1.02rem; max-width: 60ch; }
   .v-green { background: var(--green-bg); }
   .v-green .v-word { color: var(--green-fg); }
-  .v-green .rule { border-top: 4px solid var(--green-fg); }
-
+  .v-green .rule { border-top: 3px solid var(--green-fg); }
   .v-red { background: var(--red-bg); }
   .v-red .v-word { color: var(--red-fg); }
-  .v-red .rule { border-top: 4px solid var(--red-fg); }
-
-  /* Caveats keeps its own hue and its double rule ("qualified", like the
-     double rule above a subtotal on a nutrition label). */
+  .v-red .rule { border-top: 3px solid var(--red-fg); }
+  /* Caveats keeps its own hue and its double rule ("qualified"). */
   .v-caveat { background: var(--caveat-bg); }
   .v-caveat .v-word { color: var(--caveat-fg); }
-  .v-caveat .rule { height: 8px; border-top: 2px solid var(--caveat-fg); border-bottom: 2px solid var(--caveat-fg); }
-
-  /* Company-wide: outlined, dashed, like its badge. */
-  .v-shared { margin: 0.75rem; padding: 0.9rem 1rem 1rem; border: 2px dashed var(--amber-fg); border-bottom: 2px dashed var(--amber-fg); }
+  .v-caveat .rule { height: 7px; border-top: 2px solid var(--caveat-fg); border-bottom: 2px solid var(--caveat-fg); }
+  /* Company-wide: outlined and dashed, like its badge. */
+  .v-shared { margin: 0.9rem; padding: 1.4rem 1.25rem; border: 1px dashed var(--amber-fg); border-radius: var(--r); }
   .v-shared .v-word { color: var(--amber-fg); }
-  .v-shared .rule { border-top: 3px dashed var(--amber-fg); }
-  .v-shared .v-meaning { color: var(--fg); }
-
+  .v-shared .rule { border-top: 2px dashed var(--amber-fg); }
   .v-gray { background: var(--gray-bg); }
   .v-gray .v-word { color: var(--gray-fg); }
   .v-gray .rule { border-top: 2px solid var(--gray-fg); }
-
-  /* Unrated = "we don't know". Hatching is decoration only: the words
-     UNRATED and "We don't know." sit on a solid sticker (full AA contrast
-     against the page background) so the text never overlaps the pattern and
-     the meaning never depends on the pattern or the colour. */
-  .v-amber {
-    background: var(--amber-bg);
-    background-image: repeating-linear-gradient(135deg, transparent 0 8px, color-mix(in srgb, var(--amber-fg) 32%, transparent) 8px 10px);
-  }
-  .plate {
-    display: inline-block;
-    max-width: 100%;
-    padding: 0.6rem 0.9rem 0.7rem;
-    background: var(--bg);
-    border: 2px solid var(--amber-fg);
-  }
+  /* Unrated = "we don't know". Hatching is decoration only: the words sit on a
+     solid plate, so nothing depends on the pattern or the colour. */
+  .v-amber { background: var(--amber-bg); background-image: repeating-linear-gradient(135deg, transparent 0 8px, color-mix(in srgb, var(--amber-fg) 20%, transparent) 8px 9px); }
+  .plate { display: inline-block; max-width: 100%; padding: 1rem 1.25rem 1.1rem; border: 1px solid var(--amber-fg); border-radius: var(--r); background: var(--bg); }
   .v-amber .v-word { color: var(--amber-fg); }
-  .v-sub {
-    margin: 0.3rem 0 0;
-    font-family: var(--font-head);
-    font-weight: 800;
-    font-size: 1.6rem;
-    line-height: 1;
-    color: var(--fg);
+  .v-sub { margin: 0.4rem 0 0; font-size: 1.15rem; font-weight: 550; line-height: 1.2; }
+  .why { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--edge); }
+  .why-k { margin: 0 0 0.35rem; font-size: 0.88rem; color: var(--muted); }
+  .why-t { margin: 0; font-size: 1.02rem; line-height: 1.6; overflow-wrap: anywhere; }
+
+  .facts, .pf-facts { margin: 0; }
+  .facts div, .pf-facts div { display: flex; align-items: baseline; gap: 1.5rem; padding: 0.8rem 1.5rem; }
+  .facts div + div, .pf-facts div + div { border-top: 1px solid var(--line-soft); }
+  .facts dt, .pf-facts dt { flex: 0 0 13rem; margin: 0; color: var(--muted); font-size: 0.93rem; }
+  .facts dd, .pf-facts dd { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+  .facts dd { font-weight: 550; }
+  /* Retention policies run to 600+ characters: normal weight, and folded away. */
+  .facts dd.long { font-weight: 400; font-size: 0.95rem; max-width: 66ch; }
+  .more summary { color: var(--id); }
+  .more[open] summary { margin-bottom: 0.4rem; }
+  .age { font-weight: 400; color: var(--muted); }
+  .pf-intro, .pf-foot { font-size: 0.95rem; color: var(--muted); }
+  .pf-facts { border: 1px solid var(--edge); border-radius: var(--r); background: var(--bg); box-shadow: var(--shadow-sm); }
+  .pf-facts div { padding-inline: 1.1rem; }
+  .pf-facts dt { flex-basis: 11.5rem; }
+  .pf-v { font-weight: 550; }
+  .pf-src, .pf-note { display: block; margin-top: 0.1rem; font-size: 0.85rem; color: var(--muted); }
+  .pf-q { margin-top: 0.35rem; font-size: 0.88rem; }
+  .pf-q q { display: block; margin-top: 0.5rem; padding-left: 0.9rem; border-left: 2px solid var(--edge); font-size: 0.82rem; }
+  @media (max-width: 560px) {
+    .facts div, .pf-facts div, .aeo .tp div { flex-direction: column; gap: 0.15rem; }
+    .facts dt, .pf-facts dt, .aeo .tp dt { flex-basis: auto; }
+    .slab, .verdict, .why, .facts div { padding-inline: 1.1rem; }
+    .aeo, .tool-faq, .pf, .src-list, .history, .compare-for, .guides-for, .related { padding: 2rem 0; }
   }
 
-  .why { padding: 0.85rem 1rem 1rem; border-bottom: 3px solid var(--line); }
-  .why-k {
-    margin: 0 0 0.25rem;
-    font-family: var(--font-head);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .why-t { margin: 0; font-size: 1.05rem; line-height: 1.5; overflow-wrap: anywhere; max-width: 62ch; }
+  .sources { margin: 0; padding: 0; list-style: none; font-family: var(--font-mono); font-size: 0.85rem; }
+  .sources li { padding: 0.3rem 0; overflow-wrap: anywhere; }
+  .related ul, .guides-for ul, .compare-for ul { list-style: none; margin: 0; padding: 0; }
+  .related li, .guides-for li, .compare-for li { margin: 0 0 0.5rem; }
+  .cmp-other { color: var(--muted); font-size: 0.9rem; }
+  .chg-feed { margin: 0; padding-top: 1.5rem; border-top: 1px solid var(--edge); font-size: 0.9rem; }
 
-  .facts { margin: 0; }
-  .facts div {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 0.6rem 1rem;
-    border-bottom: 1px solid var(--line-soft);
-  }
-  .facts div:last-child { border-bottom: none; }
-  .facts dt {
-    margin: 0;
-    flex: 0 0 10.5rem;
-    color: var(--muted);
-    font-family: var(--font-head);
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .facts dd {
-    margin: 0;
-    flex: 1 1 auto;
-    min-width: 0;
-    font-family: var(--font-mono);
-    font-weight: 600;
-    text-align: left;
-    overflow-wrap: anywhere;
-  }
-  /* Sentence-length values (retention policies run to 600+ characters) go in
-     the body face at normal weight; bold monospace prose was a wall of text. */
-  .facts dd.long {
-    font-family: var(--font-body);
-    font-weight: 400;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    max-width: 62ch;
-  }
-  @media (max-width: 480px) {
-    .facts div { flex-direction: column; gap: 0.25rem; }
-    .facts dt { flex-basis: auto; }
-  }
-  .pf { margin: 2rem 0; }
-  .pf-intro, .pf-foot { font-size: 0.95rem; color: var(--muted); max-width: 62ch; }
-  .pf-facts { margin: 0; border: 1px solid var(--line-soft); }
-  .pf-facts div { display: flex; gap: 1rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--line-soft); }
-  .pf-facts div:last-child { border-bottom: none; }
-  .pf-facts dt { margin: 0; flex: 0 0 13rem; color: var(--muted); font-family: var(--font-head); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
-  .pf-facts dd { margin: 0; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-  .pf-v { font-weight: 600; }
-  .pf-src, .pf-note { display: block; font-size: 0.85rem; color: var(--muted); }
-  .pf-q { font-size: 0.9rem; margin-top: 0.25rem; }
-  .pf-q q { display: block; margin-top: 0.25rem; max-width: 62ch; }
-  @media (max-width: 480px) {
-    .pf-facts div { flex-direction: column; gap: 0.25rem; }
-    .pf-facts dt { flex-basis: auto; }
-  }
-  .sources { padding-left: 1.25rem; font-family: var(--font-body); }
-  .sources li { margin-bottom: 0.4rem; overflow-wrap: anywhere; }
+  .next { margin: 2.5rem 0 0; padding: 1.5rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow-sm); }
+  .again label { display: block; margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 600; }
+  .again-row { display: flex; gap: 0.5rem; max-width: 34rem; }
+  .again input { flex: 1 1 auto; min-width: 0; padding: 0.6rem 0.8rem; border: 1px solid var(--field); border-radius: var(--r-sm); background: var(--bg); color: var(--fg); font-family: var(--font-mono); font-size: 1rem; }
+  .again button { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  .again button:hover { background: color-mix(in srgb, var(--fg) 86%, var(--bg)); }
+  .share { margin-top: 1rem; }
+  .share-msg { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
+  .share-msg:empty { margin: 0; }
 
-  /* Print: colour and pattern may not print, so the verdict gets a plain
-     boxed treatment; the words carry the meaning. */
+  /* Print: colour and pattern may not print, so the verdict gets a plain box. */
   @media print {
-    .verdict { background: none !important; border: 3px solid #000; }
-    .v-word, .v-sub { color: #000 !important; }
-    .plate { border-color: #000; }
+    .verdict { background: none !important; border: 2px solid #000; }
     .rule { border-color: #000 !important; }
-    .label { max-width: none; }
   }
 </style>

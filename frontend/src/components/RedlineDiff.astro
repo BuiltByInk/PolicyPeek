@@ -16,8 +16,12 @@ const segments = wordDiff(before, after);
     padding: 0.75rem 0.95rem;
     border: 1px solid var(--line-soft);
     background: var(--panel);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.75;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    border-radius: var(--r);
   }
   del, ins { padding: 0 0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   del { color: var(--red-fg); background: var(--red-bg); text-decoration: line-through; }

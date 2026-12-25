@@ -1,0 +1,358 @@
+/* PolicyPeek design system. Imported once, by src/layouts/Layout.astro.
+   Page and component <style> blocks are scoped and only add what is theirs.
+
+   The rules of the system:
+   - Type: Geist for our words, Geist Mono for data and for vendors' own words
+     (domains, commands, dates, quotes), so evidence never looks like commentary.
+   - Surfaces: canvas < card (--bg) < raised. Hairline borders (--edge) do the
+     separating; shadows only lift the one or two things that matter on a page.
+   - Colour: verdict colours mean a verdict and nothing else. --id is for links
+     and focus. Every verdict also has its own shape, so colour is never alone. */
+
+/* Geist and Geist Mono (SIL OFL 1.1, licence in /fonts/OFL-Geist.txt):
+   self-hosted, variable weight, Latin subset. The fallback face is Arial scaled
+   to Geist's measured width, so a slow font load moves the page very little. */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-latin-variable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-mono-latin-variable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Fallback";
+  font-style: normal;
+  font-weight: 100 900;
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 102.8%;
+  ascent-override: 97.8%;
+  descent-override: 28.7%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light dark;
+  --canvas: #f8f9fb;
+  --bg: #ffffff;
+  --panel: #f3f4f7;
+  --fg: #0c111d;
+  --muted: #525a6b;
+  --line: #0c111d;       /* strong rule: rare, for a deliberate full stop */
+  --edge: #d8dce4;       /* card outlines */
+  --line-soft: #e6e8ee;  /* dividers inside a card */
+  --field: #828a9b;      /* form control outlines, 3:1 against --bg */
+  --id: #1f4596;
+  --id-soft: #edf2fc;
+  --green-bg: #e8f5ec; --green-fg: #1a6e2f;
+  --amber-bg: #fdf4e3; --amber-fg: #875708;
+  --red-bg: #fdecea; --red-fg: #b3261e;
+  /* caveat = its own hue (teal), not a green/amber blend: "we DO know, and it's
+     conditional" is a different state from amber's "we don't know". */
+  --caveat-bg: #e4f0f5; --caveat-fg: #12586f;
+  /* gray = not_ai_tool: the question doesn't apply, so it sits outside the
+     green/amber/red/teal spectrum. */
+  --gray-bg: #eceef1; --gray-fg: #40464f;
+  /* Code is dark in both themes. */
+  --code-bg: #0f1420; --code-bar: #171d2b; --code-edge: #2a3244; --code-fg: #e4e8f0; --code-muted: #9ba5b8; --code-hit: #9dbbff;
+  --r-sm: 6px;
+  --r: 10px;
+  --r-lg: 14px;
+  --shadow-sm: 0 1px 2px rgb(12 17 29 / 0.05);
+  --shadow: 0 1px 2px rgb(12 17 29 / 0.05), 0 12px 32px -12px rgb(12 17 29 / 0.14);
+  --font-body: "Geist", "Geist Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: var(--font-body);
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #0a0c11;
+    --bg: #11141b;
+    --panel: #181c25;
+    --fg: #eceef3;
+    --muted: #a0a8b8;
+    --line: #dfe3ea;
+    --edge: #2b313e;
+    --line-soft: #222732;
+    --field: #687184;
+    --id: #9dbbff;
+    --id-soft: #161f33;
+    --green-bg: #102b1b; --green-fg: #6fe39a;
+    --amber-bg: #302510; --amber-fg: #f2c14e;
+    --red-bg: #341616; --red-fg: #f59a92;
+    --caveat-bg: #0e2933; --caveat-fg: #7fd4ec;
+    --gray-bg: #22262e; --gray-fg: #c2c6cc;
+    --code-bg: #0d1017; --code-bar: #151922;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #0a0c11;
+  --bg: #11141b;
+  --panel: #181c25;
+  --fg: #eceef3;
+  --muted: #a0a8b8;
+  --line: #dfe3ea;
+  --edge: #2b313e;
+  --line-soft: #222732;
+  --field: #687184;
+  --id: #9dbbff;
+  --id-soft: #161f33;
+  --green-bg: #102b1b; --green-fg: #6fe39a;
+  --amber-bg: #302510; --amber-fg: #f2c14e;
+  --red-bg: #341616; --red-fg: #f59a92;
+  --caveat-bg: #0e2933; --caveat-fg: #7fd4ec;
+  --gray-bg: #22262e; --gray-fg: #c2c6cc;
+  --code-bg: #0d1017; --code-bar: #151922;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -12px rgb(0 0 0 / 0.6);
+}
+
+/* ---- base ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--fg);
+  background: var(--canvas);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  text-wrap: balance;
+}
+h1 { margin: 0 0 1rem; font-size: clamp(2.1rem, 5.2vw, 3rem); line-height: 1.06; letter-spacing: -0.038em; }
+h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.024em; }
+h3 { font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.012em; }
+strong, b { font-weight: 600; }
+/* A comfortable measure wherever a page doesn't set its own. */
+:where(main.wrap) :where(p) { max-width: 72ch; text-wrap: pretty; }
+:where(main.wrap) > :where(ul:not([class]), ol:not([class])) { max-width: 72ch; }
+a { color: var(--id); text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
+  outline: 2px solid var(--id);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+button, input, select, textarea { font-family: var(--font-body); }
+::placeholder { color: var(--muted); opacity: 1; }
+::selection { background: color-mix(in srgb, var(--id) 24%, transparent); }
+summary { cursor: pointer; }
+code, pre, kbd { font-family: var(--font-mono); font-variant-ligatures: none; }
+/* Inline code is a small chip; code inside a block or a link stays plain. */
+:where(p, li, dt, dd, td, th) > code {
+  font-size: 0.86em;
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+a code { font-size: 0.9em; }
+/* Vendors' own words. */
+blockquote, q { font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.7; }
+blockquote { overflow-wrap: anywhere; }
+
+/* ---- page frame ---- */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+main.wrap { padding-top: 3rem; padding-bottom: 5rem; }
+.skip {
+  position: absolute; left: 0.5rem; top: -4rem; z-index: 30;
+  background: var(--fg); color: var(--bg);
+  padding: 0.6rem 0.9rem; border-radius: var(--r-sm); font-weight: 600;
+}
+.skip:focus { top: 0.5rem; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+header.site { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--edge); }
+header.site .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; min-height: 3.75rem; padding-block: 0.6rem; }
+header.site a.brand {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  color: var(--fg); text-decoration: none;
+  font-weight: 650; font-size: 1.02rem; letter-spacing: 0.015em; line-height: 1.2;
+}
+/* The mark: a policy page with its one line that matters picked out. */
+header.site a.brand::before {
+  content: ""; width: 1.15rem; height: 1.3rem; border-radius: 4px; flex: none;
+  background:
+    linear-gradient(var(--bg), var(--bg)) 50% 28% / 58% 2px no-repeat,
+    linear-gradient(var(--bg), var(--bg)) 50% 72% / 58% 2px no-repeat,
+    linear-gradient(var(--id), var(--id)) 50% 50% / 100% 26% no-repeat,
+    var(--fg);
+}
+/* The popover attribute is for phones only; undo the browser's popover box. */
+nav.site { display: flex; gap: 0.15rem; position: static; inset: auto; width: auto; height: auto; margin: 0 -0.7rem 0 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit; }
+nav.site a {
+  display: inline-block; padding: 0.4rem 0.7rem; border-radius: var(--r-sm);
+  color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; letter-spacing: -0.005em;
+}
+nav.site a:hover { color: var(--fg); background: var(--panel); }
+nav.site a[aria-current="page"] { color: var(--fg); background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); }
+.menu-btn { display: none; }
+@media (max-width: 860px) {
+  nav.site a { padding-inline: 0.5rem; font-size: 0.85rem; }
+}
+/* Phones: a Menu button opens the same links as a native popover (no script). A
+   browser without popover support gets the links on their own row instead. */
+@media (max-width: 720px) {
+  nav.site { width: 100%; flex-wrap: wrap; margin: 0 -0.5rem; }
+  @supports selector(:popover-open) {
+    .menu-btn {
+      display: block; cursor: pointer; min-height: 2.5rem; padding: 0.35rem 0.9rem;
+      border: 1px solid var(--field); border-radius: var(--r-sm); background: var(--bg); color: var(--fg);
+      font-size: 0.9rem; font-weight: 600;
+    }
+    nav.site { display: none; }
+    nav.site:popover-open {
+      display: block; position: fixed; inset: 3.75rem 0 auto 0; width: auto; max-height: calc(100dvh - 3.75rem); overflow-y: auto; margin: 0;
+      padding: 0.25rem 1.25rem 1rem; background: var(--bg); border-block: 1px solid var(--edge); box-shadow: var(--shadow);
+    }
+    nav.site a { display: block; padding: 0.8rem 0; border-radius: 0; font-size: 1rem; color: var(--fg); border-bottom: 1px solid var(--line-soft); }
+    nav.site a:last-child { border-bottom: 0; }
+    nav.site a[aria-current="page"] { background: none; box-shadow: none; color: var(--id); font-weight: 600; }
+  }
+}
+
+footer.site { border-top: 1px solid var(--edge); background: var(--bg); color: var(--muted); font-size: 0.875rem; }
+footer.site .wrap { padding-block: 3rem 2.5rem; }
+footer.site p { margin: 0; max-width: 68ch; }
+.foot-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.5rem; margin-bottom: 2.5rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--line-soft); }
+.foot-k { font-weight: 600; color: var(--fg); }
+.foot-cols ul { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.foot-cols a { display: inline-block; padding: 0.25rem 0; color: inherit; text-decoration: none; }
+.foot-cols a:hover { color: var(--fg); text-decoration: underline; }
+@media (max-width: 640px) {
+  main.wrap { padding-top: 2rem; padding-bottom: 3.5rem; }
+  .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---- text pieces ---- */
+.eyebrow { margin: 0 0 0.9rem; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
+.back { display: inline-block; margin: 0 0 1.25rem; padding: 0.3rem 0; font-size: 0.9rem; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--fg); text-decoration: underline; }
+.lead, .lede { font-size: 1.1rem; line-height: 1.6; color: var(--muted); }
+
+/* ---- controls ---- */
+.btn-secondary, .btn-primary {
+  display: inline-block; appearance: none; cursor: pointer;
+  padding: 0.5rem 0.9rem; border: 1px solid var(--field); border-radius: var(--r-sm);
+  background: var(--bg); color: var(--fg); box-shadow: var(--shadow-sm);
+  font-family: var(--font-body); font-size: 0.9rem; font-weight: 550; line-height: 1.4; text-align: center; text-decoration: none;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+.btn-secondary:hover { background: var(--panel); border-color: var(--fg); }
+.btn-primary { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.btn-primary:hover { background: color-mix(in srgb, var(--fg) 86%, var(--bg)); }
+.btn-secondary[hidden], .btn-primary[hidden] { display: none; }
+/* "Not released yet", "At launch" and similar tags. */
+.soon {
+  display: inline-block; vertical-align: middle; white-space: nowrap;
+  padding: 0.08rem 0.5rem; border: 1px solid color-mix(in srgb, var(--amber-fg) 45%, transparent); border-radius: 99px;
+  background: var(--amber-bg); color: var(--amber-fg);
+  font-family: var(--font-body); font-size: 0.75rem; font-weight: 550; line-height: 1.5; letter-spacing: 0;
+}
+.soon.now { border-color: color-mix(in srgb, var(--id) 40%, transparent); background: var(--id-soft); color: var(--id); }
+
+/* ---- verdicts ----
+   One look for Badge.astro (.badge) and the /stack/ pills (.tc-pill, built in the
+   browser). Each status has its own glyph: solid disc, half disc inside a
+   double rule, barred disc, open ring, dashed ring, dash. */
+.badge, .tc-pill {
+  display: inline-flex; align-items: center; gap: 0.45em; max-width: 100%;
+  padding: 0.24rem 0.65rem 0.24rem 0.55rem;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent); border-radius: 7px;
+  font-family: var(--font-body); font-size: 0.82rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.005em; text-align: left;
+}
+.badge::before, .tc-pill::before { content: ""; flex: none; width: 0.68em; height: 0.68em; border-radius: 50%; border: 0.14em solid currentColor; }
+.badge.green, .tc-compliant { background: var(--green-bg); color: var(--green-fg); }
+.badge.green::before, .tc-compliant::before { background: currentColor; }
+.badge.red, .tc-not_compliant { background: var(--red-bg); color: var(--red-fg); }
+.badge.red::before, .tc-not_compliant::before { background: linear-gradient(var(--red-bg), var(--red-bg)) 50% 50% / 70% 0.15em no-repeat, currentColor; }
+/* The double rule reads as "qualified", and must stay: see CLAUDE.md. */
+.badge.caveat, .tc-compliant_with_caveats { background: var(--caveat-bg); color: var(--caveat-fg); border: 3px double currentColor; padding-block: calc(0.24rem - 2px); }
+.badge.caveat::before, .tc-compliant_with_caveats::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.badge.amber, .tc-unrated { background: var(--amber-bg); color: var(--amber-fg); }
+.badge.amber-outline, .tc-shared_domain_unverified { background: transparent; color: var(--amber-fg); border: 1px dashed currentColor; }
+.badge.amber-outline::before, .tc-shared_domain_unverified::before { border-style: dashed; border-width: 1px; }
+.badge.gray { background: var(--gray-bg); color: var(--gray-fg); }
+.badge.gray::before { height: 0; border-width: 0.07em; border-radius: 0; }
+
+/* ---- tables ----
+   The wrapper is the card, so corners stay round and wide tables still scroll. */
+.tablewrap, .table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--edge); border-radius: var(--r); background: var(--bg); box-shadow: var(--shadow-sm); }
+.tablewrap table, .table-wrap table { border: 0; }
+.tablewrap thead th, .table-wrap thead th { background: var(--panel); color: var(--muted); font-size: 0.82rem; font-weight: 550; }
+.tablewrap tbody tr:last-child > *, .table-wrap tbody tr:last-child > * { border-bottom: 0; }
+/* On phones each row of a .stack-rows table becomes a block, with the column name
+   (data-label) beside each value, so nothing scrolls sideways. The markup sets
+   table roles, which some browsers drop with display: block. */
+@media screen and (max-width: 640px) {
+  table.stack-rows, .stack-rows tbody, .stack-rows tr, .stack-rows th[scope="row"], .stack-rows td, .stack-rows caption { display: block; width: 100%; }
+  table.stack-rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.stack-rows tr { padding: 0.8rem 1rem; border-bottom: 1px solid var(--edge); }
+  table.stack-rows tbody tr:last-child { border-bottom: 0; }
+  table.stack-rows th[scope="row"], table.stack-rows td { border: 0; padding: 0.2rem 0; }
+  table.stack-rows th[scope="row"] { font-size: 1.05rem; text-align: left; }
+  table.stack-rows td[data-label] { position: relative; padding-left: 7.5rem; min-height: 1.9rem; overflow-wrap: anywhere; }
+  table.stack-rows td[data-label]::before { content: attr(data-label); position: absolute; left: 0; top: 0.3rem; width: 7rem; font-family: var(--font-body); font-size: 0.8rem; font-weight: 400; line-height: 1.4; color: var(--muted); }
+}
+
+/* ---- code blocks ----
+   .snippet is a bar (label from data-file, Copy button) over the code. */
+main pre { margin: 0.75rem 0 1.25rem; padding: 1rem 1.15rem; overflow-x: auto; border: 1px solid var(--code-edge); border-radius: var(--r); background: var(--code-bg); color: var(--code-fg); font-size: 0.84rem; line-height: 1.65; }
+.snippet { position: relative; margin: 0.75rem 0 1.25rem; border: 1px solid var(--code-edge); border-radius: var(--r); background: var(--code-bg); box-shadow: var(--shadow-sm); overflow: hidden; }
+.snippet::before { content: attr(data-file) / ""; display: block; min-height: 2.5rem; padding: 0.55rem 1.15rem; border-bottom: 1px solid var(--code-edge); background: var(--code-bar); color: var(--code-muted); font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.75; }
+.snippet pre { margin: 0; border: 0; border-radius: 0; }
+.snippet pre:focus-visible { outline-offset: -3px; outline-color: var(--code-hit); }
+.snippet button[data-copy] {
+  position: absolute; top: 0.4rem; right: 0.45rem; min-width: 4.2rem; padding: 0.2rem 0.65rem; cursor: pointer;
+  border: 1px solid #4a556e; border-radius: 5px; background: #232b3c; color: var(--code-fg);
+  font-size: 0.78rem; font-weight: 550; line-height: 1.5;
+}
+.snippet button[data-copy]:hover { background: #303a50; border-color: #7e8aa5; color: #fff; }
+.snippet button[data-copy]:focus-visible { outline-color: var(--code-hit); }
+.snippet button[data-copy][hidden] { display: none; }
+
+/* ---- callout that points back at the free checker ---- */
+.pack-box { max-width: 46rem; margin: 2rem 0; padding: 1.25rem 1.4rem; border: 1px solid var(--edge); border-radius: var(--r); background: var(--bg); box-shadow: var(--shadow-sm); }
+.pack-box p { margin: 0.35rem 0 0; }
+.pack-box p:first-child { margin-top: 0; }
+.pack-box-title { font-weight: 600; font-size: 1.08rem; letter-spacing: -0.012em; }
+.pack-box-go { margin-top: 0.9rem !important; }
+.pack-box .btn { display: inline-block; padding: 0.55rem 0.95rem; border: 1px solid var(--fg); border-radius: var(--r-sm); background: var(--fg); color: var(--bg); text-decoration: none; font-size: 0.92rem; font-weight: 550; margin: 0 0.75rem 0.3rem 0; }
+.pack-box .btn:hover { background: color-mix(in srgb, var(--fg) 86%, var(--bg)); }
+.pack-box-small { font-size: 0.85rem; color: var(--muted); }
+.pack-box.compact { padding: 0.9rem 1.1rem; font-size: 0.95rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+/* Print: a checked result is something people save or print for a colleague.
+   Drop chrome and forms, and force black on white. */
+@media print {
+  :root, :root:not([data-theme="light"]) {
+    --fg: #000; --bg: #fff; --canvas: #fff; --panel: #fff; --muted: #333; --line: #000; --edge: #666; --line-soft: #bbb; --id: #000;
+    --code-bg: #fff; --code-bar: #fff; --code-edge: #666; --code-fg: #000; --code-muted: #333; --shadow: none; --shadow-sm: none;
+    --green-bg: #fff; --green-fg: #000; --amber-bg: #fff; --amber-fg: #000; --red-bg: #fff; --red-fg: #000; --caveat-bg: #fff; --caveat-fg: #000; --gray-bg: #fff; --gray-fg: #000;
+  }
+  header.site { position: static; }
+  header.site nav, footer.site, .skip, .submit-panel, form, .no-print, .pack-box { display: none !important; }
+  a { text-decoration: underline; }
+  body { font-size: 11pt; }
+}

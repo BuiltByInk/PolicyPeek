@@ -25,6 +25,8 @@ const decode = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/
 export function toMarkdown(html, path) {
   const td = new TurndownService({ headingStyle: "atx", bulletListMarker: "-", codeBlockStyle: "fenced" });
   td.remove(["script", "style", "noscript", "form", "button", "svg", "template", "input", "select", "label"]);
+  // Decorative product pictures (homepage) repeat what the card's text says.
+  td.remove((node) => node.hasAttribute?.("data-preview") ?? false);
   // Keep the /changes/ redline readable: without these, old and new words run together.
   td.addRule("removed", { filter: "del", replacement: (s) => `~~${s}~~` });
   td.addRule("added", { filter: "ins", replacement: (s) => `**${s}**` });
