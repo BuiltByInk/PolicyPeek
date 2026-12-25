@@ -1,0 +1,6 @@
+Source: https://www.rev.com/legal/privacy
+Read: 2026-12-24, live page, through the WebFetch tool.
+Date on the page: last updated on December 16th, 2026
+The quoted lines only, with markdown links and bold removed. Not a full page capture.
+
+AI agents. We use artificial intelligence agents to conduct calls and text conversations and to transcribe, summarize, and analyze them. These tools process your information on our behalf and under our instructions. We do not permit our AI and communications service providers to use your call recordings, transcripts, or messages to train their own models or for any purpose other than providing services to Rev. We do not use voice recordings to create voiceprints or otherwise identify you by your voice.
