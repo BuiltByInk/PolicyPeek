@@ -33,6 +33,6 @@ Rebuild after any edit: `node scripts/build-policy-facts.mjs --write` (refuses t
 
 1. Snapshot: `wrangler d1 export policypeek-db --remote --table tools` (read-only).
 2. `backend/migrations/2026-11-30-add-tool-policy-facts.sql` on policypeek-db.
-3. `apply.sql`, then `verify.sql` (expect 70 rows).
+3. `apply.sql`, then `verify.sql` (expected counts are in its header).
 4. `node scripts/refresh-site.mjs`. tools.json then comes from D1 with `policy_facts`. If step 2 is skipped, the regenerate writes `policy_facts: null` and the facts block disappears.
-5. Rollback: `backend/rollbacks/2026-11-30-add-tool-policy-facts.rollback.sql` (drops only the new table), then regenerate.
+5. Rollback: `rollback.sql`, then regenerate. It removes only the 14 rows that live D1 lacked on 25 December 2026. Don't drop or empty the table: it holds live facts.
