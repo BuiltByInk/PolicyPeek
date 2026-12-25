@@ -1,6 +1,6 @@
 # Wave 6 vendors: AI agents and workplace tools
 
-**Status, 25 December 2026: 2 of 20 vendors have a held package. 18 could not be read.** Package names
+**Status, 25 December 2026: 17 of 20 vendors have a held package. Continue, Leonardo.Ai and Udio do not.** Package names
 were checked for all 20. None of the 20 was in `frontend/data/tools.json` or in the other
 `2026-12-25-new-*` packages as a card. Atlassian and Loom had been left out of the enterprise package.
 
@@ -12,19 +12,30 @@ The package and the points to decide are in `data-updates/2026-12-25-new-wave6-v
 |---|---|---|
 | atlassian.com | Four `support.atlassian.com` pages on data contribution | Privacy policy, customer agreement, DPA and AI trust pages (only menus load) |
 | loom.com | `www.loom.com/ai` | `loom.com/privacy` and `loom.com/security` redirect to Atlassian pages that load only menus; `atlassian.com/legal/product-terms` not tried |
-| The other 18 | Nothing | Every host failed to resolve |
+| coderabbit.ai | Privacy policy, terms, DPA, FAQ, plans | Trust center |
+| cognition.ai | Terms, privacy policy, DPA, enterprise terms, Devin security pages | Pricing |
+| augmentcode.com | Community, Professional and Enterprise terms, privacy policy, pricing, security | – |
+| e2b.dev | Terms, privacy policy, security, pricing | `docs.e2b.dev`, trust center |
+| browserbase.com | Privacy policy, terms, pricing, zero data retention docs | Security page (sign-up gate), trust center |
+| firecrawl.dev | Privacy policy, terms, security docs, enterprise, pricing | Trust center |
+| exa.ai | Privacy policy, terms (PDF), security docs, pricing | DPA, master agreement |
+| tavily.com | Terms, privacy policy, FAQ, EU page | Trust center |
+| portkey.ai | Privacy policy, terms, part of the DPA | `docs.portkey.ai` |
+| braintrust.dev | Terms, DPA, privacy notice, pricing | `docs.braintrust.dev`, trust center |
+| arize.com | Privacy policy, most of the terms, pricing, Alyx docs | DPA (PDF), last part of the terms |
+| krea.ai | Privacy policy, terms, business terms, enterprise, API docs | – |
+| framer.com | AI Notice, terms, privacy statement, DPA, security | Trust center |
+| clickup.com | Terms, AI terms, privacy policy, DPA, security, Brain | `help.clickup.com` (HTTP 403) |
+| airtable.com | AI terms, terms, privacy policy, AI provider list | DPA form |
+| continue.dev | Docs home and FAQ, which don't cover user data | Privacy policy, terms (`continue.dev` did not resolve) |
+| leonardo.ai | API and pricing FAQs, which don't cover training | Privacy policy, terms (HTTP 403) |
+| udio.com | Help articles, which don't cover training on user content | Privacy policy, terms (no text loads) |
 
-**Next step for the 18:** start a new session on the PolicyPeek environment. These hosts were added to
-its allowlist on 25 December, but the running session kept its earlier network rules:
+**Next step:** `continue.dev`, `docs.e2b.dev` and `docs.portkey.ai` were added to the environment's allowlist
+on 25 December, but still failed in the session that asked. A new session may be able to read them.
+Leonardo.Ai and Udio need someone to open their policies in a browser.
 
-`www.coderabbit.ai`, `docs.coderabbit.ai`, `cognition.ai`, `cognition.com`, `docs.devin.ai`,
-`www.augmentcode.com`, `docs.augmentcode.com`, `www.continue.dev`, `docs.continue.dev`, `e2b.dev`,
-`www.browserbase.com`, `docs.browserbase.com`, `www.firecrawl.dev`, `docs.firecrawl.dev`, `exa.ai`,
-`docs.exa.ai`, `www.tavily.com`, `docs.tavily.com`, `portkey.ai`, `www.braintrust.dev`, `arize.com`,
-`www.krea.ai`, `leonardo.ai`, `docs.leonardo.ai`, `www.udio.com`, `help.udio.com`, `www.framer.com`,
-`clickup.com`, `help.clickup.com`, `www.airtable.com`, `support.airtable.com`.
-
-Cognition also owns Windsurf, which already has a card. Check for overlap when rating it.
+Cognition also owns Windsurf, which already has a card. Both cards rest on the same terms.
 
 ## Registry identifiers
 

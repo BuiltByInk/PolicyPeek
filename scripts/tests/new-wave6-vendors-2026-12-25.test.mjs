@@ -46,6 +46,21 @@ test("verdicts from computeVerdict() are the reviewed ones, and all 20 vendors a
   assert.deepEqual(Object.fromEntries(ROWS.map((r) => [r.card.domain, r.card.compliance_status])), {
     "atlassian.com": "shared_domain_unverified",
     "loom.com": "unrated",
+    "coderabbit.ai": "unrated",
+    "cognition.ai": "not_compliant",
+    "augmentcode.com": "compliant",
+    "e2b.dev": "unrated",
+    "browserbase.com": "compliant",
+    "firecrawl.dev": "unrated",
+    "exa.ai": "not_compliant",
+    "tavily.com": "not_compliant",
+    "portkey.ai": "unrated",
+    "braintrust.dev": "compliant",
+    "arize.com": "unrated",
+    "krea.ai": "unrated",
+    "framer.com": "compliant_with_caveats",
+    "clickup.com": "unrated",
+    "airtable.com": "compliant",
   });
   assert.equal(new Set([...domains, ...NOT_READ]).size, 20);
 });

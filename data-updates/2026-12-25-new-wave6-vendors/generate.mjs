@@ -37,10 +37,14 @@ export function buildRow(t) {
   // Same rule as scripts/build-policy-facts.mjs: a card with no clear verdict states no structured facts.
   const claims = verdict.includes("compliant") ? t.facts : {};
   if (!claims) throw new Error(`${t.domain}: a clear verdict needs facts`);
+  const optOut = !claims.trains_by_default ? {}
+    : t.trains === false ? { opt_out_method: "Not applicable (does not train by default)", opt_out_available_on: "not_applicable" }
+    : t.optOut ? {} : { opt_out_method: "None found", opt_out_available_on: "none" };
   const facts = {
     trains_by_default: "unclear", opt_out_method: null, opt_out_url: null, opt_out_available_on: "unclear",
     retention_period: null, retention_days: null, zero_data_retention_offered: "unclear",
     business_plan_differs: "unclear", business_plan_note: null,
+    ...optOut,
     ...Object.fromEntries(Object.entries(claims).map(([f, c]) => [f, c.value])),
     source_url: t.urls[0], last_verified_at: CHECKED, evidence: JSON.stringify(evidenceFor(t, claims)),
   };
