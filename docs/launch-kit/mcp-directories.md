@@ -32,6 +32,8 @@ Publish to the official registry first. Glama says servers published there need 
 | `compare_tools` | Compares 2 to 6 vendors on one plan | No |
 | `get_opt_out_guide` | Opt-out steps and the vendor's link | No |
 | `search_safe_alternatives` | Vendors in the same category that say they don't train on your data | No |
+| `find_compliant_alternatives` | Same, but only vendors whose terms for your plan were checked, with DPA status | No |
+| `compare_plans` | One vendor's free, paid personal, business and API plans side by side | No |
 | `get_policy_changes` | Recent published changes | No |
 | `submit_tool_check` | Asks for an unrated vendor to be checked | Pro key on the remote server only |
 | `issue_pbom_attestation` | Signs a list of the AI vendors in a project (AI-PBOM) | Pro key |
