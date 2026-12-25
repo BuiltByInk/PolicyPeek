@@ -324,6 +324,38 @@ const jsonLd = {
         <textarea id="stack-disclosure" rows="10" readonly spellcheck="false"></textarea>
       </div>
     </section>
+    <section class="embed" id="aup" aria-labelledby="aup-h" data-aup>
+      <h3 id="aup-h">AI acceptable use policy</h3>
+      <p>
+        A draft policy for your staff, built from this stack on the plan chosen above. It sorts each tool into approved, approved once training is switched off, restricted, or pending review. A plan we haven't checked is always pending.
+      </p>
+      <p class="empty-msg" data-aup-empty>Your stack is empty. <a href="#add-h">Add your tools</a> to generate the policy.</p>
+      <div data-aup-form hidden>
+        <p class="local-badge">Made in your browser. What you type is never uploaded or saved</p>
+        <div class="aup-fields">
+          <div>
+            <label for="aup-company">Company name (optional)</label>
+            <input id="aup-company" type="text" maxlength="100" placeholder="[Your Company]" autocomplete="organization" data-aup-company />
+          </div>
+          <div>
+            <label for="aup-email">Security / IT contact email (optional)</label>
+            <input id="aup-email" type="email" maxlength="254" placeholder="security@company.com" autocomplete="off" spellcheck="false" aria-describedby="aup-email-note" data-aup-email />
+            <p class="aup-note" id="aup-email-note" role="status" data-aup-email-note></p>
+          </div>
+        </div>
+        <div class="out-actions">
+          <button type="button" class="btn-primary" data-aup-run="copy">Copy Markdown</button>
+          <button type="button" class="btn-secondary" data-aup-run="md">Download AI-ACCEPTABLE-USE-POLICY.md</button>
+          <button type="button" class="btn-secondary" data-aup-run="html">Download HTML to print or save as PDF</button>
+        </div>
+        <p class="disc-status" role="status" data-aup-status></p>
+        <div class="embed-snip" data-aup-preview hidden>
+          <label for="aup-text">Preview</label>
+          <textarea id="aup-text" rows="14" readonly spellcheck="false"></textarea>
+        </div>
+        <p class="report-note">An operational template, not legal advice. Have legal counsel review it before you adopt it.</p>
+      </div>
+    </section>
     <section class="embed" aria-labelledby="embed-h" data-badge-panel hidden>
       <h3 id="embed-h">Badge for your README or website</h3>
       <p>
@@ -667,8 +699,61 @@ const jsonLd = {
       });
     }
 
+    // --- AI acceptable use policy -----------------------------------------
+    const aupPanel = document.querySelector<HTMLElement>("[data-aup]")!;
+    const aupEl = <T extends HTMLElement>(name: string) => aupPanel.querySelector<T>(`[data-aup-${name}]`)!;
+    const aupText = aupEl("preview").querySelector("textarea")!;
+    const loadAup = () => Promise.all([loadEvaluations(), import("../lib/aup"), loadScoreFont()]);
+    for (const type of ["pointerenter", "focusin"]) aupPanel.addEventListener(type, () => void loadAup().catch(() => {}), { once: true });
+
+    function resetAup() {
+      aupEl("preview").hidden = true;
+      aupEl("status").textContent = "";
+    }
+    for (const name of ["company", "email"]) aupEl(name).addEventListener("input", resetAup);
+    aupEl("email").addEventListener("change", async () => {
+      const value = aupEl<HTMLInputElement>("email").value;
+      const { aupEmail } = await import("../lib/aup");
+      const bad = value.trim() !== "" && !aupEmail(value);
+      aupEl("email").setAttribute("aria-invalid", String(bad));
+      aupEl("email-note").textContent = bad ? "That isn't a plain email address, so the policy will show a placeholder instead." : "";
+    });
+
+    /** As with the disclosure, the policy never becomes markup on this page. */
+    for (const btn of aupPanel.querySelectorAll<HTMLButtonElement>("[data-aup-run]")) {
+      btn.addEventListener("click", async () => {
+        try {
+          const [data, lib] = await loadAup();
+          const input = {
+            domains: getSelectedTools().map((t) => t.domain),
+            plan: context,
+            data,
+            created: new Date().toISOString().slice(0, 10),
+            company: aupEl<HTMLInputElement>("company").value,
+            email: aupEl<HTMLInputElement>("email").value,
+            font: scoreFont,
+          };
+          const md = lib.aupMarkdown(input);
+          aupText.value = md;
+          aupEl("preview").hidden = false;
+          let done = `${lib.AUP_MD_FILE} downloaded.`;
+          if (btn.dataset.aupRun === "copy") done = (await copyText(md)) ? "Markdown copied." : "Copy failed. Select the text below and copy it.";
+          else if (btn.dataset.aupRun === "md") saveFile(md, "text/markdown;charset=utf-8", lib.AUP_MD_FILE);
+          else {
+            saveFile(lib.aupHtml(input), "text/html;charset=utf-8", lib.AUP_HTML_FILE);
+            done = `${lib.AUP_HTML_FILE} downloaded. Open it and print it to save a PDF.`;
+          }
+          const n = lib.aupCounts(input);
+          aupEl("status").textContent = `${done} ${n.approved} approved, ${n.opt_out} with opt-out, ${n.restricted} restricted, ${n.pending} pending review.`;
+        } catch {
+          aupEl("status").textContent = "Couldn't load the vendor data. Try again.";
+        }
+      });
+    }
+
     function render() {
       // An old preview must not outlive a change of tools or plan.
+      resetAup();
       discPreview.hidden = true;
       discStatus.textContent = "";
       const domains = getStack();
@@ -709,6 +794,8 @@ const jsonLd = {
       renderBadge(selected);
       renderScorecard();
       discPanel.hidden = n === 0;
+      aupEl("form").hidden = n === 0;
+      aupEl("empty").hidden = n > 0;
       if (emptyMsg) emptyMsg.hidden = n > 0;
       if (selectedWrap) selectedWrap.hidden = n === 0;
 
@@ -1335,7 +1422,9 @@ const jsonLd = {
     window.addEventListener(STACK_EVENT, render);
     render();
     // A shared or extension link already has its tools, so start at the result.
-    if (sharedDomains.length + added.length > 0) document.getElementById("sum-h")?.scrollIntoView();
+    // render() adds content above #aup, so the browser's own jump to it lands wrong.
+    if (window.location.hash === "#aup") aupPanel.scrollIntoView();
+    else if (sharedDomains.length + added.length > 0) document.getElementById("sum-h")?.scrollIntoView();
 
     // ?repo=owner/repo scans that repo now. A link that names its tools wins.
     const repoParam = new URLSearchParams(window.location.search).get("repo");
@@ -1468,6 +1557,13 @@ const jsonLd = {
     .flow li:not(:last-child)::after { right: 0.4rem; }
   }
   .disc-status { margin: 0.6rem 0; min-height: 1.6em; font-size: 0.92rem; }
+  .aup-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+  .aup-fields label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.3rem; }
+  .aup-fields input { width: 100%; padding: 0.55rem 0.75rem; font-size: 1rem; border: 1px solid var(--field); border-radius: var(--r-sm); background: var(--bg); color: var(--fg); }
+  .aup-note { margin: 0.35rem 0 0; font-size: 0.88rem; }
+  @media (max-width: 680px) {
+    .aup-fields { grid-template-columns: minmax(0, 1fr); }
+  }
   .embed-preview { overflow-x: auto; }
   .embed-preview img { display: block; max-width: 100%; height: auto; }
   .embed ol { padding-left: 1.25rem; }

@@ -31,10 +31,10 @@ interface Part {
 type Cell = Part[];
 
 /** No control, bidi or zero-width characters, and one line. */
-const clean = (s: unknown) => String(s ?? "").replace(/\s+/g, " ").replace(/[\p{Cc}\p{Cf}]/gu, "").trim();
+export const clean = (s: unknown) => String(s ?? "").replace(/\s+/g, " ").replace(/[\p{Cc}\p{Cf}]/gu, "").trim();
 
 /** https only, without a user name that could pass for the host. */
-function safeLink(raw: string | null | undefined): URL | null {
+export function safeLink(raw: string | null | undefined): URL | null {
   try {
     const u = new URL(raw ?? "");
     return u.protocol === "https:" && !u.username && !u.password ? u : null;
@@ -42,7 +42,7 @@ function safeLink(raw: string | null | undefined): URL | null {
     return null;
   }
 }
-const day = (raw: string | null | undefined) => /^\d{4}-\d{2}-\d{2}/.exec(raw ?? "")?.[0] ?? NOT_ON_FILE;
+export const day = (raw: string | null | undefined) => /^\d{4}-\d{2}-\d{2}/.exec(raw ?? "")?.[0] ?? NOT_ON_FILE;
 
 function rows({ domains, plan, data, labels }: DisclosureInput): Cell[][] {
   const picked = new Set(domains);
@@ -88,7 +88,7 @@ export const mdText = (s: unknown) =>
     .replace(/www(?=\.)/gi, "$& ")
     .replace(/@/g, "@ ")
     .replace(/[\\`*_[\]<>&|~]/g, "\\$&");
-const mdHref = (u: string) => u.replace(/[()<>[\]|\\`*\s]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`);
+export const mdHref = (u: string) => u.replace(/[()<>[\]|\\`*\s]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`);
 const mdPart = (p: Part) => (p.href ? `[${mdText(p.text)}](${mdHref(p.href)})` : mdText(p.text));
 
 export function disclosureMarkdown(input: DisclosureInput): string {
