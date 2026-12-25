@@ -4,6 +4,8 @@ import Layout from "../layouts/Layout.astro";
 // Organization + WebSite JSON-LD come from Layout.astro on every page (src/siteEntity.ts).
 import { ORG_ID, WEBSITE_ID } from "../siteEntity";
 import SubmitTool from "../components/SubmitTool.astro";
+import LiveCheckPrompt from "../components/LiveCheckPrompt.astro";
+import { searchAliasesFor } from "../searchAliases";
 import Badge from "../components/Badge.astro";
 import type { Tool } from "../types";
 import { VERDICTS, VERDICT_SLUG, sentence } from "../verdicts";
@@ -86,6 +88,8 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
           autocomplete="off" spellcheck="false" />
         <button type="submit">Look it up</button>
       </div>
+      {/* In the form, so the Markdown copy of this page leaves it out. */}
+      <div class="find-none" role="status" data-find-none><div hidden><LiveCheckPrompt /></div></div>
     </form>
     {picks.length > 0 && (
       <ul class="picks" aria-label="Popular tools">
@@ -104,6 +108,29 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
       </aside>
     )}
   </section>
+  <script>
+    import { openLiveCheck, searchNeedle } from "../lib/liveCheck";
+    // A search that finds nothing offers the live check here. Anything else goes
+    // to /tools/, and so does every search without JavaScript.
+    const find = document.querySelector<HTMLFormElement>("form.find");
+    const none = document.querySelector<HTMLElement>("[data-find-none] > div");
+    const input = document.getElementById("home-q") as HTMLInputElement | null;
+    if (find && none && input) {
+      const catalog = Array.from(document.querySelectorAll<HTMLElement>("[data-tool-search]"), (el) => el.dataset.toolSearch ?? "");
+      find.addEventListener("submit", (e) => {
+        const needle = searchNeedle(input.value);
+        if (!needle || catalog.some((text) => text.includes(needle))) return;
+        e.preventDefault();
+        none.querySelector("[data-lc-query]")!.textContent = input.value.trim().slice(0, 100);
+        none.hidden = false;
+      });
+      input.addEventListener("input", () => { none.hidden = true; });
+      none.querySelector("[data-live-check]")!.addEventListener("click", (e) => {
+        e.preventDefault();
+        openLiveCheck(input.value);
+      });
+    }
+  </script>
   <script>
     // Audit P4: the long placeholder is cut off on narrow phones.
     const q = document.getElementById("home-q") as HTMLInputElement | null;
@@ -205,7 +232,7 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
     <h2 id="all-h">Every tool we've checked</h2>
     <ul>
       {[...tools].sort((a, b) => a.name.localeCompare(b.name)).map((t) => (
-        <li><a href={toolPath(t.domain)}>{t.name}</a></li>
+        <li data-tool-search={`${t.name} ${t.domain} ${searchAliasesFor(t.domain)}`.toLowerCase().trim()}><a href={toolPath(t.domain)}>{t.name}</a></li>
       ))}
     </ul>
   </section>
@@ -254,6 +281,8 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
     border: 0; border-radius: 9px; background: var(--fg); color: var(--bg); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em;
   }
   .find button:hover { background: color-mix(in srgb, var(--fg) 86%, var(--bg)); }
+  .find-none > div { margin-top: 0.9rem; padding: 1.2rem 1.35rem 1.35rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow-sm); }
+  .find-none > [hidden] { display: none; }
   .picks { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0 0; padding: 0; }
   .picks a {
     display: inline-block; padding: 0.28rem 0.7rem; border: 1px solid var(--edge); border-radius: 99px;

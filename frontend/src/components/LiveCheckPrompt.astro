@@ -1,0 +1,16 @@
+---
+// Shown when a search finds nothing: one click to the live check form
+// (SubmitTool.astro, which must be on the same page). The page's script sets
+// the search text with textContent and calls openLiveCheck().
+---
+<div class="live-check">
+  <p class="lc-head">We haven't checked “<span data-lc-query></span>” yet.</p>
+  <p class="lc-text">Check it yourself now. It's free, and all you need is the link to its privacy policy.</p>
+  <a class="btn-primary" href="#submit" data-live-check>Check this tool's policy live</a>
+</div>
+
+<style>
+  .live-check p { margin: 0 0 0.6rem; }
+  .live-check .lc-head { font-size: 1.2rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+  .live-check .lc-text { margin-bottom: 1rem; color: var(--muted); }
+</style>
