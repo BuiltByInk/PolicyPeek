@@ -29,6 +29,7 @@ test("dist/_headers has security headers + complete CSP", () => {
       assert.ok(!/'unsafe-(inline|eval|hashes)'/.test(csp), "no unsafe-* anywhere");
       assert.match(csp, /script-src[^;]*https:\/\/static\.cloudflareinsights\.com/);
       assert.match(csp, /connect-src[^;]*https:\/\/api\.getpolicypeek\.com[^;]*https:\/\/cloudflareinsights\.com/);
+      assert.match(csp, /connect-src[^;]*https:\/\/api\.github\.com(?:;| )/, "the repo scan on /stack/");
       assert.match(csp, /frame-ancestors 'none'/);
       assert.match(csp, /frame-src 'none'/);
       assert.doesNotMatch(csp, /gumroad|stripe/i);

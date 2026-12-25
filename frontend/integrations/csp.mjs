@@ -63,7 +63,8 @@ export function buildCsp({ scriptHashes, styleHashes = new Set(), apiBase }) {
     "img-src 'self' data:",
     "font-src 'self'",
     "frame-src 'none'",
-    `connect-src 'self' ${apiOrigin} https://cloudflareinsights.com`,
+    // api.github.com: the repo scan on /stack/ (src/lib/githubRepo.ts).
+    `connect-src 'self' ${apiOrigin} https://cloudflareinsights.com https://api.github.com`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

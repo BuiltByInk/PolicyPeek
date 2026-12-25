@@ -114,6 +114,16 @@ const jsonLd = {
         <textarea id="stack-import-key" rows="3" spellcheck="false" autocomplete="off" data-import-key></textarea>
       </details>
     </div>
+    <form class="repo" data-repo-form>
+      <label for="stack-repo">Or paste a public GitHub repo (e.g. owner/repo or https://github.com/owner/repo)</label>
+      <div class="repo-row">
+        <input id="stack-repo" type="text" maxlength="200" placeholder="owner/repo" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="repo-note" data-repo-input />
+        <button type="submit" class="btn-primary" data-repo-run>Scan repo</button>
+      </div>
+      <p class="repo-note" id="repo-note">
+        Replaces your current stack, and you can undo it. Reads only the project files in the repo's top folder, never <code>.env</code>. Your browser gets them straight from GitHub, which sees your IP address and the repo name.
+      </p>
+    </form>
     <div class="import-msg" data-import-msg role="status"></div>
     <div data-found hidden>
       <div class="tablewrap" tabindex="0" role="region" aria-labelledby="found-h">
@@ -255,6 +265,17 @@ const jsonLd = {
   <section class="share no-print" aria-labelledby="share-h">
     <h2 id="share-h"><span class="step-n">3</span> Share the result</h2>
     <p class="empty-msg" data-share-empty>Add a tool first. Then you can share a report, a link or a badge here.</p>
+    <section class="score" id="scorecard" aria-labelledby="score-h" data-score hidden>
+      <h3 id="score-h">AI Privacy Scorecard</h3>
+      <p>One picture of this stack for a chat, a post or a board deck. It uses the plan chosen above and shows the date of our data.</p>
+      <div class="score-status" role="status" data-score-status></div>
+      <p class="score-preview"><img alt="" width="1200" height="630" data-score-img /></p>
+      <div class="out-actions">
+        <button type="button" class="btn-primary" data-score-download>Download Scorecard SVG</button>
+        <button type="button" class="btn-secondary" data-score-link hidden>Copy live repo link</button>
+      </div>
+      <p class="report-note" data-score-live hidden>The live link scans the repo again each time someone opens it.</p>
+    </section>
     <ul class="outputs" data-outputs hidden>
       <li>
         <h3>Trust Report</h3>
@@ -395,6 +416,8 @@ const jsonLd = {
     import { getStack, setStack, toggleInStack, clearStack, STACK_EVENT } from "../lib/stackStore";
     import { encodeStackParam, parseStackParam, buildShareUrl, buildStackMarkdownSummary } from "../lib/stackShare";
     import { BADGE_FILE, badgeHtml, badgeMarkdown, buildStackBadge } from "../lib/stackBadge";
+    import { SCORECARD_FILE, buildScorecard } from "../lib/scorecard";
+    import { BAD_REPO, fetchRepoFiles, parseRepo, repoShareUrl } from "../lib/githubRepo";
     import type { AiPbomDocument, DetectedVendor, UsageContext } from "../../../packages/core/src/index.ts";
     import type { EvaluationData } from "../lib/stackImport";
 
@@ -562,6 +585,50 @@ const jsonLd = {
       });
     }
 
+    // --- Scorecard --------------------------------------------------------
+    const scorePanel = document.querySelector<HTMLElement>("[data-score]")!;
+    const scoreEl = <T extends HTMLElement>(name: string) => scorePanel.querySelector<T>(`[data-score-${name}]`)!;
+    /** The last repo scan. Its name is only used while the stack is exactly what it found. */
+    let repoScan: { name: string; domains: string[]; partial: boolean; unrated: number } | null = null;
+    const currentRepo = () => (repoScan && [...repoScan.domains].sort().join() === getStack().join() ? repoScan : null);
+    let scoreFont: string | null = null;
+    let fontLoad: Promise<void> | null = null;
+
+    /** An SVG in an <img> can't use the page's fonts, so Geist goes inside it. Without it, the card uses a system font. */
+    const loadScoreFont = () =>
+      (fontLoad ??= (async () => {
+        const res = await fetch("/fonts/geist-latin-variable.woff2");
+        if (!res.ok) return;
+        let bytes = "";
+        for (const b of new Uint8Array(await res.arrayBuffer())) bytes += String.fromCharCode(b);
+        scoreFont = btoa(bytes);
+      })().catch(() => {}));
+
+    const currentScorecard = () => buildScorecard({ tools: getSelectedTools(), plan: context, asOf: catalogDate, repo: currentRepo(), font: scoreFont });
+
+    function renderScorecard() {
+      const card = currentScorecard();
+      scorePanel.hidden = card === null;
+      const repo = currentRepo();
+      scoreEl("link").hidden = !repo;
+      scoreEl("live").hidden = !repo;
+      if (!card) return;
+      const img = scoreEl<HTMLImageElement>("img");
+      img.src = `data:image/svg+xml,${encodeURIComponent(card.svg)}`;
+      img.alt = card.alt;
+      if (!fontLoad) void loadScoreFont().then(renderScorecard);
+    }
+    scoreEl("download").addEventListener("click", async () => {
+      await loadScoreFont();
+      const card = currentScorecard();
+      if (card) saveFile(card.svg, "image/svg+xml", SCORECARD_FILE);
+    });
+    scoreEl("link").addEventListener("click", async () => {
+      const repo = currentRepo();
+      const url = repo && repoShareUrl(window.location.origin, repo.name, context);
+      if (url) flashButtonLabel(scoreEl<HTMLButtonElement>("link"), (await copyText(url)) ? "Copied!" : "Copy failed", "Copy live repo link");
+    });
+
     // --- AI subprocessors disclosure --------------------------------------
     const discPanel = document.querySelector<HTMLElement>("[data-disc]")!;
     const discStatus = discPanel.querySelector<HTMLElement>("[data-disc-status]")!;
@@ -640,6 +707,7 @@ const jsonLd = {
           : `All ${n} verdicts are for ${PLAN[context]} terms.`;
       }
       renderBadge(selected);
+      renderScorecard();
       discPanel.hidden = n === 0;
       if (emptyMsg) emptyMsg.hidden = n > 0;
       if (selectedWrap) selectedWrap.hidden = n === 0;
@@ -911,6 +979,8 @@ const jsonLd = {
             : "Link copied.";
     });
 
+    /** Scans a repo from a ?repo= link. Set once the import box is ready. */
+    let openRepoLink: ((repo: string) => void) | null = null;
     const importBox = document.querySelector<HTMLElement>("[data-import]");
     if (importBox) {
       const el = <T extends HTMLElement>(s: string) => importBox.querySelector<T>(s)!;
@@ -993,16 +1063,46 @@ const jsonLd = {
         if (v.state === "verified" && !pasted) setSigned({ doc: pbom, detail: v.detail });
       }
 
-      /** Reads each source in turn. A File is only opened once its name and size are allowed. */
-      async function scan(sources: (File | string)[]) {
+      /** Swaps the whole stack. Returns an Undo button if that changed a stack the visitor had. */
+      function replaceStack(domains: string[], vendors: DetectedVendor[], onUndo: () => void): HTMLButtonElement | null {
+        const before = { stack: getStack(), imported };
+        imported = vendors;
+        if (sharedBannerEl) sharedBannerEl.hidden = true;
+        scoreEl("status").replaceChildren();
+        setStack(domains);
+        if (!before.stack.length || before.stack.join() === getStack().join()) return null;
+        const undo = document.createElement("button");
+        undo.type = "button";
+        undo.className = "btn-secondary";
+        undo.textContent = "Undo and restore my stack";
+        undo.addEventListener("click", () => {
+          imported = before.imported;
+          foundEl.hidden = true;
+          msgEl.replaceChildren();
+          say("Your stack is back.");
+          scoreEl("status").replaceChildren();
+          setStack(before.stack);
+          onUndo();
+        });
+        return undo;
+      }
+
+      /**
+       * Reads each source in turn. A File is only opened once its name and size are allowed.
+       * With `repo`, what is found replaces the stack. Returns whether anything was found, and the Undo button.
+       */
+      async function scan(sources: (File | string)[], repo: { name: string; skipped: { name: string; reason: string }[] } | null = null) {
         msgEl.replaceChildren();
         verifyEl.hidden = true;
         foundEl.hidden = true;
         setSigned(null);
-        const [{ importStackFile }, lib] = await Promise.all([import("../lib/stackImport"), import("../lib/manifestScan")]);
+        const [{ importStackFile, NOTHING_LISTED }, lib] = await Promise.all([import("../lib/stackImport"), import("../lib/manifestScan")]);
         let found: DetectedVendor[] = [];
         let pbom: AiPbomDocument | null = null;
         let code = false;
+        let partial = false;
+        const notRated = new Set<string>();
+        let undo: HTMLButtonElement | null = null;
         for (const source of sources.slice(0, MAX_FILES)) {
           const file = typeof source === "string" ? null : source;
           const from = file ? `${lib.cleanText(file.name, 80)}: ` : "";
@@ -1025,6 +1125,8 @@ const jsonLd = {
           if (!result.ok) {
             // Whatever the reason: a refused paste may hold a secret the check missed.
             if (!file) textEl.value = "";
+            // A file that lists nothing was still read in full.
+            if (result.error !== NOTHING_LISTED) partial = true;
             say(from + result.error, true);
             continue;
           }
@@ -1032,6 +1134,7 @@ const jsonLd = {
           const known = vendors.filter((v) => byDomain.has(v.domain));
           const unrated = [...vendors.filter((v) => !byDomain.has(v.domain)).map((v) => v.inferred_name), ...unknown];
           found = lib.mergeVendors(found, known);
+          for (const name of unrated) notRated.add(name);
           if (result.value.pbom) {
             pbom = result.value.pbom;
             // Kept, so it can be checked again with a pasted key.
@@ -1045,10 +1148,22 @@ const jsonLd = {
         }
         if (sources.length > MAX_FILES) say(`Only the first ${MAX_FILES} files were read.`, true);
 
+        for (const f of repo?.skipped ?? []) say(`${f.name}: ${f.reason}`, true);
+
         if (found.length) {
-          const wasEmpty = getStack().length === 0;
-          imported = lib.mergeVendors(imported, found);
-          setStack([...getStack(), ...found.map((v) => v.domain)]);
+          const wasEmpty = repo !== null || getStack().length === 0;
+          const domains = found.map((v) => v.domain);
+          if (repo) {
+            repoScan = { name: repo.name, domains, partial: partial || repo.skipped.length > 0, unrated: notRated.size };
+            undo = replaceStack(domains, found, () => {
+              repoScan = null;
+              if (window.location.search) window.history.replaceState(null, "", "/stack/");
+              render();
+            });
+          } else {
+            imported = lib.mergeVendors(imported, found);
+            setStack([...getStack(), ...domains]);
+          }
           await showFound(found);
           // Code uses a vendor's API, so start from those terms unless a plan or tools were picked by hand.
           const api = document.querySelector<HTMLInputElement>('input[name="stack-context"][value="api_sdk"]');
@@ -1060,38 +1175,80 @@ const jsonLd = {
           }
         }
         if (pbom) await verify(pbom);
+        return { found: found.length > 0, undo };
       }
+
+      const repoInput = el<HTMLInputElement>("[data-repo-input]");
+      const repoBtn = el<HTMLButtonElement>("[data-repo-run]");
+      /** `fromLink`: the visitor opened ?repo=, so the result is reported next to the scorecard instead of in step 1. */
+      async function scanRepo(input: string, fromLink: boolean) {
+        const banner = (text: string) => {
+          if (!fromLink || !sharedBannerEl) return;
+          sharedBannerEl.textContent = text;
+          sharedBannerEl.hidden = false;
+        };
+        const fail = (text: string) => {
+          msgEl.replaceChildren();
+          say(text, true);
+          banner(getStack().length ? `${text} The stack below is your own saved one.` : text);
+        };
+        verifyEl.hidden = true;
+        foundEl.hidden = true;
+        const name = parseRepo(input);
+        if (!name) return fail(BAD_REPO);
+        msgEl.replaceChildren();
+        say(`Reading ${name} from GitHub…`);
+        banner(`Reading ${name} from GitHub…`);
+        repoBtn.disabled = true;
+        try {
+          const result = await fetchRepoFiles(name);
+          if (!result.ok) return fail(result.error);
+          if (!result.files.length && !result.skipped.length) return fail(`None of the project files we read are in the top folder of ${name}. If they are in a subfolder, drop them here instead.`);
+          const { found, undo } = await scan(result.files.map((f) => new File([f.text], f.name)), { name, skipped: result.skipped });
+          say(`Only the top folder of ${name} was checked, so vendors used elsewhere in the repo may be missing.`);
+          if (!found) {
+            const none = `No AI vendors we rate were found in ${name}.`;
+            say(none);
+            return banner(getStack().length ? `${none} The stack below is your own saved one.` : none);
+          }
+          if (!fromLink) {
+            if (undo) msgEl.append(undo);
+            return;
+          }
+          const p = document.createElement("p");
+          p.textContent = `Scanned ${name} just now. Only its top folder was checked.`;
+          scoreEl("status").replaceChildren(p, ...(undo ? [undo] : []));
+          scorePanel.scrollIntoView();
+        } finally {
+          repoBtn.disabled = false;
+        }
+      }
+      const startRepo = (input: string, fromLink: boolean) => {
+        queue = queue.then(() => scanRepo(input, fromLink)).catch(() => say("Something went wrong. Reload the page and try again.", true));
+      };
+      el<HTMLFormElement>("[data-repo-form]").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!repoBtn.disabled) startRepo(repoInput.value, false);
+      });
+      openRepoLink = (repo) => {
+        repoInput.value = repo.slice(0, 200);
+        startRepo(repo, true);
+      };
       // One at a time, so a second drop can't mix its results into the first.
       let queue: Promise<void> = Promise.resolve();
       const start = (sources: (File | string)[]) => {
         if (!sources.length) return;
-        queue = queue.then(() => scan(sources)).catch(() => say("Something went wrong. Reload the page and try again.", true));
+        queue = queue.then(async () => void (await scan(sources))).catch(() => say("Something went wrong. Reload the page and try again.", true));
       };
 
       // A sample replaces the stack, so its result isn't mixed with other tools. Undo brings the old one back.
       async function loadSample(name: string, domains: string[]) {
-        const before = { stack: getStack(), imported };
         msgEl.replaceChildren();
         verifyEl.hidden = true;
         setSigned(null);
-        imported = [];
-        if (sharedBannerEl) sharedBannerEl.hidden = true;
-        setStack(domains);
+        const undo = replaceStack(domains, [], () => {});
         say(`Sample loaded: ${name}, ${domains.length} tools.`);
-        if (before.stack.length && before.stack.join() !== getStack().join()) {
-          const undo = document.createElement("button");
-          undo.type = "button";
-          undo.className = "btn-secondary";
-          undo.textContent = "Undo and restore my stack";
-          undo.addEventListener("click", () => {
-            imported = before.imported;
-            foundEl.hidden = true;
-            msgEl.replaceChildren();
-            say("Your stack is back.");
-            setStack(before.stack);
-          });
-          msgEl.append(undo);
-        }
+        if (undo) msgEl.append(undo);
         await showFound(
           domains.map((domain) => ({ domain, inferred_name: domain, inferred_context: context, sources: [] })),
           "Sample stack",
@@ -1142,6 +1299,7 @@ const jsonLd = {
       imported = [];
       document.querySelector<HTMLElement>("[data-found]")!.hidden = true;
       document.querySelector("[data-import-msg]")!.replaceChildren();
+      scoreEl("status").replaceChildren();
       if (sharedBannerEl) sharedBannerEl.hidden = true;
       if (window.location.search) {
         try {
@@ -1178,6 +1336,19 @@ const jsonLd = {
     render();
     // A shared or extension link already has its tools, so start at the result.
     if (sharedDomains.length + added.length > 0) document.getElementById("sum-h")?.scrollIntoView();
+
+    // ?repo=owner/repo scans that repo now. A link that names its tools wins.
+    const repoParam = new URLSearchParams(window.location.search).get("repo");
+    if (repoParam !== null && sharedDomains.length + added.length === 0) {
+      const plan = new URLSearchParams(window.location.search).get("plan");
+      const radio = [...document.querySelectorAll<HTMLInputElement>('input[name="stack-context"]')].find((r) => r.value === plan);
+      if (radio) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event("change"));
+      }
+      document.getElementById("sum-h")?.scrollIntoView();
+      openRepoLink?.(repoParam);
+    }
 
     // Shared report links. A signed one carries the document in the #fragment, is
     // checked again here, and never changes the visitor's own stack.
@@ -1315,6 +1486,15 @@ const jsonLd = {
   .import-msg { overflow-wrap: anywhere; margin: 0.75rem 0; }
   .import-msg :global(p) { margin: 0 0 0.4rem; }
   .import-msg :global(.warn) { border-left: 2px solid var(--red-fg); padding-left: 0.6rem; font-weight: 600; }
+  .repo { margin-top: 1.25rem; }
+  .repo label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.3rem; }
+  .repo-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .repo-row input { flex: 1 1 16rem; min-width: 0; padding: 0.55rem 0.75rem; font-family: var(--font-mono); font-size: 1rem; border: 1px solid var(--field); border-radius: var(--r-sm); background: var(--bg); color: var(--fg); }
+  .repo-note { max-width: 80ch; margin: 0.5rem 0 0; font-size: 0.88rem; color: var(--muted); }
+  .score { margin-bottom: 2rem; }
+  .score-preview img { display: block; width: 100%; max-width: 760px; height: auto; border-radius: var(--r); }
+  .score-status :global(p) { margin: 0 0 0.5rem; }
+  .score-status :global(button) { margin-bottom: 0.75rem; }
   .local-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.28rem 0.75rem; border: 1px solid color-mix(in srgb, var(--id) 40%, transparent); border-radius: 99px; background: var(--id-soft); color: var(--id); font-weight: 550; font-size: 0.86rem; }
   .import caption { text-align: left; font-weight: 600; padding: 0.8rem 1rem; }
   .import-actions a { text-decoration: none; }

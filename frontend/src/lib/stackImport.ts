@@ -32,6 +32,8 @@ import {
 
 export const PBOM_ISSUER = "https://api.getpolicypeek.com";
 
+export const NOTHING_LISTED = "No dependencies, MCP servers or AI-PBOM found in that file.";
+
 export interface StackImport {
   kind: ManifestKind | "mcp" | "pbom";
   vendors: DetectedVendor[];
@@ -88,7 +90,7 @@ export function importStackFile(text: string, fileName = ""): ImportResult {
   if (["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"].some((k) => isRecord(doc[k]))) {
     return { ok: true, value: { kind: "package.json", vendors: scanManifest("package.json", text), unknown: [], pbom: null } };
   }
-  return { ok: false, error: "No dependencies, MCP servers or AI-PBOM found in that file." };
+  return { ok: false, error: NOTHING_LISTED };
 }
 
 export interface EvaluationData {
