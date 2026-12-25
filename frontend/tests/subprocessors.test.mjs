@@ -21,7 +21,7 @@ test("lists each picked vendor with plan, verdict, facts, sources, date and attr
   assert.equal(lastRow(md), "| Acme (a.com) | Business / team | Doesn't train on your data | No | Not applicable | [Yes](https://a.com/dpa) | [a.com](https://a.com/privacy) | 2026-12-01 |");
   assert.ok(md.startsWith("# AI Subprocessors\n"));
   assert.ok(md.includes("data last checked 2026-12-24"));
-  assert.equal(ATTRIBUTION, "Verified with PolicyPeek (getpolicypeek.com)");
+  assert.equal(ATTRIBUTION, "Policy data from PolicyPeek (getpolicypeek.com)");
   const html = disclosureHtml(i);
   for (const text of [md, html]) {
     assert.ok(text.includes(ATTRIBUTION));

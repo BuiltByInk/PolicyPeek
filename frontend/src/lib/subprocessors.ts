@@ -10,7 +10,7 @@ import { training } from "./stackCsv.ts";
 import { NOT_ON_FILE, PLAN_NAMES, reportRows } from "./trustReport.ts";
 
 const SITE = "https://getpolicypeek.com";
-export const ATTRIBUTION = "Verified with PolicyPeek (getpolicypeek.com)";
+export const ATTRIBUTION = "Policy data from PolicyPeek (getpolicypeek.com)";
 const TITLE = "AI Subprocessors";
 const INTRO = "The AI vendors we use, and what each one's published policy says about training on customer data.";
 const COLUMNS = ["Vendor", "Plan", "Verdict", "Trains by default", "Opt-out available", "DPA offered", "Official policy", "Last verified"];
