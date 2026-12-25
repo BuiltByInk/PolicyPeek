@@ -154,8 +154,31 @@ describe("find_compliant_alternatives", () => {
     const [openai, claude] = r.structuredContent.alternatives;
     const facts = (await offlineCatalog.lookup("claude.com"))!.tier_facts.api_sdk!;
     expect(claude).toMatchObject({ status: "compliant", verified_for_this_plan: true, trains_by_default: "no", dpa_available: "yes", dpa_status: "yes", dpa_url: facts.dpa_url, last_verified_at: facts.last_verified_at });
-    expect(claude.source_urls[0]).toBe(facts.source_url);
+    expect(claude.source_urls).toEqual([facts.source_url]);
     expect(openai).toMatchObject({ dpa_available: "unclear", dpa_status: "not verified", dpa_url: null });
+  });
+
+  it("cites only the chosen plan's own source, as compare_plans does", async () => {
+    const c = await connect();
+    let seen = 0;
+    for (const category of ["llm-api", "coding-assistant", "design-media"]) {
+      for (const tier of ["consumer_free", "paid_personal", "business_team", "api_sdk"]) {
+        const r = await call(c, "find_compliant_alternatives", { category, tier, require_no_training: false, limit: 15 });
+        for (const a of r.structuredContent.alternatives) {
+          const { plans } = (await call(c, "compare_plans", { domain: a.domain })).structuredContent;
+          expect(a.source_urls, `${a.domain} ${tier}`).toEqual(plans.find((p: { plan: string }) => p.plan === tier).source_urls);
+          if (tier !== "consumer_free") seen++;
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it("does the same for a consumer plan that has facts of its own, as in the live catalog", async () => {
+    const own = { ...(await offlineCatalog.lookup("claude.com"))!.tier_facts.api_sdk!, tier: "consumer_free" as const, source_url: "https://cohere.com/consumer-terms" };
+    const over = patched({ "cohere.com": () => ({ tier_facts: { consumer_free: own } }) });
+    const r = await find({ category: "llm-api", tier: "consumer_free", limit: 15 }, over);
+    expect(r.structuredContent.alternatives.find((a: { domain: string }) => a.domain === "cohere.com").source_urls).toEqual([own.source_url]);
   });
 
   it("leaves out vendors whose plan was not checked, even with a good consumer verdict, and says how many", async () => {

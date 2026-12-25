@@ -346,6 +346,15 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
         const matches = verified
           .filter(meetsBar)
           .sort((a, b) => Number(b.effective_status === "compliant") - Number(a.effective_status === "compliant") || (a.name < b.name ? -1 : 1));
+        const shown = matches.slice(0, input.limit);
+        // evaluateContext() lists the plan's own source first, then the vendor's general
+        // pages, which say nothing about this plan. Only the consumer plan can be verified
+        // without facts of its own, and only the full record tells whether it has them.
+        const sources = await Promise.all(
+          shown.map(async (ev) =>
+            input.tier === "consumer_free" && !(await adapter.catalog.lookup(ev.domain))?.tier_facts.consumer_free ? ev.source_urls : ev.source_urls.slice(0, 1),
+          ),
+        );
         const notChecked = evaluations.filter((ev) => !ev.tier_verified).length;
         const notes = [
           matches.length
@@ -358,14 +367,14 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
           replacing: domain,
           tier: input.tier,
           require_no_training: input.require_no_training,
-          alternatives: matches.slice(0, input.limit).map((ev) => ({
+          alternatives: shown.map((ev, i) => ({
             name: ev.name,
             domain: ev.domain,
             ...verdict(ev),
             trains_by_default: ev.trains_by_default,
             opt_out: { available: ev.opt_out_available, method: ev.opt_out_method, url: ev.opt_out_url },
             ...dpa(ev),
-            source_urls: ev.source_urls,
+            source_urls: sources[i],
             last_verified_at: ev.last_verified_at,
             page: toolUrl(ev.domain),
           })),
