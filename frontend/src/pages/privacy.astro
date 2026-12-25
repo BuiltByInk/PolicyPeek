@@ -5,13 +5,14 @@
 // plan ("When we start ...") where the code hasn't shipped. Keep it in step
 // with backend/src/rateLimit.ts (IP purge at 03:30 UTC),
 // backend/src/v2/unknownDemand.ts (domain counts and their purge), backend/wrangler.toml
-// (invocation_logs = false), src/lib/githubRepo.ts (repo scan), the Cloudflare Web Analytics beacon in
+// (invocation_logs = false), backend/src/customerAuth.ts, billing.ts, apiKeys.ts, watchlist.ts and
+// webhooks.ts (customer accounts), src/lib/githubRepo.ts (repo scan), the Cloudflare Web Analytics beacon in
 // layouts/Layout.astro, and, once they ship, workers/outreach (emails, replies,
 // suppression, retention purge) and workers/policy-watcher (policy snapshots).
 // Do not claim ICO registration unless confirmed.
 import Layout from "../layouts/Layout.astro";
 const title = "Privacy notice";
-const description = "What personal data PolicyPeek handles (site, extension, emails to companies' privacy teams and policy-page snapshots), why, how long it's kept, and your rights.";
+const description = "What personal data PolicyPeek handles (site, extension, optional accounts, emails to companies' privacy teams and policy-page snapshots), why, how long it's kept, and your rights.";
 const updated = "25 December 2026";
 ---
 <Layout title={title} description={description}>
@@ -36,7 +37,11 @@ const updated = "25 December 2026";
 
   <h2 id="site">Using the website and browser extension</h2>
   <ul>
-    <li>There are no accounts and no advertising, and the site sets no cookies.</li>
+    <li>
+      There is no advertising. You don't need an account to look up or check a
+      tool, and we set no cookies unless you sign in to an optional account (see
+      "Customer accounts" below).
+    </li>
     <li>
       The site uses Cloudflare Web Analytics to count page views. It doesn't use
       cookies and doesn't build a profile of you.
@@ -101,6 +106,59 @@ const updated = "25 December 2026";
       and may keep them briefly in its security logs.
     </li>
   </ul>
+
+  <h2 id="accounts">Customer accounts (optional)</h2>
+  <p>
+    An account is created when you first sign in with an emailed link or start a
+    subscription. If you have one, we hold:
+  </p>
+  <ul>
+    <li>
+      <strong>Your email address</strong>, and records of your sign-in links and
+      sessions. We store only a hash of each link's code and each session's
+      token. A link works once, for 15 minutes. A session lasts up to 30 days.
+      There is no password. To limit sign-in emails, we also hold your IP address
+      briefly in memory, not in our database.
+    </li>
+    <li>
+      <strong>Billing details:</strong> your Stripe customer ID and subscription
+      ID, your plan, its status and when the current period ends. You pay on
+      Stripe's own page, so we never receive your full card number. When you go to
+      pay, we send Stripe your email address if you're signed in, the plan you
+      chose and the tools in the stack you've picked on our site.
+    </li>
+    <li>
+      <strong>Watchlists:</strong> their names, the tools and any policy addresses
+      you add, the email address for alerts, and a log of which alerts were sent
+      or failed.
+    </li>
+    <li>
+      <strong>Alert webhooks, if you add one:</strong> the Slack, Microsoft Teams,
+      Discord or other webhook address, when you last sent a test, and the signing
+      secret if you turn signing on. We store the address and the secret
+      themselves, not a hash, because we need them to send and sign alerts. We
+      show the secret once. Alerts to that address include the watchlist's name
+      and its tools' verdicts.
+    </li>
+    <li>
+      <strong>API keys:</strong> a hash of each key, its first 12 characters, the
+      name you gave it, and when it was made, last used (to about the hour) and
+      revoked. We show the full key once and don't store it.
+    </li>
+  </ul>
+  <p>
+    Signing in sets one cookie, <code>pp_session</code>, which keeps you signed in
+    for up to 30 days or until you sign out. Your browser also keeps the session
+    token in that tab's storage until you sign out or close the tab. Both are
+    needed for sign-in and aren't used for tracking.
+  </p>
+  <p>
+    <strong>Why, and our lawful basis:</strong> we use this to run your account,
+    take payment and send the alerts you asked for, which is needed for our
+    contract with you (UK GDPR Article 6(1)(b)). We limit sign-in emails and keep
+    delivery logs to prevent abuse and repeat alerts, which is our legitimate
+    interest (Article 6(1)(f)).
+  </p>
 
   <h2 id="outreach">Emails to companies' privacy teams (planned)</h2>
   <p>
@@ -187,6 +245,18 @@ const updated = "25 December 2026";
       hello@getpolicypeek.com, and replies to the emails above once they start,
       is forwarded there.
     </li>
+    <li>
+      <strong>Stripe</strong> (payments; US), if you start a subscription. It
+      collects your payment and billing details on its own page.
+    </li>
+    <li>
+      <strong>Resend</strong> (sign-in and alert emails; US). It receives your
+      email address and the message.
+    </li>
+    <li>
+      <strong>The webhook service you choose</strong>, such as Slack, Microsoft
+      Teams, Discord or your own server, if you add one. It receives your alerts.
+    </li>
   </ul>
   <p>
     When a tool is checked through the site or extension, the text of its public
@@ -206,6 +276,13 @@ const updated = "25 December 2026";
   <ul>
     <li>IP addresses for the free daily check: deleted automatically early the next day (UTC).</li>
     <li>
+      Account, billing, watchlist, webhook and API key records: we don't delete
+      these automatically yet, including after a subscription ends or a key is
+      revoked. We keep them until you ask us to delete them. You can remove a
+      webhook and its secret yourself at any time in your watchlist's alert
+      settings.
+    </li>
+    <li>
       Emails we send and replies we receive (once these emails start): we'll
       delete them 12 months after the tool's listing is no longer on hold, or
       24 months after our first email, whichever comes first.
@@ -224,9 +301,10 @@ const updated = "25 December 2026";
     to have it corrected or deleted, to restrict how we use it, and to object to
     how we use it. To make a request, email
     <a href="mailto:hello@getpolicypeek.com">hello@getpolicypeek.com</a>. We'll
-    reply within one month. Because the site and extension don't use accounts or
-    identifiers, we may not be able to find records about you there, and IP
-    records are gone within about a day anyway.
+    reply within one month. If you have an account, write from its email address so we
+    can find it. If you don't, the site and extension don't use identifiers, so we
+    may not be able to find records about you there, and IP records for the free
+    daily check are gone within about a day anyway.
   </p>
   <p>
     If you're unhappy with how we've handled your data, please tell us first.
