@@ -92,7 +92,7 @@ export function planLimits(plan: PlanTier, status: SubscriptionStatus): PlanLimi
   if (active && plan === "starter") {
     return {
       monitoringActive: true,
-      maxTools: 15,
+      maxTools: 25,
       maxWatchlists: 1,
       customPolicyUrls: false,
       slackAlerts: true,

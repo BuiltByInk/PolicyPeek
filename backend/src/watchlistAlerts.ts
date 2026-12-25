@@ -1,6 +1,18 @@
 import type { Env } from "./index";
 import { cleanText } from "./textUtil";
+import { VERDICT_LABELS, verdictLabel } from "./verdictLabels";
 import { validateSlackWebhookUrl } from "./watchlist";
+
+// One verdict change can leave two changelog rows: one from the database trigger
+// and one from the publish or demote code. A row is a repeat when the row just
+// before it for the same tool records the same change. A real second A -> B
+// always has a change back in between, so it still counts. Expects alias `cl`.
+// The earlier row is kept, so a repeat written after an alert went out stays quiet.
+const NOT_A_REPEAT = `NOT EXISTS (
+          SELECT 1 FROM compliance_changelog prev
+           WHERE prev.id = (SELECT MAX(p.id) FROM compliance_changelog p WHERE p.tool_id = cl.tool_id AND p.id < cl.id)
+             AND prev.old_status IS cl.old_status
+             AND prev.new_status = cl.new_status)`;
 
 interface PendingChangeAlertRow {
   changelog_id: number;
@@ -166,19 +178,31 @@ async function sendSlackMessage(
   }
 }
 
+/**
+ * A changelog note a customer can read, or null. Notes the pipeline and the
+ * admin endpoints write are internal (check ids, raw facts), so they are left
+ * out. Status codes in a hand-written note become the badge wording.
+ */
+export function customerNote(note: string | null): string | null {
+  if (!note || /^(trigger:|approved from |auto-published from |demoted by admin)/.test(note)) return null;
+  return note.replace(/\b(?:not_compliant|compliant_with_caveats|shared_domain_unverified|not_ai_tool)\b/g, (code) => `"${VERDICT_LABELS[code]}"`);
+}
+
 export function formatChangeAlertText(row: PendingChangeAlertRow, baseUrl: string): { subject: string; body: string } {
   const toolUrl = `${baseUrl}/tools/${encodeURIComponent(row.domain)}/`;
   const changesUrl = `${baseUrl}/changes/`;
-  const subject = `[PolicyPeek Alert] ${row.tool_name} (${row.domain}) changed: ${row.old_status} -> ${row.new_status}`;
+  const subject = `[PolicyPeek Alert] ${row.tool_name} (${row.domain}) changed from "${verdictLabel(row.old_status)}" to "${verdictLabel(row.new_status)}"`;
   const lines = [
     `PolicyPeek Watchlist Alert — ${row.watchlist_name}`,
     "",
     `Tool: ${row.tool_name} (${row.domain})`,
-    `Status change: ${row.old_status} -> ${row.new_status}`,
+    `Previous verdict: ${verdictLabel(row.old_status)}`,
+    `New verdict: ${verdictLabel(row.new_status)}`,
     `Recorded at: ${row.changed_at}`,
   ];
   if (row.tool_summary) lines.push(`Summary: ${cleanText(row.tool_summary, 300)}`);
-  if (row.note && !row.note.startsWith("trigger:")) lines.push(`Change note: ${cleanText(row.note, 300)}`);
+  const note = customerNote(row.note);
+  if (note) lines.push(`Change note: ${cleanText(note, 300)}`);
   lines.push(
     "",
     `Tool report: ${toolUrl}`,
@@ -219,6 +243,7 @@ export async function dispatchWatchlistChangeAlerts(
        JOIN watchlists w ON w.id = wi.watchlist_id
        JOIN users u ON u.id = w.user_id
       WHERE cl.old_status IS NOT NULL
+        AND ${NOT_A_REPEAT}
         AND cl.changed_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)
         AND u.subscription_status IN ('active', 'trialing')
         AND u.plan IN ('starter', 'pro')
@@ -283,33 +308,39 @@ export function formatMonthlyAttestation(
   changes: MonthlyChangeRow[],
   baseUrl: string,
 ): { subject: string; body: string } {
-  const allClear = changes.length === 0;
-  const subject = allClear
-    ? `[PolicyPeek All-Clear] ${watchlistName} — 0 AI policy changes in ${monthKey}`
-    : `[PolicyPeek Monthly Summary] ${watchlistName} — ${changes.length} AI policy change(s) in ${monthKey}`;
+  const recorded = `${changes.length} recorded verdict change${changes.length === 1 ? "" : "s"}`;
+  const subject = `[PolicyPeek] Monthly Verdict-Change Summary: ${watchlistName} (${recorded} in ${monthKey})`;
+
+  // "No recorded change" says nothing about a tool that wasn't checked, so the
+  // email counts the checked tools and marks the others.
+  const monthStart = `${monthKey}-01`;
+  const checkedSince = (t: MonitoredToolRow) => t.last_checked_at !== null && t.last_checked_at.slice(0, 10) >= monthStart;
 
   const lines = [
-    `PolicyPeek Monthly Compliance Attestation (${monthKey})`,
+    `PolicyPeek Monthly Verdict-Change Summary (${monthKey})`,
     `Watchlist: ${watchlistName}`,
     `Monitored tools: ${tools.length}`,
-    allClear
-      ? `Result: ALL CLEAR — No compliance status changes were recorded across your monitored tools during ${monthKey}.`
-      : `Result: ${changes.length} status change(s) were recorded during ${monthKey}:`,
+    `Checked since ${monthStart}: ${tools.filter(checkedSince).length} of ${tools.length}`,
+    changes.length === 0
+      ? `Result: no verdict changes were recorded for your monitored tools in ${monthKey}.`
+      : `Result: ${recorded} in ${monthKey}:`,
     "",
   ];
 
-  if (!allClear) {
+  if (changes.length > 0) {
     for (const c of changes) {
-      lines.push(`- ${c.tool_name} (${c.domain}): ${c.old_status} -> ${c.new_status} (${c.changed_at.slice(0, 10)})`);
+      lines.push(`- ${c.tool_name} (${c.domain}): from "${verdictLabel(c.old_status)}" to "${verdictLabel(c.new_status)}" (${c.changed_at.slice(0, 10)})`);
     }
     lines.push("");
   }
 
-  lines.push("Current monitored stack:");
+  lines.push("Your tools, with the date each was last checked:");
   for (const t of tools) {
     const label = t.tool_name ? `${t.tool_name} (${t.domain})` : t.domain;
-    const status = t.compliance_status ?? "not_in_catalog_yet";
-    const checked = t.last_checked_at ? `last checked ${t.last_checked_at.slice(0, 10)}` : "pending check";
+    const status = t.compliance_status ? verdictLabel(t.compliance_status) : "Not in the catalog yet";
+    const checked = !t.last_checked_at
+      ? "no check on record"
+      : `last checked ${t.last_checked_at.slice(0, 10)}${checkedSince(t) ? "" : `, not since ${monthStart}`}`;
     lines.push(`- ${label}: ${status} (${checked})`);
   }
 
@@ -319,16 +350,17 @@ export function formatMonthlyAttestation(
     `Public change history: ${baseUrl}/changes/`,
     "",
     `Generated UTC: ${new Date().toISOString()}`,
-    "Note: PolicyPeek reports structured facts extracted from vendor policies; this attestation is for compliance record-keeping and is not legal advice.",
+    "Note: this lists the verdict changes PolicyPeek recorded. A policy may have changed since a tool was last checked. It is not legal advice or proof of compliance.",
   );
 
   return { subject, body: lines.join("\n") };
 }
 
 /**
- * Sends monthly "All-Clear" (or monthly change summary) attestation emails and
- * Slack digests for the completed previous calendar month to all active paid
+ * Sends the Monthly Verdict-Change Summary by email and Slack for the completed previous calendar month to all active paid
  * watchlists with at least one monitored tool. Idempotent per (watchlist, month, channel).
+ * "monthly_all_clear" is the stored alert type from before the rename: changing it
+ * needs a migration, and would let an already-sent month go out twice.
  */
 export async function sendMonthlyAllClearAttestations(
   env: Env,
@@ -386,6 +418,7 @@ export async function sendMonthlyAllClearAttestations(
          JOIN watchlist_items wi ON wi.domain = t.domain
         WHERE wi.watchlist_id = ?
           AND cl.old_status IS NOT NULL
+          AND ${NOT_A_REPEAT}
           AND cl.changed_at >= ?
           AND cl.changed_at < ?
         ORDER BY cl.changed_at ASC`,

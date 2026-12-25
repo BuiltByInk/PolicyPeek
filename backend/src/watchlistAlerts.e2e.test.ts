@@ -4,6 +4,7 @@ import {
   dispatchWatchlistChangeAlerts,
   previousMonthWindow,
   sendMonthlyAllClearAttestations,
+  customerNote,
 } from "./watchlistAlerts";
 
 const NODE_FS: string = "node:fs";
@@ -58,6 +59,8 @@ const ROLLBACK = readFileSync(
   "utf8",
 );
 
+// Raw status codes, which the site never shows. "compliance" in fixed wording is fine.
+const RAW_CODE = /\b(?:not_)?compliant|unrated|shared_domain|not_ai_tool|not_in_catalog/;
 const ADMIN_TOKEN = "test-admin-token-0123456789abcdef";
 const TEST_SLACK_WEBHOOK = [
   "https://hooks.slack.com",
@@ -68,7 +71,7 @@ const TEST_SLACK_WEBHOOK = [
 ].join("/");
 const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
 
-describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear attestations", () => {
+describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-Change Summary", () => {
   let db: SqliteDb;
   let env: Env;
   let sentEmails: Array<{ to: string[]; subject: string; text: string }>;
@@ -148,7 +151,10 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear at
     expect(first).toEqual({ checked: 1, emailSent: 1, slackSent: 1, failed: 0 });
     expect(sentEmails).toHaveLength(1);
     expect(sentEmails[0].to).toEqual(["sec@acme.io"]);
-    expect(sentEmails[0].subject).toContain("OpenAI (openai.com) changed: compliant_with_caveats -> not_compliant");
+    expect(sentEmails[0].subject).toBe('[PolicyPeek Alert] OpenAI (openai.com) changed from "Trains by default, you can opt out" to "Trains on your data, no opt-out"');
+    expect(sentEmails[0].text).toContain("Previous verdict: Trains by default, you can opt out\nNew verdict: Trains on your data, no opt-out");
+    expect(sentSlack[0].text).toContain('to "Trains on your data, no opt-out"');
+    for (const sent of [sentEmails[0].subject, sentEmails[0].text, sentSlack[0].text]) expect(sent).not.toMatch(RAW_CODE);
     expect(sentSlack).toHaveLength(1);
     expect(sentSlack[0].text).toContain("openai.com");
     expect(sentSlack[0].redirect).toBe("error");
@@ -160,7 +166,9 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear at
     expect(sentSlack).toHaveLength(1);
   });
 
-  it("sends monthly All-Clear attestation when 0 changes occurred, and Monthly Summary when changes occurred", async () => {
+  it("sends the Monthly Verdict-Change Summary with and without changes, and shows which tools were not checked", async () => {
+    db.prepare("UPDATE tools SET last_checked_at = '2026-11-20T00:00:00Z' WHERE domain = 'claude.com'").run();
+    db.prepare("INSERT INTO watchlist_items (watchlist_id, domain) VALUES (1, 'unlisted.example')").run();
     // Run on 2027-01-01 for 2026-12 (no status changes in 2026-12).
     const clearRes = await sendMonthlyAllClearAttestations(env, new Date("2027-01-01T08:00:00.000Z"));
     expect(clearRes).toEqual({
@@ -170,17 +178,24 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear at
       slackSent: 1,
       failed: 0,
     });
-    expect(sentEmails[0].subject).toContain("[PolicyPeek All-Clear]");
-    expect(sentEmails[0].text).toContain("ALL CLEAR");
-    expect(sentEmails[0].text).toContain("OpenAI (openai.com)");
-    expect(sentEmails[0].text).toContain("Claude (claude.com)");
+    expect(sentEmails[0].subject).toBe("[PolicyPeek] Monthly Verdict-Change Summary: Acme Core Stack (0 recorded verdict changes in 2026-12)");
+    expect(sentEmails[0].text).toContain("PolicyPeek Monthly Verdict-Change Summary (2026-12)");
+    expect(sentEmails[0].text).toContain("no verdict changes were recorded");
+    expect(sentEmails[0].text).toContain("Checked since 2026-12-01: 1 of 3");
+    expect(sentEmails[0].text).toMatch(/OpenAI \(openai\.com\): Trains by default, you can opt out \(last checked 2026-12-20\)/);
+    expect(sentEmails[0].text).toMatch(/Claude \(claude\.com\): Doesn't train on your data \(last checked 2026-11-20, not since 2026-12-01\)/);
+    expect(sentEmails[0].text).toContain("unlisted.example: Not in the catalog yet (no check on record)");
+    for (const sent of [sentEmails[0].subject, sentEmails[0].text, sentSlack[0].text]) {
+      expect(sent).not.toMatch(/all[- ]?clear|attestation/i);
+      expect(sent).not.toMatch(RAW_CODE);
+    }
 
     // Idempotent for the same month.
     const dupRes = await sendMonthlyAllClearAttestations(env, new Date("2027-01-01T09:00:00.000Z"));
     expect(dupRes.emailSent).toBe(0);
     expect(dupRes.slackSent).toBe(0);
 
-    // Record a change in 2027-01 and run monthly attestation on 2027-02-01.
+    // Record a change in 2027-01 and run the monthly summary on 2027-02-01.
     db.prepare(
       `INSERT INTO compliance_changelog (tool_id, old_status, new_status, note, changed_at)
        VALUES (1, 'compliant_with_caveats', 'not_compliant', 'Removed opt-out', '2027-01-15T12:00:00.000Z')`,
@@ -189,8 +204,69 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and monthly All-Clear at
     const summaryRes = await sendMonthlyAllClearAttestations(env, new Date("2027-02-01T08:00:00.000Z"));
     expect(summaryRes.monthKey).toBe("2027-01");
     expect(summaryRes.emailSent).toBe(1);
-    expect(sentEmails[1].subject).toContain("[PolicyPeek Monthly Summary]");
-    expect(sentEmails[1].text).toContain("1 status change(s)");
+    expect(sentEmails[1].subject).toContain("(1 recorded verdict change in 2027-01)");
+    expect(sentEmails[1].text).toContain("Result: 1 recorded verdict change in 2027-01:");
+    expect(sentEmails[1].text).toContain('- OpenAI (openai.com): from "Trains by default, you can opt out" to "Trains on your data, no opt-out" (2027-01-15)');
+    expect(sentEmails[1].text).not.toMatch(RAW_CODE);
+  });
+
+  it("keeps internal changelog notes and status codes out of customer alerts", () => {
+    for (const internal of [null, "trigger: update", "approved from pending_check #4", "auto-published from pending_check #4", "demoted by admin: wrong (was compliant, trains=1)"]) expect(customerNote(internal)).toBeNull();
+    expect(customerNote("Removed opt-out")).toBe("Removed opt-out");
+    expect(customerNote("Moved to not_compliant after review")).toBe('Moved to "Trains on your data, no opt-out" after review');
+  });
+
+  const admin = (path: string, body?: unknown) =>
+    worker.fetch(
+      new Request(`https://api.getpolicypeek.com/v1/admin/${path}`, {
+        method: "POST",
+        headers: { "X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json" },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      }),
+      env,
+      ctx,
+    );
+  const nextMonth = () => {
+    const now = new Date();
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1, 8));
+  };
+  const changeRows = () => db.prepare("SELECT id FROM compliance_changelog WHERE old_status IS NOT NULL").all().length;
+
+  it.each([
+    ["demote", async () => admin("tools/1/demote", { reason: "wrong source page" })],
+    ["approve", async () => {
+      const facts = { trains_on_user_data: true, data_retention: null, gdpr_mentioned: null, opt_out_available: false, relevant_clauses: ["We train on your content."] };
+      db.prepare("INSERT INTO pending_checks (id, domain, is_recheck, status, source_url, extracted_facts) VALUES (7, 'openai.com', 1, 'extracted', 'https://openai.com/policies', ?)").run(JSON.stringify(facts));
+      return admin("pending/7/approve");
+    }],
+  ])("a change made by %s is logged twice but alerted and counted once", async (_name, change) => {
+    expect((await change()).status).toBe(200);
+    expect(changeRows()).toBe(2); // the trigger's row and the endpoint's own
+
+    expect(await dispatchWatchlistChangeAlerts(env)).toEqual({ checked: 1, emailSent: 1, slackSent: 1, failed: 0 });
+    expect(await dispatchWatchlistChangeAlerts(env)).toMatchObject({ emailSent: 0, slackSent: 0 });
+    await sendMonthlyAllClearAttestations(env, nextMonth());
+    expect(sentEmails[1].subject).toContain("(1 recorded verdict change in ");
+    expect(sentEmails[1].text.match(/: from "/g)).toHaveLength(1);
+  });
+
+  it("stays quiet when the second row lands after the alert went out", async () => {
+    db.prepare("UPDATE tools SET compliance_status = 'not_compliant' WHERE id = 1").run();
+    expect(await dispatchWatchlistChangeAlerts(env)).toMatchObject({ emailSent: 1, slackSent: 1 });
+    db.prepare("INSERT INTO compliance_changelog (tool_id, old_status, new_status, note) VALUES (1, 'compliant_with_caveats', 'not_compliant', 'approved from pending_check #7')").run();
+    expect(await dispatchWatchlistChangeAlerts(env)).toMatchObject({ emailSent: 0, slackSent: 0 });
+  });
+
+  it("still alerts and counts a real repeat, and the same change on another tool", async () => {
+    const set = (id: number, status: string) => db.prepare("UPDATE tools SET compliance_status = ? WHERE id = ?").run(status, id);
+    set(1, "not_compliant");
+    set(1, "compliant_with_caveats");
+    set(2, "compliant_with_caveats"); // another tool's row in between
+    set(1, "not_compliant");
+    set(2, "not_compliant");
+    expect(await dispatchWatchlistChangeAlerts(env)).toEqual({ checked: 5, emailSent: 5, slackSent: 5, failed: 0 });
+    await sendMonthlyAllClearAttestations(env, nextMonth());
+    expect(sentEmails[5].subject).toContain("(5 recorded verdict changes in ");
   });
 
   it("protects admin trigger endpoint and verifies rollback SQL cleanly", async () => {

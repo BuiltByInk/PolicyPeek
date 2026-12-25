@@ -153,7 +153,7 @@ npx policypeek scan --offline --format pbom --out ai-pbom.json
 |---|---|
 | Does it upload our code? | No. By default it sends vendor domains and the plan type. Offline, nothing. |
 | What if a vendor isn't in the catalog? | Its package or key name won't be recognised, so it won't show up. An unlisted remote MCP server or model address in a config file is listed as not rated. You can submit a tool on the website. |
-| How current is it? | Every result shows its date. Up to 3 tools are rechecked a day, starting with those last confirmed over 30 days ago. |
+| How current is it? | Every result shows its date. Up to 5 tools are rechecked a day, starting with those last confirmed over 30 days ago. |
 | Can it be wrong? | Yes. That's why it shows the source. Tell me, and I'll recheck it. |
 | Does it catch ChatGPT in the browser? | No. It only reads files in the repo. |
 | Does passing mean we comply with GDPR? | No. It means the vendors' published terms meet the rules you chose. |

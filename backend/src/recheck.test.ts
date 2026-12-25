@@ -45,6 +45,7 @@ describe("runDueRechecks selection", () => {
     expect(q.sql).toContain("source_urls IS NOT NULL AND source_urls != '[]'"); // tools with no source page never take a slot
     expect(q.sql).toContain("ORDER BY COALESCE(last_checked_at, '') ASC");
     expect(q.args).toEqual([`-${RECHECK_AFTER_DAYS} days`, `-${RETRY_AFTER_DAYS} days`, MAX_RECHECKS_PER_RUN]);
+    expect(MAX_RECHECKS_PER_RUN * RECHECK_AFTER_DAYS).toBeGreaterThanOrEqual(144); // the planned catalog fits in one recheck window
     expect(MAX_RECHECKS_PER_RUN).toBeLessThanOrEqual(10); // stays within a Worker's subrequest budget
   });
 

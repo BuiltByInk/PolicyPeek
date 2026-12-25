@@ -3,6 +3,7 @@ import type { ExtractedFacts } from "./extraction";
 import { evaluateAutoPublish } from "./autoPublish";
 import type { ComplianceStatus } from "./rules";
 import { cleanText } from "./textUtil";
+import { verdictLabel } from "./verdictLabels";
 
 // Detail for held-for-review alerts (instant alert + daily digest), added
 // 2026-11-18 at Elliot's request: "tool X is held for review" alone is no use.
@@ -28,20 +29,6 @@ export const FOLLOWUP_AFTER_DAYS = 14; // same as the outreach Worker
 export const SNIPPET_MAX = 300;
 const URL_MAX = 300;
 const NOT_RECORDED = "not recorded";
-
-export const VERDICT_LABELS: Record<string, string> = {
-  not_compliant: "Trains on your data, no opt-out",
-  compliant_with_caveats: "Trains by default, you can opt out",
-  unrated: "Policy unclear",
-  shared_domain_unverified: "Company-wide policy",
-  compliant: "Doesn't train on your data",
-  not_ai_tool: "Not an AI tool",
-};
-
-export function verdictLabel(status: string | null | undefined): string {
-  if (!status) return "No published badge";
-  return VERDICT_LABELS[status] ?? status;
-}
 
 // ---------------------------------------------------------------- inputs
 

@@ -24,7 +24,7 @@ database_id = "95eb15f7-cce3-4d50-bba4-ffa2f3163f8c"
 # 0 4 * * *    -- daily re-check of the most overdue published tools (runDueRechecks),
 #                 held-for-review digest (alertHeldReviewQueue), and paid watchlist change alerts
 # 30 3 * * *   -- daily purge of old client IPs from anonymous_check_log (purgeOldAnonymousChecks)
-# 0 8 1 * *    -- monthly "All-Clear" compliance attestations on the 1st of each month (08:00 UTC)
+# 0 8 1 * *    -- Monthly Verdict-Change Summary (email and Slack) on the 1st of each month (08:00 UTC)
 crons = ["*/15 * * * *", "0 4 * * *", "30 3 * * *", "0 8 1 * *"]
 
 # Persist Worker logs (console.warn from the cron's stuck-pending and monthly

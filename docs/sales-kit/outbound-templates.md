@@ -34,7 +34,7 @@ Short sequences for three kinds of buyer. Nothing here has been sent.
 |---|---|
 | "An alert when a tool's published verdict changes" | "An alert for any policy edit" or "with exact clause diffs" |
 | "A monthly summary of recorded verdict changes" | "Proof that nothing changed" |
-| "Up to 3 tools are rechecked a day, longest overdue first" | "Your stack is checked every night" |
+| "Up to 5 tools are rechecked a day, longest overdue first" | "Your stack is checked every night" |
 | "You can save a private DPA link with a tool" | "We monitor your private DPA" |
 | "A signed list of the AI vendors found, with their published terms" | "A compliance certificate" |
 

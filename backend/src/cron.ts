@@ -93,9 +93,12 @@ interface PublishedToolRow {
 // weeks instead of once a month. Unchanged verdicts silently re-confirm and
 // advance last_checked_at; a changed verdict always lands in the admin queue
 // and does NOT advance it (see evaluateAutoPublish's isRecheck branch).
+// 5 a run covers about 150 tools in 30 days. The worst case is about 20 outbound
+// calls a tool (security/review-2026-09-19-third.md, L-1), so about 100 a run:
+// over the Workers Free limit of 50, so this relies on Workers Paid.
 export const RECHECK_AFTER_DAYS = 30;
 export const RETRY_AFTER_DAYS = 3;
-export const MAX_RECHECKS_PER_RUN = 3;
+export const MAX_RECHECKS_PER_RUN = 5;
 export const OVERDUE_ALERT_DAYS = 60;
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)";
