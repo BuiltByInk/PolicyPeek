@@ -3,6 +3,17 @@ import { cleanText } from "./textUtil";
 import { VERDICT_LABELS, verdictLabel } from "./verdictLabels";
 import { validateSlackWebhookUrl } from "./watchlist";
 
+// One verdict change can leave two changelog rows: one from the database trigger
+// and one from the publish or demote code. A row is a repeat when the row just
+// before it for the same tool records the same change. A real second A -> B
+// always has a change back in between, so it still counts. Expects alias `cl`.
+// The earlier row is kept, so a repeat written after an alert went out stays quiet.
+const NOT_A_REPEAT = `NOT EXISTS (
+          SELECT 1 FROM compliance_changelog prev
+           WHERE prev.id = (SELECT MAX(p.id) FROM compliance_changelog p WHERE p.tool_id = cl.tool_id AND p.id < cl.id)
+             AND prev.old_status IS cl.old_status
+             AND prev.new_status = cl.new_status)`;
+
 interface PendingChangeAlertRow {
   changelog_id: number;
   old_status: string;
@@ -232,6 +243,7 @@ export async function dispatchWatchlistChangeAlerts(
        JOIN watchlists w ON w.id = wi.watchlist_id
        JOIN users u ON u.id = w.user_id
       WHERE cl.old_status IS NOT NULL
+        AND ${NOT_A_REPEAT}
         AND cl.changed_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)
         AND u.subscription_status IN ('active', 'trialing')
         AND u.plan IN ('starter', 'pro')
@@ -406,6 +418,7 @@ export async function sendMonthlyAllClearAttestations(
          JOIN watchlist_items wi ON wi.domain = t.domain
         WHERE wi.watchlist_id = ?
           AND cl.old_status IS NOT NULL
+          AND ${NOT_A_REPEAT}
           AND cl.changed_at >= ?
           AND cl.changed_at < ?
         ORDER BY cl.changed_at ASC`,

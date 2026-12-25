@@ -216,6 +216,59 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
     expect(customerNote("Moved to not_compliant after review")).toBe('Moved to "Trains on your data, no opt-out" after review');
   });
 
+  const admin = (path: string, body?: unknown) =>
+    worker.fetch(
+      new Request(`https://api.getpolicypeek.com/v1/admin/${path}`, {
+        method: "POST",
+        headers: { "X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json" },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      }),
+      env,
+      ctx,
+    );
+  const nextMonth = () => {
+    const now = new Date();
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1, 8));
+  };
+  const changeRows = () => db.prepare("SELECT id FROM compliance_changelog WHERE old_status IS NOT NULL").all().length;
+
+  it.each([
+    ["demote", async () => admin("tools/1/demote", { reason: "wrong source page" })],
+    ["approve", async () => {
+      const facts = { trains_on_user_data: true, data_retention: null, gdpr_mentioned: null, opt_out_available: false, relevant_clauses: ["We train on your content."] };
+      db.prepare("INSERT INTO pending_checks (id, domain, is_recheck, status, source_url, extracted_facts) VALUES (7, 'openai.com', 1, 'extracted', 'https://openai.com/policies', ?)").run(JSON.stringify(facts));
+      return admin("pending/7/approve");
+    }],
+  ])("a change made by %s is logged twice but alerted and counted once", async (_name, change) => {
+    expect((await change()).status).toBe(200);
+    expect(changeRows()).toBe(2); // the trigger's row and the endpoint's own
+
+    expect(await dispatchWatchlistChangeAlerts(env)).toEqual({ checked: 1, emailSent: 1, slackSent: 1, failed: 0 });
+    expect(await dispatchWatchlistChangeAlerts(env)).toMatchObject({ emailSent: 0, slackSent: 0 });
+    await sendMonthlyAllClearAttestations(env, nextMonth());
+    expect(sentEmails[1].subject).toContain("(1 recorded verdict change in ");
+    expect(sentEmails[1].text.match(/: from "/g)).toHaveLength(1);
+  });
+
+  it("stays quiet when the second row lands after the alert went out", async () => {
+    db.prepare("UPDATE tools SET compliance_status = 'not_compliant' WHERE id = 1").run();
+    expect(await dispatchWatchlistChangeAlerts(env)).toMatchObject({ emailSent: 1, slackSent: 1 });
+    db.prepare("INSERT INTO compliance_changelog (tool_id, old_status, new_status, note) VALUES (1, 'compliant_with_caveats', 'not_compliant', 'approved from pending_check #7')").run();
+    expect(await dispatchWatchlistChangeAlerts(env)).toMatchObject({ emailSent: 0, slackSent: 0 });
+  });
+
+  it("still alerts and counts a real repeat, and the same change on another tool", async () => {
+    const set = (id: number, status: string) => db.prepare("UPDATE tools SET compliance_status = ? WHERE id = ?").run(status, id);
+    set(1, "not_compliant");
+    set(1, "compliant_with_caveats");
+    set(2, "compliant_with_caveats"); // another tool's row in between
+    set(1, "not_compliant");
+    set(2, "not_compliant");
+    expect(await dispatchWatchlistChangeAlerts(env)).toEqual({ checked: 5, emailSent: 5, slackSent: 5, failed: 0 });
+    await sendMonthlyAllClearAttestations(env, nextMonth());
+    expect(sentEmails[5].subject).toContain("(5 recorded verdict changes in ");
+  });
+
   it("protects admin trigger endpoint and verifies rollback SQL cleanly", async () => {
     const unauth = await worker.fetch(
       new Request("https://api.getpolicypeek.com/v1/admin/watchlist-alerts/run", { method: "POST" }),
