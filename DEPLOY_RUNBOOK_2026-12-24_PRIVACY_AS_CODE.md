@@ -27,14 +27,15 @@ or run it another day, without affecting any other row.
 | 9 | 3f | `2026-12-25-wave3-verdict-corrections` | Your choice, best **before 31 December** | **Dust** and **Synthesia** |
 | 10 | 3g | `2026-12-25-new-dev-ai-vendors` | Your choice | **AssemblyAI** and **Black Forest Labs** |
 | 11 | 3h | `2026-12-25-new-enterprise-ai-vendors` | Your choice | **Retell section 11**, then Sentry and Vapi |
-| 12 | 3i | Catalogue pull request | You must, if you ran any of 3d to 3h | |
-| 13 | 4, 5 | Signing key and rate limits | You must | |
-| 14 | 6, 7 | Deploy the backend, then the MCP server | You must | |
-| 15 | 8 | Deploy the website | You must | |
-| 16 | 8a | Migration: `2026-12-24-add-unknown-tool-demand` | You must, **only after step 8** | The live privacy page |
-| 17 | 8b | Policy watcher (its own database) | You must | |
-| 18 | 9, 10 | Publish to npm, then remove the notice | You must | |
-| 19 | 11 | Extension | When you are ready | |
+| 12 | 3i | `2026-12-25-new-wave6-vendors` | Your choice | **Exa** and **Tavily**, then Atlassian |
+| 13 | 3j | Catalogue pull request | You must, if you ran any of 3d to 3i | |
+| 14 | 4, 5 | Signing key and rate limits | You must | |
+| 15 | 6, 7 | Deploy the backend, then the MCP server | You must | |
+| 16 | 8 | Deploy the website | You must | |
+| 17 | 8a | Migration: `2026-12-24-add-unknown-tool-demand` | You must, **only after step 8** | The live privacy page |
+| 18 | 8b | Policy watcher (its own database) | You must | |
+| 19 | 9, 10 | Publish to npm, then remove the notice | You must | |
+| 20 | 11 | Extension | When you are ready | |
 
 **Don't run these two older packages:** `2026-12-22-optout-availability-triage` (3d replaces it) and
 `2026-12-23-wave1-facts-enrichment` (not part of this launch. After 3e it can't run any more).
@@ -109,11 +110,11 @@ It switches off every key customers made. Keys added by hand keep working.
 
 ## 3. Add the catalogue packages (prod)
 
-Run the ones you want in this order, a to h. Running a package is your approval of it. "HELD" inside a file is only a
+Run the ones you want in this order, a to i. Running a package is your approval of it. "HELD" inside a file is only a
 comment and doesn't stop it.
 
-**What visitors see:** 3a to 3c show nothing until step 6. 3e to 3h change ratings in the live API **straight away**, but
-the website only follows at step 8. So run 3e to 3h on a day when you can also finish 3i and step 8.
+**What visitors see:** 3a to 3c show nothing until step 6. 3e to 3i change ratings in the live API **straight away**, but
+the website only follows at step 8. So run 3e to 3i on a day when you can also finish 3j and step 8.
 
 **After each package**, the matching `verify.sql` must say `ok` on every row. For a remote file, Wrangler may print only a
 summary. Then run this instead and compare it with the table:
@@ -133,15 +134,16 @@ npx wrangler d1 execute policypeek-db --remote \
 | 3f | 130 | 87 | rev.com `not_compliant`, invideo.io `compliant_with_caveats`; harvey.ai, synthesia.io and dust.tt `compliant` |
 | 3g | 168 | 106 | |
 | 3h | 168 | 118 | |
+| 3i | 183 | 135 | |
 
-The counts assume you ran every row above. Take off what you skipped: 3b is 38 plan facts, 3c 64, 3f 4, and 3g 38 plus
-19 tools. If you removed Descript in 3c, take off 2 more. `tools` is also higher if a new tool was published since 23 December.
+The counts assume you ran every row above. Take off what you skipped: 3b is 38 plan facts, 3c 64, 3f 4, 3g 38 plus
+19 tools, 3h 12 tools, and 3i 15 plus 17 tools. If you removed Descript in 3c, take off 2 more. `tools` is also higher if a new tool was published since 23 December.
 
 **`malformed JSON`** means a package's safety check stopped it, because something in the database has changed. Nothing was
 written. Don't edit the SQL: skip that package and ask an agent to update it.
 
 **Way back for any package:** the same command with `rollback.sql` instead of `apply.sql`. To undo several, start with the
-last one you ran. For 3g and 3h, a card that was edited or rechecked since is kept on purpose. 3g and 3h need the table
+last one you ran. For 3g to 3i, a card that was edited or rechecked since is kept on purpose. 3g to 3i need the table
 from step 2, so undo them before you undo step 2.
 
 ### 3a. First 24 plan facts (approved)
@@ -280,7 +282,25 @@ npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25
 npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25-new-enterprise-ai-vendors/verify.sql
 ```
 
-### 3i. Catalogue pull request (only if you ran any of 3d to 3h)
+### 3i. 17 more vendors: AI agents and workplace tools (your choice)
+
+**Look first** (the README has the smaller points):
+
+- **Exa** is red. Its public privacy policy covers its search API and says search queries train its models. Business contracts
+  may differ, and the card says so.
+- **Tavily** is red. Its terms allow training on what you send to its AI features, but don't say if a plain search counts.
+- **Cognition (Devin)** is red because only paid plans can opt out, like Windsurf.
+- **Atlassian** gets "Company-wide policy", because Jira, Loom and Bitbucket follow different rules.
+
+If you disagree with one, skip the package and ask an agent to change it.
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25-new-wave6-vendors/apply.sql
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25-new-wave6-vendors/verify.sql
+```
+
+### 3j. Catalogue pull request (only if you ran any of 3d to 3i)
 
 Merge this **before step 8**. `refresh-site.mjs` won't warn you if you forget. The site would build, but Rev's page, for
 example, would show the new red rating next to the old "we do not permit" quote.
@@ -298,16 +318,17 @@ example, would show the new red rating next to the old "we do not permit" quote.
 
    | If you ran | The agent must |
    |---|---|
-   | Any of 3d to 3h | Update `facts.source.mjs` in `data-updates/2026-11-30-structured-facts/`, run `build-policy-facts.mjs --write`, and update tests that pin the catalogue |
+   | Any of 3d to 3i | Update `facts.source.mjs` in `data-updates/2026-11-30-structured-facts/`, run `build-policy-facts.mjs --write`, and update tests that pin the catalogue |
    | 3e | Apply `after-apply-frontend.patch` from that package |
    | 3f | Check the HeyGen guide in `frontend/src/guides.ts`, which compares Synthesia |
-   | 3g or 3h | Add the new vendors to `packages/core/src/registry/catalog-fingerprints.json` |
+   | 3g, 3h or 3i | Add the new vendors to `packages/core/src/registry/catalog-fingerprints.json` |
    | 3h | Remove the two `/tools/vercel.com` lines from `frontend/public/_redirects`, or the new Vercel page can't be opened |
-   | Any of 3b to 3h | Mark waves 2 and 3 approved, add the new plan facts to `generate-registry-snapshot.mjs` (without Descript, if you removed it), and rebuild the bundled data |
+   | 3b | Refresh the coding assistants guide, `frontend/src/guides/ai-coding-assistants-privacy-comparison.md`. In its table, GitHub Copilot's paid personal plan and Replit AI's business plan both become "Trains by default, you can opt out". Update the text to match. Also update `frontend/tests/stack-samples.browser.test.mjs`, which expects Supabase's business plan to be unchecked |
+   | Any of 3b to 3i | Mark waves 2 and 3 approved, add the new plan facts to `generate-registry-snapshot.mjs` (without Descript, if you removed it), and rebuild the bundled data |
 
 3. Merge it when CI is green, then `git checkout main && git pull`.
 
-If you ran only 3b or 3c, the last table row can wait: the API has the new facts, and the CLI, MCP server, extension and
+If you ran only 3b or 3c, their table rows can wait, but do them together: the API has the new facts, and the CLI, MCP server, extension and
 website get them with the next release.
 
 ## 4. Create the signing key (prod)
@@ -470,7 +491,7 @@ The second returns a verdict. The third must say the key "is not an active Pro k
 
 ## 8. Deploy the website, still marked "Not released yet" (prod)
 
-If you ran any of 3d to 3h, step 3i must be merged first.
+If you ran any of 3d to 3i, step 3j must be merged first.
 
 ```bash
 node scripts/refresh-site.mjs --deploy
