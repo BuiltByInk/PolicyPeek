@@ -20,6 +20,8 @@ real record, not an empty log.
   match. Tests guard the wording.
 - **Monthly email and Slack message:** now the "Monthly Verdict-Change Summary", not "ALL CLEAR" or "Compliance
   Attestation". The email shows when each tool was last checked and marks any not checked since the month began.
+- **Verdict wording:** customer emails, Slack messages and the watchlist page use the badge wording, not status codes.
+  The CSV has a new `verdict` column beside `compliance_status`. Internal changelog notes no longer go to customers.
 - **Rechecks:** up to 5 catalog tools a day, was 3, so about 150 tools fit in 30 days. In the worst case a run exceeds the
   Workers Free limit of 50 outbound calls, so this relies on the Workers Paid plan.
 

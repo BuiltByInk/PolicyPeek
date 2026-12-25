@@ -4,6 +4,7 @@ import {
   dispatchWatchlistChangeAlerts,
   previousMonthWindow,
   sendMonthlyAllClearAttestations,
+  customerNote,
 } from "./watchlistAlerts";
 
 const NODE_FS: string = "node:fs";
@@ -58,6 +59,8 @@ const ROLLBACK = readFileSync(
   "utf8",
 );
 
+// Raw status codes, which the site never shows. "compliance" in fixed wording is fine.
+const RAW_CODE = /\b(?:not_)?compliant|unrated|shared_domain|not_ai_tool|not_in_catalog/;
 const ADMIN_TOKEN = "test-admin-token-0123456789abcdef";
 const TEST_SLACK_WEBHOOK = [
   "https://hooks.slack.com",
@@ -148,7 +151,10 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
     expect(first).toEqual({ checked: 1, emailSent: 1, slackSent: 1, failed: 0 });
     expect(sentEmails).toHaveLength(1);
     expect(sentEmails[0].to).toEqual(["sec@acme.io"]);
-    expect(sentEmails[0].subject).toContain("OpenAI (openai.com) changed: compliant_with_caveats -> not_compliant");
+    expect(sentEmails[0].subject).toBe('[PolicyPeek Alert] OpenAI (openai.com) changed from "Trains by default, you can opt out" to "Trains on your data, no opt-out"');
+    expect(sentEmails[0].text).toContain("Previous verdict: Trains by default, you can opt out\nNew verdict: Trains on your data, no opt-out");
+    expect(sentSlack[0].text).toContain('to "Trains on your data, no opt-out"');
+    for (const sent of [sentEmails[0].subject, sentEmails[0].text, sentSlack[0].text]) expect(sent).not.toMatch(RAW_CODE);
     expect(sentSlack).toHaveLength(1);
     expect(sentSlack[0].text).toContain("openai.com");
     expect(sentSlack[0].redirect).toBe("error");
@@ -176,10 +182,13 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
     expect(sentEmails[0].text).toContain("PolicyPeek Monthly Verdict-Change Summary (2026-12)");
     expect(sentEmails[0].text).toContain("no verdict changes were recorded");
     expect(sentEmails[0].text).toContain("Checked since 2026-12-01: 1 of 3");
-    expect(sentEmails[0].text).toMatch(/OpenAI \(openai\.com\): \S+ \(last checked 2026-12-20\)/);
-    expect(sentEmails[0].text).toMatch(/Claude \(claude\.com\): \S+ \(last checked 2026-11-20, not since 2026-12-01\)/);
-    expect(sentEmails[0].text).toContain("unlisted.example: not_in_catalog_yet (no check on record)");
-    for (const sent of [sentEmails[0].subject, sentEmails[0].text, sentSlack[0].text]) expect(sent).not.toMatch(/all[- ]?clear|attestation/i);
+    expect(sentEmails[0].text).toMatch(/OpenAI \(openai\.com\): Trains by default, you can opt out \(last checked 2026-12-20\)/);
+    expect(sentEmails[0].text).toMatch(/Claude \(claude\.com\): Doesn't train on your data \(last checked 2026-11-20, not since 2026-12-01\)/);
+    expect(sentEmails[0].text).toContain("unlisted.example: Not in the catalog yet (no check on record)");
+    for (const sent of [sentEmails[0].subject, sentEmails[0].text, sentSlack[0].text]) {
+      expect(sent).not.toMatch(/all[- ]?clear|attestation/i);
+      expect(sent).not.toMatch(RAW_CODE);
+    }
 
     // Idempotent for the same month.
     const dupRes = await sendMonthlyAllClearAttestations(env, new Date("2027-01-01T09:00:00.000Z"));
@@ -197,6 +206,14 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
     expect(summaryRes.emailSent).toBe(1);
     expect(sentEmails[1].subject).toContain("(1 recorded verdict change in 2027-01)");
     expect(sentEmails[1].text).toContain("Result: 1 recorded verdict change in 2027-01:");
+    expect(sentEmails[1].text).toContain('- OpenAI (openai.com): from "Trains by default, you can opt out" to "Trains on your data, no opt-out" (2027-01-15)');
+    expect(sentEmails[1].text).not.toMatch(RAW_CODE);
+  });
+
+  it("keeps internal changelog notes and status codes out of customer alerts", () => {
+    for (const internal of [null, "trigger: update", "approved from pending_check #4", "auto-published from pending_check #4", "demoted by admin: wrong (was compliant, trains=1)"]) expect(customerNote(internal)).toBeNull();
+    expect(customerNote("Removed opt-out")).toBe("Removed opt-out");
+    expect(customerNote("Moved to not_compliant after review")).toBe('Moved to "Trains on your data, no opt-out" after review');
   });
 
   it("protects admin trigger endpoint and verifies rollback SQL cleanly", async () => {

@@ -177,7 +177,7 @@ const jsonLd = {
 
   <script>
     import { getStack } from "../lib/stackStore";
-    import { buildAuditPackCsv, safeAuditFilename, type AuditPackItem } from "../lib/auditPack";
+    import { buildAuditPackCsv, safeAuditFilename, verdictText, type AuditPackItem } from "../lib/auditPack";
 
     import { KEY_PLACEHOLDER, mcpKeySnippet, signSnippet } from "../devtools";
 
@@ -470,7 +470,7 @@ const jsonLd = {
           tr.appendChild(tdDomain);
 
           const tdStatus = document.createElement("td");
-          tdStatus.textContent = item.compliance_status ?? "not_in_catalog_yet";
+          tdStatus.textContent = verdictText(item.compliance_status);
           tr.appendChild(tdStatus);
 
           const tdChecked = document.createElement("td");

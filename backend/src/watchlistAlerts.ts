@@ -1,5 +1,6 @@
 import type { Env } from "./index";
 import { cleanText } from "./textUtil";
+import { VERDICT_LABELS, verdictLabel } from "./verdictLabels";
 import { validateSlackWebhookUrl } from "./watchlist";
 
 interface PendingChangeAlertRow {
@@ -166,19 +167,31 @@ async function sendSlackMessage(
   }
 }
 
+/**
+ * A changelog note a customer can read, or null. Notes the pipeline and the
+ * admin endpoints write are internal (check ids, raw facts), so they are left
+ * out. Status codes in a hand-written note become the badge wording.
+ */
+export function customerNote(note: string | null): string | null {
+  if (!note || /^(trigger:|approved from |auto-published from |demoted by admin)/.test(note)) return null;
+  return note.replace(/\b(?:not_compliant|compliant_with_caveats|shared_domain_unverified|not_ai_tool)\b/g, (code) => `"${VERDICT_LABELS[code]}"`);
+}
+
 export function formatChangeAlertText(row: PendingChangeAlertRow, baseUrl: string): { subject: string; body: string } {
   const toolUrl = `${baseUrl}/tools/${encodeURIComponent(row.domain)}/`;
   const changesUrl = `${baseUrl}/changes/`;
-  const subject = `[PolicyPeek Alert] ${row.tool_name} (${row.domain}) changed: ${row.old_status} -> ${row.new_status}`;
+  const subject = `[PolicyPeek Alert] ${row.tool_name} (${row.domain}) changed from "${verdictLabel(row.old_status)}" to "${verdictLabel(row.new_status)}"`;
   const lines = [
     `PolicyPeek Watchlist Alert — ${row.watchlist_name}`,
     "",
     `Tool: ${row.tool_name} (${row.domain})`,
-    `Status change: ${row.old_status} -> ${row.new_status}`,
+    `Previous verdict: ${verdictLabel(row.old_status)}`,
+    `New verdict: ${verdictLabel(row.new_status)}`,
     `Recorded at: ${row.changed_at}`,
   ];
   if (row.tool_summary) lines.push(`Summary: ${cleanText(row.tool_summary, 300)}`);
-  if (row.note && !row.note.startsWith("trigger:")) lines.push(`Change note: ${cleanText(row.note, 300)}`);
+  const note = customerNote(row.note);
+  if (note) lines.push(`Change note: ${cleanText(note, 300)}`);
   lines.push(
     "",
     `Tool report: ${toolUrl}`,
@@ -304,7 +317,7 @@ export function formatMonthlyAttestation(
 
   if (changes.length > 0) {
     for (const c of changes) {
-      lines.push(`- ${c.tool_name} (${c.domain}): ${c.old_status} -> ${c.new_status} (${c.changed_at.slice(0, 10)})`);
+      lines.push(`- ${c.tool_name} (${c.domain}): from "${verdictLabel(c.old_status)}" to "${verdictLabel(c.new_status)}" (${c.changed_at.slice(0, 10)})`);
     }
     lines.push("");
   }
@@ -312,7 +325,7 @@ export function formatMonthlyAttestation(
   lines.push("Your tools, with the date each was last checked:");
   for (const t of tools) {
     const label = t.tool_name ? `${t.tool_name} (${t.domain})` : t.domain;
-    const status = t.compliance_status ?? "not_in_catalog_yet";
+    const status = t.compliance_status ? verdictLabel(t.compliance_status) : "Not in the catalog yet";
     const checked = !t.last_checked_at
       ? "no check on record"
       : `last checked ${t.last_checked_at.slice(0, 10)}${checkedSince(t) ? "" : `, not since ${monthStart}`}`;

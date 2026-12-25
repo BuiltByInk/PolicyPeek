@@ -30,7 +30,8 @@ test("watchlist dashboard avoids unsafe innerHTML sinks and wires /v1/watchlist 
   assert.doesNotMatch(src, /\.innerHTML\s*=/);
 });
 
-import { csvCell, buildAuditPackCsv, safeAuditFilename } from "../src/lib/auditPack.ts";
+import { VERDICTS } from "../src/verdicts.ts";
+import { csvCell, buildAuditPackCsv, safeAuditFilename, verdictText } from "../src/lib/auditPack.ts";
 
 test("auditPack.ts neutralizes CSV formula injection and builds RFC-4180 CSV", () => {
   assert.equal(csvCell("=HYPERLINK(\"http://evil\")"), "\"'=HYPERLINK(\"\"http://evil\"\")\"");
@@ -58,8 +59,10 @@ test("auditPack.ts neutralizes CSV formula injection and builds RFC-4180 CSV", (
       },
     ],
   });
+  assert.match(csv, /,tool_name,verdict,compliance_status,last_checked_at,/);
+  assert.equal(verdictText(null), "Not in the catalog yet");
   assert.match(csv, /^watchlist_name,account_email,plan,/);
-  assert.match(csv, /Acme Stack,ops@acme\.io,starter,2026-12-22T21:00:00Z,openai\.com,ChatGPT,compliant_with_caveats/);
+  assert.match(csv, /Acme Stack,ops@acme\.io,starter,2026-12-22T21:00:00Z,openai\.com,ChatGPT,"Trains by default, you can opt out",compliant_with_caveats,/);
   assert.equal(safeAuditFilename("Acme Client #1!", "2026-12-22T21:00:00Z"), "policypeek-watchlist-acme-client-1-2026-12-22.csv");
 });
 
@@ -74,4 +77,12 @@ test("/watchlist/ and /stack/ don't promise attestations, audit packs or instant
   // "Once a day" holds because the daily cron sends the alerts.
   const index = readFileSync(resolve(HERE, "../../backend/src/index.ts"), "utf8");
   assert.match(index, /case "due-rechecks":[\s\S]*?dispatchWatchlistChangeAlerts\(env[\s\S]*?return;/);
+});
+
+test("customer emails and the CSV use the badge wording for every status", () => {
+  const src = readFileSync(resolve(HERE, "../../backend/src/verdictLabels.ts"), "utf8");
+  const block = src.match(/VERDICT_LABELS[^=]*= \{([\s\S]*?)\n\};/)[1];
+  const backend = Object.fromEntries([...block.matchAll(/^\s*(\w+): "(.*)",$/gm)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(backend, Object.fromEntries(VERDICTS.map((v) => [v.status, v.label])));
+  for (const v of VERDICTS) assert.equal(verdictText(v.status), v.label);
 });

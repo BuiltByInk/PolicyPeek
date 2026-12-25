@@ -1,3 +1,11 @@
+import { VERDICTS } from "../verdicts.ts";
+
+/** The badge wording for a status code, or a plain line for a tool we don't list. */
+export function verdictText(status: string | null): string {
+  if (!status) return "Not in the catalog yet";
+  return VERDICTS.find((v) => v.status === status)?.label ?? status;
+}
+
 export interface AuditPackItem {
   domain: string;
   tool_name: string | null;
@@ -40,6 +48,7 @@ export function buildAuditPackCsv(input: AuditPackInput): string {
     "generated_at_utc",
     "domain",
     "tool_name",
+    "verdict",
     "compliance_status",
     "last_checked_at",
     "custom_policy_url",
@@ -58,6 +67,7 @@ export function buildAuditPackCsv(input: AuditPackInput): string {
         csvCell(input.generatedAt),
         csvCell(item.domain),
         csvCell(item.tool_name ?? ""),
+        csvCell(verdictText(item.compliance_status)),
         csvCell(item.compliance_status ?? "not_in_catalog_yet"),
         csvCell(item.last_checked_at ?? ""),
         csvCell(item.custom_policy_url ?? ""),
