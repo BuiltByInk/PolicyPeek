@@ -1,0 +1,8 @@
+Source: https://wandb.ai/site/terms/
+Read: 2026-12-25T07:57:36.196Z, live page, rendered in Chromium.
+Date on the page: last updated December 14, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+“DPA” means W&B’s Data Processing Addendum located at: https://wandb.ai/site/dpa (or successor site)
+Customer Data. In connection with its use of the W&B Assets, Customer may transfer Customer Data to W&B and Customer grants W&B the right to use Customer Data to (i) provide and improve the W&B Assets, (ii) develop new product offerings, and (iii) for the purposes of providing and improving AI Features. Customer grants W&B a limited right to use Customer Data in accordance with this Agreement, and the DPA and BAA (as applicable). Customer shall have sole responsibility for the provision of, accuracy, quality, and legality of Customer Data and the means by which Customer acquired Customer Data.
+DPA. With respect to any Customer Data that constitutes Personal Data (as such term is defined in the DPA), the parties will comply with the DPA.

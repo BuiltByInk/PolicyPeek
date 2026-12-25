@@ -1,0 +1,6 @@
+Source: https://www.assemblyai.com/legal/data-processing-addendum
+Read: 2026-12-25T07:59:27.382Z, live page, rendered in Chromium.
+Date on the page: last modified January 22, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Data Processing Addendum (“DPA”) supplements the Terms of Service or other written or digital agreement (the “Agreement”) entered into by and between the customer identified in the Agreement (“Customer”) and AssemblyAI Inc. (“AssemblyAI”) (together with Customer, the “Parties”). This DPA incorporates the terms of the Agreement, and any capitalized terms that are used but not defined in this DPA shall have the meanings set forth in the Agreement.

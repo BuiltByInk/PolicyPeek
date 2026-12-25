@@ -1,0 +1,8 @@
+Source: https://openrouter.ai/docs/guides/privacy/provider-logging
+Read: 2026-12-25T07:51:49.445Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Wherever possible, OpenRouter works with providers to ensure that prompts will not be trained on, but there are exceptions. If you opt out of training in your account settings, OpenRouter will not route to providers that train. This setting has no bearing on OpenRouter’s own policies and what we do with your prompts.
+Providers also have their own data retention policies, often for compliance reasons. You can enforce Zero Data Retention (ZDR) routing in your privacy settings, in guardrails, or per request with provider.zdr: true. Whether ZDR-enforced traffic also allows Safety Retention endpoints is configured in your privacy settings and guardrails (and inherited by provider.zdr: true), and you can ignore individual providers via provider routing. The default retention policies as reflected in each provider’s terms are shown below.
+On the Business and Enterprise plans, OpenRouter supports in-region routing in the EU and US. There is no setting to turn on: send a request to https://eu.openrouter.ai or https://us.openrouter.ai, and its prompts and completions are processed within that region and do not leave it. See In-Region Routing for details.

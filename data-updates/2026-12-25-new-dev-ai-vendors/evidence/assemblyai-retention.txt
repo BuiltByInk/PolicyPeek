@@ -1,0 +1,8 @@
+Source: https://www.assemblyai.com/docs/data-retention-and-model-training
+Read: 2026-12-25T07:57:23.270Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+GDPR compliance
+We consider model training critical to providing you with the most accurate models and services that we can. Only certain files submitted to the API, as permitted by the applicable contract, are used for model training. These files undergo a redaction process designed to redact personally identifiable information before any remaining data is used for model training. We will not use files you submit for model training if you are subject to a Business Associate Addendum, are utilizing our European servers, or if you have opted out from model training. You can find more information on if and how to opt out here.
+If you are opted out of model training, we offer zero data retention of audio and transcripts for our Streaming product. Certain metadata about the transcript is stored and maintained for logging and billing purposes.

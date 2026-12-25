@@ -1,0 +1,6 @@
+Source: https://www.voyageai.com/privacy
+Read: 2026-12-25T07:57:26.137Z, live page, rendered in Chromium.
+Date on the page: last updated February 20, 2025
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Notwithstanding anything in Section 3 to the contrary, unless you ‘opt out’ as described below, you grant Voyage AI (and its successors and assigns) a worldwide, irrevocable, perpetual, royalty-free, fully paid-up, right and license to use, copy, reproduce, distribute, prepare derivative works of, display and perform the Customer Content: (i) to maintain and provide you with the Service, (ii) to exercise its rights and obligations, and otherwise enforce, the Voyage AI Terms of Service, and (iii) to train, improve, and otherwise further develop the Service (such as by training the artificial intelligence models we use). Notwithstanding the foregoing, other than to our sub-processors and subcontractor acting on our behalf, we will not disclose your Customer Content to third parties other than in an aggregate and anonymized manner that does not identify you.

@@ -1,0 +1,7 @@
+Source: https://www.langchain.com/privacy-policy
+Read: 2026-12-25T07:57:20.502Z, live page, rendered in Chromium.
+Date on the page: last updated December 3, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Research, development, and analytics. We use personal information for research, analytics, and product development, including to improve the Services and our business. Depending on the terms that apply to your use of the Services, this may include using personal information to develop, train, and fine-tune the AI models and systems that power the Services and our internal operations. As part of these activities, we may create aggregated or de-identified data from personal information by applying reasonable measures to remove information that identifies you, and we will not attempt to re-identify you. We do not use data that customers process or store in the LangSmith Platform to train or fine-tune our AI models unless the customer opts in through the LangSmith Platform.
+We have appointed a representative in the EU and the UK. For the EU, please contact our representative by post at INSTANT EU GDPR REPRESENTATIVE LIMITED Office 2 12A Lower Main Street, Lucan Co. Dublin K78 X5P8 Ireland, or by email at contact@gdprlocal.com. In the UK, please contact our representative by post at GDPR Local Ltd 1st Floor Front Suite 27-29 North Street, Brighton England BN1 1EB, or by email at contact@gdprlocal.com.

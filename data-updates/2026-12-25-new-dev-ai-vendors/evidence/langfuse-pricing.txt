@@ -1,0 +1,6 @@
+Source: https://langfuse.com/pricing
+Read: 2026-12-25T07:57:39.514Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Langfuse Cloud is hosted on AWS and data is stored in the US, EU, or Japan depending on your selection. Enterprise customers can also choose a HIPAA-compliant US region. See our security and privacy documentation for more details.

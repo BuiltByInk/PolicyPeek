@@ -1,0 +1,6 @@
+Source: https://huggingface.co/privacy
+Read: 2026-12-25T07:51:44.593Z, live page, rendered in Chromium.
+Date on the page: effective March 28, 2023
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Pursuant to applicable data protection laws, and especially the European Union’s General Data Protection Regulation (EU) 2016/679 (the “GDPR”), Hugging Face remains under an obligation to notify the Users about the legal basis on which their Personal Information is processed.

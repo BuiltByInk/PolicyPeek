@@ -1,0 +1,7 @@
+Source: https://modal.com/docs/guide/security
+Read: 2026-12-25T07:57:31.135Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Files	Volumes, Images	Persistent until you delete them
+Servers, Endpoints, and Model APIs have zero data retention. Request and response payloads are never written to disk and pass through Modal only as in-flight network traffic.

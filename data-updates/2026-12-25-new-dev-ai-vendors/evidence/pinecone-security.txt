@@ -1,0 +1,6 @@
+Source: https://www.pinecone.io/security/
+Read: 2026-12-25T07:57:22.651Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Pinecone uses encryption at rest and in transit, with AES-256 encryption standard. Your data remains isolated and protected, and is only used for servicing API calls.

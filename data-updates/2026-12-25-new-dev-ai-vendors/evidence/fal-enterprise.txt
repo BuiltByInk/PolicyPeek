@@ -1,0 +1,6 @@
+Source: https://fal.ai/enterprise-hub
+Read: 2026-12-25T08:01:34.865Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Your data stays yours, period. We never train our models on our enterprise customers' data. We ensure that all data is handled with the highest level of security and privacy. Our infrastructure is designed to protect your data from unauthorized access and breaches.

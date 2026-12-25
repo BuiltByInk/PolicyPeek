@@ -1,0 +1,6 @@
+Source: https://www.cerebras.ai/privacy-policy
+Read: 2026-12-25T07:57:20.555Z, live page, rendered in Chromium.
+Date on the page: effective August 27, 2024
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We retain your Personal Data for the period necessary to fulfill the purposes outlined in this Policy. The length of time for which we retain information depends on the purposes for which we collected and use it and your choices, after which time we may delete and/or aggregate it. We may also retain and use this information as necessary to comply with our legal obligations, resolve disputes, or enforce our agreements. We do not retain inputs and outputs associated with our training, inference and chatbot Services. We delete logs associated with our training, inference and chatbot Services when they are no longer necessary to provide services to you

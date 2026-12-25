@@ -1,0 +1,6 @@
+Source: https://www.langchain.com/terms-of-service
+Read: 2026-12-25T07:57:23.825Z, live page, rendered in Chromium.
+Date on the page: last updated November 19, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+4.2 Customer Data. As between Customer and LangChain, Customer Data and Customer Confidential Information are and will remain owned exclusively by Customer, the User, or their licensors, as applicable. Customer warrants that it has all rights necessary to provide any information, data, or other materials that it provides hereunder. Customer hereby grants LangChain a limited-term license to utilize Customer Data as necessary for LangChain to provide the LangSmith Platform in accordance with this Agreement and each Order Form executed hereunder. LangChain agrees that it will not use Customer Data to train on, develop, or otherwise improve its products, including any large language models.

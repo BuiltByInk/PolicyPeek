@@ -1,0 +1,8 @@
+Source: https://modal.com/legal/terms
+Read: 2026-12-25T07:57:28.031Z, live page, rendered in Chromium.
+Date on the page: effective May 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Protection of Customer Data.Modal will maintain administrative, physical, and technical safeguards for protection of the security, confidentiality and integrity of Customer Data in accordance with its security documentation, which will be made available to Customer on request, and Modal's Data Processing Addendum attached as Exhibit A, which is incorporated herein by reference. Those safeguards will include, but will not be limited to, measures for preventing access, use, modification or disclosure of Customer Data by Modal personnel except: (a) to provide the Service and to prevent or address service or technical problems, or (b) as Customer expressly permits in writing.
+Modal will not, except with Customer's prior written consent: (i) train any AI model using Customer Data, or (ii) export Customer Data into, or cause Customer Data to be ingested by, large language models.
+"EU Data Protection Law": Regulation 2016/679 of the European Parliament and of the Council on the protection of natural persons with regard to the Processing of Personal Data and on the free movement of such data (General Data Protection Regulation) ("GDPR") and the EU e-Privacy Directive (Directive 2002/58/EC), each as implemented and transposed into local law by any EU member states.

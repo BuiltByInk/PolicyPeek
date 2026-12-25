@@ -1,0 +1,6 @@
+Source: https://huggingface.co/docs/inference-providers/security
+Read: 2026-12-25T07:51:50.706Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Hugging Face does not store any user data for training purposes. We do not store the request body or response when routing requests through Hugging Face. Logs are kept for debugging purposes for up to 30 days, but no user data or tokens are stored.

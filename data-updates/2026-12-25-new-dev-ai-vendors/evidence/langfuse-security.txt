@@ -1,0 +1,6 @@
+Source: https://langfuse.com/security
+Read: 2026-12-25T07:57:36.579Z, live page, rendered in Chromium.
+Date on the page: last updated 12/10/2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Langfuse is GDPR compliant, and offers data retention, data masking and data deletion capabilities to manage the processing of personal data. You can enter into a DPA with Langfuse.
