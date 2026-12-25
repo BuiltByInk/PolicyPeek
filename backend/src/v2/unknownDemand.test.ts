@@ -201,3 +201,26 @@ describe("migration", () => {
     expect(objects(db)).toEqual([]);
   });
 });
+
+// The privacy notice says "The extension's lookups aren't counted."
+describe("the browser extension", () => {
+  it("looks up listed and unlisted sites without adding to the count", async () => {
+    const { lookUp } = (await import("../../../extension/lookup.js" as string)) as { lookUp: (d: string) => Promise<{ via: string; domain: string } | null> };
+    const { db, call, settle } = await setup();
+    const asked: string[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      const u = new URL(String(url));
+      asked.push(u.pathname + u.search);
+      return call(u.pathname + u.search);
+    });
+    expect(await lookUp("app.newtool.ai")).toBeNull();
+    expect(await lookUp("chat.openai.com")).toMatchObject({ via: "v2", domain: "openai.com" });
+    await settle();
+    expect(asked).toEqual(["/v1/lookup?domain=app.newtool.ai", "/v1/lookup?domain=chat.openai.com", "/v2/lookup?domain=openai.com"]);
+    expect(rows(db)).toEqual([]);
+    // The same site asked of v2 directly is counted, so an empty table means something.
+    await call("/v2/lookup?domain=app.newtool.ai");
+    await settle();
+    expect(counts(db)).toEqual({ "newtool.ai": 1 });
+  });
+});

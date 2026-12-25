@@ -12,6 +12,9 @@ line: "scope only, no code yet" (2026-08).
 > `node extension/scripts/sync-manifest-matches.mjs`. Tests:
 > `node --test extension/tests/*.test.mjs`.
 
+> **v0.3.0 (24 Dec 2026)** adds a plan switcher and a team policy that stays on the device.
+> `README.md` describes the current behaviour.
+
 ## Goal
 
 Surface a tool's badge passively while the user browses, so the free-tier

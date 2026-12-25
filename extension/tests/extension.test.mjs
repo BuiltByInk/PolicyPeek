@@ -9,6 +9,8 @@ const manifest = JSON.parse(read("manifest.json"));
 
 const store = {};
 const icons = [];
+const titles = [];
+const badges = [];
 const requests = [];
 const alarms = new Map();
 let network;
@@ -32,7 +34,12 @@ globalThis.chrome = {
     create: async (n, o) => void alarms.set(n, o),
     clear: async (n) => alarms.delete(n),
   },
-  action: { setIcon: async (o) => void icons.push(o), setTitle: async () => {} },
+  action: {
+    setIcon: async (o) => void icons.push(o),
+    setTitle: async (o) => void titles.push(o.title),
+    setBadgeText: async (o) => void badges.push(o),
+    setBadgeBackgroundColor: async () => {},
+  },
 };
 globalThis.fetch = async (url, init) => {
   if (String(url).startsWith("chrome-extension://")) return Response.json(catalog);
@@ -41,11 +48,12 @@ globalThis.fetch = async (url, init) => {
 };
 const { changedEntries, findEntry, loadCatalog, refreshCatalog, DATASET_URL } = await import("../catalog.js");
 const { handlePage } = await import("../background.js");
-const { planBlocks, snippetFor, stackUrl } = await import("../details.js");
+const { describePlan, fromCatalog, snippetFor, stackUrl } = await import("../plans.js");
+const { BLOCKED } = await import("../policy.js");
 
 beforeEach(() => {
   for (const k of Object.keys(store)) delete store[k];
-  for (const list of [icons, requests]) list.length = 0;
+  for (const list of [icons, titles, badges, requests]) list.length = 0;
   alarms.clear();
   network = () => {
     throw new Error("no network expected");
@@ -62,6 +70,7 @@ describe("manifest", () => {
     assert.ok(!script.matches.some((m) => /google\.com|microsoft\.com|amazon\.com/.test(m)), "shared domains are not one tool");
     assert.ok(!script.all_frames);
   });
+  it("is version 0.3.0", () => assert.equal(manifest.version, "0.3.0"));
   it("asks for nothing beyond activeTab, storage and alarms", () => {
     assert.deepEqual([...manifest.permissions].sort(), ["activeTab", "alarms", "storage"]);
     assert.deepEqual(manifest.host_permissions, ["https://api.getpolicypeek.com/*"]);
@@ -94,6 +103,15 @@ describe("visiting a page", () => {
     store["dismissed:claude.com"] = true;
     assert.equal((await page("https://claude.com/")).dismissed, true);
     assert.equal((await page("https://notion.com/")).dismissed, false);
+  });
+  it("marks a tab that breaks the team policy, on the device", async () => {
+    store.teamPolicy = { version: "1", context: "business_team", rules: { deny_domains: ["claude.com"] } };
+    await page("https://claude.com/");
+    await page("https://notion.com/");
+    assert.deepEqual(badges, [{ tabId: 5, text: "!" }, { tabId: 5, text: "" }]);
+    assert.equal(titles[0], BLOCKED);
+    assert.match(titles[1], /^PolicyPeek: /);
+    assert.deepEqual(requests, []);
   });
   it("has no network code in the content script", () => {
     assert.doesNotMatch(read("content.js"), /fetch\(|XMLHttpRequest|WebSocket|sendBeacon|innerHTML|location\b/);
@@ -136,12 +154,12 @@ describe("daily update", () => {
 describe("popup details", () => {
   const entry = findEntry(catalog.domains, "claude.com");
   it("quotes the evidence, and gives no verdict for an unchecked plan", () => {
-    const [consumer] = planBlocks(entry, "consumer");
+    const consumer = describePlan(fromCatalog(entry), "consumer_free");
     assert.ok(consumer.quote && consumer.source.startsWith("https://"));
-    const unchecked = findEntry(catalog.domains, "elevenlabs.io");
-    assert.deepEqual(planBlocks(unchecked, "api").map((b) => b.label), ["Not checked separately", "Not checked separately"]);
-    const checked = planBlocks(entry, "api")[1];
-    assert.equal(checked.label, "Doesn't train on your data");
+    const unchecked = fromCatalog(findEntry(catalog.domains, "elevenlabs.io"));
+    for (const plan of ["paid_personal", "business_team", "api_sdk"]) assert.equal(describePlan(unchecked, plan).badge.label, "Not checked separately");
+    const checked = describePlan(fromCatalog(entry), "api_sdk");
+    assert.equal(checked.badge.label, "Doesn't train on your data");
     assert.ok(checked.quote && checked.source.startsWith("https://"));
   });
   it("builds the snippet and stack link", () => {
@@ -156,7 +174,7 @@ describe("popup details", () => {
   it("uses the site's badge wording", () => {
     const verdicts = readFileSync(new URL("../../frontend/src/verdicts.ts", import.meta.url), "utf8");
     for (const status of new Set(Object.values(catalog.domains).map((d) => d.status))) {
-      const label = planBlocks({ ...entry, status }, "consumer")[0].label;
+      const label = describePlan(fromCatalog({ ...entry, status }), "consumer_free").badge.label;
       assert.ok(verdicts.includes(`status: "${status}", label: "${label}"`), status);
     }
   });
