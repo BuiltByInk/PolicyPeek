@@ -32,6 +32,12 @@ test("nested quotes stay inside the outer quote", () => {
   assert.deepEqual(unit('Says "first quoted clause here." Then "Privacy". Then "second quoted clause here."'), ["first quoted clause here.", "second quoted clause here."]);
 });
 
+test("short fragments inside PolicyPeek's own sentence are not shown as clauses", () => {
+  assert.deepEqual(unit('The terms license inputs to "train and improve" its products.'), []);
+  assert.deepEqual(unit('It is "not for consumer use". It says: "We do not train on your inputs or outputs."'), ["We do not train on your inputs or outputs."]);
+  assert.deepEqual(unit('"Internal Development" means when we improve the Platform.'), ['"Internal Development" means when we improve the Platform.']);
+});
+
 test("unbalanced quote marks fall back to the old pairing (no worse than before)", () => {
   assert.deepEqual(unit('Says "an unclosed quote that keeps going and "another bit here"'), ["an unclosed quote that keeps going and"]);
 });

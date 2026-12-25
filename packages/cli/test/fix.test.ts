@@ -82,10 +82,10 @@ describe("fix options, for every vendor in the catalog", () => {
   });
 
   it("leaves denied vendors out of the alternatives, and marks those that fail the policy", () => {
-    const rules = { deny_domains: ["claude.com"] };
-    assert.ok(planOne("deepseek.com", "api_sdk").options.alternatives.some((a) => a.domain === "claude.com"));
+    const denied = planOne("deepseek.com", "api_sdk").options.alternatives[0]!.domain;
+    const rules = { deny_domains: [denied] };
     const names = planOne("deepseek.com", "api_sdk", { rules }).options.alternatives.map((a) => a.domain);
-    assert.ok(names.length > 0 && !names.includes("claude.com"));
+    assert.ok(names.length > 0 && !names.includes(denied));
     assert.ok(planOne("deepseek.com", "api_sdk").options.alternatives.every((a) => a.passes_policy));
     // strict-gdpr also wants a DPA for the plan, and only some of these vendors have one on file.
     const strict = planOne("deepseek.com", "api_sdk", { preset: "strict-gdpr" }).options.alternatives;
