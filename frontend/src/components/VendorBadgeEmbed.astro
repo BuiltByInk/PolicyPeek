@@ -107,17 +107,15 @@ const mdSnippet = buildMarkdownEmbedSnippet(tool);
   .vendor-badge {
     margin: 1.75rem 0 0;
     max-width: 46rem;
-    border: 2px solid var(--line-soft);
+    border: 1px solid var(--edge);
     background: var(--panel);
+    border-radius: var(--r);
   }
   .badge-details summary {
     cursor: pointer;
     padding: 0.75rem 1rem;
-    font-family: var(--font-head);
     font-size: 0.95rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-weight: 600;
     color: var(--fg);
   }
   .badge-body {
@@ -147,11 +145,8 @@ const mdSnippet = buildMarkdownEmbedSnippet(tool);
   .embed-label {
     display: block;
     margin-bottom: 0.3rem;
-    font-family: var(--font-head);
     font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-weight: 600;
     color: var(--muted);
   }
   .embed-row {
@@ -168,21 +163,19 @@ const mdSnippet = buildMarkdownEmbedSnippet(tool);
     line-height: 1.4;
     color: var(--fg);
     background: var(--bg);
-    border: 2px solid var(--line);
-    border-radius: 0;
+    border: 1px solid var(--field);
+    border-radius: var(--r-sm);
     resize: vertical;
   }
   .embed-copy {
     padding: 0.45rem 0.85rem;
-    font-family: var(--font-head);
+    font-family: var(--font-body);
     font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-weight: 600;
     color: var(--bg);
     background: var(--fg);
-    border: 2px solid var(--fg);
-    border-radius: 0;
+    border: 1px solid var(--fg);
+    border-radius: var(--r-sm);
     cursor: pointer;
     white-space: nowrap;
   }

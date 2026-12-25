@@ -9,12 +9,9 @@
 .row .tiers { margin: 0; display: grid; gap: 0.6rem; }
 .row .tiers dt {
   margin: 0 0 0.3rem;
-  font-family: var(--font-head);
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.3;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--muted);
 }
 .row .tiers dd { margin: 0; }
@@ -28,9 +25,9 @@
 }
 
 /* Tool page: one verdict block per tier, and the evidence table. */
-table.verdict-summary tr.tier td { font-weight: 700; }
-table.verdict-summary .hash { font-family: var(--font-mono); overflow-wrap: anywhere; }
-section.evidence { margin: 2rem 0; }
-section.evidence .tablewrap { overflow-x: auto; max-width: 46rem; }
+table.verdict-summary tr.tier td { font-weight: 650; }
+table.verdict-summary .hash { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 400; overflow-wrap: anywhere; }
+section.evidence { margin: 0 0 2.5rem; }
+section.evidence .tablewrap { max-width: 46rem; }
 section.label .slab.tier-k { margin: 0; border-bottom: 1px solid var(--line-soft); }
 section.label .why-t + .why-t { margin-top: 0.6rem; }

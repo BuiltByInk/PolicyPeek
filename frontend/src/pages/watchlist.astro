@@ -763,31 +763,24 @@ const jsonLd = {
 </Layout>
 
 <style>
-  .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin: 0 0 0.4rem;
-  }
   .lead { max-width: 64ch; margin-bottom: 1.5rem; }
   .muted { color: var(--muted); }
   .small { font-size: 0.88rem; }
   .msg { font-size: 0.88rem; color: var(--muted); margin: 0.5rem 0 0; }
   .status-banner {
     padding: 0.75rem 1rem;
-    border: 2px solid var(--line);
-    border-left: 6px solid var(--id);
+    border: 1px solid var(--edge);
     background: var(--panel);
     margin-bottom: 1.25rem;
+    border-radius: var(--r);
   }
-  .status-banner p { margin: 0; font-weight: 700; }
+  .status-banner p { margin: 0; font-weight: 600; }
   .panel {
-    border: 2px solid var(--line);
+    border: 1px solid var(--edge);
     background: var(--panel);
     padding: 1.25rem;
     margin-bottom: 1.5rem;
+    border-radius: var(--r);
   }
   .panel h2 { margin-top: 0; }
   .account-bar,
@@ -800,9 +793,7 @@ const jsonLd = {
     gap: 1rem;
   }
   .account-meta { margin: 0 0 0.25rem; }
-  .upgrade-callout {
-    border-left: 6px solid var(--id);
-  }
+  .upgrade-callout { border-color: color-mix(in srgb, var(--id) 40%, transparent); background: var(--id-soft); }
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -819,10 +810,11 @@ const jsonLd = {
   .workspace-select-wrap select,
   .settings-form input {
     padding: 0.5rem 0.7rem;
-    border: 2px solid var(--line);
+    border: 1px solid var(--field);
     background: var(--bg);
     color: var(--fg);
     font-size: 0.94rem;
+    border-radius: var(--r-sm);
   }
   .inline-form input { min-width: 220px; }
   .add-tool-form { margin-bottom: 0.75rem; }
@@ -835,7 +827,7 @@ const jsonLd = {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.92rem;
   }
   .btn {
@@ -844,9 +836,10 @@ const jsonLd = {
     text-decoration: none;
     font-family: var(--font-body);
     font-size: 0.92rem;
-    font-weight: 700;
+    font-weight: 600;
     padding: 0.55rem 0.9rem;
-    border: 2px solid var(--fg);
+    border: 1px solid var(--fg);
+    border-radius: var(--r-sm);
   }
   .btn.primary { background: var(--fg); color: var(--bg); }
   .btn.primary:hover { background: var(--bg); color: var(--fg); }
@@ -862,14 +855,14 @@ const jsonLd = {
     cursor: pointer;
     font: inherit;
   }
-  .new-key { border: 2px solid var(--line); border-left: 6px solid var(--id); background: var(--bg); padding: 0.85rem 1rem; margin: 0.75rem 0; }
+  .new-key { border: 1px solid var(--edge); background: var(--bg); padding: 0.85rem 1rem; margin: 0.75rem 0; border-radius: var(--r); }
   .new-key label { display: block; margin-bottom: 0.5rem; }
   .new-key input { flex: 1 1 24rem; min-width: 0; font-family: var(--font-mono); }
-  .notice { border-left: 6px solid var(--id); background: var(--bg); padding: 0.6rem 0.85rem; }
-  .snip-h { font-weight: 700; margin: 0.9rem 0 0.3rem; }
+  .notice { border: 1px solid color-mix(in srgb, var(--id) 35%, transparent); border-radius: var(--r); background: var(--bg); padding: 0.6rem 0.85rem; }
+  .snip-h { font-weight: 600; margin: 0.9rem 0 0.3rem; }
   .snip-h { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .snip-h button { font-size: 0.78rem; padding: 0.2rem 0.5rem; cursor: pointer; }
-  .snippet pre { margin: 0; padding: 0.75rem; overflow-x: auto; background: var(--bg); border: 1px solid var(--line-soft); }
+  .snippet pre { margin: 0; padding: 0.75rem; overflow-x: auto; background: var(--bg); border: 1px solid var(--line-soft); border-radius: var(--r); }
   .table-wrap { overflow-x: auto; }
   .wl-table {
     width: 100%;
@@ -881,7 +874,7 @@ const jsonLd = {
   .wl-table :global(td) {
     text-align: left;
     padding: 0.6rem 0.75rem;
-    border: 1px solid var(--line-soft);
+    border-bottom: 1px solid var(--line-soft);
     font-size: 0.92rem;
   }
   .sr-only {
@@ -896,6 +889,6 @@ const jsonLd = {
   @media print {
     .no-print { display: none !important; }
     .print-only { display: block !important; }
-    .panel { border: 1px solid #000; background: #fff; }
+    .panel { border: 1px solid #000; background: #fff; border-radius: var(--r); }
   }
 </style>

@@ -44,16 +44,18 @@ const hasDiff = Boolean(c.oldExcerpt && c.newExcerpt);
   </p>
 </article>
 <style>
-  .chg { margin: 1.2rem 0; padding-bottom: 1rem; border-bottom: 1px solid var(--line-soft, #ddd); }
-  .chg-meta { color: var(--muted, #555); margin: 0 0 0.3rem; }
-  .chg-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.6rem 0; }
-  .chg-diff > div { padding: 0.6rem 0.8rem; border: 1px solid var(--line-soft, #ddd); }
-  .chg-old { border-left: 4px solid var(--red-fg) !important; }
-  .chg-new { border-left: 4px solid var(--id) !important; }
-  .chg-k { margin: 0 0 0.3rem; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted, #555); }
-  .chg-diff q { display: block; overflow-wrap: anywhere; }
-  .chg-verdict { font-weight: 600; }
-  .chg summary { cursor: pointer; padding: 0.15rem 0; }
-  .chg-src { font-size: 0.95rem; }
-  @media (max-width: 600px) { .chg-diff { grid-template-columns: 1fr; } }
+  .chg { margin: 1.25rem 0; padding: 1.4rem 1.5rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow-sm); }
+  .chg-meta { margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--muted); }
+  .chg-meta time { font-family: var(--font-mono); font-size: 0.85rem; }
+  .chg-sum { margin: 0 0 0.9rem; font-size: 1.05rem; font-weight: 550; }
+  .chg-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.75rem 0; }
+  .chg-diff > div { padding: 0.8rem 1rem; border: 1px solid var(--line-soft); border-radius: var(--r); background: var(--panel); }
+  .chg-k { margin: 0 0 0.35rem; font-size: 0.85rem; font-weight: 600; }
+  .chg-old .chg-k { color: var(--red-fg); }
+  .chg-new .chg-k { color: var(--id); }
+  .chg-diff q { display: block; font-size: 0.82rem; overflow-wrap: anywhere; }
+  .chg-verdict { font-weight: 550; }
+  .chg summary { padding: 0.15rem 0; font-size: 0.92rem; color: var(--muted); }
+  .chg-src { margin-bottom: 0; font-size: 0.92rem; }
+  @media (max-width: 600px) { .chg { padding: 1.1rem; } .chg-diff { grid-template-columns: 1fr; } }
 </style>

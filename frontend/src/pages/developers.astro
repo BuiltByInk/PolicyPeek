@@ -26,7 +26,7 @@ const SECTIONS = [
   <section class="quickstart" aria-labelledby="quickstart">
     <h2 id="quickstart">30-second quickstart {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h2>
     <p>Run this in your project folder. You need Node.js, but no account, key or config file.</p>
-    <div class="snippet"><button type="button" data-copy aria-label="Copy quickstart" hidden>Copy</button><pre tabindex="0"><code data-quickstart>{quickstart(DEV_TOOLS_RELEASED)}</code></pre></div>
+    <div class="snippet" data-file="Terminal"><button type="button" data-copy aria-label="Copy quickstart" hidden>Copy</button><pre tabindex="0"><code data-quickstart>{quickstart(DEV_TOOLS_RELEASED)}</code></pre></div>
     <p>The first command lists the AI vendors in your code and what their policies say about training on your data. The second writes the result to <code>AI-PRIVACY.md</code>, ready to commit.</p>
     {!DEV_TOOLS_RELEASED && <p>The commands are commented out until launch. For now, you can <a href="/stack/">import a <code>package.json</code> in your browser</a>.</p>}
   </section>
@@ -41,16 +41,16 @@ const SECTIONS = [
       <section id={`mcp-${s.id}`} data-panel={s.id} aria-labelledby={`h-${s.id}`}>
         <h3 id={`h-${s.id}`}>{s.label}</h3>
         <p>{s.where}</p>
-        <div class="snippet"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{s.code}</code></pre></div>
+        <div class="snippet" data-file={s.code.startsWith("{") ? "JSON" : "Terminal"}><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{s.code}</code></pre></div>
       </section>
     ))}
   </div>
 
   <h2 id="cli">Command line {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h2>
-  <div class="snippet"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{CLI_QUICKSTART}</code></pre></div>
+  <div class="snippet" data-file="Terminal"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{CLI_QUICKSTART}</code></pre></div>
   <p>Reads manifests, env templates, MCP configs and API hosts. It sends only the vendors' domain names, or nothing with <code>--offline</code>.</p>
   <h3>policypeek.json</h3>
-  <div class="snippet"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{CONFIG_EXAMPLE}</code></pre></div>
+  <div class="snippet" data-file="policypeek.json"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{CONFIG_EXAMPLE}</code></pre></div>
   <dl class="presets">
     {PRESETS.map((p) => <><dt><code>{p.id}</code></dt><dd>{p.text}</dd></>)}
   </dl>
@@ -58,7 +58,7 @@ const SECTIONS = [
 
   <h2 id="action">GitHub Action {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h2>
   <p>Marks the AI vendors a pull request adds, comments with the evidence, and fails the build when one breaks your policy.</p>
-  <div class="snippet"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{ACTION_WORKFLOW}</code></pre></div>
+  <div class="snippet" data-file="GitHub Actions workflow"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{ACTION_WORKFLOW}</code></pre></div>
 
   <h2 id="editor">VS Code, Cursor and Windsurf {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h2>
   <p>An editor extension that marks AI SDKs, API key names and MCP servers on the line where you add them.</p>
@@ -202,48 +202,61 @@ const SECTIONS = [
 </Layout>
 
 <style>
-  .lead { max-width: 62ch; }
-  .notice { border: 2px solid var(--line); border-left: 6px solid var(--amber-fg); background: var(--amber-bg); color: var(--amber-fg); padding: 0.75rem 1rem; }
-  .toc { margin: 1.25rem 0; }
-  .toc ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
-  .toc li { position: relative; border: 2px solid var(--line); padding: 0.6rem 0.7rem; }
-  .toc li:hover { background: var(--panel); }
-  .toc li a { display: block; font-weight: 700; line-height: 1.3; }
-  .toc li a::after { content: ""; position: absolute; inset: 0; }
-  .toc li span { font-size: 0.85rem; color: var(--muted); }
-  .toc p { margin: 0.75rem 0 0; }
-  @media (max-width: 768px) {
+  h1 { max-width: 15em; font-size: clamp(2.3rem, 6vw, 3.6rem); line-height: 1.02; letter-spacing: -0.046em; }
+  .notice { max-width: none; margin: 1.5rem 0; padding: 0.9rem 1.2rem; border: 1px solid color-mix(in srgb, var(--amber-fg) 40%, transparent); border-radius: var(--r); background: var(--amber-bg); color: var(--fg); }
+  .notice strong { color: var(--amber-fg); }
+  .toc { margin: 2rem 0; }
+  .toc ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.75rem; }
+  .toc li { position: relative; padding: 0.95rem 1.05rem; border: 1px solid var(--edge); border-radius: var(--r); background: var(--bg); box-shadow: var(--shadow-sm); transition: border-color 0.12s, box-shadow 0.12s; }
+  .toc li:hover { border-color: var(--field); box-shadow: var(--shadow); }
+  .toc li a { display: block; color: var(--fg); font-weight: 600; line-height: 1.35; letter-spacing: -0.012em; text-decoration: none; }
+  .toc li:hover a { text-decoration: underline; }
+  .toc li a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r); }
+  .toc li a:focus-visible { outline: none; }
+  .toc li:has(a:focus-visible) { outline: 2px solid var(--id); outline-offset: 2px; }
+  .toc li span { font-size: 0.86rem; color: var(--muted); }
+  .toc p { margin: 1rem 0 0; font-size: 0.95rem; color: var(--muted); }
+  @media (max-width: 860px) {
     .toc ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .toc li:last-child { grid-column: 1 / -1; }
   }
-  h2[id]:not(#quickstart) { margin-top: 2.5rem; padding-top: 1rem; border-top: 3px solid var(--line); }
-  .quickstart { border: 3px solid var(--line); padding: 1rem 1.25rem; margin: 1.25rem 0; }
-  .quickstart h2 { margin-top: 0; }
+  h2[id]:not(#quickstart) { margin: 4rem 0 0.75rem; padding-top: 2.25rem; border-top: 1px solid var(--edge); }
+  h2 .soon, h3 .soon { margin-left: 0.35rem; }
+  h3 { margin: 2rem 0 0.5rem; }
+  .quickstart { padding: 1.75rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow); }
+  .quickstart h2 { margin: 0; }
   .quickstart p:last-child { margin-bottom: 0; }
-  .tablist { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .tabs { margin-top: 1.25rem; }
+  .tablist { display: flex; flex-wrap: wrap; gap: 0.15rem 1.35rem; border-bottom: 1px solid var(--edge); }
   .tablist[hidden] { display: none; }
-  button { appearance: none; cursor: pointer; background: var(--bg); color: var(--fg); border: 2px solid var(--line); padding: 0.4rem 0.75rem; font-weight: 700; font-size: 0.9rem; }
-  button:hover, button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
-  .snippet { margin: 0.6rem 0 1rem; border: 2px solid var(--line); background: var(--panel); }
-  .snippet button { display: block; margin: 0.4rem 0.4rem 0 auto; font-size: 0.8rem; padding: 0.2rem 0.6rem; }
-  .snippet button[hidden] { display: none; }
-  pre { overflow-x: auto; margin: 0.6rem 0 1rem; padding: 0.9rem 1rem; background: var(--panel); border: 2px solid var(--line); font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.5; }
-  .snippet pre { margin: 0; border: 0; padding-top: 0.5rem; }
-  .presets dt { margin-top: 0.5rem; }
-  .presets dd { margin: 0.1rem 0 0; }
-  .tablewrap { overflow-x: auto; }
+  .tablist button { appearance: none; cursor: pointer; margin-bottom: -1px; padding: 0.55rem 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: 0.92rem; font-weight: 550; }
+  .tablist button:hover { color: var(--fg); }
+  .tablist button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); }
+  .presets { margin: 1.25rem 0; border: 1px solid var(--edge); border-radius: var(--r); background: var(--bg); overflow: hidden; }
+  .presets dt { padding: 0.8rem 1.1rem 0; }
+  .presets dd { margin: 0; padding: 0.2rem 1.1rem 0.8rem; color: var(--muted); font-size: 0.93rem; }
+  .presets dt:not(:first-child) { border-top: 1px solid var(--line-soft); }
+  @media (min-width: 720px) {
+    .presets { display: grid; grid-template-columns: 14rem minmax(0, 1fr); }
+    .presets dt, .presets dd { padding: 0.8rem 1.1rem; }
+    .presets dd:not(:nth-of-type(1)) { border-top: 1px solid var(--line-soft); }
+  }
+  .tablewrap { margin: 0.75rem 0 1.25rem; }
   table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-  th, td { text-align: left; padding: 0.5rem 0.65rem 0.5rem 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
-  .tester { border: 3px solid var(--line); background: var(--panel); padding: 1rem 1.25rem; margin: 1.25rem 0; }
-  .tester h3 { margin-top: 0; }
-  .tester label { display: inline-block; max-width: 100%; font-weight: 700; margin: 0 1rem 0.75rem 0; }
+  th, td { padding: 0.75rem 1.1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+  .tester { margin: 2rem 0; padding: 1.6rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow); }
+  .tester h3 { margin: 0; }
+  .tester h3 + p { margin: 0.3rem 0 1.1rem; color: var(--muted); }
+  .tester label { display: inline-block; max-width: 100%; margin: 0 1rem 0.9rem 0; font-size: 0.9rem; font-weight: 550; }
   .tester label[hidden] { display: none; }
-  .tester input, .tester select { display: block; font: inherit; font-weight: 400; padding: 0.4rem 0.5rem; border: 2px solid var(--line); background: var(--bg); color: var(--fg); max-width: 100%; }
-  .tester pre { max-height: 26rem; background: var(--bg); }
+  .tester input, .tester select { display: block; max-width: 100%; min-height: 2.6rem; margin-top: 0.3rem; padding: 0.45rem 0.7rem; border: 1px solid var(--field); border-radius: var(--r-sm); background: var(--bg); color: var(--fg); font-family: var(--font-mono); font-size: 0.88rem; }
+  .tester button { cursor: pointer; min-height: 2.6rem; padding: 0.45rem 1.2rem; border: 1px solid var(--fg); border-radius: var(--r-sm); background: var(--fg); color: var(--bg); font-size: 0.92rem; font-weight: 600; }
+  .tester button:hover { background: color-mix(in srgb, var(--fg) 86%, var(--bg)); }
+  .tester pre { max-height: 26rem; }
+  .mono { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; }
   @media (max-width: 560px) {
     .tester label { display: block; margin-right: 0; }
-    .tester input, .tester select { width: 100%; }
-    .quickstart, .tester { padding: 0.9rem 1rem; }
+    .tester input, .tester select { width: 100%; font-size: 1rem; }
+    .quickstart, .tester { padding: 1.15rem; }
   }
-  .mono { font-family: var(--font-mono); font-size: 0.82rem; overflow-wrap: anywhere; }
 </style>
