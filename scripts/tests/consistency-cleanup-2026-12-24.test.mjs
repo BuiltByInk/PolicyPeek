@@ -13,7 +13,9 @@ const tools = JSON.parse(read("frontend/data/tools.json"));
 const evidence = JSON.parse(read("frontend/data/policy-facts-evidence.json"));
 
 // The catalogue moves on after this package is applied, so the rows start from the state it was written for.
-const facts = (t) => (TARGETS.includes(t.domain) ? { ...t.policy_facts, opt_out_available_on: "unclear" } : t.policy_facts);
+// The 22 December package, live since then, set the same field on ten cards.
+const PRE_22_DEC = ["openai.com", "figma.com", "granola.ai", "meshy.ai", "jetbrains.com", "claude.com", "kimi.com", "mistral.ai", "kling.ai", "photoroom.com"];
+const facts = (t) => (PRE_22_DEC.includes(t.domain) ? { ...t.policy_facts, opt_out_available_on: "unclear" } : t.policy_facts);
 const bit = (v) => (v === true ? 1 : v === false ? 0 : null);
 
 function seed() {
@@ -26,7 +28,7 @@ function seed() {
     const f = facts(t);
     if (!f) return;
     const { opt_out_available_on: _, ...ev } = evidence[t.domain] ?? {};
-    fact.run(i + 1, f.trains_by_default, f.opt_out_method, f.opt_out_available_on, f.source_url, f.last_verified_at, JSON.stringify(TARGETS.includes(t.domain) ? ev : (evidence[t.domain] ?? {})));
+    fact.run(i + 1, f.trains_by_default, f.opt_out_method, f.opt_out_available_on, f.source_url, f.last_verified_at, JSON.stringify(PRE_22_DEC.includes(t.domain) ? ev : (evidence[t.domain] ?? {})));
   });
   return db;
 }

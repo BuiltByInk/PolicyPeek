@@ -46,6 +46,7 @@ export const SPEC = {
   "claude.com": {
     t: "We may use your Inputs and Outputs to train and improve Anthropic AI models, unless you opt out through your account settings.",
     m: ["Opt out in account settings", "We may use your Inputs and Outputs to train and improve Anthropic AI models, unless you opt out through your account settings."],
+    a: ["free", "This Privacy Policy explains how we collect, use, disclose, and process your personal data when you use our website, Claude.ai, or other Anthropic products and services (the “Services”). This Privacy Policy does not apply to content that we process on behalf of customers of our business offerings, such as our Enterprise accounts."],
     r: ["Deleted conversations are removed from the back-end within 30 days", 30, "You also are able to delete individual conversations, which will be removed immediately from your conversation history and automatically deleted from our back-end within 30 days."],
     b: ["yes", "Commercial Terms: no training on Customer Content", "Anthropic may not train models on Customer Content from Services."],
   },
@@ -76,6 +77,7 @@ export const SPEC = {
   "figma.com": {
     t: "By default, content training is turned on for Starter teams. Admins of a Starter team can toggle off content training at any time in the team's settings.",
     m: ["Starter team admins switch off content training in team settings", "Admins of a Starter team can toggle off content training at any time in the team's settings."],
+    a: ["free", "By default, content training is turned on for Starter teams. Admins of a Starter team can toggle off content training at any time in the team's settings."],
     b: ["yes", "Content training is off by default on Organization and Enterprise plans", "By default, content training is turned off on Organization and Enterprise plans."],
     u: 0,
   },
@@ -106,6 +108,7 @@ export const SPEC = {
   "granola.ai": {
     t: "We only use de-identified data to train AI models, which you can opt-out of within your Granola account settings",
     m: ["Opt out in Granola account settings", "You can opt out at any time.", { url: "https://docs.granola.ai/help-center/consent-security-privacy/model-training" }],
+    a: ["free", "By default on Basic and Business plans, Granola may use anonymized data to improve our services."],
     n: "2 Dec 2026: card cites docs.granola.ai; evidence re-read there. Opt-out link points at Granola's model-training help page, which names the setting.",
   },
   "hancocyber.com": {},
@@ -136,6 +139,7 @@ export const SPEC = {
   "jetbrains.com": {
     t: "Detailed code-related data can be used for product improvement and training AI models.",
     m: ["Opt out in the product settings", "You may opt out in the product settings."],
+    a: ["free", "We may collect analytics as specified above by default based on our legitimate interest. You may opt out in the product settings.", { u: 1 }],
   },
   "kagi.com": {
     t: "When using third party AI model providers, we are using privacy-respecting services that do not save the data or use it for training, whenever possible.",
@@ -144,11 +148,13 @@ export const SPEC = {
   "kimi.com": {
     t: "the platform may use users' input data, instructions, and generated responses for model training.",
     m: ["Email support@moonshot.cn; registered within 5-7 working days", "If you do not want your conversation data to be used for training, you can contact customer support at support@moonshot.cn and submit a request."],
+    a: ["free", "A core commitment of Kimi Business (the enterprise plan) is that enterprise data does not enter the model training pipeline, and personal and enterprise workspaces are fully isolated."],
     b: ["yes", "Kimi Business (enterprise) data does not enter the training pipeline", "A core commitment of Kimi Business (the enterprise plan) is that enterprise data does not enter the model training pipeline, and personal and enterprise workspaces are fully isolated."],
   },
   "kling.ai": {
     t: "(f) create, test, improve, train, or otherwise develop the artificial intelligence or machine learning models, systems, architecture, weights or related technology used by Kling AI in connection with the Services.",
     m: ["Email support@kling.ai to revoke the authorisation", "If you do not wish us to continue using all or part of the Content, you may notify us to revoke the authorization by sending an email to support@kling.ai."],
+    a: ["free", "7.1 The Services we provide to you could be free or paid services. Specific details shall be subject to the information displayed on Kling AI."],
     u: 0,
   },
   "lovable.dev": {
@@ -161,6 +167,7 @@ export const SPEC = {
   "meshy.ai": {
     t: "Meshy may use Customer Inputs and Customer Outputs (collectively, \"User Content\") from non-Enterprise Customers to train, validate, test, or improve Services unless otherwise agreed to in the Order.",
     m: ["Email support@meshy.ai (no in-product setting)", "You may opt out of such use by contacting support@meshy.ai."],
+    a: ["free", "Meshy may use Customer Inputs and Customer Outputs (collectively, \"User Content\") from non-Enterprise Customers to train, validate, test, or improve Services unless otherwise agreed to in the Order."],
     b: ["yes", "Enterprise customers are outside this training clause", "from non-Enterprise Customers to train, validate, test, or improve Services"],
   },
   "microsoft.com": {},
@@ -176,6 +183,7 @@ export const SPEC = {
   "mistral.ai": {
     t: "your input and output data (such as conversations, documents, and other user-provided content) may be included in Mistral's model training programs.",
     m: ["Vibe: opt out in your settings; Teams admins can switch it off organisation-wide", "Vibe: users are not opted out by default and can opt out at any time in their settings."],
+    a: ["free", "Vibe: users are not opted out by default and can opt out at any time in their settings."],
     b: ["yes", "Vibe Enterprise is opted out of training by default", "Vibe (Enterprise): customers are opted out of training by default"],
   },
   "moises.ai": { t: "MOISES DOES NOT HAVE THE RIGHT TO AND WILL NOT USE YOUR USER CONTENT OR OUTPUT TO TRAIN OR FINE-TUNE ARTIFICIAL INTELLIGENCE OR MACHINE LEARNING MODELS UNLESS YOU HAVE EXPRESSLY AUTHORIZED SUCH USE IN WRITING OR VIA AN ELECTRONIC OPT-IN MECHANISM.", u: 0 },
@@ -190,6 +198,7 @@ export const SPEC = {
   "openai.com": {
     t: "When you use our services for individuals (Free, Plus, Pro), we may use your content to train our models.",
     m: ["Turn off \"Improve the model for everyone\" in Settings > Data controls, or use the Privacy Portal", "To opt out, turn off Improve the model for everyone under Settings > Data controls in ChatGPT, or select Do not train on my content in our Privacy Portal."],
+    a: ["free", "When you use our services for individuals (Free, Plus, Pro), we may use your content to train our models."],
     b: ["yes", "Business, Enterprise, Edu and API inputs and outputs are not used to improve models by default", "By default, we don't use inputs or outputs from ChatGPT Business, ChatGPT Enterprise, ChatGPT Edu, or our API to improve our models."],
     u: 0,
   },
@@ -207,6 +216,7 @@ export const SPEC = {
   "photoroom.com": {
     t: "By using the Services, you acknowledge and expressly authorize Photoroom to use User Content to improve, train and develop Photoroom's products and services.",
     m: ["In-app account settings > Data Control", "You can opt-out of this at any time by changing the settings on your account in the app under Data Control."],
+    a: ["free", "We grant Free Accounts a non-exclusive, non-transferable license to access and use the Services, in accordance with the Terms, for your own personal, non commercial purposes."],
   },
   "pictory.ai": { t: "Pictory will not use your Customer Content or Pictoried Content to train or fine-tune its general artificial intelligence or machine learning models, except as expressly agreed by you in writing." },
   "pika.art": { t: "Pika may use anonymized or aggregated Content, including Inputs, Outputs, and your interactions with the Service, and Usage Data to train, improve, and develop its machine learning models" },
@@ -303,4 +313,153 @@ export const SPEC = {
   "supabase.com": { t: "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output." },
   "tealhq.com": { t: "Teal does not use your career content, such as resumes, cover letters, and job descriptions, to train AI models." },
   "wordtune.com": { t: "developing, enhancing, training, improving and marketing new products and Services" },
+  // data-updates/2026-12-25-new-dev-ai-vendors (live 25 Dec 2026)
+  "groq.com": {
+    t: "Groq is not permitted to use Inputs or Outputs for training or fine-tuning any AI Model Services or other models, unless explicitly granted permission or instructed by Customer.",
+    r: ["Up to 30 days for reliability and abuse logs", 30, "These logs are retained for up to 30 days, unless legally required to retain longer."],
+    z: ["yes", "All customers may enable Zero Data Retention (ZDR) in Data Controls settings."],
+  },
+  "together.ai": {
+    t: "We do not use any data collected from you to train our models without your explicit opt-in and consent.",
+    z: ["yes", "New organizations start with zero data retention (ZDR) on, so Together doesn’t store your prompts and model responses."],
+  },
+  "fireworks.ai": {
+    t: "We do not use your prompts, training data, or API inputs to train or improve our AI models without your explicit opt-in.",
+    r: ["Responses API: up to 30 days by default", 30, "Stored conversation data is kept for up to 30 days and is automatically deleted no later than that."],
+    z: ["yes", "Fireworks does not log or store prompt or generation data for open models, without explicit user opt-in."],
+  },
+  "openrouter.ai": {},
+  "huggingface.co": {},
+  "replicate.com": {},
+  "deepgram.com": {
+    t: "We may use your Content to train and improve our models.",
+    m: ["Add mip_opt_out=true to every API request", "Add mip_opt_out=true as a query parameter of all API requests that you want to be excluded from the Model Improvement Program.", { url: "https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program" }],
+    a: ["free", "Add mip_opt_out=true as a query parameter of all API requests that you want to be excluded from the Model Improvement Program."],
+  },
+  "assemblyai.com": {
+    t: "to train AssemblyAI’s artificial intelligence and machine learning models",
+    m: ["Owner or Admin turns on the opt-out on the Data Controls page of the dashboard (paid accounts only)", "Paid customers can opt out self-serve, at no additional cost, from the Data Controls page in the AssemblyAI dashboard.", { url: "https://www.assemblyai.com/docs/faq/how-to-opt-out-of-data-sharing-for-our-model-improvement-program" }],
+    a: ["paid", "Paid customers can opt out self-serve, at no additional cost, from the Data Controls page in the AssemblyAI dashboard."],
+    z: ["yes", "If you are opted out of model training, we offer zero data retention of audio and transcripts for our Streaming product."],
+  },
+  "pinecone.io": {},
+  "langchain.com": {
+    t: "We do not use data that customers process or store in the LangSmith Platform to train or fine-tune our AI models unless the customer opts in through the LangSmith Platform.",
+    r: ["Base traces 14 days; extended traces 180 days", null, "Base traces have a shorter retention period of 14 days. Extended traces have a longer retention period of 180 days."],
+    b: ["yes", "Enterprise terms rule out training with no opt-in exception", "LangChain agrees that it will not use Customer Data to train on, develop, or otherwise improve its products, including any large language models."],
+  },
+  "cerebras.ai": {
+    t: "For clarity, the foregoing does not grant Cerebras the right to use Service Content for the purpose of training or fine-tuning models.",
+    r: ["Inputs and outputs not retained", null, "We do not retain inputs and outputs associated with our training, inference and chatbot Services."],
+    z: ["yes", "We do not retain inputs and outputs associated with our training, inference and chatbot Services."],
+  },
+  "modal.com": {
+    t: "Modal will not, except with Customer's prior written consent: (i) train any AI model using Customer Data",
+    z: ["yes", "Servers, Endpoints, and Model APIs have zero data retention."],
+  },
+  "cartesia.ai": {
+    t: "Inputs, Outputs, and user interactions with the Services may be used by Cartesia to train, enhance, evolve and improve its machine learning and artificial intelligence models and algorithms",
+    m: ["Complete Cartesia's online training opt-out form", "You may request that we not use certain categories of Your Content to train our Models by completing this online form.", { url: "https://www.cartesia.ai/legal/terms" }],
+    a: ["free", "You may request that we not use certain categories of Your Content to train our Models by completing this online form."],
+  },
+  "voyageai.com": {
+    t: "to train, improve, and otherwise further develop the Service (such as by training the artificial intelligence models we use)",
+    m: ["Dashboard > Terms of Service > scroll to the bottom and switch the toggle (admin, with a payment method on file)", "You will need to have a payment method on file to opt-out.", { url: "https://docs.voyageai.com/docs/faq" }],
+    a: ["paid", "You will need to have a payment method on file to opt-out."],
+    z: ["yes", "customers can opt-out from Voyage storing and using their data for future model training so that there is a zero-day retention of the data."],
+  },
+  "bfl.ai": {
+    t: "to provide, develop, train and improve our technologies, products and services, including the Services",
+    m: ["Email legal@blackforestlabs.ai asking to opt out of training", "you may opt out of Company using your Input and Output to train our Flux models by contacting us at legal@blackforestlabs.ai.", { url: "https://bfl.ai/legal/terms-of-service" }],
+    a: ["free", "you may opt out of Company using your Input and Output to train our Flux models by contacting us at legal@blackforestlabs.ai."],
+  },
+  "fal.ai": {},
+  "wandb.ai": {},
+  "langfuse.com": {
+    t: "Langfuse does not train or fine-tune ML/LLM models on customer data.",
+    r: ["Kept until deleted, unless a retention policy is set", null, "Without a retention policy, Langfuse does not automatically delete event data (Traces, Observations, Scores, and Media Assets)."],
+  },
+  "helicone.ai": {},
+  // data-updates/2026-12-25-new-enterprise-ai-vendors (live 25 Dec 2026)
+  "linear.app": { t: "Linear will not use Customer Data, including Prompts or Outputs, to train, fine-tune, or otherwise improve" },
+  "vercel.com": {},
+  "databricks.com": {},
+  "snowflake.com": {},
+  "posthog.com": {
+    t: "Internal AI training is on by default for new organizations on US Cloud and off by default on EU Cloud.",
+    m: ["Organization settings: turn off 'Enable AI training on anonymized data' (admin access required)", "You can opt out at any time via your org settings in PostHog (admin access required).", { url: null }],
+    z: ["no", "We can't yet promise zero data retention (ZDR) on our AI features"],
+  },
+  "sentry.io": { t: "Non-identifying data […] Will this data be used for training Sentry models? […] Yes" },
+  "datadoghq.com": {},
+  "vapi.ai": {
+    t: "Call recordings, transcripts and logs may be retained to help train and improve the AI models",
+    z: ["yes", "When ZDR is enabled, we do not store any call data"],
+  },
+  "retellai.com": { t: "If you do not opt-out of recording, you give Retell AI permission to record calls made using the Service and process communication data (“Communications”) and User Content for offering AI-powered analytics and the development, training, and improvement of artificial intelligence and machine learning models that are included in the Service." },
+  "glean.com": {},
+  "qodo.ai": {},
+  "hebbia.com": {
+    t: "Your documents, prompts, and outputs are never used to train Hebbia's models or any model provider we work with.",
+    r: ["Deleted within 30 days after termination", 30, "Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination"],
+  },
+  // data-updates/2026-12-25-new-wave6-vendors (live 25 Dec 2026)
+  "atlassian.com": {},
+  "loom.com": {},
+  "coderabbit.ai": {},
+  "cognition.ai": {
+    t: "Cognition may use Customer Data for model training purposes and to improve and enhance the Services.",
+    m: ["Settings > General > Data controls & privacy > turn off Allow training (paid plans only; Teams: admin only)", "If you subscribe to a paid Service Tier, you may opt out of this use […] you can opt out at any time by turning off Allow training under Data controls & privacy", { url: null }],
+    a: ["paid", "If you subscribe to a paid Service Tier, you may opt out of this use"],
+    z: ["yes", "Zero Data Retention will be enabled with our model providers."],
+    b: ["yes", "Enterprise: never trained on without express prior written consent", "If you are an Enterprise customer, we will never train on your data without your express prior written consent."],
+  },
+  "augmentcode.com": { t: "No. All paid plans exclude any AI training on your data as part of our Commercial Terms of Service. […] Company will not train its Models, using the Customer Code or Output." },
+  "e2b.dev": {},
+  "browserbase.com": {
+    t: "We do not use your browser data to train any generative artificial intelligence models without your affirmative consent.",
+    z: ["yes", "ZDR is available only on Enterprise plans."],
+  },
+  "firecrawl.dev": {},
+  "exa.ai": {
+    t: "Query Data is used to improve our products and technology, including by training and fine-tuning models",
+    z: ["yes", "Zero Data Retention (ZDR) is available on Growth and Enterprise plans and enabled per team."],
+  },
+  "tavily.com": { t: "submitted to the AI Functionality and Outputs generated by the AI Functionality for purposes of training," },
+  "portkey.ai": {},
+  "braintrust.dev": { t: "Braintrust agrees that it will not use any Customer Data to train, develop, or improve artificial intelligence […] or machine learning models, algorithms, or systems." },
+  "arize.com": {},
+  "krea.ai": {},
+  "framer.com": {
+    t: "Unless AI model training is disabled in the applicable Workspace settings, Customers on a non-Enterprise plan grant Framer a worldwide, non-exclusive license to use their Inputs and Outputs to train and improve Framer's AI models.",
+    m: ["Turn off AI model training in Workspace settings", "Unless AI model training is disabled in the applicable Workspace settings, Customers on a non-Enterprise plan grant Framer a worldwide, non-exclusive license to use their Inputs and Outputs to train and improve Framer's AI models. […] Where AI training is disabled in the applicable Workspace settings, Framer will not use Inputs or Outputs from that Workspace to train Framer's AI models going forward.", { url: null }],
+    a: ["free", "Unless AI model training is disabled in the applicable Workspace settings, Customers on a non-Enterprise plan grant Framer a worldwide, non-exclusive license to use their Inputs and Outputs to train and improve Framer's AI models."],
+    b: ["yes", "Enterprise: inputs and outputs not used to train Framer's AI models", "Framer will not use the Inputs or Outputs of Customers on an Enterprise plan to train Framer's AI models."],
+  },
+  "clickup.com": {},
+  "airtable.com": {
+    t: "Airtable will not use, or permit the Third-Party AI Providers or others to use, Input, Output, or any other Customer Data to train generative artificial intelligence models.",
+    r: ["AI providers may keep inputs and outputs for up to 30 days on Free, Team, Pro and Plus plans", 30, "Third-Party AI Providers may retain Input and Output for up to thirty (30) days for the purpose of safety and compliance moderation"],
+    b: ["yes", "Business and Enterprise Scale: AI providers don't keep inputs or outputs", "Third-Party AI Providers will not (a) log Input or Output for human review, or (b) save or retain Input or Output."],
+  },
+  // data-updates/2026-12-25-new-wave7-vendors (live 25 Dec 2026)
+  "continue.dev": {},
+  "docusign.com": {
+    t: "When customers purchase an IAM or eSignature plan on the Docusign website, they consent to sharing anonymized data for AI improvement in their Docusign service agreement. […] If your organization has consented to sharing data, the AI data controls setting is turned on by default. […] training artificial intelligence and computational algorithms, machine learning models",
+    m: ["Admin > AI Control Settings > turn off AI data controls (administrators only)", "This setting can be turned off at any time by your account administrator. […] The AI data controls setting (toggle) is located on the AI Control Settings page under the Admin menu:", { url: "https://support.docusign.com/s/document-item?language=en_US&bundleId=fzd1707173174972&topicId=dcs1708531444159.html&_LANG=enus" }],
+    a: ["paid", "When customers purchase an IAM or eSignature plan on the Docusign website, they consent to sharing anonymized data for AI improvement in their Docusign service agreement. […] This setting can be turned off at any time by your account administrator."],
+    b: ["yes", "eSignature alone under a Master Services Agreement: no consent to AI training", "For Docusign eSignature customers with a Master Services Agreement, when used as a standalone service, Section 4 below will not apply"],
+  },
+  "dropbox.com": { t: "We may build models that identify keywords and topics from a given document. […] These models may be trained on your documents and metadata, and power features within Dropbox" },
+  "box.com": { t: "Box also does not train AI models based on customer data. […] Enterprise files are never used to train or improve Box or third-party AI models." },
+  "gong.io": {},
+  "clay.com": { t: "Clay will not use Customer Data, including Inputs and Outputs, to train or fine-tune any AI model without the prior express approval of Customer, except to train, fine-tune, or provide context or memory to a model solely for Customer’s benefit and use within Customer’s Clay Workspace." },
+  "coda.io": {
+    t: "We also use information we collect to train our AI models.",
+    m: ["Turn off the AI training control in account settings", "You can decide whether Superhuman can use your user content to train our AI models by adjusting the available training control(s) in your account settings.", { url: null }],
+    a: ["free", "You can decide whether Superhuman can use your user content to train our AI models by adjusting the available training control(s) in your account settings."],
+    b: ["yes", "Customer Business Agreement: no generative AI training without prior written consent", "will not use Customer Data to train any generative artificial intelligence models without Customer’s prior written consent."],
+  },
+  "webflow.com": { t: "Webflow will not (and will not permit its subcontractors to) use them to train, improve, or fine-tune the AI Offerings or any underlying models without Customer’s prior consent." },
+  "typeform.com": {},
 };

@@ -107,7 +107,7 @@ test("tool pages: H1, 40-60 word BLUF with Last checked, summary table, verbatim
       const fig = head.match(/<figure class="clause"[\s\S]*?<\/figure>/)?.[0];
       if (fig) {
         const src = t.source_urls.find((u) => /^https?:/.test(u));
-        assert.ok(fig.includes(`href="${new URL(src).href}"`), `${t.domain}: clause links the policy`);
+        assert.ok(fig.includes(`href="${new URL(src).href.replaceAll("&", "&amp;")}"`), `${t.domain}: clause links the policy`);
         for (const p of fig.matchAll(/<blockquote[^>]*>[\s\S]*?<\/blockquote>/g)) for (const q of p[0].matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) assert.ok(t.summary.includes(decode(q[1])), t.domain);
       }
     }

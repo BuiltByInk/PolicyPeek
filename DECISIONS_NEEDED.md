@@ -32,6 +32,19 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 
 ---
 
+## Open (2026-12-25): found while finishing the launch catalogue
+
+- [ ] **14 cards have no policy facts in live D1** though the repo has them: apollo.io, asana.com, cohere.com, dust.tt, harvey.ai,
+      raycast.com, read.ai, recraft.ai, retool.com, rev.com, spellbook.com, supabase.com, tealhq.com, wordtune.com. A
+      `refresh-site.mjs` pull would blank them in `tools.json`. The regenerated
+      `data-updates/2026-11-30-structured-facts/apply.sql` covers them, but needs your approval to run on live D1.
+- [ ] **Package 3f (`2026-12-25-wave3-verdict-corrections`) would refuse to run on live D1.** Its guard expects single quotes
+      around "Internal Development" in Dust's summary; the live row has double quotes. Refresh its `before.json` first.
+- [ ] **The 22 December opt-out package is live.** All ten cards say the opt-out is on the free plan. The 24 December review
+      found the evidence too weak for eight: openai, jetbrains, granola, claude, kimi, mistral, kling, photoroom. The repo
+      mirrors live. Keep them, or set those eight back to `unclear`.
+- [ ] **Extension update:** the content script now matches 138 sites (was 81). Chrome may ask existing users to approve this again.
+
 ## Open (2026-12-24): publishing the editor extension
 
 Built on `feat/vscode-extension`. Not published. Steps are in `packages/vscode-extension/PUBLISHING.md`.

@@ -52,7 +52,7 @@ test("answer line: fixed wording per status, then 'Last checked: <date>' and the
       assert.ok(a.includes(`Last checked: ${d}.`), `${t.domain}: last-checked date`);
     }
     const src = t.source_urls.find((u) => /^https?:/.test(u));
-    if (src) assert.ok(m[1].includes(`href="${new URL(src).href}"`), `${t.domain}: source link in the answer line`);
+    if (src) assert.ok(m[1].includes(`href="${new URL(src).href.replaceAll("&", "&amp;")}"`), `${t.domain}: source link in the answer line`);
     seen.add(t.compliance_status);
   }
   for (const s of ["compliant", "compliant_with_caveats", "not_compliant", "unrated", "shared_domain_unverified", "not_ai_tool"]) assert.ok(seen.has(s), `catalog covers ${s}`);

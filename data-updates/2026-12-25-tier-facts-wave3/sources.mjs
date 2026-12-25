@@ -6,9 +6,9 @@
  *   that verdict in the default view. generate.mjs refuses any other row. Conflicts are
  *   logged in research/2026-12-25-tier-facts-wave3.md instead.
  *
- * STATUS stays "held" until Elliot approves the rows.
+ * STATUS is "approved": Elliot ran this package on the live D1 on 25 December 2026.
  */
-export const STATUS = "held";
+export const STATUS = "approved";
 export const PACKAGE_ID = "tier-facts-2026-12-25-wave3";
 
 /** The real read date (UTC). The package is named for 25 December, when it was requested. */

@@ -85,7 +85,7 @@ describe("SARIF", () => {
   });
 
   it("gives exact files and lines, relative to where the command runs", async (t) => {
-    const files = { "infra/a b.tf": '\n\nvariable "replicate_api_token" {}\n', "infra/Dockerfile": "FROM node\nENV HF_TOKEN=x\n" };
+    const files = { "infra/a b.tf": '\n\nvariable "replicate_api_token" {}\n', "infra/Dockerfile": "FROM node\nENV DEEPSEEK_API_KEY=x\n" };
     const places = (results: Result[]) =>
       results.flatMap((r) => r.locations.map(({ physicalLocation: p }) => `${p.artifactLocation.uri}:${p.region.startLine}`)).sort();
     const dir = tempRepo(t, files);

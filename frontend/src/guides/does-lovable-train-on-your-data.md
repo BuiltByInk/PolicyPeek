@@ -28,7 +28,7 @@ Lovable's published privacy policy mentions GDPR, and Business/Enterprise conten
 | [Tabnine](https://getpolicypeek.com/tools/tabnine.com/) | **Doesn't train on your data** | "Tabnine has a *no-train-no-retain* policy." and "Tabnine does not train on your code." | [policy](https://docs.tabnine.com/main/welcome/readme/privacy.md) | 2026-10-24 |
 | [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) | **Doesn't train on your data** | Sourcegraph and Sourcegraph Partner LLMs do not use code from Cody Enterprise or Cody Pro teams to train models. | [policy](https://sourcegraph.com/terms/cody-notice) | 2026-11-30 |
 
-For our full 13-tool coding comparison, see [Which AI coding tools train on your code?](https://getpolicypeek.com/guides/which-ai-coding-tools-train-on-your-code/).
+For our full coding comparison, see [Which AI coding tools train on your code?](https://getpolicypeek.com/guides/which-ai-coding-tools-train-on-your-code/).
 
 ## How PolicyPeek decides
 

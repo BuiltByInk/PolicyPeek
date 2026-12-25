@@ -61,6 +61,7 @@ export function planRows(tool: ToolRecordV2): PlanRow[] {
 
 /** True when the tool has an approved check of at least one plan beyond its card. */
 export function hasPlanChecks(tool: ToolRecordV2): boolean {
-  if (tool.compliance_status === "not_ai_tool") return false;
+  // A shared-domain card gets no plan verdicts, so it has no table even if plan facts exist.
+  if (tool.compliance_status === "not_ai_tool" || tool.compliance_status === "shared_domain_unverified") return false;
   return Object.keys(tool.tier_facts ?? {}).length > 0 && planRows(tool).some((r) => r.verdict && tool.tier_facts[r.context]);
 }

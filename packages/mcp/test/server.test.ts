@@ -67,7 +67,7 @@ describe("read tools", () => {
     expect(free.disclaimer).toMatch(/not legal advice/);
     const api = (await call(c, "lookup_tool", { tool: "ANTHROPIC_API_KEY", context: "api_sdk" })).structuredContent;
     expect(api).toMatchObject({ verdict: "Doesn't train on your data", verified_for_this_plan: true });
-    const unchecked = (await call(c, "lookup_tool", { tool: "elevenlabs", context: "api_sdk" })).structuredContent;
+    const unchecked = (await call(c, "lookup_tool", { tool: "otter.ai", context: "api_sdk" })).structuredContent;
     expect(unchecked.verified_for_this_plan).toBe(false);
     expect(unchecked.warnings.join()).toMatch(/No separately verified/);
   });
@@ -148,10 +148,11 @@ describe("find_compliant_alternatives", () => {
   const domainsOf = (r: Result) => r.structuredContent.alternatives.map((a: { domain: string }) => a.domain);
 
   it("defaults to verified API terms with no training, and gives source, date and DPA status", async () => {
-    const r = await find({ domain: "mistral.ai" });
+    const r = await find({ domain: "mistral.ai", limit: 15 });
     expect(r.structuredContent).toMatchObject({ category: "llm-api", replacing: "mistral.ai", tier: "api_sdk", require_no_training: true });
-    expect(domainsOf(r)).toEqual(["openai.com", "claude.com"]);
-    const [openai, claude] = r.structuredContent.alternatives;
+    expect(domainsOf(r)).toEqual(expect.arrayContaining(["openai.com", "claude.com", "groq.com"]));
+    for (const a of r.structuredContent.alternatives) expect(a, a.domain).toMatchObject({ status: "compliant", verified_for_this_plan: true, trains_by_default: "no" });
+    const [openai, claude] = ["openai.com", "claude.com"].map((d) => r.structuredContent.alternatives.find((a: { domain: string }) => a.domain === d));
     const facts = (await offlineCatalog.lookup("claude.com"))!.tier_facts.api_sdk!;
     expect(claude).toMatchObject({ status: "compliant", verified_for_this_plan: true, trains_by_default: "no", dpa_available: "yes", dpa_status: "yes", dpa_url: facts.dpa_url, last_verified_at: facts.last_verified_at });
     expect(claude.source_urls).toEqual([facts.source_url]);
@@ -182,12 +183,13 @@ describe("find_compliant_alternatives", () => {
   });
 
   it("leaves out vendors whose plan was not checked, even with a good consumer verdict, and says how many", async () => {
-    const api = await find({ category: "llm-api", limit: 15 });
-    expect(evaluateContext((await offlineCatalog.lookup("cohere.com"))!, "api_sdk")).toMatchObject({ effective_status: "compliant", tier_verified: false });
+    const over = patched({ "cohere.com": () => ({ tier_facts: {} }) });
+    const api = await find({ category: "llm-api", limit: 15 }, over);
+    expect(evaluateContext({ ...(await offlineCatalog.lookup("cohere.com"))!, tier_facts: {} }, "api_sdk")).toMatchObject({ effective_status: "compliant", tier_verified: false });
     expect(domainsOf(api)).not.toContain("cohere.com");
     expect(api.structuredContent.not_checked_separately).toBeGreaterThan(0);
     expect(api.structuredContent.note).toMatch(/API \/ SDK terms were not checked separately/);
-    expect(domainsOf(await find({ category: "llm-api", tier: "consumer_free", limit: 15 }))).toContain("cohere.com");
+    expect(domainsOf(await find({ category: "llm-api", tier: "consumer_free", limit: 15 }, over))).toContain("cohere.com");
   });
 
   it("returns an empty list rather than a weaker match", async () => {
@@ -209,14 +211,21 @@ describe("find_compliant_alternatives", () => {
   });
 
   it("never returns the vendor being replaced, and lets category override its own", async () => {
-    expect(domainsOf(await find({ domain: "@anthropic-ai/sdk" }))).toEqual(["openai.com"]);
-    expect(domainsOf(await find({ domain: "claude.com", category: "llm-api" }))).toEqual(["openai.com"]);
-    expect(domainsOf(await find({ domain: "claude.com", category: "design-media" }))).toEqual(["recraft.ai"]);
+    const all = domainsOf(await find({ category: "llm-api", limit: 15 }));
+    expect(all).toContain("claude.com");
+    const rest = all.filter((d: string) => d !== "claude.com");
+    expect(domainsOf(await find({ domain: "@anthropic-ai/sdk", limit: 15 }))).toEqual(rest);
+    expect(domainsOf(await find({ domain: "claude.com", category: "llm-api", limit: 15 }))).toEqual(rest);
+    const design = domainsOf(await find({ domain: "claude.com", category: "design-media", limit: 15 }));
+    expect(design).toContain("recraft.ai");
+    expect(design).toEqual(domainsOf(await find({ category: "design-media", limit: 15 })));
   });
 
   it("applies the limit and still reports the total", async () => {
+    const all = domainsOf(await find({ category: "llm-api", limit: 15 }));
+    expect(all.length).toBeGreaterThan(1);
     const r = await find({ category: "llm-api", limit: 1 });
-    expect([domainsOf(r).length, r.structuredContent.total_matches]).toEqual([1, 2]);
+    expect([domainsOf(r).length, r.structuredContent.total_matches]).toEqual([1, all.length]);
   });
 
   it("leaves out a vendor with no source, no date or a company-wide policy", async () => {
@@ -263,7 +272,7 @@ describe("compare_plans", () => {
   });
 
   it("marks an unchecked plan and never fills it with the consumer facts", async () => {
-    const r = await compare("elevenlabs.io");
+    const r = await compare("otter.ai");
     expect(r.summary.not_checked_separately).toEqual(["paid_personal", "business_team", "api_sdk"]);
     for (const p of r.plans.slice(1)) {
       expect(p).toMatchObject({
@@ -371,8 +380,8 @@ describe("resources and prompts", () => {
     expect((await c.listResources()).resources.map((r) => r.uri).sort()).toEqual(["policypeek://catalog/summary", "policypeek://registry/fingerprints"]);
     expect((await c.listResourceTemplates()).resourceTemplates.map((r) => r.uriTemplate)).toEqual(["policypeek://tool/{domain}"]);
     const summary = await read("policypeek://catalog/summary");
-    expect([summary.tools, summary.last_checked]).toEqual([86, SNAPSHOT_DATE]);
-    expect((await read("policypeek://registry/fingerprints")).entries).toHaveLength(86);
+    expect([summary.tools, summary.last_checked]).toEqual([143, SNAPSHOT_DATE]);
+    expect((await read("policypeek://registry/fingerprints")).entries).toHaveLength(143);
     expect((await read("policypeek://tool/openai.com")).evaluations).toHaveLength(4);
     await expect(read("policypeek://tool/never-rated.example")).rejects.toThrow(/not in the PolicyPeek catalog/);
   });

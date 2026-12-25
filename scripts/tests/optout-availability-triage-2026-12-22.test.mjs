@@ -90,6 +90,11 @@ function seedMemoryDb() {
   db.exec(readFileSync(join(ROOT, "backend/schema.sql"), "utf8"));
   const tools = JSON.parse(readFileSync(join(ROOT, "frontend/data/tools.json"), "utf8"));
   const evidence = JSON.parse(readFileSync(join(ROOT, "frontend/data/policy-facts-evidence.json"), "utf8"));
+  // The package is live, so the catalogue already holds its result. Start from the state it was written for.
+  for (const t of tools.filter((x) => TARGETS.includes(x.domain))) {
+    t.policy_facts.opt_out_available_on = "unclear";
+    delete evidence[t.domain].opt_out_available_on;
+  }
   const insertTool = db.prepare(`
     INSERT INTO tools (
       id, name, domain, compliance_status, data_retention, trains_on_user_data,

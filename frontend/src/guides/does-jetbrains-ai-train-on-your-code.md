@@ -31,7 +31,7 @@ JetBrains' published terms mention GDPR and reference legitimate interest for de
 | [Grok Build desktop app (formerly Cursor)](https://getpolicypeek.com/tools/cursor.com/) | **Policy unclear** | Privacy Mode prevents training and is on by default for Teams/Enterprise, but published pages do not state whether it starts on or off for individual users. | [policy](https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy) | 2026-12-15 |
 | [Windsurf](https://getpolicypeek.com/tools/windsurf.com/) | **Trains on your data, no opt-out** | Rated on the Free plan: Cognition may use Customer Data for training with no Free-plan opt-out; paid plans can turn off Allow training in Settings and Enterprise is excluded. | [terms](https://cognition.com/legal/platform-terms-of-service) | 2026-11-30 |
 
-For our full 13-tool comparison, see [Which AI coding tools train on your code?](https://getpolicypeek.com/guides/which-ai-coding-tools-train-on-your-code/).
+For our full comparison, see [Which AI coding tools train on your code?](https://getpolicypeek.com/guides/which-ai-coding-tools-train-on-your-code/).
 
 ## How PolicyPeek decides
 

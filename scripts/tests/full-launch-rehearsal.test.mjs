@@ -54,6 +54,8 @@ const LAUNCH = [
   pkg("2026-12-25-new-wave7-vendors", 11),
   migration("2026-12-24-add-unknown-tool-demand"),
 ];
+/** Cards the 22 December opt-out package set to "free". The launch was reviewed against them as "unclear". */
+const OPT_OUT_22_DEC = ["openai.com", "figma.com", "granola.ai", "meshy.ai", "jetbrains.com", "claude.com", "kimi.com", "mistral.ai", "kling.ai", "photoroom.com"];
 const NEW_CARDS = [...buildTools(), ...ENTERPRISE, ...WAVE6, ...WAVE7].map((r) => r.card);
 
 const TABLES = ["tools", "tool_policy_facts", "tool_tier_facts", "compliance_changelog", "api_keys", "users", "watchlists", "alert_deliveries", "webhook_deliveries", "unknown_tool_demand"];
@@ -128,12 +130,15 @@ function preLaunchDb() {
       source_urls: t.source_urls, verified: t.verified, auto_published: t.auto_published, shared_domain: t.shared_domain,
       last_checked_at: t.last_checked_at, manual_override: before ? before.card.manual_override : false,
       ...(released ? before.card : {}),
+      // Live, Dust's summary has double quotes where the reviewed one has single. The corrections package's guard
+      // compares it exactly, so it stops on live data until its before.json is refreshed.
+      ...(t.domain === "dust.tt" ? { summary: before.card.summary } : {}),
     };
     const tool_id = insert(db, "tools", card);
     if (!t.policy_facts) continue;
     const row = released ? { ...t.policy_facts, ...before.facts } : { ...t.policy_facts };
     const evidence = { ...(released ? before.evidence : facts[t.domain]) };
-    if (["figma.com", "meshy.ai"].includes(t.domain)) {
+    if (OPT_OUT_22_DEC.includes(t.domain)) {
       row.opt_out_available_on = "unclear";
       delete evidence.opt_out_available_on;
     }

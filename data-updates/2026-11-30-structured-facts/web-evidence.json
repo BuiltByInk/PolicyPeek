@@ -1,5 +1,5 @@
 {
-  "_about": "Vendor sentences read on the live page (web fetch) and recorded in a reviewed data update, for cards whose quotes do not come from pending_checks.raw_fetch. Each row keeps the URL list, date and origin exactly as stored in policypeek-db tool_policy_facts.evidence. windsurf.com: copied from data-updates/2026-11-30-windsurf-recheck/policy-facts-update.sql (live in D1 since 30 Nov 2026). granola.ai (2 Dec 2026): the card moved to docs.granola.ai, so the www.granola.ai/privacy raw text no longer counts; these sentences were read on the two docs pages it now cites (verbatim, fetched in gap-free chunks and rejoined). fireflies.ai (10 Dec 2026): the policy's direct training sentence, read on fireflies.ai/privacy-policy. windsurf.com (12 Dec 2026): all five quotes re-read on the live pages (the opt-out setting is now \"Allow training\"); these rows come first so they are matched before the 30 Nov rows, which are kept for history. Not yet in D1. cursor.com (13 Dec 2026): card sources moved to docs.grok.com (where the old cursor.com help page redirects) and cursor.com/data-use; both read live that day. The Grok page lists the opt-out as steps, so the opt-out quote is the step itself (\"Toggle Privacy Mode on\"). google.com (13 Dec 2026): Gemini Apps Privacy Hub (last updated 2 Dec 2026) read live; recorded for the D1 opt_out_available fix in data-updates/2026-12-13-gemini-opt-out-restore/. The card stays company-wide (shared domain), so these rows don't set facts. cursor.com (15 Dec 2026): both card pages re-read for the Policy unclear change (data-updates/2026-12-13-cursor-policy-unclear); same wording as 13 Dec.",
+  "_about": "Vendor sentences read on the live page (web fetch) and recorded in a reviewed data update, for cards whose quotes do not come from pending_checks.raw_fetch. Each row keeps the URL list, date and origin exactly as stored in policypeek-db tool_policy_facts.evidence. windsurf.com: copied from data-updates/2026-11-30-windsurf-recheck/policy-facts-update.sql (live in D1 since 30 Nov 2026). granola.ai (2 Dec 2026): the card moved to docs.granola.ai, so the www.granola.ai/privacy raw text no longer counts; these sentences were read on the two docs pages it now cites (verbatim, fetched in gap-free chunks and rejoined). fireflies.ai (10 Dec 2026): the policy's direct training sentence, read on fireflies.ai/privacy-policy. windsurf.com (12 Dec 2026): all five quotes re-read on the live pages (the opt-out setting is now \"Allow training\"); these rows come first so they are matched before the 30 Nov rows, which are kept for history. Not yet in D1. cursor.com (13 Dec 2026): card sources moved to docs.grok.com (where the old cursor.com help page redirects) and cursor.com/data-use; both read live that day. The Grok page lists the opt-out as steps, so the opt-out quote is the step itself (\"Toggle Privacy Mode on\"). google.com (13 Dec 2026): Gemini Apps Privacy Hub (last updated 2 Dec 2026) read live; recorded for the D1 opt_out_available fix in data-updates/2026-12-13-gemini-opt-out-restore/. The card stays company-wide (shared domain), so these rows don't set facts. cursor.com (15 Dec 2026): both card pages re-read for the Policy unclear change (data-updates/2026-12-13-cursor-policy-unclear); same wording as 13 Dec. The 57 vendors added on 25 Dec 2026: every fact quote, copied with its URLs, date and origin from the four data-updates/2026-12-25-new-* packages (live in D1 since 25 Dec 2026); \" […] \" joins separate pieces of one source, as in D1. claude.com, kling.ai and photoroom.com (23 Dec 2026): copied from data-updates/2026-12-22-optout-availability-triage/web-evidence.json, live in D1.",
   "rows": [
     {
       "domain": "windsurf.com",
@@ -250,6 +250,661 @@
       "origin": "d1-extraction-2026-12-23",
       "sentences": [
         "developing, enhancing, training, improving and marketing new products and Services"
+      ]
+    },
+    {
+      "domain": "groq.com",
+      "url": [
+        "https://console.groq.com/docs/legal/services-agreement"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/groq-services-agreement.txt",
+      "sentences": [
+        "Groq is not permitted to use Inputs or Outputs for training or fine-tuning any AI Model Services or other models, unless explicitly granted permission or instructed by Customer."
+      ]
+    },
+    {
+      "domain": "groq.com",
+      "url": [
+        "https://console.groq.com/docs/your-data"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/groq-your-data.txt",
+      "sentences": [
+        "These logs are retained for up to 30 days, unless legally required to retain longer.",
+        "All customers may enable Zero Data Retention (ZDR) in Data Controls settings."
+      ]
+    },
+    {
+      "domain": "together.ai",
+      "url": [
+        "https://www.together.ai/privacy"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/together-privacy.txt",
+      "sentences": [
+        "We do not use any data collected from you to train our models without your explicit opt-in and consent."
+      ]
+    },
+    {
+      "domain": "together.ai",
+      "url": [
+        "https://docs.together.ai/docs/administration/privacy"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/together-data-settings.txt",
+      "sentences": [
+        "New organizations start with zero data retention (ZDR) on, so Together doesn’t store your prompts and model responses."
+      ]
+    },
+    {
+      "domain": "fireworks.ai",
+      "url": [
+        "https://fireworks.ai/privacy-policy"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/fireworks-privacy.txt",
+      "sentences": [
+        "We do not use your prompts, training data, or API inputs to train or improve our AI models without your explicit opt-in."
+      ]
+    },
+    {
+      "domain": "fireworks.ai",
+      "url": [
+        "https://docs.fireworks.ai/guides/security_compliance/data_handling"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/fireworks-data-handling.txt",
+      "sentences": [
+        "Stored conversation data is kept for up to 30 days and is automatically deleted no later than that.",
+        "Fireworks does not log or store prompt or generation data for open models, without explicit user opt-in."
+      ]
+    },
+    {
+      "domain": "deepgram.com",
+      "url": [
+        "https://deepgram.com/privacy"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/deepgram-privacy.txt",
+      "sentences": [
+        "We may use your Content to train and improve our models."
+      ]
+    },
+    {
+      "domain": "deepgram.com",
+      "url": [
+        "https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/deepgram-mip.txt",
+      "sentences": [
+        "Add mip_opt_out=true as a query parameter of all API requests that you want to be excluded from the Model Improvement Program."
+      ]
+    },
+    {
+      "domain": "assemblyai.com",
+      "url": [
+        "https://www.assemblyai.com/legal/terms-of-service"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/assemblyai-terms.txt",
+      "sentences": [
+        "to train AssemblyAI’s artificial intelligence and machine learning models"
+      ]
+    },
+    {
+      "domain": "assemblyai.com",
+      "url": [
+        "https://www.assemblyai.com/docs/faq/how-to-opt-out-of-data-sharing-for-our-model-improvement-program"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/assemblyai-opt-out.txt",
+      "sentences": [
+        "Paid customers can opt out self-serve, at no additional cost, from the Data Controls page in the AssemblyAI dashboard."
+      ]
+    },
+    {
+      "domain": "assemblyai.com",
+      "url": [
+        "https://www.assemblyai.com/docs/data-retention-and-model-training"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/assemblyai-retention.txt",
+      "sentences": [
+        "If you are opted out of model training, we offer zero data retention of audio and transcripts for our Streaming product."
+      ]
+    },
+    {
+      "domain": "langchain.com",
+      "url": [
+        "https://www.langchain.com/privacy-policy"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/langchain-privacy.txt",
+      "sentences": [
+        "We do not use data that customers process or store in the LangSmith Platform to train or fine-tune our AI models unless the customer opts in through the LangSmith Platform."
+      ]
+    },
+    {
+      "domain": "langchain.com",
+      "url": [
+        "https://www.langchain.com/pricing"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/langchain-pricing.txt",
+      "sentences": [
+        "Base traces have a shorter retention period of 14 days. Extended traces have a longer retention period of 180 days."
+      ]
+    },
+    {
+      "domain": "langchain.com",
+      "url": [
+        "https://www.langchain.com/terms-of-service"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/langchain-enterprise-terms.txt",
+      "sentences": [
+        "LangChain agrees that it will not use Customer Data to train on, develop, or otherwise improve its products, including any large language models."
+      ]
+    },
+    {
+      "domain": "cerebras.ai",
+      "url": [
+        "https://www.cerebras.ai/terms-of-service"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/cerebras-terms.txt",
+      "sentences": [
+        "For clarity, the foregoing does not grant Cerebras the right to use Service Content for the purpose of training or fine-tuning models."
+      ]
+    },
+    {
+      "domain": "cerebras.ai",
+      "url": [
+        "https://www.cerebras.ai/privacy-policy"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/cerebras-privacy.txt",
+      "sentences": [
+        "We do not retain inputs and outputs associated with our training, inference and chatbot Services."
+      ]
+    },
+    {
+      "domain": "modal.com",
+      "url": [
+        "https://modal.com/legal/terms"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/modal-terms.txt",
+      "sentences": [
+        "Modal will not, except with Customer's prior written consent: (i) train any AI model using Customer Data"
+      ]
+    },
+    {
+      "domain": "modal.com",
+      "url": [
+        "https://modal.com/docs/guide/security"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/modal-security.txt",
+      "sentences": [
+        "Servers, Endpoints, and Model APIs have zero data retention."
+      ]
+    },
+    {
+      "domain": "cartesia.ai",
+      "url": [
+        "https://www.cartesia.ai/legal/terms"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/cartesia-terms.txt",
+      "sentences": [
+        "Inputs, Outputs, and user interactions with the Services may be used by Cartesia to train, enhance, evolve and improve its machine learning and artificial intelligence models and algorithms",
+        "You may request that we not use certain categories of Your Content to train our Models by completing this online form."
+      ]
+    },
+    {
+      "domain": "voyageai.com",
+      "url": [
+        "https://www.voyageai.com/tos"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/voyage-terms.txt",
+      "sentences": [
+        "to train, improve, and otherwise further develop the Service (such as by training the artificial intelligence models we use)",
+        "You will need to have a payment method on file to opt-out."
+      ]
+    },
+    {
+      "domain": "voyageai.com",
+      "url": [
+        "https://docs.voyageai.com/docs/faq"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/voyage-faq.txt",
+      "sentences": [
+        "customers can opt-out from Voyage storing and using their data for future model training so that there is a zero-day retention of the data."
+      ]
+    },
+    {
+      "domain": "bfl.ai",
+      "url": [
+        "https://bfl.ai/legal/terms-of-service"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/bfl-terms.txt",
+      "sentences": [
+        "to provide, develop, train and improve our technologies, products and services, including the Services",
+        "you may opt out of Company using your Input and Output to train our Flux models by contacting us at legal@blackforestlabs.ai."
+      ]
+    },
+    {
+      "domain": "langfuse.com",
+      "url": [
+        "https://langfuse.com/security/privacy-faq"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/langfuse-privacy-faq.txt",
+      "sentences": [
+        "Langfuse does not train or fine-tune ML/LLM models on customer data."
+      ]
+    },
+    {
+      "domain": "langfuse.com",
+      "url": [
+        "https://langfuse.com/docs/administration/data-retention"
+      ],
+      "checked": "2026-12-25",
+      "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/langfuse-retention.txt",
+      "sentences": [
+        "Without a retention policy, Langfuse does not automatically delete event data (Traces, Observations, Scores, and Media Assets)."
+      ]
+    },
+    {
+      "domain": "linear.app",
+      "url": [
+        "https://linear.app/legal/ai-addendum"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Linear will not use Customer Data, including Prompts or Outputs, to train, fine-tune, or otherwise improve"
+      ]
+    },
+    {
+      "domain": "posthog.com",
+      "url": [
+        "https://posthog.com/docs/posthog-ai/allow-access"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Internal AI training is on by default for new organizations on US Cloud and off by default on EU Cloud."
+      ]
+    },
+    {
+      "domain": "posthog.com",
+      "url": [
+        "https://posthog.com/blog/training-ai-models"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "You can opt out at any time via your org settings in PostHog (admin access required)."
+      ]
+    },
+    {
+      "domain": "posthog.com",
+      "url": [
+        "https://posthog.com/docs/posthog-ai/faq"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "We can't yet promise zero data retention (ZDR) on our AI features"
+      ]
+    },
+    {
+      "domain": "sentry.io",
+      "url": [
+        "https://docs.sentry.io/security-legal-pii/security/ai-ml-policy/"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Non-identifying data […] Will this data be used for training Sentry models? […] Yes"
+      ]
+    },
+    {
+      "domain": "vapi.ai",
+      "url": [
+        "https://vapi.ai/privacy"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Call recordings, transcripts and logs may be retained to help train and improve the AI models"
+      ]
+    },
+    {
+      "domain": "vapi.ai",
+      "url": [
+        "https://vapi.ai/terms-of-service"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "When ZDR is enabled, we do not store any call data"
+      ]
+    },
+    {
+      "domain": "retellai.com",
+      "url": [
+        "https://www.retellai.com/legal/terms-of-service"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "If you do not opt-out of recording, you give Retell AI permission to record calls made using the Service and process communication data (“Communications”) and User Content for offering AI-powered analytics and the development, training, and improvement of artificial intelligence and machine learning models that are included in the Service."
+      ]
+    },
+    {
+      "domain": "hebbia.com",
+      "url": [
+        "https://www.hebbia.com/security"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Your documents, prompts, and outputs are never used to train Hebbia's models or any model provider we work with."
+      ]
+    },
+    {
+      "domain": "hebbia.com",
+      "url": [
+        "https://www.hebbia.com/dpa/"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Hebbia will delete Customer Materials, Prompts, and Outputs within thirty (30) days after termination"
+      ]
+    },
+    {
+      "domain": "cognition.ai",
+      "url": [
+        "https://cognition.com/terms-of-service"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Cognition may use Customer Data for model training purposes and to improve and enhance the Services.",
+        "If you subscribe to a paid Service Tier, you may opt out of this use",
+        "Zero Data Retention will be enabled with our model providers."
+      ]
+    },
+    {
+      "domain": "cognition.ai",
+      "url": [
+        "https://cognition.com/terms-of-service",
+        "https://docs.devin.ai/admin/security"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "If you subscribe to a paid Service Tier, you may opt out of this use […] you can opt out at any time by turning off Allow training under Data controls & privacy"
+      ]
+    },
+    {
+      "domain": "cognition.ai",
+      "url": [
+        "https://docs.devin.ai/admin/security"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "If you are an Enterprise customer, we will never train on your data without your express prior written consent."
+      ]
+    },
+    {
+      "domain": "augmentcode.com",
+      "url": [
+        "https://www.augmentcode.com/pricing",
+        "https://www.augmentcode.com/legal/professional-terms-of-service"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "No. All paid plans exclude any AI training on your data as part of our Commercial Terms of Service. […] Company will not train its Models, using the Customer Code or Output."
+      ]
+    },
+    {
+      "domain": "browserbase.com",
+      "url": [
+        "https://www.browserbase.com/privacy-policy"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "We do not use your browser data to train any generative artificial intelligence models without your affirmative consent."
+      ]
+    },
+    {
+      "domain": "browserbase.com",
+      "url": [
+        "https://docs.browserbase.com/account/enterprise/zero-data-retention.md"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "ZDR is available only on Enterprise plans."
+      ]
+    },
+    {
+      "domain": "exa.ai",
+      "url": [
+        "https://exa.ai/privacy-policy"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Query Data is used to improve our products and technology, including by training and fine-tuning models"
+      ]
+    },
+    {
+      "domain": "exa.ai",
+      "url": [
+        "https://exa.ai/docs/admin/security/zero-data-retention.md"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Zero Data Retention (ZDR) is available on Growth and Enterprise plans and enabled per team."
+      ]
+    },
+    {
+      "domain": "tavily.com",
+      "url": [
+        "https://www.tavily.com/terms"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "submitted to the AI Functionality and Outputs generated by the AI Functionality for purposes of training,"
+      ]
+    },
+    {
+      "domain": "braintrust.dev",
+      "url": [
+        "https://www.braintrust.dev/legal/dpa"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Braintrust agrees that it will not use any Customer Data to train, develop, or improve artificial intelligence […] or machine learning models, algorithms, or systems."
+      ]
+    },
+    {
+      "domain": "framer.com",
+      "url": [
+        "https://www.framer.com/legal/ai-notice/"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Unless AI model training is disabled in the applicable Workspace settings, Customers on a non-Enterprise plan grant Framer a worldwide, non-exclusive license to use their Inputs and Outputs to train and improve Framer's AI models.",
+        "Unless AI model training is disabled in the applicable Workspace settings, Customers on a non-Enterprise plan grant Framer a worldwide, non-exclusive license to use their Inputs and Outputs to train and improve Framer's AI models. […] Where AI training is disabled in the applicable Workspace settings, Framer will not use Inputs or Outputs from that Workspace to train Framer's AI models going forward.",
+        "Framer will not use the Inputs or Outputs of Customers on an Enterprise plan to train Framer's AI models."
+      ]
+    },
+    {
+      "domain": "airtable.com",
+      "url": [
+        "https://www.airtable.com/company/ai-terms"
+      ],
+      "checked": "2026-12-25",
+      "origin": "web-fetch-2026-12-25",
+      "sentences": [
+        "Airtable will not use, or permit the Third-Party AI Providers or others to use, Input, Output, or any other Customer Data to train generative artificial intelligence models.",
+        "Third-Party AI Providers may retain Input and Output for up to thirty (30) days for the purpose of safety and compliance moderation",
+        "Third-Party AI Providers will not (a) log Input or Output for human review, or (b) save or retain Input or Output."
+      ]
+    },
+    {
+      "domain": "docusign.com",
+      "url": [
+        "https://support.docusign.com/s/document-item?language=en_US&bundleId=fzd1707173174972&topicId=dcs1708531444159.html&_LANG=enus",
+        "https://www.docusign.com/legal/terms-and-conditions/ai-attachment-docusign-services"
+      ],
+      "checked": "2026-12-25",
+      "origin": "live-page-2026-12-25",
+      "sentences": [
+        "When customers purchase an IAM or eSignature plan on the Docusign website, they consent to sharing anonymized data for AI improvement in their Docusign service agreement. […] If your organization has consented to sharing data, the AI data controls setting is turned on by default. […] training artificial intelligence and computational algorithms, machine learning models"
+      ]
+    },
+    {
+      "domain": "docusign.com",
+      "url": [
+        "https://support.docusign.com/s/document-item?language=en_US&bundleId=fzd1707173174972&topicId=dcs1708531444159.html&_LANG=enus"
+      ],
+      "checked": "2026-12-25",
+      "origin": "live-page-2026-12-25",
+      "sentences": [
+        "This setting can be turned off at any time by your account administrator. […] The AI data controls setting (toggle) is located on the AI Control Settings page under the Admin menu:",
+        "When customers purchase an IAM or eSignature plan on the Docusign website, they consent to sharing anonymized data for AI improvement in their Docusign service agreement. […] This setting can be turned off at any time by your account administrator."
+      ]
+    },
+    {
+      "domain": "docusign.com",
+      "url": [
+        "https://www.docusign.com/legal/terms-and-conditions/ai-attachment-docusign-services"
+      ],
+      "checked": "2026-12-25",
+      "origin": "live-page-2026-12-25",
+      "sentences": [
+        "For Docusign eSignature customers with a Master Services Agreement, when used as a standalone service, Section 4 below will not apply"
+      ]
+    },
+    {
+      "domain": "dropbox.com",
+      "url": [
+        "https://help.dropbox.com/security/privacy-policy-faq"
+      ],
+      "checked": "2026-12-25",
+      "origin": "live-page-2026-12-25",
+      "sentences": [
+        "We may build models that identify keywords and topics from a given document. […] These models may be trained on your documents and metadata, and power features within Dropbox"
+      ]
+    },
+    {
+      "domain": "box.com",
+      "url": [
+        "https://support.box.com/hc/en-us/articles/45720614801171-Box-AI-Frequently-Asked-Questions",
+        "https://support.box.com/hc/en-us/articles/55414179268243-Admin-model-controls-for-the-Box-Agent-Sept-2026"
+      ],
+      "checked": "2026-12-25",
+      "origin": "live-page-2026-12-25",
+      "sentences": [
+        "Box also does not train AI models based on customer data. […] Enterprise files are never used to train or improve Box or third-party AI models."
+      ]
+    },
+    {
+      "domain": "clay.com",
+      "url": [
+        "https://www.clay.com/legal/terms-of-service"
+      ],
+      "checked": "2026-12-25",
+      "origin": "live-page-2026-12-25",
+      "sentences": [
+        "Clay will not use Customer Data, including Inputs and Outputs, to train or fine-tune any AI model without the prior express approval of Customer, except to train, fine-tune, or provide context or memory to a model solely for Customer’s benefit and use within Customer’s Clay Workspace."
+      ]
+    },
+    {
+      "domain": "coda.io",
+      "url": [
+        "https://superhuman.com/legal/privacy-policy"
+      ],
+      "checked": "2026-12-25",
+      "origin": "live-page-2026-12-25",
+      "sentences": [
+        "We also use information we collect to train our AI models.",
+        "You can decide whether Superhuman can use your user content to train our AI models by adjusting the available training control(s) in your account settings."
+      ]
+    },
+    {
+      "domain": "coda.io",
+      "url": [
+        "https://superhuman.com/legal/terms/customer-business-agreement"
+      ],
+      "checked": "2026-12-25",
+      "origin": "live-page-2026-12-25",
+      "sentences": [
+        "will not use Customer Data to train any generative artificial intelligence models without Customer’s prior written consent."
+      ]
+    },
+    {
+      "domain": "webflow.com",
+      "url": [
+        "https://webflow.com/legal/ai-terms"
+      ],
+      "checked": "2026-12-25",
+      "origin": "live-page-2026-12-25",
+      "sentences": [
+        "Webflow will not (and will not permit its subcontractors to) use them to train, improve, or fine-tune the AI Offerings or any underlying models without Customer’s prior consent."
+      ]
+    },
+    {
+      "domain": "claude.com",
+      "url": [
+        "https://www.anthropic.com/legal/privacy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "web-fetch-2026-12-23",
+      "sentences": [
+        "This Privacy Policy explains how we collect, use, disclose, and process your personal data when you use our website, Claude.ai, or other Anthropic products and services (the “Services”). This Privacy Policy does not apply to content that we process on behalf of customers of our business offerings, such as our Enterprise accounts."
+      ]
+    },
+    {
+      "domain": "kling.ai",
+      "url": [
+        "https://kling.ai/docs/user-policy"
+      ],
+      "checked": "2026-12-23",
+      "origin": "web-fetch-2026-12-23",
+      "sentences": [
+        "7.1 The Services we provide to you could be free or paid services. Specific details shall be subject to the information displayed on Kling AI."
+      ]
+    },
+    {
+      "domain": "photoroom.com",
+      "url": [
+        "https://www.photoroom.com/legal/terms-and-conditions"
+      ],
+      "checked": "2026-12-23",
+      "origin": "web-fetch-2026-12-23",
+      "sentences": [
+        "We grant Free Accounts a non-exclusive, non-transferable license to access and use the Services, in accordance with the Terms, for your own personal, non commercial purposes."
       ]
     }
   ]

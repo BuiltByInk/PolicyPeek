@@ -13,7 +13,8 @@ import { FRONTEND_DIR, runAstroBuild } from "./_helpers.mjs";
 
 const tools = JSON.parse(readFileSync(join(FRONTEND_DIR, "data/tools.json"), "utf8"));
 const facts = new Map(snapshotTools().map((t) => [t.domain, t.tier_facts]));
-const withTiers = tools.filter((t) => Object.keys(facts.get(t.domain) ?? {}).length > 0);
+// A shared-domain card never shows plan verdicts, even with plan facts (Atlassian, Vercel).
+const withTiers = tools.filter((t) => t.compliance_status !== "shared_domain_unverified" && Object.keys(facts.get(t.domain) ?? {}).length > 0);
 const CONTEXTS = ["consumer_free", "paid_personal", "business_team", "api_sdk"];
 const label = (s) => VERDICTS.find((v) => v.status === s).label;
 const text = (h) => h.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
@@ -40,6 +41,8 @@ before(() => {
   for (const f of Object.values(tiers)) f.evidence.trains_by_default.quote = HOSTILE;
   tiers.api_sdk.source_url = "javascript:window.pwned=1";
   tiers.business_team.source_url = `https://vendor.example/"><script>window.pwned=1</script>`;
+  // Every real comparison now has plan facts for at least one side, so the "no facts, no table" case is made here.
+  for (const t of snap.tools) if (["ahrefs.com", "semrush.com"].includes(t.domain)) t.tier_facts = {};
   writeFileSync(snapPath, JSON.stringify(snap));
   const evPath = join(site, "data/policy-facts-evidence.json");
   const ev = JSON.parse(readFileSync(evPath, "utf8"));
@@ -101,7 +104,8 @@ test("/compare/ shows both tools per plan, in the page and its Markdown twin", (
   assert.equal(planRow(html, "paid_personal").match(/Not checked separately/g).length, 2);
   const md = readFileSync(join(dist, "compare/chatgpt-vs-claude.md"), "utf8");
   assert.match(md, /## Verdict by Plan[\s\S]*\| Paid Personal \| Not checked separately \| Not checked separately \|/);
-  assert.doesNotMatch(readFileSync(join(dist, "compare/ahrefs-vs-semrush/index.html"), "utf8"), /Verdict by Plan/);
+  assert.doesNotMatch(readFileSync(join(badDist, "compare/ahrefs-vs-semrush/index.html"), "utf8"), /Verdict by Plan/);
+  assert.match(readFileSync(join(dist, "compare/ahrefs-vs-semrush/index.html"), "utf8"), /Verdict by Plan/);
   assert.match(readFileSync(join(dist, "compare/index.html"), "utf8"), /Verdict by Plan/);
 });
 
