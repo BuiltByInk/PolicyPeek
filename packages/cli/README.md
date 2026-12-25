@@ -15,13 +15,50 @@ Exit code 0 is passed, 1 is failed, 2 means it could not run.
 | Command | What it does |
 |---|---|
 | `policypeek scan [dir]` | Check a repo. `--format pretty\|json\|pbom\|sarif\|markdown` |
-| `policypeek init [dir]` | Create `policypeek.json` |
+| `policypeek fix [dir]` | Ways to resolve each failing or warning vendor. `--json`, `--markdown` |
+| `policypeek init [dir]` | Create `policypeek.json`. `--agent-rules` and `--pre-commit` are described below |
 | `policypeek lookup <vendor>` | One vendor, by domain, package name or env key name |
 | `policypeek report [dir]` | Write an `AI-PRIVACY.md` disclosure. `--check` fails when it is stale. `--format html` writes an executive report |
 | `policypeek diff <base-ref>` | AI vendors added since a branch, tag or commit |
 | `policypeek verify <pbom.json>` | Check the signature on an AI-PBOM |
 
 Run `policypeek --help` for every option.
+
+## Fix a failing vendor
+
+```sh
+npx policypeek fix
+```
+
+For every vendor that fails or warns, it lists what the bundled catalog has evidence for:
+
+- **Upgrade plan:** a higher plan verified as not training by default, with the quote and its source.
+- **Opt out:** the vendor's opt-out link and method. Left out when the catalog says there is no opt-out.
+- **Alternatives:** up to three tools in the same category that don't train by default.
+- **Documented exception:** the `allow_domains` snippet for `policypeek.json`.
+
+It works offline, changes no files and exits 0 even when vendors fail. Use `scan` to gate CI.
+
+## AI coding agents
+
+```sh
+npx policypeek init --agent-rules                  # POLICYPEEK_AGENT_RULES.md
+npx policypeek init --agent-rules --target claude  # a block in CLAUDE.md
+npx policypeek init --agent-rules --target cursor  # a block in .cursorrules
+```
+
+Tells agents to check PolicyPeek, and your `policypeek.json`, before they add an AI SDK, API key
+or MCP server. Only the text between `<!-- policypeek:start -->` and `<!-- policypeek:end -->`
+is ever replaced. The rest of the file is kept as it is.
+
+## Pre-commit hook
+
+```sh
+npx policypeek init --pre-commit
+```
+
+Prints a `.pre-commit-config.yaml` entry and a plain git hook that run
+`policypeek diff HEAD --offline`. It writes nothing, so you choose which to install.
 
 ## Executive report
 

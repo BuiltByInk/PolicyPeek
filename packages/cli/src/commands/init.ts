@@ -6,6 +6,7 @@ import { CliError } from "../errors.ts";
 import type { Io } from "../io.ts";
 import { CONTEXT_LABEL } from "../labels.ts";
 import { scanDirectory } from "../scanner/index.ts";
+import { PRE_COMMIT, writeAgentRules } from "./initExtras.ts";
 
 export const WORKFLOW_FILE = ".github/workflows/policypeek.yml";
 
@@ -42,11 +43,23 @@ export interface InitFlags {
   preset?: string;
   workflow?: boolean;
   force?: boolean;
+  "agent-rules"?: boolean;
+  target?: string;
+  "pre-commit"?: boolean;
 }
 
 export async function initCommand(io: Io, dirArg: string | undefined, flags: InitFlags): Promise<number> {
   const dir = resolve(io.cwd, dirArg ?? ".");
   if (!statSync(dir, { throwIfNoEntry: false })?.isDirectory()) throw new CliError(`Not a directory: ${dirArg}`);
+  if (flags.target !== undefined && !flags["agent-rules"]) throw new CliError("--target goes with --agent-rules");
+  if (flags["agent-rules"] || flags["pre-commit"]) {
+    // These add to a project that may already have a policy, so policypeek.json is left alone.
+    const extra = (["context", "preset", "workflow", "force"] as const).find((f) => flags[f] !== undefined);
+    if (extra) throw new CliError(`--${extra} is for creating ${CONFIG_FILE}. Run policypeek init on its own for that.`);
+    if (flags["agent-rules"]) writeAgentRules(io, dir, flags.target);
+    if (flags["pre-commit"]) io.out(PRE_COMMIT);
+    return 0;
+  }
   const configPath = join(dir, CONFIG_FILE);
   if (existsSync(configPath) && !flags.force) throw new CliError(`${CONFIG_FILE} already exists. Use --force to replace it.`);
   const ask = flags.yes ? null : io.ask;
