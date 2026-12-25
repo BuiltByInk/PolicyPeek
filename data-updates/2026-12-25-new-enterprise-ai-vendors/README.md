@@ -31,11 +31,12 @@ The rules are not changed.
    for word on the live page, starting with the three `not_compliant` cards.
 2. **Sentry.** Only non-identifying data is used, and generative AI training needs permission. The
    rules have no middle verdict for that, so it comes out red.
-3. **Vapi.** The training sentence is in a 2023 privacy policy. The newer terms don't repeat it. Zero
-   Data Retention stops call data being stored, but it isn't described as a training opt-out and
-   depends on the plan. If you count it as an opt-out, the verdict is `compliant_with_caveats`.
-4. **Retell AI.** The terms mention opting out of recording, without saying how or whether that
-   stops training. Counting it as an opt-out gives `compliant_with_caveats`.
+3. **Vapi.** Settled 25 December: stays `not_compliant`. Customers can turn off recordings, logs and
+   transcripts, or use Zero Data Retention on some plans, but Vapi describes neither as a training
+   opt-out. The card mentions both. The training sentence is in a 2023 privacy policy, and the newer
+   terms, which take precedence, don't repeat it.
+4. **Retell AI.** The terms put recording and training in one permission, given "if you do not opt-out
+   of recording", without saying how to opt out. The card quotes the whole sentence. Counting it as an opt-out gives `compliant_with_caveats`.
 5. **Snowflake.** The docs class typed questions as Usage Data, not Customer Data, and the pages read
    don't say how Usage Data is handled. Its AI terms returned HTTP 403. Settled 25 December: `unrated`
    until those terms can be read.

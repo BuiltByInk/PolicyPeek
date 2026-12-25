@@ -123,7 +123,7 @@ INSERT INTO tools (name, domain, compliance_status, summary, data_retention, tra
 VALUES ('Sentry',
   'sentry.io',
   'not_compliant',
-  'Sentry trains its own models on non-identifying customer data by default, and no opt-out from that is described. Its data usage page lists this use: "To train and validate models for grouping, notifications, and workflow improvements", and marks non-identifying data as used to train Sentry models. Its terms say: "In addition to the rights granted above, Sentry may use Non-Identifying Data for Additional Uses." Identifying data is different and needs your permission: "By default, your data will not be used to train any generative AI models without your permission." Sentry says customer data does not train third-party models.',
+  'Sentry trains its own models on non-identifying customer data by default, and no opt-out from that is described. For non-identifying data, the table on its data usage page asks "Will this data be used for training Sentry models?" and answers "Yes". Its terms say: "In addition to the rights granted above, Sentry may use Non-Identifying Data for Additional Uses." Identifying data is different and needs your permission: "By default, your data will not be used to train any generative AI models without your permission." Sentry says customer data does not train third-party models.',
   NULL,
   1,
   1,
@@ -137,7 +137,7 @@ VALUES ('Sentry',
   1);
 INSERT INTO tool_policy_facts (tool_id, trains_by_default, opt_out_method, opt_out_url, opt_out_available_on, retention_period, retention_days, zero_data_retention_offered, business_plan_differs, business_plan_note, source_url, last_verified_at, evidence)
 SELECT id, 'yes', 'None found', NULL, 'none', NULL, NULL, 'unclear', 'unclear', NULL, 'https://docs.sentry.io/security-legal-pii/security/ai-ml-policy/', '2026-12-25',
-  '{"trains_by_default":{"quote":"To train and validate models for grouping, notifications, and workflow improvements","url":["https://docs.sentry.io/security-legal-pii/security/ai-ml-policy/"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}'
+  '{"trains_by_default":{"quote":"Non-identifying data […] Will this data be used for training Sentry models? […] Yes","url":["https://docs.sentry.io/security-legal-pii/security/ai-ml-policy/"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}'
 FROM tools WHERE domain = 'sentry.io';
 
 -- datadoghq.com: unrated
@@ -167,12 +167,12 @@ INSERT INTO tools (name, domain, compliance_status, summary, data_retention, tra
 VALUES ('Vapi',
   'vapi.ai',
   'not_compliant',
-  'Vapi''s privacy policy (last updated 9 September 2023) says: "Call recordings, transcripts and logs may be retained to help train and improve the AI models". No opt-out from training is described. The closest control is Zero Data Retention: "When ZDR is enabled, we do not store any call data", but "Plan availability depends on your package". Its terms (last updated 14 September 2026) add: "We do not share Your Content with third-party services for their independent model training purposes."',
+  'Vapi''s privacy policy (last updated 9 September 2023) says: "Call recordings, transcripts and logs may be retained to help train and improve the AI models". You can turn off call recordings, logs and transcripts for each assistant. Vapi''s docs say: "Select Audio Recording, Logging, and Transcript to enable or disable each artifact." Zero Data Retention goes further: "When ZDR is enabled, we do not store any call data", but "Plan availability depends on your package". Vapi does not describe any of these settings as an opt-out from training, and no other opt-out is described. Its terms (last updated 14 September 2026) add: "We do not share Your Content with third-party services for their independent model training purposes."',
   'Retention periods depend on the customer''s configuration and data is deleted on request.',
   1,
   1,
   0,
-  '["https://vapi.ai/privacy","https://vapi.ai/terms-of-service","https://docs.vapi.ai/security-and-privacy/zero-data-retention"]',
+  '["https://vapi.ai/privacy","https://vapi.ai/terms-of-service","https://docs.vapi.ai/security-and-privacy/zero-data-retention","https://docs.vapi.ai/assistants/call-recording"]',
   1,
   0,
   0,
@@ -189,7 +189,7 @@ INSERT INTO tools (name, domain, compliance_status, summary, data_retention, tra
 VALUES ('Retell AI',
   'retellai.com',
   'not_compliant',
-  'Retell''s terms (last updated 25 October 2026) let it use call communications and user content, once de-identified and aggregated, for "the development, training, and improvement of artificial intelligence and machine learning models". Its privacy policy (last updated 11 December 2026) lists the same use of personal information: "to train the artificial intelligence models that support our Services". The terms mention opting out of recording ("If you do not opt-out of recording, you give Retell AI permission to record calls made using the Service"), but no way to opt out of training is described. A separate written agreement can change this.',
+  'Retell''s terms (last updated 25 October 2026) say: "If you do not opt-out of recording, you give Retell AI permission to record calls made using the Service and process communication data (“Communications”) and User Content for offering AI-powered analytics and the development, training, and improvement of artificial intelligence and machine learning models that are included in the Service." They say the data is de-identified and aggregated first. Its privacy policy (last updated 11 December 2026) lists the same use of personal information: "to train the artificial intelligence models that support our Services". The pages read do not say how to opt out of recording, and describe no separate opt-out from training. A separate written agreement can change this.',
   'Where we act as a service provider to a customer, our customer determines the retention period.',
   1,
   1,
@@ -203,7 +203,7 @@ VALUES ('Retell AI',
   1);
 INSERT INTO tool_policy_facts (tool_id, trains_by_default, opt_out_method, opt_out_url, opt_out_available_on, retention_period, retention_days, zero_data_retention_offered, business_plan_differs, business_plan_note, source_url, last_verified_at, evidence)
 SELECT id, 'yes', 'None found', NULL, 'none', NULL, NULL, 'unclear', 'unclear', NULL, 'https://www.retellai.com/legal/terms-of-service', '2026-12-25',
-  '{"trains_by_default":{"quote":"the development, training, and improvement of artificial intelligence and machine learning models","url":["https://www.retellai.com/legal/terms-of-service"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}'
+  '{"trains_by_default":{"quote":"If you do not opt-out of recording, you give Retell AI permission to record calls made using the Service and process communication data (“Communications”) and User Content for offering AI-powered analytics and the development, training, and improvement of artificial intelligence and machine learning models that are included in the Service.","url":["https://www.retellai.com/legal/terms-of-service"],"checked":"2026-12-25","origin":"web-fetch-2026-12-25"}}'
 FROM tools WHERE domain = 'retellai.com';
 
 -- glean.com: unrated
