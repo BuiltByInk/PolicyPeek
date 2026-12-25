@@ -55,6 +55,7 @@ const FC_ZDR = q(FC_SECURITY, "It is available on Enterprise plans and must be e
 const FC_EU = q(FC_SECURITY, "Firecrawl does not offer EU data residency.");
 
 const EXA_TRAIN = q("https://exa.ai/privacy-policy", "Query Data is used to improve our products and technology, including by training and fine-tuning models");
+const EXA_SCOPE = q("https://exa.ai/privacy-policy", "including our search engine, search API and websets tool");
 const EXA_BUSINESS = q("https://exa.ai/privacy-policy", "This Privacy Policy does not apply to content or other information that we process on behalf of customers");
 const EXA_ZDR = q("https://exa.ai/docs/admin/security/zero-data-retention.md", "Zero Data Retention (ZDR) is available on Growth and Enterprise plans and enabled per team.");
 
@@ -175,9 +176,9 @@ export const TOOLS = [
   vendor({
     domain: "exa.ai", name: "Exa",
     trains: true, optOut: false, gdpr: null,
-    quotes: [EXA_TRAIN, EXA_BUSINESS, EXA_ZDR],
+    quotes: [EXA_TRAIN, EXA_SCOPE, EXA_BUSINESS, EXA_ZDR],
     facts: { ...yes(EXA_TRAIN), zero_data_retention_offered: claim("yes", EXA_ZDR) },
-    summary: `Rated on use under Exa's public privacy policy (updated 29 June 2026), which says of search queries: "${EXA_TRAIN.quote}". No opt-out is described. Business customers may have other terms: "${EXA_BUSINESS.quote}" of its business offerings. Exa doesn't say whether zero data retention (Growth and Enterprise) stops training.`,
+    summary: `Exa's privacy policy (updated 29 June 2026) covers its services, "${EXA_SCOPE.quote}". It says of search queries: "${EXA_TRAIN.quote}". No opt-out is described. Business contracts may differ: the policy excludes data Exa processes for business customers. Exa doesn't say whether zero data retention (Growth and Enterprise) stops training.`,
   }),
   vendor({
     domain: "tavily.com", name: "Tavily",

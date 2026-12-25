@@ -398,7 +398,7 @@ INSERT INTO tools (name, domain, compliance_status, summary, data_retention, tra
 VALUES ('Exa',
   'exa.ai',
   'not_compliant',
-  'Rated on use under Exa''s public privacy policy (updated 29 June 2026), which says of search queries: "Query Data is used to improve our products and technology, including by training and fine-tuning models". No opt-out is described. Business customers may have other terms: "This Privacy Policy does not apply to content or other information that we process on behalf of customers" of its business offerings. Exa doesn''t say whether zero data retention (Growth and Enterprise) stops training.',
+  'Exa''s privacy policy (updated 29 June 2026) covers its services, "including our search engine, search API and websets tool". It says of search queries: "Query Data is used to improve our products and technology, including by training and fine-tuning models". No opt-out is described. Business contracts may differ: the policy excludes data Exa processes for business customers. Exa doesn''t say whether zero data retention (Growth and Enterprise) stops training.',
   NULL,
   1,
   NULL,

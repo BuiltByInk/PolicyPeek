@@ -13,7 +13,7 @@ Continue, Leonardo.Ai and Udio have no card, because the pages that could be rea
 | E2B (e2b.dev) | `unrated` | Training is never mentioned. |
 | Browserbase (browserbase.com) | `compliant` | No generative AI training without consent. |
 | Firecrawl (firecrawl.dev) | `unrated` | Training is never mentioned. |
-| Exa (exa.ai) | `not_compliant` | Trains on search queries. No opt-out described. |
+| Exa (exa.ai) | `not_compliant` | Trains on search queries, search API included. No opt-out described. Business contracts may differ. |
 | Tavily (tavily.com) | `not_compliant` | Trains on input to its AI features. No general opt-out. |
 | Portkey (portkey.ai) | `unrated` | Training is never mentioned in the pages read. |
 | Braintrust (braintrust.dev) | `compliant` | Its data processing agreement rules out training. |
@@ -56,8 +56,9 @@ rules are not changed.
    `cognition.com`, so lookups for that domain won't find this card.
 7. **Augment Code.** Its Community terms (January 2026) allow training with no opt-out. No such plan is on the
    pricing page. If it still has Community users, rating them would give `not_compliant`.
-8. **Exa.** The training sentence is in the public privacy policy, which excludes data processed for business
-   customers. API customers may be covered by other terms, so there is no `api_sdk` row.
+8. **Exa.** The training sentence is in the public privacy policy, which names the search API as covered, so it is not
+   website-only. It excludes data processed for business customers, whose contracts may differ. Exa's DPA and master
+   agreement were not read, so there is no `api_sdk` row.
 9. **Tavily.** The training clause covers "AI Functionality", and the terms don't say if a plain search
    call counts. GDPR users can object by email. Counting that as an opt-out would give `compliant_with_caveats`.
 10. **Browserbase and Airtable.** Both promises cover generative models only. Neither says it trains other
@@ -81,6 +82,8 @@ Unclear and shared-domain cards state no structured policy facts, as in `scripts
 Tested on local SQLite only: `scripts/tests/new-wave6-vendors-2026-12-25.test.mjs`.
 
 ## To release (Elliot)
+
+This is step 3i of `DEPLOY_RUNBOOK_2026-12-24_PRIVACY_AS_CODE.md`.
 
 1. Apply `backend/migrations/2026-12-24-add-tool-tier-facts.sql` if it is not applied yet.
 2. Run `apply.sql`, then `verify.sql`.
