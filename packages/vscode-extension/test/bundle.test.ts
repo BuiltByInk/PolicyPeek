@@ -50,6 +50,17 @@ async function run(t: TestContext, root: string, settings: Record<string, unknow
   await extension.activate(context);
   return { ...fake, opened, requests, stored };
 }
+type Run = Awaited<ReturnType<typeof run>>;
+
+/** Every row of the sidebar as VS Code would draw it, by walking the provider. */
+async function rows(r: Run, node?: any, depth = 0): Promise<{ depth: number; node: any; item: any }[]> {
+  const out = [];
+  for (const child of await r.seen.tree.getChildren(node)) {
+    out.push({ depth, node: child, item: r.seen.tree.getTreeItem(child) }, ...(await rows(r, child, depth + 1)));
+  }
+  return out;
+}
+const command = (r: Run, name: string, ...args: unknown[]) => r.seen.commands.get(`policypeek.${name}`)!(...args);
 const everything = (r: Awaited<ReturnType<typeof run>>) =>
   JSON.stringify([[...r.seen.diagnostics], r.seen.status, r.seen.output, r.seen.messages, r.seen.edits, [...r.stored]]);
 
@@ -164,4 +175,145 @@ test("the bundle can't phone home or run programs", () => {
   assert.deepEqual([...new Set(required)].sort(), ["node:fs", "node:fs/promises", "node:path", "vscode"]);
   assert.equal(code.match(/(?<!-)\bfetch\b/g)?.length, 1, "one use of fetch");
   assert.doesNotMatch(code, /TelemetryLogger|XMLHttpRequest|WebSocket|sendBeacon|\beval\(|new Function|machineId|api\.getpolicypeek\.com/);
+});
+
+test("the sidebar groups vendors and its places open the right line", async (t) => {
+  const root = makeRepo(t);
+  const r = await run(t, root);
+  const all = await rows(r);
+  assert.deepEqual(all.filter((x) => x.depth === 0).map((x) => x.item.label).filter((l) => l === "Unknown Vendors" || l === "Compliant / Allowed"), ["Compliant / Allowed", "Unknown Vendors"]);
+  assert.equal(new Set(all.map((x) => x.item.id)).size, all.length, "ids are unique");
+  const place = all.find((x) => x.item.label === ".env.example:2")!;
+  assert.equal(place.item.command.command, "vscode.open");
+  const [uri, { selection }] = place.item.command.arguments;
+  assert.equal(uri.fsPath, join(root, ".env.example"));
+  assert.deepEqual([selection.start.line, selection.start.character, selection.end.character], [1, 0, 14]);
+  const vendors = new Set(all.filter((x) => x.node.kind === "vendor").map((x) => x.node.id));
+  assert.match(r.seen.status.text, new RegExp(`: ${vendors.size} AI vendors`));
+  assert.equal(all.find((x) => x.node.kind === "vendor")!.item.collapsibleState, 1);
+});
+
+test("Refresh adds source files, and they stay while manifests change", async (t) => {
+  const root = makeRepo(t, { "package.json": "{}", "src/a.ts": '\nfetch("https://api.openai.com/v1");\n' });
+  const r = await run(t, root);
+  assert.deepEqual(await rows(r), []);
+  const before = r.seen.treeChanges;
+  await command(r, "refreshScan");
+  assert.ok(r.seen.treeChanges > before);
+  const labels = async () => (await rows(r)).filter((x) => x.node.kind === "place").map((x) => x.item.label);
+  assert.deepEqual(await labels(), ["src/a.ts:2"]);
+  assert.equal(r.seen.diagnostics.size, 0, "no underline in a file that isn't followed");
+  assert.match(r.seen.status.text, /1 AI vendor /);
+  fs.writeFileSync(join(root, "package.json"), '{"dependencies":{"@anthropic-ai/sdk":"1"}}');
+  r.events.changed.fire(r.api.Uri.file(join(root, "package.json")));
+  await wait(700);
+  assert.deepEqual((await labels()).sort(), ["package.json:1", "src/a.ts:2"]);
+  assert.equal(r.seen.view.message, undefined);
+  // New settings make the kept result stale, so it is scanned again.
+  fs.writeFileSync(join(root, "policypeek.json"), '{"version":"1","ignore_paths":["src"]}');
+  r.events.created.fire(r.api.Uri.file(join(root, "policypeek.json")));
+  await wait(700);
+  assert.deepEqual(await labels(), ["package.json:1"]);
+});
+
+test("no sidebar action opens a real env file or shows a value", async (t) => {
+  const env = `OPENAI_API_KEY=${SECRET}\nELEVENLABS_API_KEY=${SECRET}\n`;
+  const real = [".env", ".env.local", ".env.production", ".env.example.local", ".env.ts", "api/.env", "api/.env.test", ".dev.vars"];
+  const root = makeRepo(t, { ...REPO, "src/a.ts": 'fetch("https://api.openai.com")', ...Object.fromEntries(real.map((p) => [p, env])) });
+  fs.symlinkSync(join(root, ".env"), join(root, ".env.sample"));
+  fs.symlinkSync(join(root, ".env"), join(root, "src/b.ts"));
+  const refuse = () => assert.fail("read an env file from the editor");
+  const r = await run(t, root, {}, (f) => f.documents.push(...real.map((p) => f.doc(p, refuse))));
+  await command(r, "refreshScan");
+  await command(r, "generateHtmlReport");
+  await command(r, "openConfig");
+  await command(r, "openVendorPage");
+  await command(r, "refreshScan");
+  const all = await rows(r);
+  assert.ok(r.opened.some((p) => p.endsWith("a.ts")), "the full scan ran");
+  const closed = new Set([...real, ".env.sample", "src/b.ts"].map((p) => join(root, p)));
+  for (const path of [...r.opened, ...r.seen.shown, ...all.flatMap((x) => x.item.resourceUri?.fsPath ?? [])]) assert.ok(!closed.has(path), path);
+  const shown = JSON.stringify([all, r.seen.quickPicks]) + everything(r) + fs.readFileSync(join(root, "AI-PRIVACY.html"), "utf8") + fs.readFileSync(join(root, "policypeek.json"), "utf8");
+  assert.ok(!shown.includes(SECRET));
+  assert.ok(!shown.includes("ELEVENLABS"));
+  assert.deepEqual(r.requests, []);
+  // A policypeek.json that links to .env is neither read nor opened.
+  fs.rmSync(join(root, "policypeek.json"));
+  fs.symlinkSync(join(root, ".env"), join(root, "policypeek.json"));
+  r.seen.shown.length = r.opened.length = 0;
+  await command(r, "refreshScan");
+  await command(r, "openConfig");
+  assert.deepEqual(r.seen.shown, []);
+  assert.ok(!r.opened.some((p) => /\.env$|policypeek\.json$/.test(p)));
+  assert.match(r.seen.messages.at(-1)!, /not a normal file/);
+  assert.match((await rows(r))[0]!.item.label, /needs fixing/);
+});
+
+test("the HTML report is written locally, and asks before replacing", async (t) => {
+  const root = makeRepo(t);
+  const r = await run(t, root);
+  const file = join(root, "AI-PRIVACY.html");
+  await command(r, "generateHtmlReport");
+  assert.match(fs.readFileSync(file, "utf8"), /<title>Executive AI Privacy Report/);
+  assert.deepEqual(r.seen.external, [], "opens nothing unasked");
+  fs.writeFileSync(file, "mine");
+  await command(r, "generateHtmlReport");
+  assert.equal(fs.readFileSync(file, "utf8"), "mine");
+  fs.rmSync(file);
+  r.seen.answer = "Open in Browser";
+  await command(r, "generateHtmlReport");
+  assert.deepEqual(r.seen.external, [`file://${file}`]);
+});
+
+test("Open policypeek.json creates it once and never changes an existing one", async (t) => {
+  const root = makeRepo(t, { "package.json": REPO["package.json"]! });
+  const r = await run(t, root);
+  const file = join(root, "policypeek.json");
+  await command(r, "openConfig");
+  assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).preset, "startup-default");
+  fs.writeFileSync(file, "// mine");
+  await command(r, "openConfig");
+  assert.equal(fs.readFileSync(file, "utf8"), "// mine");
+  assert.deepEqual(r.seen.shown, [file, file]);
+});
+
+test("vendor pages: https only, from the button, the selection or a list", async (t) => {
+  const r = await run(t, makeRepo(t));
+  const all = await rows(r);
+  const claude = all.find((x) => x.item.label === "Claude" && x.node.kind === "vendor")!;
+  assert.equal(claude.item.contextValue, "vendorWithLinks");
+  await command(r, "openVendorPage", claude.node);
+  assert.equal(r.seen.external.length, 1);
+  assert.match(r.seen.external[0]!, /^https:\/\//);
+  // A row under the vendor counts as the vendor.
+  r.seen.view.selection = [claude.node.children[0]];
+  await command(r, "openVendorPage");
+  assert.equal(r.seen.external[1], r.seen.external[0]);
+  const unlisted = all.find((x) => x.item.label === "mcp.unlisted.dev")!;
+  assert.equal(unlisted.item.contextValue, "vendor");
+  await command(r, "openVendorPage", unlisted.node);
+  assert.match(r.seen.messages.at(-1)!, /no policy link/);
+  r.seen.view.selection = [];
+  r.seen.quickPicks.length = 0;
+  await command(r, "openVendorPage");
+  assert.ok(r.seen.quickPicks[0]!.some((i) => i.label === "Claude"));
+  const count = r.seen.external.length;
+  for (const url of ["http://a.com", "javascript:alert(1)", "file:///etc/passwd", "command:x", "https://u:p@a.com", "vscode://x"]) {
+    await command(r, "openVendorPage", { links: [{ title: "x", url }] });
+  }
+  assert.equal(r.seen.external.length, count);
+});
+
+test("every command and view in package.json exists, and the toolbar has the four buttons", async (t) => {
+  const { contributes } = JSON.parse(fs.readFileSync(join(import.meta.dirname, "../package.json"), "utf8"));
+  const r = await run(t, makeRepo(t));
+  const ids = contributes.commands.map((c: any) => c.command);
+  for (const id of ids) assert.ok(r.seen.commands.has(id), id);
+  const toolbar = contributes.menus["view/title"];
+  assert.deepEqual(toolbar.map((m: any) => m.command.split(".")[1]), ["refreshScan", "generateHtmlReport", "openConfig", "openVendorPage"]);
+  for (const m of [...toolbar, ...contributes.menus["view/item/context"]]) {
+    assert.ok(contributes.commands.find((c: any) => c.command === m.command).icon, m.command);
+    assert.ok(m.when.includes(contributes.views.policypeek[0].id));
+  }
+  assert.ok(fs.existsSync(join(import.meta.dirname, "..", contributes.viewsContainers.activitybar[0].icon)));
 });

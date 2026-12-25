@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { createVSIX, listFiles } from "@vscode/vsce";
 
 const cwd = join(import.meta.dirname, "..");
-const EXPECTED = ["CHANGELOG.md", "LICENSE", "README.md", "dist/extension.cjs", "icon.png", "package.json"];
+const EXPECTED = ["CHANGELOG.md", "LICENSE", "README.md", "dist/extension.cjs", "icon.png", "media/sidebar.svg", "package.json"];
+/** Mostly the bundled catalog. A jump past this means something else got in. */
+const MAX_KB = 150;
 const SECRET = /-----BEGIN [A-Z ]*PRIVATE KEY|sk-ant-[\w-]{8}|npm_[A-Za-z0-9]{30}|ghp_[A-Za-z0-9]{30}/;
 
 execFileSync(process.execPath, ["build.mjs"], { cwd, stdio: "inherit" });
@@ -23,4 +25,9 @@ for (const file of files) {
 const { name, version } = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8"));
 const packagePath = join(cwd, "dist", `${name}-${version}.vsix`);
 await createVSIX({ cwd, dependencies: false, packagePath });
-console.log(`Dry run only, nothing published.\n${packagePath} (${Math.round(statSync(packagePath).size / 1024)} kB)`);
+const kb = Math.round(statSync(packagePath).size / 1024);
+if (kb > MAX_KB) {
+  console.error(`${packagePath} is ${kb} kB, over the ${MAX_KB} kB limit`);
+  process.exit(1);
+}
+console.log(`Dry run only, nothing published.\n${packagePath} (${kb} kB)`);

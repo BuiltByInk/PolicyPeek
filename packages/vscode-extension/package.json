@@ -2,7 +2,7 @@
   "name": "policypeek-vscode",
   "displayName": "PolicyPeek: AI vendor privacy checks",
   "description": "See whether the AI SDKs, API keys and MCP servers in your repo train on your data. Runs locally, with no telemetry.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "policypeek",
   "private": true,
   "type": "module",
@@ -63,8 +63,93 @@
         "command": "policypeek.generateReport",
         "title": "Generate AI-PRIVACY.md",
         "category": "PolicyPeek"
+      },
+      {
+        "command": "policypeek.refreshScan",
+        "title": "Refresh Scan",
+        "category": "PolicyPeek",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "policypeek.generateHtmlReport",
+        "title": "Generate Executive HTML Report",
+        "category": "PolicyPeek",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "policypeek.openConfig",
+        "title": "Open or Create policypeek.json",
+        "category": "PolicyPeek",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "policypeek.openVendorPage",
+        "title": "Open Vendor Policy / Opt-Out Page",
+        "category": "PolicyPeek",
+        "icon": "$(link-external)"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "policypeek",
+          "title": "PolicyPeek",
+          "icon": "media/sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "policypeek": [
+        {
+          "id": "policypeek.stack",
+          "name": "AI Stack Explorer",
+          "icon": "media/sidebar.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "policypeek.stack",
+        "when": "workspaceFolderCount == 0",
+        "contents": "Open a folder to see which AI vendors it uses.\n[Open Folder](command:vscode.openFolder)"
+      },
+      {
+        "view": "policypeek.stack",
+        "when": "workspaceFolderCount != 0",
+        "contents": "No AI vendors found so far. A full scan also checks source files.\n[Run Full Scan](command:policypeek.refreshScan)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "policypeek.refreshScan",
+          "when": "view == policypeek.stack",
+          "group": "navigation@1"
+        },
+        {
+          "command": "policypeek.generateHtmlReport",
+          "when": "view == policypeek.stack",
+          "group": "navigation@2"
+        },
+        {
+          "command": "policypeek.openConfig",
+          "when": "view == policypeek.stack",
+          "group": "navigation@3"
+        },
+        {
+          "command": "policypeek.openVendorPage",
+          "when": "view == policypeek.stack",
+          "group": "navigation@4"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "policypeek.openVendorPage",
+          "when": "view == policypeek.stack && viewItem == vendorWithLinks",
+          "group": "inline"
+        }
+      ]
+    },
     "configuration": {
       "title": "PolicyPeek",
       "properties": {

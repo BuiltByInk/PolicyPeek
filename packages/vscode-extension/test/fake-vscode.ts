@@ -39,6 +39,13 @@ export function fakeVscode(root: string, settings: Record<string, unknown> = {})
     hover: null as any,
     actions: null as any,
     answer: undefined as string | undefined,
+    /** Links and files handed to the browser. */
+    external: [] as string[],
+    quickPicks: [] as any[][],
+    pick: (items: any[]): any => items[0],
+    tree: null as any,
+    view: null as any,
+    treeChanges: 0,
   };
   const documents: any[] = [];
   const doc = (path: string, text: () => string) => ({
@@ -53,6 +60,11 @@ export function fakeVscode(root: string, settings: Record<string, unknown> = {})
     DiagnosticSeverity: { Error: 0, Warning: 1, Information: 2 },
     StatusBarAlignment: { Left: 1 },
     ThemeColor: class { id: string; constructor(id: string) { this.id = id; } },
+    ThemeIcon: class { static File = { id: "file" }; id: string; color: unknown; constructor(id: string, color?: unknown) { this.id = id; this.color = color; } },
+    TreeItemCollapsibleState: { None: 0, Collapsed: 1, Expanded: 2 },
+    TreeItem: class { label: string; collapsibleState: number; constructor(label: string, state: number) { this.label = label; this.collapsibleState = state; } },
+    EventEmitter: class { private e = event(); event = this.e.on; fire(x: unknown) { this.e.fire(x); } dispose() {} },
+    env: { openExternal: async (u: any) => (seen.external.push(String(u)), true) },
     MarkdownString: class { isTrusted = undefined; value: string; supportThemeIcons: boolean; constructor(value: string, supportThemeIcons: boolean) { this.value = value; this.supportThemeIcons = supportThemeIcons; } },
     Hover: class { contents: any[]; range: Range; constructor(contents: any[], range: Range) { this.contents = contents; this.range = range; } },
     CodeActionKind: { QuickFix: "quickfix" },
@@ -79,6 +91,13 @@ export function fakeVscode(root: string, settings: Record<string, unknown> = {})
       createOutputChannel: () => ({ appendLine: (s: string) => seen.output.push(s), clear: () => (seen.output.length = 0), show() {}, dispose() {} }),
       showInformationMessage: message, showWarningMessage: message, showErrorMessage: message,
       showTextDocument: async (u: Uri) => seen.shown.push(u.fsPath),
+      showQuickPick: async (items: any[]) => (seen.quickPicks.push(items), seen.pick(items)),
+      showWorkspaceFolderPick: async () => undefined,
+      createTreeView: (_id: string, o: any) => {
+        seen.tree = o.treeDataProvider;
+        seen.tree.onDidChangeTreeData(() => seen.treeChanges++);
+        return (seen.view = { selection: [], message: undefined, dispose() {} });
+      },
       withProgress: (_o: unknown, work: () => unknown) => work(),
     },
     workspace: {
