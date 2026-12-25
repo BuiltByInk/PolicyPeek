@@ -1,8 +1,8 @@
 # New enterprise AI vendors: research, started 24 December 2026
 
-**Status: incomplete. No verdicts, no SQL package, nothing to apply.** The vendor
-policy pages could not be read in the first session (see "Policy pages"). Only the
-registry identifiers below are verified.
+**Status, 25 December 2026: 12 of 15 vendors have a held package, 3 could not be read.** The package,
+its verdicts and the points to decide are in `data-updates/2026-12-25-new-enterprise-ai-vendors/`.
+Nothing has been applied.
 
 `perplexity.ai` is already in `frontend/data/tools.json`, so `hebbia.ai` takes its place.
 None of the other 14 domains is in the catalogue.
@@ -48,49 +48,37 @@ not verified, not that none exists.
 Not found on the registry: npm `hebbia`, `@hebbia/sdk`, `@gamma-app/sdk`,
 `@retellai/mcp-server`, `@datadog/mcp-server`. No wheel found on PyPI: `hebbia`, `loom`.
 
-## Policy pages
+## Policy pages, read on 25 December 2026
 
-20 vendor hosts were added to the "PolicyPeek" environment on 24 December, but the
-running session could only resolve `www.datadoghq.com`. A new session should reach them.
+The quotes and URLs used are in the package's `sources.mjs`. This table records what could and
+could not be read, so the next session doesn't repeat it.
 
-**Datadog, partly read.** The pages load only in part (about 40,000 characters each), so
-this is not enough for a verdict. The read text did not say whether customer data trains
-AI models. The nearest passages:
+| Domain | Read | Not read |
+|---|---|---|
+| linear.app | AI addendum, DPA, privacy, terms | |
+| vercel.com | March 2026 terms changelog; most of the terms and privacy notice | End of the terms and privacy notice |
+| databricks.com | AI trust page, partner-powered AI page, customer agreement, privacy notice | DPA text, service-specific terms |
+| snowflake.com | Two docs pages: AI overview, Cortex Analyst | All three `www.snowflake.com` legal pages (HTTP 403) |
+| posthog.com | AI access page, AI FAQ, training blog post | Terms, privacy and DPA (only menus load) |
+| sentry.io | Service data usage page, terms, privacy | |
+| datadoghq.com | Service terms, privacy, most of the MSA | Last 34,000 characters of the MSA (definitions) |
+| vapi.ai | Terms, privacy, zero data retention page | Pricing, DPA |
+| retellai.com | Terms, privacy | DPA |
+| glean.com | Privacy, website terms with service agreement, security | `trust.glean.com` |
+| qodo.ai | Terms, business terms, privacy, pricing, DPA | `docs.qodo.ai` (did not resolve) |
+| hebbia.ai | On `hebbia.com`: privacy, security, first part of the services agreement | Rest of the agreement; `hebbia.ai` did not resolve |
+| atlassian.com | Nothing usable | `www.atlassian.com` loads only menus; `support.atlassian.com` did not resolve |
+| loom.com | Product page only | `loom.com/privacy` redirects to Atlassian's policy |
+| gamma.app | Nothing | HTTP 403 |
 
-- MSA (last updated 27 July 2023, https://www.datadoghq.com/legal/msa/): "Customer agrees
-  that Datadog may use aggregated or anonymized Customer Data and Usage Data for any
-  business purpose" (sentence continues).
-- Service terms (25 April 2025, https://www.datadoghq.com/legal/service-terms/): "Datadog
-  will have the right to use Generative AI Service output for quality control and service
-  improvements."
+`support.atlassian.com` and `docs.qodo.ai` were added to the "PolicyPeek" environment on 25
+December, but the running session never picked them up. Long pages can be read past the
+40,000-character cut-off by fetching again with an offset.
 
-These quotes still need a second word-for-word check.
+**Start here for Atlassian and Loom** (search results, not evidence):
 
-**The other 14: not read.** These URLs came from search results. They are places to
-start, not evidence:
+- https://support.atlassian.com/security-and-access-policies/docs/understand-data-contribution/
+- https://support.atlassian.com/security-and-access-policies/docs/data-contribution-settings-availability/
 
-| Domain | Read first |
-|---|---|
-| linear.app | https://linear.app/legal/ai-addendum , https://linear.app/dpa |
-| atlassian.com | https://www.atlassian.com/trust/ai , https://www.atlassian.com/trust/ai/data-contribution/faqs |
-| vercel.com | https://vercel.com/legal/terms , https://vercel.com/changelog/updates-to-terms-of-service-march-2026 |
-| databricks.com | https://docs.databricks.com/aws/en/databricks-ai/databricks-ai-trust |
-| snowflake.com | https://www.snowflake.com/en/legal/compliance/snowflake-ai-trust-and-safety/ |
-| posthog.com | https://posthog.com/terms , https://posthog.com/blog/training-ai-models |
-| sentry.io | https://docs.sentry.io/security-legal-pii/security/ai-ml-policy/ , https://sentry.io/terms/ |
-| loom.com | https://www.loom.com/privacy |
-| gamma.app | https://gamma.app/terms (returned HTTP 403 to automated reads on 23 December) |
-| vapi.ai | https://vapi.ai/terms-of-service , https://docs.vapi.ai/security-and-privacy/zero-data-retention |
-| retellai.com | https://www.retellai.com/legal/terms-of-service |
-| glean.com | https://www.glean.com/privacy , https://www.glean.com/website-terms |
-| qodo.ai | https://www.qodo.ai/privacy-policy/ , https://www.qodo.ai/business-terms-of-service/ |
-| hebbia.ai | https://www.hebbia.com/privacy , https://www.hebbia.com/security |
-
-## Points to settle when the pages are read
-
-- **vercel.com** is already in `KNOWN_SHARED_DOMAINS` (`backend/src/sharedDomains.ts`), so
-  its verdict is `shared_domain_unverified`. v0 has its own card at `v0.app`.
-- **atlassian.com / loom.com**: earlier notes (`research/tool_sources.json`) say Loom is
-  covered by Atlassian's policy. Check whether that makes either one a shared domain.
-- **posthog.com**: search results suggest the training default differs between US and EU
-  Cloud. If the terms confirm it, one card has to pick a baseline.
+Search results say Atlassian began training on customer data on 17 August 2026, with defaults that
+depend on the plan, and that Loom is not included yet. They disagree about the defaults.
