@@ -1,0 +1,10 @@
+Source: https://console.groq.com/docs/your-data
+Read: 2026-12-25T07:51:40.613Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+By default, Groq does not retain customer data for inference requests.
+Batch Processing (/openai/v1/batches): Input and output files retained for 30 days unless deleted earlier by the customer.
+These logs are retained for up to 30 days, unless legally required to retain longer. You may opt out of this storage in Data Controls settings, but you remain responsible for ensuring safe, compliant usage of the services in accordance with the terms and Acceptable Use & Responsible AI Policy.
+All customers may enable Zero Data Retention (ZDR) in Data Controls settings. When ZDR is enabled, Groq will not retain customer data for system reliability and abuse monitoring. As noted above, this also means that features that rely on data retention to function will be disabled. Organization admins can decide to enable ZDR globally or on a per-feature basis at any time on the Data Controls page in Data Controls settings.
+All customer data is retained in Google Cloud Platform (GCP) buckets located in the United States. Groq maintains strict access controls and security standards as detailed in the Groq Trust Center. Where applicable, Customers can rely on standard contractual clauses (SCCs) for transfers between third countries and the U.S.

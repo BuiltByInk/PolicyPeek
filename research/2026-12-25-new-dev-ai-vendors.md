@@ -1,16 +1,30 @@
 # New developer and API-first AI vendors: research notes
 
-**Status: incomplete.** The package and environment variable names below are checked.
-**No vendor policy page has been read yet**, so there are no quotes, plan facts or verdicts
-here, and no SQL package exists. Nothing below says anything about how these vendors use data.
+**Status: incomplete.** Package and environment variable names are checked for all 20 vendors.
+Policy pages have been read for 6 of them. The other 14 have no quotes, facts or verdicts yet.
 
 None of the 20 domains was in `frontend/data/tools.json` on 24 December 2026.
 
-## Policy research: not started
+## Policy research
 
-The session's network blocked every vendor site. The 35 vendor hosts were added to the
-PolicyPeek environment on 24 December 2026, but WebFetch still could not resolve them in the
-session that was already running. It could read `cohere.com`, which was allowed earlier.
+Read live on 25 December 2026. Quotes, URLs and tier facts are in
+`data-updates/2026-12-25-new-dev-ai-vendors/`.
+
+| Vendor | Verdict from `computeVerdict()` | Why |
+|---|---|---|
+| Groq | `compliant` | The services agreement bars training on inputs and outputs without permission |
+| Together AI | `compliant` | Training needs an explicit opt-in |
+| Fireworks AI | `compliant` | Training needs an explicit opt-in |
+| OpenRouter | `unrated` | It does not train, but some model providers it routes to may |
+| Hugging Face | `unrated` | Only the Inference Providers docs rule out training; the Hub's terms do not say |
+| Replicate | `unrated` | Neither the terms nor the privacy policy says |
+
+Not read: Fireworks AI's terms of service (the connection failed), and the DPA pages of all six.
+
+**Still to read:** xAI, Deepgram, AssemblyAI, Pinecone, LangChain, Cerebras, Modal, Cartesia,
+Voyage AI, Black Forest Labs, fal, Weights & Biases, Langfuse, Helicone.
+
+These vendor hosts were added to the PolicyPeek environment's network allowlist on 24 December:
 
 | Vendor | Domain | Hosts allowed |
 |---|---|---|

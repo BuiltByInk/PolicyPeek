@@ -1,0 +1,7 @@
+Source: https://replicate.com/docs/topics/predictions/data-retention
+Read: 2026-12-25T07:51:51.874Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+For predictions created through the API, all input parameters, output values, output files, and logs are automatically removed after an hour, by default. If you’d like to continue using the prediction input and output data, you must save your own copies before it is removed. For tips on how to store prediction data, refer to the webhooks docs.
+Data for predictions created through the web interface is kept indefinitely.

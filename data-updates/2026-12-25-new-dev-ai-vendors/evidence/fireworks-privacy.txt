@@ -1,0 +1,7 @@
+Source: https://fireworks.ai/privacy-policy
+Read: 2026-12-25T07:51:40.244Z, live page, rendered in Chromium.
+Date on the page: last modified 16 SEP, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+No AI Training on Your Data: We do not use your prompts, training data, or API inputs to train or improve our AI models without your explicit opt-in.
+We value your privacy and your rights as a data subject and have therefore appointed GDPR Local with its local partners as our privacy representative and your point of contact for the EEA/EU and UK.

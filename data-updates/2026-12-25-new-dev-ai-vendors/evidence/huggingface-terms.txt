@@ -1,0 +1,6 @@
+Source: https://huggingface.co/terms-of-service
+Read: 2026-12-25T07:51:47.410Z, live page, rendered in Chromium.
+Date on the page: effective September 15, 2022
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Nothing in these Terms is intended to limit our use of our knowledge, skills, experience, ideas, concepts, know-how and/or techniques developed or learned at any time, without limitation. If you provide us feedback regarding the use, operation, performance, or functionality of our Website, Services, or business (collectively, "Feedback"), you hereby grant us a perpetual, irrevocable, worldwide, royalty-free, and non-exclusive right and license to exploit and commercialize the Feedback, improve the Services, and develop and/or commercialize new offerings, which we will solely and exclusively own. In addition and subject to our Privacy Policy, we may aggregate, anonymize, or otherwise learn from data relating to your use of the Services, and use the foregoing to improve those Services.

@@ -1,0 +1,8 @@
+Source: https://huggingface.co/docs/hub/storage-regions
+Read: 2026-12-25T07:51:53.944Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This feature is part of the Team & Enterprise plans.
+Regions allow you to specify where your organization’s models, datasets, Spaces, and buckets are stored. For non-Team or Enterprise users, repositories are always stored in the US.
+For EU companies, you can use the Hub for ML development in a GDPR-compliant manner, with datasets, models, buckets and inference endpoints all stored in EU data centers.

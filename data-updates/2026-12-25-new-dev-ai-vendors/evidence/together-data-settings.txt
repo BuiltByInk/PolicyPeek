@@ -1,0 +1,7 @@
+Source: https://docs.together.ai/docs/administration/privacy
+Read: 2026-12-25T07:51:41.193Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+New organizations start with zero data retention (ZDR) on, so Together doesn’t store your prompts and model responses. When an organization admin turns on prompt storage, Together stores them and may use them for product improvements. Together doesn’t share them with any third party other than the providers of passthrough models. Using your prompts and responses to train models requires a separate opt-in, which is off by default.
+Three settings control what happens to your organization’s data. They apply to every request sent with your organization’s API keys, regardless of which member sends it.
