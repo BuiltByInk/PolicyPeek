@@ -36,8 +36,9 @@ or run it another day, without affecting any other row.
 | 18 | 8 | Deploy the website | You must | |
 | 19 | 8a | Migration: `2026-12-24-add-unknown-tool-demand` | You must, **only after step 8** | The live privacy page |
 | 20 | 8b | Policy watcher (its own database) | You must | |
-| 21 | 9, 10 | Publish to npm, then remove the notice | You must | |
-| 22 | 11 | Extension | When you are ready | |
+| 21 | 8c | `2026-12-26-watcher-sync-new-vendors` (the watcher's database) | Your choice, if you ran any of 3g to 3j | |
+| 22 | 9, 10 | Publish to npm, then remove the notice | You must | |
+| 23 | 11 | Extension | When you are ready | |
 
 **Don't run these two older packages:** `2026-12-22-optout-availability-triage` (3d replaces it) and
 `2026-12-23-wave1-facts-enrichment` (not part of this launch. After 3e it can't run any more).
@@ -620,6 +621,34 @@ npx wrangler rollback --env production -c policy-watcher/wrangler.jsonc
 npx wrangler d1 execute policypeek-watcher --remote --env production -c policy-watcher/wrangler.jsonc \
   --file policy-watcher/rollbacks/0007_url_health.rollback.sql
 ```
+
+### 8c. Watch the new vendors (prod, only if you ran any of 3g to 3j)
+
+Adds one policy page for each of the 57 new vendors to the nightly check. This is the watcher's database again, so the
+commands run from `workers/`:
+
+```bash
+cd workers
+npx wrangler d1 execute policypeek-watcher --remote --env production -c policy-watcher/wrangler.jsonc \
+  --file ../data-updates/2026-12-26-watcher-sync-new-vendors/apply.sql
+npx wrangler d1 execute policypeek-watcher --remote --env production -c policy-watcher/wrangler.jsonc \
+  --file ../data-updates/2026-12-26-watcher-sync-new-vendors/verify.sql
+```
+
+Both `verify.sql` results must say `ok`. If Wrangler prints only a summary, run this instead. It must show `57`:
+
+```bash
+npx wrangler d1 execute policypeek-watcher --remote --env production -c policy-watcher/wrangler.jsonc \
+  --command "SELECT COUNT(DISTINCT tool_slug) AS watched FROM watch_targets WHERE active = 1 AND tool_slug IN ('groq.com', 'together.ai', 'fireworks.ai', 'openrouter.ai', 'huggingface.co', 'replicate.com', 'deepgram.com', 'assemblyai.com', 'pinecone.io', 'langchain.com', 'cerebras.ai', 'modal.com', 'cartesia.ai', 'voyageai.com', 'bfl.ai', 'fal.ai', 'wandb.ai', 'langfuse.com', 'helicone.ai', 'linear.app', 'vercel.com', 'databricks.com', 'snowflake.com', 'posthog.com', 'sentry.io', 'datadoghq.com', 'vapi.ai', 'retellai.com', 'glean.com', 'qodo.ai', 'hebbia.com', 'atlassian.com', 'loom.com', 'coderabbit.ai', 'cognition.ai', 'augmentcode.com', 'e2b.dev', 'browserbase.com', 'firecrawl.dev', 'exa.ai', 'tavily.com', 'portkey.ai', 'braintrust.dev', 'arize.com', 'krea.ai', 'framer.com', 'clickup.com', 'airtable.com', 'continue.dev', 'docusign.com', 'dropbox.com', 'box.com', 'gong.io', 'clay.com', 'coda.io', 'webflow.com', 'typeform.com')"
+```
+
+**If you skipped any of 3g to 3j**, switch those vendors off now with the matching line in the package's README. Otherwise the
+watcher checks vendors that have no card.
+
+After the next nightly run, expect some pages in the failure email: none has been tried with the watcher yet.
+The README says how to list them and switch them off.
+
+**Way back** (from `workers/`): the same command with `rollback.sql` instead of `apply.sql`. Recorded history stays.
 
 ## 9. Publish to npm (prod, cannot be undone)
 

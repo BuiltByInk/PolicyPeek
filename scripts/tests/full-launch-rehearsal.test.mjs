@@ -326,3 +326,34 @@ test("tier facts can't be added before their table exists", () => {
   }
   assert.deepEqual(dump(db), before);
 });
+
+/** Steps 8b and 8c run on the watcher's own database, in this order. */
+const WATCHER = "workers/policy-watcher";
+const WATCHER_SYNC = "data-updates/2026-12-26-watcher-sync-new-vendors";
+const WATCHER_LAUNCH = [
+  { apply: `${WATCHER}/migrations/0007_url_health.sql`, rollback: `${WATCHER}/rollbacks/0007_url_health.rollback.sql` },
+  { apply: `${WATCHER_SYNC}/apply.sql`, rollback: `${WATCHER_SYNC}/rollback.sql` },
+];
+
+test("watcher steps 8b and 8c: the runbook's order, one watched page per new card with its live verdict, and back", () => {
+  const files = [...read(RUNBOOK).matchAll(/execute policypeek-watcher [^`]*?--file (\S+)/g)].map((m) => m[1].replace(/^\.\.\//, "").replace(/^policy-watcher/, WATCHER));
+  assert.deepEqual(files, [WATCHER_LAUNCH[0].apply, WATCHER_LAUNCH[0].rollback, WATCHER_LAUNCH[1].apply, `${WATCHER_SYNC}/verify.sql`]);
+
+  const db = new DatabaseSync(":memory:");
+  const earlier = readdirSync(url(`${WATCHER}/migrations`)).filter((f) => f.endsWith(".sql") && f < "0007").sort();
+  for (const f of earlier) run(db, `${WATCHER}/migrations/${f}`);
+  const start = shape(db);
+  for (const step of WATCHER_LAUNCH) run(db, step.apply);
+  assert.deepEqual(verify(db, `${WATCHER_SYNC}/verify.sql`).map((r) => r.result), ["ok", "ok"]);
+
+  // Compare with what the catalogue steps leave in policypeek-db.
+  const { db: catalogue } = rehearse(LAUNCH);
+  const cards = new Map(catalogue.prepare("SELECT domain, name, compliance_status FROM tools").all().map((t) => [t.domain, [t.name, t.compliance_status]]));
+  const watched = db.prepare("SELECT tool_slug, tool_name, card_status FROM watch_targets").all();
+  assert.deepEqual(watched.map((w) => w.tool_slug).sort(), NEW_CARDS.map((c) => c.domain).sort());
+  for (const w of watched) assert.deepEqual([w.tool_name, w.card_status], cards.get(w.tool_slug), w.tool_slug);
+
+  for (const step of [...WATCHER_LAUNCH].reverse()) run(db, step.rollback);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM watch_targets").get().n, 0);
+  assert.deepEqual(shape(db), start);
+});
