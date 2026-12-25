@@ -9,19 +9,19 @@ const jsonLd = {
   "@type": "WebPage",
   name: "PolicyPeek Watchlist Dashboard",
   url: "https://getpolicypeek.com/watchlist/",
-  description: "Manage your monitored AI tools, email and Slack change alerts, and export your watchlist as a dated CSV.",
+  description: "Manage your monitored AI tools, email, Slack, Microsoft Teams, Discord and webhook alerts, and export your watchlist as a dated CSV.",
 };
 ---
 <Layout
   title="Watchlist dashboard"
-  description="Manage your monitored AI stack, configure Email and Slack change alerts, and download your watchlist as a dated CSV."
+  description="Manage your monitored AI stack, set up email, Slack, Teams, Discord or webhook alerts, and download your watchlist as a dated CSV."
   jsonLd={jsonLd}
 >
   <div data-watchlist-root data-api-base={apiBase}>
     <p class="eyebrow">AI Stack Watchlist · Alerts · Dated Exports</p>
     <h1>Your AI Policy Watchlist</h1>
     <p class="lead">
-      Monitor the exact AI and SaaS tools your team relies on, configure Email and Slack change alerts, and export a dated list with each tool's verdict and last-checked date.
+      Monitor the exact AI and SaaS tools your team relies on, set up email, Slack, Microsoft Teams, Discord or webhook alerts, and export a dated list with each tool's verdict and last-checked date.
     </p>
 
     <div class="status-banner" data-wl-banner hidden role="status">
@@ -55,7 +55,7 @@ const jsonLd = {
       </section>
 
       <section class="panel upgrade-callout no-print" data-wl-upgrade hidden>
-        <p><strong>Monitoring is currently paused on the Free tier.</strong> Activate Starter (up to 25 tools) or Pro / Agency (up to 75 tools + custom DPA URLs) to add tools and receive Email/Slack change alerts.</p>
+        <p><strong>Monitoring is currently paused on the Free tier.</strong> Activate Starter (up to 25 tools) or Pro / Agency (up to 75 tools + custom DPA URLs) to add tools and receive email, Slack, Microsoft Teams, Discord or webhook alerts.</p>
         <a class="btn primary" href="/pricing/">Choose a monitoring plan →</a>
       </section>
 
@@ -109,7 +109,7 @@ const jsonLd = {
       </section>
 
       <section class="panel no-print">
-        <h2>Alert channels (Email &amp; Slack)</h2>
+        <h2>Alert channels</h2>
         <p class="muted small">Get a message when a monitored tool's published verdict changes (alerts go out once a day), plus a Monthly Verdict-Change Summary on the 1st, with the date each tool was last checked.</p>
         <form class="settings-form" data-wl-settings-form>
           <label>
@@ -121,11 +121,47 @@ const jsonLd = {
             <input type="email" placeholder="security@company.com" data-wl-set-email />
           </label>
           <label>
-            <span>Slack Incoming Webhook URL (optional)</span>
-            <input type="url" placeholder="https://hooks.slack.com/services/..." data-wl-set-slack />
+            <span>Also send alerts to</span>
+            <select data-wl-hook-type>
+              <option value="">Email only</option>
+              <option value="slack">Slack</option>
+              <option value="teams">Microsoft Teams</option>
+              <option value="discord">Discord</option>
+              <option value="generic">Generic webhook</option>
+            </select>
           </label>
+          <div class="hook" data-wl-hook hidden>
+            <label for="wl-hook-url">Webhook URL</label>
+            <input id="wl-hook-url" type="url" maxlength="2000" autocomplete="off" spellcheck="false" aria-describedby="wl-hook-help" data-wl-hook-url />
+            <p id="wl-hook-help" class="muted small" data-wl-hook-help></p>
+          </div>
+          <div class="hook" data-wl-sign hidden>
+            <label class="check"><input type="checkbox" data-wl-sign-on /> <span>Sign messages with a secret (optional)</span></label>
+            <p class="muted small">
+              Each request then has an <code>X-PolicyPeek-Signature-256</code> header: <code>sha256=</code> and the HMAC-SHA256 of the raw request body, in hex.
+              Compute the same value with your secret to check that a message came from us.{" "}
+              <button type="button" class="btn-link" data-wl-sign-replace hidden>Replace the secret</button>
+            </p>
+            <details>
+              <summary>What we send</summary>
+              <p class="muted small">
+                A JSON <code>POST</code> with <code>version</code>, <code>event</code>, <code>id</code>, <code>sent_at</code>, <code>watchlist</code> and <code>data</code>.
+                <code>event</code> is <code>verdict_changed</code>, <code>monthly_summary</code> or <code>test</code>. A retry has the same <code>id</code>.
+                Answer with a 2xx status within 5 seconds. We don't follow redirects.
+              </p>
+            </details>
+          </div>
+          <div class="new-key" data-wl-secret hidden>
+            <label for="wl-secret-value"><strong>Copy your signing secret now. We can't show it again.</strong></label>
+            <div class="inline-form">
+              <input id="wl-secret-value" type="text" readonly spellcheck="false" autocomplete="off" data-wl-secret-value />
+              <button type="button" class="btn primary" data-wl-secret-copy>Copy secret</button>
+              <button type="button" class="btn secondary" data-wl-secret-done>I've saved it</button>
+            </div>
+          </div>
           <div class="actions">
             <button type="submit" class="btn primary">Save alert settings</button>
+            <button type="button" class="btn secondary" data-wl-hook-test hidden>Send test alert</button>
             <span class="msg" role="status" data-wl-settings-msg></span>
           </div>
         </form>
@@ -185,11 +221,15 @@ const jsonLd = {
     const root = document.querySelector<HTMLElement>("[data-watchlist-root]");
     const apiBase = root?.dataset.apiBase || "https://api.getpolicypeek.com";
 
+    type HookType = "slack" | "teams" | "discord" | "generic";
+
     interface WatchlistData {
       id: number;
       name: string;
       alert_email: string | null;
-      slack_webhook_url: string | null;
+      webhook_type: HookType | null;
+      webhook_url: string | null;
+      webhook_has_secret: boolean;
       items: AuditPackItem[];
     }
 
@@ -256,8 +296,113 @@ const jsonLd = {
     const settingsForm = document.querySelector<HTMLFormElement>("[data-wl-settings-form]");
     const setNameInput = document.querySelector<HTMLInputElement>("[data-wl-set-name]");
     const setEmailInput = document.querySelector<HTMLInputElement>("[data-wl-set-email]");
-    const setSlackInput = document.querySelector<HTMLInputElement>("[data-wl-set-slack]");
     const settingsMsg = document.querySelector<HTMLElement>("[data-wl-settings-msg]");
+
+    // --- Alert webhook ----------------------------------------------------
+    const HOOKS: Record<HookType, { placeholder: string; help: string }> = {
+      slack: { placeholder: "https://hooks.slack.com/services/...", help: "In Slack, create an app with Incoming Webhooks turned on, add it to a channel, and copy its webhook URL." },
+      teams: { placeholder: "https://...powerplatform.com/powerautomate/...", help: "In Teams, open the channel's Workflows, choose the template that posts to a channel when a webhook request is received, and copy its URL. Old connector URLs (webhook.office.com) don't work." },
+      discord: { placeholder: "https://discord.com/api/webhooks/...", help: "In Discord, open the channel's settings, then Integrations, then Webhooks. Create one and copy its URL." },
+      generic: { placeholder: "https://example.com/hooks/policypeek", help: "Any public https:// address that accepts a JSON POST." },
+    };
+    const hookEl = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-wl-${name}]`)!;
+    const hookType = hookEl<HTMLSelectElement>("hook-type");
+    const hookUrl = hookEl<HTMLInputElement>("hook-url");
+    const signOn = hookEl<HTMLInputElement>("sign-on");
+    const signReplace = hookEl<HTMLButtonElement>("sign-replace");
+    const hookTest = hookEl<HTMLButtonElement>("hook-test");
+    const secretValue = hookEl<HTMLInputElement>("secret-value");
+
+    // A new secret lives only in this field, never in browser storage.
+    function showSecret(secret: string | null) {
+      hookEl("secret").hidden = secret === null;
+      secretValue.value = secret ?? "";
+    }
+
+    /** Shows the fields for the chosen channel. The saved address only appears under its own channel. */
+    function renderHook(type: HookType | "") {
+      const wl = activeWatchlist();
+      const saved = type !== "" && wl?.webhook_type === type;
+      hookType.value = type;
+      hookEl("hook").hidden = type === "";
+      hookUrl.required = type !== "";
+      hookUrl.placeholder = type ? HOOKS[type].placeholder : "";
+      hookEl("hook-help").textContent = type ? HOOKS[type].help : "";
+      hookUrl.value = saved ? (wl?.webhook_url ?? "") : "";
+      hookEl("sign").hidden = type !== "generic";
+      signOn.checked = saved && Boolean(wl?.webhook_has_secret);
+      signReplace.hidden = !signOn.checked;
+      hookTest.hidden = !saved;
+    }
+    hookType.addEventListener("change", () => renderHook(hookType.value as HookType | ""));
+
+    async function saveSettings(replaceSecret = false) {
+      const wl = activeWatchlist();
+      if (!wl) return;
+      const type = hookType.value as HookType | "";
+      const hadSecret = wl.webhook_type === "generic" && wl.webhook_has_secret;
+      const payload: Record<string, string | null> = {
+        name: setNameInput?.value.trim() || wl.name,
+        alert_email: setEmailInput?.value.trim() || null,
+        webhook_type: type || null,
+        webhook_url: type ? hookUrl.value.trim() : null,
+      };
+      if (type === "generic") {
+        if (signOn.checked && (replaceSecret || !hadSecret)) payload.webhook_secret_action = "generate";
+        if (!signOn.checked && hadSecret) payload.webhook_secret_action = "remove";
+      }
+      if (settingsMsg) settingsMsg.textContent = "Saving…";
+      try {
+        const res = await fetch(`${apiBase}/v1/watchlist/${wl.id}`, {
+          method: "PUT",
+          credentials: "include",
+          headers: authHeaders(true),
+          body: JSON.stringify(payload),
+        });
+        const data = (await res.json()) as { error?: string; message?: string; webhook_secret?: string };
+        if (!res.ok) {
+          if (settingsMsg) settingsMsg.textContent = `Not saved. ${data.message ?? `Error: ${data.error || res.status}.`}`;
+          return;
+        }
+        if (data.webhook_secret) showSecret(data.webhook_secret);
+        else if (payload.webhook_secret_action || type !== "generic") showSecret(null);
+        await refreshAll();
+        if (settingsMsg) settingsMsg.textContent = "Alert settings saved.";
+        if (data.webhook_secret) {
+          secretValue.focus();
+          secretValue.select();
+        }
+      } catch {
+        if (settingsMsg) settingsMsg.textContent = "No answer from the server. Reload the page to see what was saved.";
+      }
+    }
+
+    signReplace.addEventListener("click", () => {
+      if (!window.confirm("Replace the signing secret? Messages are signed with the new one at once, and your server must use it too.")) return;
+      signOn.checked = true;
+      void saveSettings(true);
+    });
+    hookEl("secret-copy").addEventListener("click", (e) => copyFrom(e.currentTarget as HTMLButtonElement, secretValue.value));
+    hookEl("secret-done").addEventListener("click", () => showSecret(null));
+
+    hookTest.addEventListener("click", async () => {
+      const wl = activeWatchlist();
+      if (!wl) return;
+      if (hookUrl.value.trim() !== wl.webhook_url || (wl.webhook_type === "generic" && signOn.checked !== wl.webhook_has_secret)) {
+        if (settingsMsg) settingsMsg.textContent = "Save your changes first, then send a test.";
+        return;
+      }
+      hookTest.disabled = true;
+      if (settingsMsg) settingsMsg.textContent = "Sending a test…";
+      try {
+        const res = await fetch(`${apiBase}/v1/watchlist/${wl.id}/test-webhook`, { method: "POST", credentials: "include", headers: authHeaders() });
+        const data = (await res.json()) as { message?: string };
+        if (settingsMsg) settingsMsg.textContent = data.message ?? "The test was not sent. Sign in again, then retry.";
+      } catch {
+        if (settingsMsg) settingsMsg.textContent = "The test was not sent. Try again.";
+      }
+      hookTest.disabled = false;
+    });
 
     function activeWatchlist(): WatchlistData | null {
       return watchlists.find((w) => w.id === selectedWatchlistId) ?? watchlists[0] ?? null;
@@ -403,6 +548,7 @@ const jsonLd = {
       keysEl.hidden = !showKeys;
 
       if (!currentUser || !currentLimits) {
+        showSecret(null);
         if (signedOutEl) signedOutEl.hidden = false;
         if (signedInEl) signedInEl.hidden = true;
         return;
@@ -449,7 +595,7 @@ const jsonLd = {
       }
       if (setNameInput) setNameInput.value = wl.name;
       if (setEmailInput) setEmailInput.value = wl.alert_email ?? "";
-      if (setSlackInput) setSlackInput.value = wl.slack_webhook_url ?? "";
+      renderHook(wl.webhook_type ?? "");
 
       if (tbody) {
         tbody.textContent = "";
@@ -553,6 +699,8 @@ const jsonLd = {
 
     selectEl?.addEventListener("change", () => {
       selectedWatchlistId = Number(selectEl.value);
+      showSecret(null);
+      if (settingsMsg) settingsMsg.textContent = "";
       renderDashboard();
     });
 
@@ -623,28 +771,9 @@ const jsonLd = {
       await refreshAll();
     });
 
-    settingsForm?.addEventListener("submit", async (e) => {
+    settingsForm?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const wl = activeWatchlist();
-      if (!wl) return;
-      if (settingsMsg) settingsMsg.textContent = "Saving…";
-      const res = await fetch(`${apiBase}/v1/watchlist/${wl.id}`, {
-        method: "PUT",
-        credentials: "include",
-        headers: authHeaders(true),
-        body: JSON.stringify({
-          name: setNameInput?.value.trim() || wl.name,
-          alert_email: setEmailInput?.value.trim() || null,
-          slack_webhook_url: setSlackInput?.value.trim() || null,
-        }),
-      });
-      const data = (await res.json()) as { error?: string };
-      if (res.ok) {
-        if (settingsMsg) settingsMsg.textContent = "Alert settings saved.";
-        await refreshAll();
-      } else {
-        if (settingsMsg) settingsMsg.textContent = `Save failed (${data.error || res.status}).`;
-      }
+      void saveSettings();
     });
 
     document.querySelector<HTMLButtonElement>("[data-wl-export-csv]")?.addEventListener("click", () => {
@@ -808,7 +937,8 @@ const jsonLd = {
   }
   .inline-form input,
   .workspace-select-wrap select,
-  .settings-form input {
+  .settings-form input,
+  .settings-form select {
     padding: 0.5rem 0.7rem;
     border: 1px solid var(--field);
     background: var(--bg);
@@ -817,6 +947,13 @@ const jsonLd = {
     border-radius: var(--r-sm);
   }
   .inline-form input { min-width: 220px; }
+  /* Without this, the display rules of .btn, .hook and .inline-form win over the hidden attribute. */
+  [data-watchlist-root] [hidden] { display: none !important; }
+  .hook { display: grid; gap: 0.3rem; }
+  .hook p { margin: 0.15rem 0 0; }
+  .hook > label { font-weight: 600; }
+  .settings-form .check { flex-direction: row; align-items: center; gap: 0.5rem; }
+  .settings-form code { overflow-wrap: anywhere; }
   .add-tool-form { margin-bottom: 0.75rem; }
   .settings-form {
     display: grid;

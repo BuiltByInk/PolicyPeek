@@ -19,24 +19,25 @@ or run it another day, without affecting any other row.
 | 1 | 0, 1 | Checks and backup | You must | |
 | 2 | 2 | Migration: `2026-12-24-add-tool-tier-facts` | You must | |
 | 3 | 2b | Migration: `2026-12-24-link-api-keys-to-users` | You must | |
-| 4 | 3a | `2026-12-24-tier-facts` | You must (already approved) | Nothing |
-| 5 | 3b | `2026-12-24-tier-facts-wave2` | Your choice | Skim "Worth a second look" in its README |
-| 6 | 3c | `2026-12-25-tier-facts-wave3` | Your choice | **Descript**: who can opt out of training |
-| 7 | 3d | `2026-12-24-consistency-cleanup` | Your choice | **A database check**: must say `unclear` for all ten tools |
-| 8 | 3e | `2026-12-24-supabase-cohere-verdicts` | Your choice | **Cohere**: it turns red |
-| 9 | 3f | `2026-12-25-wave3-verdict-corrections` | Your choice, best **before 31 December** | **Dust** and **Synthesia** |
-| 10 | 3g | `2026-12-25-new-dev-ai-vendors` | Your choice | **AssemblyAI** and **Black Forest Labs** |
-| 11 | 3h | `2026-12-25-new-enterprise-ai-vendors` | Your choice | **Retell section 11**, then Sentry and Vapi |
-| 12 | 3i | `2026-12-25-new-wave6-vendors` | Your choice | **Exa** and **Tavily**, then Atlassian |
-| 13 | 3j | `2026-12-25-new-wave7-vendors` | Your choice | **Dropbox**, then Docusign and Coda |
-| 14 | 3k | Catalogue pull request | You must, if you ran any of 3d to 3j | |
-| 15 | 4, 5 | Signing key and rate limits | You must | |
-| 16 | 6, 7 | Deploy the backend, then the MCP server | You must | |
-| 17 | 8 | Deploy the website | You must | |
-| 18 | 8a | Migration: `2026-12-24-add-unknown-tool-demand` | You must, **only after step 8** | The live privacy page |
-| 19 | 8b | Policy watcher (its own database) | You must | |
-| 20 | 9, 10 | Publish to npm, then remove the notice | You must | |
-| 21 | 11 | Extension | When you are ready | |
+| 4 | 2c | Migration: `2026-12-25-add-watchlist-webhooks` | You must | |
+| 5 | 3a | `2026-12-24-tier-facts` | You must (already approved) | Nothing |
+| 6 | 3b | `2026-12-24-tier-facts-wave2` | Your choice | Skim "Worth a second look" in its README |
+| 7 | 3c | `2026-12-25-tier-facts-wave3` | Your choice | **Descript**: who can opt out of training |
+| 8 | 3d | `2026-12-24-consistency-cleanup` | Your choice | **A database check**: must say `unclear` for all ten tools |
+| 9 | 3e | `2026-12-24-supabase-cohere-verdicts` | Your choice | **Cohere**: it turns red |
+| 10 | 3f | `2026-12-25-wave3-verdict-corrections` | Your choice, best **before 31 December** | **Dust** and **Synthesia** |
+| 11 | 3g | `2026-12-25-new-dev-ai-vendors` | Your choice | **AssemblyAI** and **Black Forest Labs** |
+| 12 | 3h | `2026-12-25-new-enterprise-ai-vendors` | Your choice | **Retell section 11**, then Sentry and Vapi |
+| 13 | 3i | `2026-12-25-new-wave6-vendors` | Your choice | **Exa** and **Tavily**, then Atlassian |
+| 14 | 3j | `2026-12-25-new-wave7-vendors` | Your choice | **Dropbox**, then Docusign and Coda |
+| 15 | 3k | Catalogue pull request | You must, if you ran any of 3d to 3j | |
+| 16 | 4, 5 | Signing key and rate limits | You must | |
+| 17 | 6, 7 | Deploy the backend, then the MCP server | You must | |
+| 18 | 8 | Deploy the website | You must | |
+| 19 | 8a | Migration: `2026-12-24-add-unknown-tool-demand` | You must, **only after step 8** | The live privacy page |
+| 20 | 8b | Policy watcher (its own database) | You must | |
+| 21 | 9, 10 | Publish to npm, then remove the notice | You must | |
+| 22 | 11 | Extension | When you are ready | |
 
 **Don't run these two older packages:** `2026-12-22-optout-availability-triage` (3d replaces it) and
 `2026-12-23-wave1-facts-enrichment` (not part of this launch. After 3e it can't run any more).
@@ -108,6 +109,25 @@ npx wrangler d1 execute policypeek-db --remote \
 **Way back:** roll the backend back first (step 6), then run
 `npx wrangler d1 execute policypeek-db --remote --file rollbacks/2026-12-24-link-api-keys-to-users.rollback.sql`.
 It switches off every key customers made. Keys added by hand keep working.
+
+### 2c. Teams, Discord and webhook alerts (prod)
+
+Run this **before step 6**. The new backend reads these columns, so without them the watchlist page and all watchlist
+alerts fail. The backend that is live now ignores them, and saved Slack addresses don't change. Run it once: a second run
+stops with "duplicate column name" and changes nothing.
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file migrations/2026-12-25-add-watchlist-webhooks.sql
+npx wrangler d1 execute policypeek-db --remote \
+  --command "SELECT name FROM pragma_table_info('watchlists')"    # includes webhook_type, webhook_url, webhook_secret, webhook_tested_at
+```
+
+The database, and so its backups, then holds customers' webhook addresses and signing secrets. Never commit or share an export.
+
+**Way back:** roll the backend back first (step 6), then run
+`npx wrangler d1 execute policypeek-db --remote --file rollbacks/2026-12-25-add-watchlist-webhooks.rollback.sql`.
+It deletes every saved Teams, Discord and generic webhook. Those customers must add them again. Email and Slack alerts keep working.
 
 ## 3. Add the catalogue packages (prod)
 

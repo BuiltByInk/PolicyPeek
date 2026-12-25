@@ -57,6 +57,23 @@ test("/privacy/ covers blocker 1: who, purpose, lawful basis, retention, recipie
   ]) assert.ok(t.includes(needle), `missing: ${needle}`);
 });
 
+// backend/src/customerAuth.ts, billing.ts, apiKeys.ts, watchlist.ts, webhooks.ts.
+test("/privacy/ covers optional customer accounts, and no longer says there are none", () => {
+  const h = read("privacy/index.html");
+  const t = text(h);
+  assert.match(h, /<h2 id="accounts"/);
+  for (const needle of [
+    "we set no cookies unless you sign in to an optional account", "pp_session", "up to 30 days",
+    "Your email address", "Stripe customer ID and subscription ID", "we never receive your full card number",
+    "Watchlists:", "a hash of each key", "Slack, Microsoft Teams, Discord or other webhook address",
+    "We store the address and the secret themselves, not a hash", "Article 6(1)(b)",
+    "Stripe (payments; US)", "Resend (sign-in and alert emails; US)", "The webhook service you choose",
+    "we don't delete these automatically yet", "We keep them until you ask us to delete them",
+  ]) assert.ok(t.includes(needle), `missing: ${needle}`);
+  for (const bad of ["There are no accounts", "the site sets no cookies", "don't use accounts"])
+    assert.ok(!t.includes(bad), `must not contain: ${bad}`);
+});
+
 test("/privacy/ makes no ICO-registration, InkLLM, sales or paid claims, and no 'already live' claims for unshipped parts", () => {
   const t = text(read("privacy/index.html")).toLowerCase();
   for (const bad of ["this is done automatically", "if you ask, your company", "we may use ai tools", "company.com", "fee"])

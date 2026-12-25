@@ -84,3 +84,13 @@ test("the plan limits shown match the backend", () => {
   assert.ok(readFileSync(SRC_PRICING, "utf8").includes(`stack.length <= ${starter[0]} ? "Starter (up to ${starter[0]} tools)" : "Pro / Agency (up to ${pro[0]} tools)"`));
   assert.ok(readFileSync(resolve(HERE, "../dist/watchlist/index.html"), "utf8").includes(`Starter (up to ${starter[0]} tools) or Pro / Agency (up to ${pro[0]} tools`));
 });
+
+test("the alert channels on pricing and the watchlist page are the ones the backend sends to", () => {
+  const types = readFileSync(resolve(HERE, "../../backend/src/webhooks.ts"), "utf8").match(/WEBHOOK_TYPES = \[([^\]]*)\]/)[1].match(/\w+/g);
+  assert.deepEqual(types, ["slack", "teams", "discord", "generic"]);
+  const pricing = readFileSync(DIST_PRICING, "utf8");
+  assert.equal(pricing.split("Email, Slack, Microsoft Teams, Discord &amp; webhook alerts").length - 1 >= 2, true);
+  assert.doesNotMatch(pricing, /Email (?:&amp;|and) Slack|Email\/Slack/i);
+  const select = readFileSync(resolve(HERE, "../dist/watchlist/index.html"), "utf8").match(/<select data-wl-hook-type[\s\S]*?<\/select>/)[0];
+  assert.deepEqual([...select.matchAll(/value="(\w+)"/g)].map((m) => m[1]), types);
+});

@@ -259,7 +259,13 @@ CREATE TABLE IF NOT EXISTS watchlists (
   alert_email TEXT CHECK (alert_email IS NULL OR alert_email LIKE '%_@_%._%'),
   slack_webhook_url TEXT CHECK (slack_webhook_url IS NULL OR slack_webhook_url LIKE 'https://hooks.slack.com/%'),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  -- Teams, Discord and generic webhooks (migrations/2026-12-25-add-watchlist-webhooks.sql).
+  -- A Slack address stays in slack_webhook_url. NULL type with that set means Slack.
+  webhook_type TEXT CHECK (webhook_type IS NULL OR webhook_type IN ('slack', 'teams', 'discord', 'generic')),
+  webhook_url TEXT CHECK (webhook_url IS NULL OR (webhook_url LIKE 'https://%' AND length(webhook_url) <= 2000)),
+  webhook_secret TEXT CHECK (webhook_secret IS NULL OR length(webhook_secret) BETWEEN 32 AND 100), -- HMAC key, never returned by the API
+  webhook_tested_at TEXT -- last "Send test alert", for its rate limit
 );
 
 CREATE INDEX IF NOT EXISTS idx_watchlists_user_id ON watchlists (user_id);
@@ -297,6 +303,22 @@ CREATE TABLE IF NOT EXISTS alert_deliveries (
 );
 
 CREATE INDEX IF NOT EXISTS idx_alert_deliveries_watchlist ON alert_deliveries (watchlist_id, sent_at);
+
+-- The same log for Teams, Discord and generic webhooks
+-- (25 Dec 2026; migrations/2026-12-25-add-watchlist-webhooks.sql).
+CREATE TABLE IF NOT EXISTS webhook_deliveries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  watchlist_id INTEGER NOT NULL REFERENCES watchlists (id) ON DELETE CASCADE,
+  alert_type TEXT NOT NULL CHECK (alert_type IN ('change_alert', 'monthly_all_clear')),
+  ref_key TEXT NOT NULL CHECK (length(ref_key) BETWEEN 1 AND 120),
+  channel TEXT NOT NULL CHECK (channel IN ('teams', 'discord', 'generic')),
+  status TEXT NOT NULL CHECK (status IN ('sent', 'failed')),
+  error_note TEXT CHECK (error_note IS NULL OR length(error_note) <= 500),
+  sent_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  UNIQUE (watchlist_id, alert_type, ref_key, channel)
+);
+
+CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_watchlist ON webhook_deliveries (watchlist_id, sent_at);
 
 -- Per-context structured, sourced privacy facts per tool
 -- (24 Dec 2026; migrations/2026-12-24-add-tool-tier-facts.sql).

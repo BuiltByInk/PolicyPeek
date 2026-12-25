@@ -364,3 +364,39 @@ export async function safeFetch(rawUrl: string, opts: SafeFetchOptions = {}): Pr
 
   throw new SsrfBlockedError("too_many_redirects");
 }
+
+export interface SafePostOptions {
+  body: string;
+  headers?: Record<string, string>;
+  /** Covers connecting and the response headers. The DNS check has its own limit. */
+  timeoutMs: number;
+}
+
+/** Throws SsrfBlockedError unless this is an https URL on a public host. */
+export async function assertPublicHttpsUrl(rawUrl: string): Promise<void> {
+  await assertSafeUrl(rawUrl, true);
+}
+
+/**
+ * POST to an address a customer gave us (watchlist webhooks). https only, the same
+ * host and DNS checks as safeFetch, and a redirect is never followed: a 3xx comes
+ * back as its status. The response body is never read.
+ */
+export async function safePost(rawUrl: string, opts: SafePostOptions): Promise<{ status: number }> {
+  const url = await assertSafeUrl(rawUrl, true);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), opts.timeoutMs);
+  try {
+    const response = await fetch(url.toString(), {
+      method: "POST",
+      headers: opts.headers,
+      body: opts.body,
+      redirect: "manual",
+      signal: controller.signal,
+    });
+    await response.body?.cancel().catch(() => {});
+    return { status: response.status };
+  } finally {
+    clearTimeout(timeout);
+  }
+}

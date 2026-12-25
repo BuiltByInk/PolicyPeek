@@ -41,6 +41,7 @@ const pkg = (name, checks) => ({
 const LAUNCH = [
   migration(TIER_FACTS),
   migration("2026-12-24-link-api-keys-to-users"),
+  migration("2026-12-25-add-watchlist-webhooks"),
   pkg("2026-12-24-tier-facts", 6),
   pkg("2026-12-24-tier-facts-wave2", 6),
   pkg("2026-12-25-tier-facts-wave3", 6),
@@ -55,7 +56,7 @@ const LAUNCH = [
 ];
 const NEW_CARDS = [...buildTools(), ...ENTERPRISE, ...WAVE6, ...WAVE7].map((r) => r.card);
 
-const TABLES = ["tools", "tool_policy_facts", "tool_tier_facts", "compliance_changelog", "api_keys", "users", "unknown_tool_demand"];
+const TABLES = ["tools", "tool_policy_facts", "tool_tier_facts", "compliance_changelog", "api_keys", "users", "watchlists", "alert_deliveries", "webhook_deliveries", "unknown_tool_demand"];
 const bit = (v) => (v === null || v === undefined ? null : Number(v));
 const bind = (o) => Object.values(o).map((v) => (typeof v === "boolean" ? Number(v) : Array.isArray(v) ? JSON.stringify(v) : v));
 const insert = (db, table, row) =>
@@ -139,6 +140,10 @@ function preLaunchDb() {
     insert(db, "tool_policy_facts", { tool_id, ...row, evidence: JSON.stringify(evidence) });
   }
   insert(db, "api_keys", { key_hash: "a".repeat(64), tier: "paid", label: "added by hand" });
+  // A customer whose Slack alerts already work. Every step and every rollback must leave this alone.
+  const user_id = insert(db, "users", { email: "customer@example.com", plan: "starter", subscription_status: "active" });
+  const watchlist_id = insert(db, "watchlists", { user_id, name: "Main", slack_webhook_url: ["https://hooks.slack.com", "services", "test"].join("/") });
+  insert(db, "alert_deliveries", { watchlist_id, alert_type: "change_alert", ref_key: "changelog:1", channel: "slack", status: "sent" });
   return db;
 }
 

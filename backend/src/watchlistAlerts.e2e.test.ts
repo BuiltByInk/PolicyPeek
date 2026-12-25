@@ -96,6 +96,9 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
         sentEmails.push(JSON.parse(String(init?.body ?? "{}")));
         return Response.json({ id: "email_ok" }, { status: 200 });
       }
+      if (url.startsWith("https://cloudflare-dns.com/dns-query")) {
+        return Response.json({ Answer: [{ type: 1, data: "93.184.216.34" }] });
+      }
       if (url.startsWith("https://hooks.slack.com/")) {
         const parsed = JSON.parse(String(init?.body ?? "{}")) as { text: string };
         sentSlack.push({ url, text: parsed.text, redirect: init?.redirect });
@@ -148,7 +151,7 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
     db.prepare("UPDATE tools SET compliance_status = 'not_compliant' WHERE domain = 'openai.com'").run();
 
     const first = await dispatchWatchlistChangeAlerts(env);
-    expect(first).toEqual({ checked: 1, emailSent: 1, slackSent: 1, failed: 0 });
+    expect(first).toEqual({ checked: 1, emailSent: 1, slackSent: 1, webhookSent: 0, failed: 0 });
     expect(sentEmails).toHaveLength(1);
     expect(sentEmails[0].to).toEqual(["sec@acme.io"]);
     expect(sentEmails[0].subject).toBe('[PolicyPeek Alert] OpenAI (openai.com) changed from "Trains by default, you can opt out" to "Trains on your data, no opt-out"');
@@ -156,12 +159,12 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
     expect(sentSlack[0].text).toContain('to "Trains on your data, no opt-out"');
     for (const sent of [sentEmails[0].subject, sentEmails[0].text, sentSlack[0].text]) expect(sent).not.toMatch(RAW_CODE);
     expect(sentSlack).toHaveLength(1);
-    expect(sentSlack[0].text).toContain("openai.com");
-    expect(sentSlack[0].redirect).toBe("error");
+    expect(sentSlack[0].text).toBe('*[PolicyPeek Alert] OpenAI (openai.com) changed from "Trains by default, you can opt out" to "Trains on your data, no opt-out"*\nWatchlist: Acme Core Stack\nhttps://getpolicypeek.com/tools/openai.com/');
+    expect(sentSlack[0].redirect).toBe("manual");
 
     // Second run must be 100% idempotent (no duplicate emails or Slack pings).
     const second = await dispatchWatchlistChangeAlerts(env);
-    expect(second).toEqual({ checked: 1, emailSent: 0, slackSent: 0, failed: 0 });
+    expect(second).toEqual({ checked: 1, emailSent: 0, slackSent: 0, webhookSent: 0, failed: 0 });
     expect(sentEmails).toHaveLength(1);
     expect(sentSlack).toHaveLength(1);
   });
@@ -176,6 +179,7 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
       watchlistsProcessed: 1,
       emailSent: 1,
       slackSent: 1,
+      webhookSent: 0,
       failed: 0,
     });
     expect(sentEmails[0].subject).toBe("[PolicyPeek] Monthly Verdict-Change Summary: Acme Core Stack (0 recorded verdict changes in 2026-12)");
@@ -243,7 +247,7 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
     expect((await change()).status).toBe(200);
     expect(changeRows()).toBe(2); // the trigger's row and the endpoint's own
 
-    expect(await dispatchWatchlistChangeAlerts(env)).toEqual({ checked: 1, emailSent: 1, slackSent: 1, failed: 0 });
+    expect(await dispatchWatchlistChangeAlerts(env)).toEqual({ checked: 1, emailSent: 1, slackSent: 1, webhookSent: 0, failed: 0 });
     expect(await dispatchWatchlistChangeAlerts(env)).toMatchObject({ emailSent: 0, slackSent: 0 });
     await sendMonthlyAllClearAttestations(env, nextMonth());
     expect(sentEmails[1].subject).toContain("(1 recorded verdict change in ");
@@ -264,7 +268,7 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
     set(2, "compliant_with_caveats"); // another tool's row in between
     set(1, "not_compliant");
     set(2, "not_compliant");
-    expect(await dispatchWatchlistChangeAlerts(env)).toEqual({ checked: 5, emailSent: 5, slackSent: 5, failed: 0 });
+    expect(await dispatchWatchlistChangeAlerts(env)).toEqual({ checked: 5, emailSent: 5, slackSent: 5, webhookSent: 0, failed: 0 });
     await sendMonthlyAllClearAttestations(env, nextMonth());
     expect(sentEmails[5].subject).toContain("(5 recorded verdict changes in ");
   });
@@ -309,7 +313,7 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
     expect(r1.slackSent + r2.slackSent).toBe(1);
     expect(sentEmails).toHaveLength(1);
     expect(sentSlack).toHaveLength(1);
-    expect(sentSlack[0].redirect).toBe("error");
+    expect(sentSlack[0].redirect).toBe("manual");
 
     // Malformed Slack webhook URL in DB is never fetched.
     db.prepare("UPDATE watchlists SET slack_webhook_url = ? WHERE id = 1").run(
