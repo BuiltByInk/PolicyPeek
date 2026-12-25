@@ -164,8 +164,30 @@ test("the downloaded scorecard is a valid picture on its own, with Geist inside"
   assert.equal(name, "ai-privacy-scorecard.svg");
   assert.match(svg, /font\/woff2;base64,/);
   assert.match(svg, /Policy data from PolicyPeek/);
-  assert.equal(await page.evaluate((s) => new DOMParser().parseFromString(s, "image/svg+xml").querySelector("parsererror, script, image, a, foreignObject"), svg), null);
+  // On a blank page: some Chromium versions apply the site's CSP to a document parsed on it.
+  const blank = await page.context().newPage();
+  assert.equal(await blank.evaluate((s) => new DOMParser().parseFromString(s, "image/svg+xml").querySelector("parsererror, script, image, a, foreignObject"), svg), null);
   await page.waitForFunction(() => document.querySelector("[data-score-img]").naturalWidth === 1200);
+  // Under the site's CSP the font inside the picture is really used: without it the text looks different.
+  const same = await page.evaluate(async (withFont) => {
+    const draw = async (markup) => {
+      const img = new Image();
+      img.src = `data:image/svg+xml,${encodeURIComponent(markup)}`;
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      [canvas.width, canvas.height] = [1200, 630];
+      const pen = canvas.getContext("2d");
+      // The first draw can come before the font is ready.
+      pen.drawImage(img, 0, 0);
+      await new Promise((done) => setTimeout(done, 300));
+      pen.clearRect(0, 0, 1200, 630);
+      pen.drawImage(img, 0, 0);
+      return canvas.toDataURL();
+    };
+    const plain = withFont.replace(/<style>.*<\/style>/, "");
+    return [(await draw(plain)) === (await draw(plain)), (await draw(withFont)) === (await draw(plain))];
+  }, svg);
+  assert.deepEqual(same, [true, false]);
   await page.setViewportSize({ width: 380, height: 800 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 380, "no sideways scroll on a phone");
   assert.deepEqual(errors, []);
