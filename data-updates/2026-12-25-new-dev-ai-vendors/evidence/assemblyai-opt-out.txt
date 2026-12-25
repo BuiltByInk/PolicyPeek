@@ -2,6 +2,8 @@ Source: https://www.assemblyai.com/docs/faq/how-to-opt-out-of-data-sharing-for-o
 Read: 2026-12-25T07:59:24.413Z, live page, rendered in Chromium.
 Date on the page: none shown
 Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+The BAA line was added from a second read of the live page later on 2026-12-25, by an automated page reader.
 
 Paid customers can opt out self-serve, at no additional cost, from the Data Controls page in the AssemblyAI dashboard. Toggle Opt Out of Data Sharing for Model Improvement Program to update your status. Only members with the Owner or Admin role can change this setting. For more detail, see Data Controls.
+If you have signed a BAA, you are automatically opted out upon signature and the opt-out toggle can no longer be changed.
 Free users do not have the ability to opt out of the model improvement program. If you would like to move to a paid plan to access opt-out functionality, please upgrade here.

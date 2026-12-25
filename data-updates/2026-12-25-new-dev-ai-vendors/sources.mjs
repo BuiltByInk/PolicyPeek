@@ -212,7 +212,7 @@ export const TOOLS = [
     name: "AssemblyAI", domain: "assemblyai.com", checkedAt: "2026-12-25T07:59:00.000Z",
     trains: true, optOut: false, gdpr: true, retention: null,
     pages: ["assemblyai-terms", "assemblyai-opt-out", "assemblyai-retention"],
-    summary: `Rated on a Free account. AssemblyAI's terms (last modified December 22, 2026) let it use customer data "${AAI_TRAIN}". Its docs say: "${AAI_FREE}" Paid customers can opt out in the dashboard at no extra cost, and files sent to its European servers are not used for training.`,
+    summary: `Rated on a Free account. AssemblyAI's terms (last modified December 22, 2026) let it use customer data "${AAI_TRAIN}". Its docs say: "${AAI_FREE}" Paid customers can opt out in the dashboard at no extra cost, and customers who have signed a BAA (a healthcare data agreement) are opted out automatically. Files sent to its European servers are not used for training.`,
     facts: { ...optOutFacts(ASSEMBLY, "paid"), zero_data_retention_offered: claim("yes", "assemblyai-retention", AAI_ZDR) },
     tiers: {
       consumer_free: {
