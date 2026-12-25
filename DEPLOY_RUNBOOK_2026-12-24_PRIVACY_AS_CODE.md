@@ -6,8 +6,40 @@ run on production. **(prod)** marks a step that changes something live.
 Use Bash (Git Bash on Windows) and Node 22.18 or newer. Each block starts from the
 repo root. If a check fails, stop there and use that step's way back.
 
-What ships: API v2, 24 approved tier facts, the remote MCP server, the new website
+What ships: API v2, the per-plan facts, any held catalogue packages you approve, the remote MCP server, the new website
 pages, the unknown-domain counter, the policy watcher update, then the npm packages. Audit: `security/2026-12-24-privacy-as-code-audit.md`.
+
+## The whole launch in order
+
+Do the rows from top to bottom. **You must** means the launch needs it. **Your choice** means you can skip it,
+or run it another day, without affecting any other row.
+
+| # | Step | What runs | Do you need it? | Look at this first |
+|---|---|---|---|---|
+| 1 | 0, 1 | Checks and backup | You must | |
+| 2 | 2 | Migration: `2026-12-24-add-tool-tier-facts` | You must | |
+| 3 | 2b | Migration: `2026-12-24-link-api-keys-to-users` | You must | |
+| 4 | 3a | `2026-12-24-tier-facts` | You must (already approved) | Nothing |
+| 5 | 3b | `2026-12-24-tier-facts-wave2` | Your choice | Skim "Worth a second look" in its README |
+| 6 | 3c | `2026-12-25-tier-facts-wave3` | Your choice | **Descript**: who can opt out of training |
+| 7 | 3d | `2026-12-24-consistency-cleanup` | Your choice | **A database check**: must say `unclear` for all ten tools |
+| 8 | 3e | `2026-12-24-supabase-cohere-verdicts` | Your choice | **Cohere**: it turns red |
+| 9 | 3f | `2026-12-25-wave3-verdict-corrections` | Your choice, best **before 31 December** | **Dust** and **Synthesia** |
+| 10 | 3g | `2026-12-25-new-dev-ai-vendors` | Your choice | **AssemblyAI** and **Black Forest Labs** |
+| 11 | 3h | `2026-12-25-new-enterprise-ai-vendors` | Your choice | **Retell section 11**, then Sentry and Vapi |
+| 12 | 3i | Catalogue pull request | You must, if you ran any of 3d to 3h | |
+| 13 | 4, 5 | Signing key and rate limits | You must | |
+| 14 | 6, 7 | Deploy the backend, then the MCP server | You must | |
+| 15 | 8 | Deploy the website | You must | |
+| 16 | 8a | Migration: `2026-12-24-add-unknown-tool-demand` | You must, **only after step 8** | The live privacy page |
+| 17 | 8b | Policy watcher (its own database) | You must | |
+| 18 | 9, 10 | Publish to npm, then remove the notice | You must | |
+| 19 | 11 | Extension | When you are ready | |
+
+**Don't run these two older packages:** `2026-12-22-optout-availability-triage` (3d replaces it) and
+`2026-12-23-wave1-facts-enrichment` (not part of this launch. After 3e it can't run any more).
+
+`scripts/tests/full-launch-rehearsal.test.mjs` runs this exact order, and every way back, on a local copy.
 
 ## 0. Before you start
 
@@ -54,7 +86,7 @@ npx wrangler d1 execute policypeek-db --remote --file migrations/2026-12-24-add-
 
 It only adds a table. The backend that is live now ignores it.
 
-**Way back** (after step 3's rollback, if step 3 was run):
+**Way back** (first undo everything you ran in step 3, last one first):
 `npx wrangler d1 execute policypeek-db --remote --file rollbacks/2026-12-24-add-tool-tier-facts.rollback.sql`
 
 ### 2b. Link API keys to customers (prod)
@@ -75,7 +107,44 @@ npx wrangler d1 execute policypeek-db --remote \
 `npx wrangler d1 execute policypeek-db --remote --file rollbacks/2026-12-24-link-api-keys-to-users.rollback.sql`.
 It switches off every key customers made. Keys added by hand keep working.
 
-## 3. Add the 24 tier facts (prod)
+## 3. Add the catalogue packages (prod)
+
+Run the ones you want in this order, a to h. Running a package is your approval of it. "HELD" inside a file is only a
+comment and doesn't stop it.
+
+**What visitors see:** 3a to 3c show nothing until step 6. 3e to 3h change ratings in the live API **straight away**, but
+the website only follows at step 8. So run 3e to 3h on a day when you can also finish 3i and step 8.
+
+**After each package**, the matching `verify.sql` must say `ok` on every row. For a remote file, Wrangler may print only a
+summary. Then run this instead and compare it with the table:
+
+```bash
+npx wrangler d1 execute policypeek-db --remote \
+  --command "SELECT (SELECT COUNT(*) FROM tool_tier_facts) AS plan_facts, (SELECT COUNT(*) FROM tools) AS tools, (SELECT group_concat(domain || ' ' || compliance_status, ', ') FROM tools WHERE domain IN ('supabase.com','cohere.com','rev.com','harvey.ai','invideo.io','synthesia.io','dust.tt')) AS verdicts"
+```
+
+| After | plan_facts | tools | Also check |
+|---|---|---|---|
+| 3a | 24 | 87 | |
+| 3b | 62 | 87 | |
+| 3c | 126 | 87 | |
+| 3d | 126 | 87 | The check in 3d now says `free` for figma.com and meshy.ai |
+| 3e | 126 | 87 | supabase.com `compliant`, cohere.com `not_compliant` |
+| 3f | 130 | 87 | rev.com `not_compliant`, invideo.io `compliant_with_caveats`; harvey.ai, synthesia.io and dust.tt `compliant` |
+| 3g | 168 | 106 | |
+| 3h | 168 | 118 | |
+
+The counts assume you ran every row above. Take off what you skipped: 3b is 38 plan facts, 3c 64, 3f 4, and 3g 38 plus
+19 tools. If you removed Descript in 3c, take off 2 more. `tools` is also higher if a new tool was published since 23 December.
+
+**`malformed JSON`** means a package's safety check stopped it, because something in the database has changed. Nothing was
+written. Don't edit the SQL: skip that package and ask an agent to update it.
+
+**Way back for any package:** the same command with `rollback.sql` instead of `apply.sql`. To undo several, start with the
+last one you ran. For 3g and 3h, a card that was edited or rechecked since is kept on purpose. 3g and 3h need the table
+from step 2, so undo them before you undo step 2.
+
+### 3a. First 24 plan facts (approved)
 
 ```bash
 cd backend
@@ -83,19 +152,163 @@ npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24
 npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24-tier-facts/verify.sql
 ```
 
-For a remote file, Wrangler may print only a summary and not each result. If you don't see
-the six `ok` rows, run this instead. It must show 24 rows and 18 tools:
+### 3b. 38 more plan facts (your choice)
+
+No published rating changes.
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24-tier-facts-wave2/apply.sql
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24-tier-facts-wave2/verify.sql
+```
+
+### 3c. 64 more plan facts (your choice; check Descript first)
+
+No published rating changes.
+
+**Look first: Descript.** Two rows say paid and business users can opt out of training with the "Share Data with Descript"
+setting. But <https://www.descript.com/pricing> lists "opt-out of training" under Enterprise. Open Descript's help article on
+that setting (`help.descript.com`; agents can't reach it).
+
+- **It says the setting stops AI training, on plans below Enterprise:** keep both rows.
+- **It says anything else, or you can't tell:** remove both rows with the extra command below. This is the safe choice.
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25-tier-facts-wave3/apply.sql
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25-tier-facts-wave3/verify.sql
+```
+
+Only to remove Descript, after `verify.sql` said `ok`:
 
 ```bash
 npx wrangler d1 execute policypeek-db --remote \
-  --command "SELECT COUNT(*) AS facts, COUNT(DISTINCT tool_id) AS tools FROM tool_tier_facts"
+  --command "DELETE FROM tool_tier_facts WHERE tool_id = (SELECT id FROM tools WHERE domain = 'descript.com') AND tier IN ('paid_personal', 'business_team')"
 ```
 
-`malformed JSON` means a guard stopped the package: a tool is missing, or a row from
-somewhere else is already there. Nothing was written. Applying twice is safe.
+From then on `verify.sql` for 3c says `FAIL` for `tier_rows` (62) and `tier_tools` (31). That is expected. Do this before
+step 6, so the rows are never shown. Running 3c again puts them back.
 
-**Way back:**
-`npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24-tier-facts/rollback.sql`
+### 3d. Opt-out plan for Figma and Meshy (your choice; check the database first)
+
+No rating changes.
+
+**Look first.** This only reads:
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --command "SELECT t.domain, f.opt_out_available_on FROM tool_policy_facts f JOIN tools t ON t.id = f.tool_id WHERE t.domain IN ('openai.com','figma.com','jetbrains.com','meshy.ai','granola.ai','claude.com','kimi.com','mistral.ai','kling.ai','photoroom.com') ORDER BY t.domain"
+```
+
+- **All ten say `unclear`:** run the package. This is what the 23 December copy of the database shows.
+- **All ten say `free`:** skip it. The older 22 December package is already live. Its README explains what to decide.
+- **Anything else:** skip it and ask.
+
+```bash
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24-consistency-cleanup/apply.sql
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24-consistency-cleanup/verify.sql
+```
+
+### 3e. Supabase turns green, Cohere turns red (your choice)
+
+**Look first: Cohere.** Open <https://cohere.com/privacy>, sections 2.3 and 10.2. They say trial inputs are used to "improve
+the performance and safety of our AI models". If you read that as training, run it. If you would rather rate Cohere's paid
+platform, skip it: the answer would then be `compliant_with_caveats`, and the package needs changing.
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24-supabase-cohere-verdicts/apply.sql
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-24-supabase-cohere-verdicts/verify.sql
+```
+
+### 3f. Five rating corrections (your choice; best before 31 December)
+
+Rev turns red. InVideo goes from red to "trains, but you can opt out". Harvey, Synthesia and Dust turn green.
+
+**Why the date:** the package stops if any of the five cards was rechecked since the review. The live daily recheck picks up
+cards older than 30 days, and Synthesia reaches that on 31 December.
+
+**Look first:**
+
+- **Dust** (least certain): <https://dust.tt/home/security> must still say "Your data is never used to train models." If you can
+  open Dust's contract terms, check that they don't say otherwise.
+- **Synthesia:** <https://www.synthesia.io/ai-governance> says "pre-train", not "train". Are you happy to call that "doesn't train"?
+
+If either answer is no, skip the whole package and ask an agent to take that tool out. It can't be left out by hand.
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25-wave3-verdict-corrections/apply.sql
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25-wave3-verdict-corrections/verify.sql
+```
+
+### 3g. 19 new developer AI vendors (your choice)
+
+**Look first** (the README has the smaller points):
+
+- **AssemblyAI** is red because its free accounts can't opt out. Paid accounts can.
+- **Black Forest Labs** is rated on its Playground terms, which have an opt-out. Its API terms mention none.
+
+If you disagree with one, skip the package and ask an agent to change it.
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25-new-dev-ai-vendors/apply.sql
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25-new-dev-ai-vendors/verify.sql
+```
+
+This package has no `malformed JSON` stop. If a vendor is already in the catalogue it is left alone, and `verify.sql` says
+`FAIL` for it.
+
+### 3h. 12 new enterprise AI vendors (your choice; check Retell section 11 first)
+
+**Look first.** Three of these cards are red, so check their quotes on the live pages:
+
+- **Retell AI:** open <https://www.retellai.com/legal/terms-of-service> and read **section 11, "Call Recording and Third-Party
+  Vendors"**. It starts "If you do not opt-out of recording, you give Retell AI permission to record calls" and includes
+  training AI models. The card says red, because the section doesn't say how to opt out, or offer a separate opt-out from
+  training. If you think opting out of recording counts as a training opt-out, the card should be
+  `compliant_with_caveats`: skip the package and ask an agent to change it.
+- **Sentry:** it trains only on data that doesn't identify anyone. Is red fair? The rules have no middle answer.
+- **Vapi:** the training sentence must still be in its privacy policy. You settled this one as red on 25 December.
+
+The quotes are in `data-updates/2026-12-25-new-enterprise-ai-vendors/sources.mjs`.
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25-new-enterprise-ai-vendors/apply.sql
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-25-new-enterprise-ai-vendors/verify.sql
+```
+
+### 3i. Catalogue pull request (only if you ran any of 3d to 3h)
+
+Merge this **before step 8**. `refresh-site.mjs` won't warn you if you forget. The site would build, but Rev's page, for
+example, would show the new red rating next to the old "we do not permit" quote.
+
+1. Copy the live data into the repo. This reads the database and doesn't deploy:
+
+   ```bash
+   git checkout -b data/launch-catalogue
+   node scripts/refresh-site.mjs
+   git add frontend/data/tools.json frontend/data/tools.generated.json && git commit -m "data: refresh the catalogue after the launch packages"
+   git push -u origin data/launch-catalogue
+   ```
+
+2. Ask an agent to finish that branch. Tell it which packages you ran, and to do these:
+
+   | If you ran | The agent must |
+   |---|---|
+   | Any of 3d to 3h | Update `facts.source.mjs` in `data-updates/2026-11-30-structured-facts/`, run `build-policy-facts.mjs --write`, and update tests that pin the catalogue |
+   | 3e | Apply `after-apply-frontend.patch` from that package |
+   | 3f | Check the HeyGen guide in `frontend/src/guides.ts`, which compares Synthesia |
+   | 3g or 3h | Add the new vendors to `packages/core/src/registry/catalog-fingerprints.json` |
+   | 3h | Remove the two `/tools/vercel.com` lines from `frontend/public/_redirects`, or the new Vercel page can't be opened |
+   | Any of 3b to 3h | Mark waves 2 and 3 approved, add the new plan facts to `generate-registry-snapshot.mjs` (without Descript, if you removed it), and rebuild the bundled data |
+
+3. Merge it when CI is green, then `git checkout main && git pull`.
+
+If you ran only 3b or 3c, the last table row can wait: the API has the new facts, and the CLI, MCP server, extension and
+website get them with the next release.
 
 ## 4. Create the signing key (prod)
 
@@ -256,6 +469,8 @@ The second returns a verdict. The third must say the key "is not an active Pro k
 `npx wrangler delete --env production`.
 
 ## 8. Deploy the website, still marked "Not released yet" (prod)
+
+If you ran any of 3d to 3h, step 3i must be merged first.
 
 ```bash
 node scripts/refresh-site.mjs --deploy

@@ -5,6 +5,7 @@ import type { Tool } from "../types";
 import { VERDICTS } from "../verdicts";
 import { toolPath } from "../toolPaths.mjs";
 import { DEV_TOOLS_RELEASED } from "../devtools";
+import { SAMPLE_STACKS } from "../lib/stackSamples";
 
 const allTools = (toolsData as Tool[])
   .filter((t) => t.compliance_status !== "not_ai_tool")
@@ -85,6 +86,14 @@ const jsonLd = {
 
   <section class="step-add no-print" aria-labelledby="add-h">
     <h2 id="add-h"><span class="step-n">1.</span> Add your tools</h2>
+  <div class="samples" role="group" aria-labelledby="samples-h" data-samples hidden>
+    <p id="samples-h"><strong>Try a sample stack</strong> No file needed. See each tool's verdict on every plan.</p>
+    <div class="sample-btns">
+      {SAMPLE_STACKS.map((s) => (
+        <button type="button" class="btn-secondary" data-sample={s.domains.join(",")}>{s.label}</button>
+      ))}
+    </div>
+  </div>
   <section class="import no-print" id="scan" aria-labelledby="imp-h" data-import data-api={import.meta.env.PUBLIC_API_BASE_URL} hidden>
     <h3 id="imp-h">Scan a project file</h3>
     <p class="local-badge">Parsed locally in your browser — nothing is uploaded</p>
@@ -238,7 +247,7 @@ const jsonLd = {
     </div>
 
     <p class="empty-msg" data-empty-msg>
-      No tools selected yet. Scan a file or pick tools in step 1.
+      No tools selected yet. Try a sample, scan a file or pick tools in step 1.
     </p>
 
   </section>
@@ -268,6 +277,13 @@ const jsonLd = {
         <p>An unsigned JSON list of these vendors, with verdicts and sources.</p>
         <div class="out-actions">
           <button type="button" class="btn-secondary" data-export-pbom hidden>Export AI-PBOM</button>
+        </div>
+      </li>
+      <li>
+        <h3>Security questionnaire</h3>
+        <p>A spreadsheet of each tool's training, opt-out and DPA answers on the plan chosen above, with sources.</p>
+        <div class="out-actions">
+          <button type="button" class="btn-secondary" data-export-csv>Download Security Questionnaire CSV</button>
         </div>
       </li>
     </ul>
@@ -697,6 +713,16 @@ const jsonLd = {
       }
     });
 
+    const csvBtn = document.querySelector<HTMLButtonElement>("[data-export-csv]")!;
+    csvBtn.addEventListener("click", async () => {
+      try {
+        const [data, { CSV_FILE, questionnaireCsv }] = await Promise.all([loadEvaluations(), import("../lib/stackCsv")]);
+        saveFile(questionnaireCsv(getSelectedTools().map((t) => t.domain), context, data, labels), "text/csv;charset=utf-8", CSV_FILE);
+      } catch {
+        flashButtonLabel(csvBtn, "Download failed", "Download Security Questionnaire CSV");
+      }
+    });
+
     // --- Trust report -----------------------------------------------------
     const mainEl = document.querySelector<HTMLElement>("[data-stack-main]")!;
     const reportEl = document.querySelector<HTMLElement>("[data-report]")!;
@@ -855,7 +881,7 @@ const jsonLd = {
         verifyEl.hidden = false;
       };
 
-      async function showFound(vendors: DetectedVendor[]) {
+      async function showFound(vendors: DetectedVendor[], noSource = "Listed in the AI-PBOM") {
         const data = await loadEvaluations().catch(() => null);
         let star = false;
         el("[data-found-body]").replaceChildren(
@@ -869,7 +895,7 @@ const jsonLd = {
             a.textContent = t.name;
             name.append(a);
             const via = document.createElement("td");
-            via.textContent = v.sources.slice(0, 3).map((s) => `${s.identifier} (${s.file_path}${s.line ? `, line ${s.line}` : ""})`).join("; ") || "Listed in the AI-PBOM";
+            via.textContent = v.sources.slice(0, 3).map((s) => `${s.identifier} (${s.file_path}${s.line ? `, line ${s.line}` : ""})`).join("; ") || noSource;
             if (v.sources.length > 3) via.append(` and ${v.sources.length - 3} more`);
             tr.append(name, via);
             for (const plan of ["consumer_free", "business_team", "api_sdk"]) {
@@ -983,6 +1009,43 @@ const jsonLd = {
         if (!sources.length) return;
         queue = queue.then(() => scan(sources)).catch(() => say("Something went wrong. Reload the page and try again.", true));
       };
+
+      // A sample replaces the stack, so its result isn't mixed with other tools. Undo brings the old one back.
+      async function loadSample(name: string, domains: string[]) {
+        const before = { stack: getStack(), imported };
+        msgEl.replaceChildren();
+        verifyEl.hidden = true;
+        setSigned(null);
+        imported = [];
+        if (sharedBannerEl) sharedBannerEl.hidden = true;
+        setStack(domains);
+        say(`Sample loaded: ${name}, ${domains.length} tools.`);
+        if (before.stack.length && before.stack.join() !== getStack().join()) {
+          const undo = document.createElement("button");
+          undo.type = "button";
+          undo.className = "btn-secondary";
+          undo.textContent = "Undo and restore my stack";
+          undo.addEventListener("click", () => {
+            imported = before.imported;
+            foundEl.hidden = true;
+            msgEl.replaceChildren();
+            say("Your stack is back.");
+            setStack(before.stack);
+          });
+          msgEl.append(undo);
+        }
+        await showFound(
+          domains.map((domain) => ({ domain, inferred_name: domain, inferred_context: context, sources: [] })),
+          "Sample stack",
+        );
+        msgEl.scrollIntoView({ block: "start" });
+      }
+      document.querySelector<HTMLElement>("[data-samples]")!.hidden = false;
+      for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-sample]")) {
+        btn.addEventListener("click", () => {
+          queue = queue.then(() => loadSample(btn.textContent!.trim(), btn.dataset.sample!.split(","))).catch(() => say("Something went wrong. Reload the page and try again.", true));
+        });
+      }
 
       el<HTMLButtonElement>("[data-import-run]").addEventListener("click", () => start([textEl.value]));
       el<HTMLButtonElement>("[data-found-report]").addEventListener("click", () => openReportBtn?.click());
@@ -1190,9 +1253,13 @@ const jsonLd = {
   .step-add, .share { margin-bottom: 2.5rem; }
   .step-add > h2, .share > h2 { margin: 0 0 0.75rem; padding-top: 0.75rem; border-top: 3px solid var(--line); }
   .step-add h3, .share h3 { margin: 0 0 0.4rem; font-size: 1.25rem; }
+  .samples { border: 2px solid var(--line); background: var(--panel); padding: 0.85rem 1rem; margin-bottom: 1.5rem; }
+  .samples[hidden] { display: none; }
+  .samples p { margin: 0 0 0.6rem; }
+  .sample-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .import { margin-bottom: 2rem; }
   .import > p { margin: 0.6rem 0; }
-  .outputs { list-style: none; margin: 0 0 1.75rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .outputs { list-style: none; margin: 0 0 1.75rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
   .outputs[hidden] { display: none; }
   .outputs li { display: flex; flex-direction: column; }
   .outputs p { margin: 0 0 0.75rem; font-size: 0.92rem; color: var(--muted); }
