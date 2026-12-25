@@ -12,6 +12,14 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-25: Starter limit, pricing wording and recheck rate (built and tested locally; not deployed)
+
+- **Starter:** monitors up to 25 tools, was 15. Price unchanged.
+- **Pricing page:** no longer promises priority rechecks, archived snapshots, "all-clear" attestations or audit-ready
+  evidence packs. It now describes the monthly summary and CSV export as they work today. Tests guard the wording.
+- **Rechecks:** up to 5 catalog tools a day, was 3, so about 150 tools fit in 30 days. In the worst case a run exceeds the
+  Workers Free limit of 50 outbound calls, so this relies on the Workers Paid plan.
+
 ## 2026-12-24: VS Code, Cursor and Windsurf extension (built and tested locally; not published)
 
 - **New package:** `packages/vscode-extension`. Underlines AI SDKs, key names and MCP servers, with hover cards, quick

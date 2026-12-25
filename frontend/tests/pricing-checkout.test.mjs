@@ -53,6 +53,22 @@ test("pricing doesn't promise clause diffs, nightly checks or DPA monitoring", (
   assert.doesNotMatch(html, /DPA (?:URL|link)s?(?:<\/strong>)? monitoring/i);
 });
 
+// Rechecks run oldest first for everyone, the export (lib/auditPack.ts) holds no policy text,
+// and the monthly email only says that no verdict change was recorded.
+test("pricing doesn't promise priority rechecks, archived snapshots, attestations or audit-ready packs", () => {
+  const html = readFileSync(DIST_PRICING, "utf8");
+  assert.doesNotMatch(html, /priority re-?check|fresh review|snapshot|archived|all-?clear|attestation|audit[- ](?:ready|pack|trail|export)|evidence pack|(?:dated|audit-ready) evidence/i);
+  for (const s of ["of recorded verdict changes, sent even when there are none", "CSV export</strong> and printable watchlist"]) assert.ok(html.includes(s), s);
+  // The CSV really has the two fields the bullet names.
+  const csv = readFileSync(resolve(HERE, "../src/lib/auditPack.ts"), "utf8");
+  for (const column of ["compliance_status", "last_checked_at", "generated_at_utc"]) assert.ok(csv.includes(`"${column}"`), column);
+});
+
+test("the recheck rate on pricing matches the backend cron", () => {
+  const per = readFileSync(resolve(HERE, "../../backend/src/cron.ts"), "utf8").match(/MAX_RECHECKS_PER_RUN = (\d+)/)[1];
+  assert.ok(readFileSync(DIST_PRICING, "utf8").includes(`up to ${per} catalog tools a day`));
+});
+
 test("the plan limits shown match the backend", () => {
   const html = readFileSync(DIST_PRICING, "utf8");
   const backend = (f) => readFileSync(resolve(HERE, "../../backend/src", f), "utf8");
@@ -62,4 +78,9 @@ test("the plan limits shown match the backend", () => {
   assert.deepEqual(cells("Monitored tools"), ["None", `Up to ${starter[0]}`, `Up to ${pro[0]}`]);
   assert.deepEqual(cells("Watchlists"), ["None", starter[1], `Up to ${pro[1]}`]);
   assert.deepEqual(cells("Self-serve API keys"), ["No", "No", `Up to ${keys} active`]);
+  // The same limits in the plan cards, the saved-stack banner and the watchlist upgrade notice.
+  assert.ok(html.includes(`Up to ${starter[0]} monitored tools`));
+  assert.ok(html.includes(`Up to ${pro[0]} monitored tools`));
+  assert.ok(readFileSync(SRC_PRICING, "utf8").includes(`stack.length <= ${starter[0]} ? "Starter (up to ${starter[0]} tools)" : "Pro / Agency (up to ${pro[0]} tools)"`));
+  assert.ok(readFileSync(resolve(HERE, "../dist/watchlist/index.html"), "utf8").includes(`Starter (up to ${starter[0]} tools) or Pro / Agency (up to ${pro[0]} tools`));
 });

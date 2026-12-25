@@ -344,8 +344,8 @@ describe.skipIf(!DatabaseSync)("Billing, magic-link auth, and watchlist e2e", ()
       portal_url: "https://billing.stripe.com/p/session/test_123",
     });
 
-    // Starter user has 2 seeded tools, can add 13 more (total 15), 16th hits plan_limit_reached.
-    for (let i = 1; i <= 13; i++) {
+    // Starter user has 2 seeded tools, can add 23 more (total 25), 26th hits plan_limit_reached.
+    for (let i = 1; i <= 23; i++) {
       const r = await worker.fetch(
         new Request(`https://api.getpolicypeek.com/v1/watchlist/${watchlistId}/items`, {
           method: "POST",
@@ -357,17 +357,17 @@ describe.skipIf(!DatabaseSync)("Billing, magic-link auth, and watchlist e2e", ()
       );
       expect(r.status).toBe(201);
     }
-    const sixteenth = await worker.fetch(
+    const twentySixth = await worker.fetch(
       new Request(`https://api.getpolicypeek.com/v1/watchlist/${watchlistId}/items`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ domain: "tool14.example.com" }),
+        body: JSON.stringify({ domain: "tool24.example.com" }),
       }),
       env,
       ctx,
     );
-    expect(sixteenth.status).toBe(403);
-    expect(await sixteenth.json()).toMatchObject({ error: "plan_limit_reached", max_tools: 15 });
+    expect(twentySixth.status).toBe(403);
+    expect(await twentySixth.json()).toMatchObject({ error: "plan_limit_reached", max_tools: 25 });
 
     // Re-adding an already-present domain at the plan cap returns 200 already_exists (never 500 or 403).
     const dupAdd = await worker.fetch(

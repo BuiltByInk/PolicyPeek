@@ -90,7 +90,7 @@ Don't use Supabase or Cohere as examples yet. Corrections to both verdicts are p
 |---|---|
 | Why use an LLM at all? | To find the relevant sentences in long documents. It can misread them, which is why the quote and source are shown and why a changed verdict waits for a person. |
 | Isn't this just a lookup table? | Mostly, yes. The work is in the sourced table, keeping it current, and matching it to what's in your repo. |
-| Will it go out of date? | It can. Each entry shows when it was last checked. The service rechecks up to 3 tools a day, starting with those last confirmed more than 30 days ago. |
+| Will it go out of date? | It can. Each entry shows when it was last checked. The service rechecks up to 5 tools a day, starting with those last confirmed more than 30 days ago. |
 | Does it prove a vendor doesn't train? | No. It shows what the vendor says. |
 
 Don't ask anyone to upvote or comment.

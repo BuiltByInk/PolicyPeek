@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { DEV_TOOLS_RELEASED } from "../devtools";
+import { MAX_PER_RUN } from "../methodology";
 
 const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || "https://api.getpolicypeek.com").replace(/\/+$/, "");
 
@@ -11,7 +12,7 @@ const COMPARISON: { feature: string; free: string; starter: string; pro: string;
   { feature: "Public policy change history, with word-by-word diffs", free: "Yes", starter: "Yes", pro: "Yes" },
   { feature: "AI Privacy Trust Report, to print or share", free: "Unsigned", starter: "Unsigned", pro: "Unsigned" },
   { feature: "Email and Slack alerts when a tool's published verdict changes", free: "No", starter: "Yes", pro: "Yes" },
-  { feature: "Monitored tools", free: "None", starter: "Up to 15", pro: "Up to 75" },
+  { feature: "Monitored tools", free: "None", starter: "Up to 25", pro: "Up to 75" },
   { feature: "Watchlists (one per client or team)", free: "None", starter: "1", pro: "Up to 25" },
   { feature: "Save private DPA links (not monitored)", free: "No", starter: "No", pro: "Yes" },
   { feature: "Self-serve API keys, revoked instantly", free: "No", starter: "No", pro: "Up to 5 active", atLaunch: true },
@@ -25,19 +26,19 @@ const jsonLd = {
   "@type": "WebPage",
   name: "PolicyPeek Monitoring Plans & Pricing",
   url: "https://getpolicypeek.com/pricing/",
-  description: "Alerts when a tool's published verdict changes, monthly all-clear attestations, archived policy snapshots, and audit-ready evidence packs.",
+  description: "Alerts when a tool's published verdict changes, a monthly summary of recorded verdict changes, and dated CSV exports.",
 };
 ---
 <Layout
   title="Monitoring plans & pricing"
-  description="Watchlists for your AI & SaaS tools, email and Slack alerts when a tool's published verdict changes, monthly all-clear records, and audit-ready evidence packs."
+  description="Watchlists for your AI & SaaS tools, email and Slack alerts when a tool's published verdict changes, a monthly summary, and dated CSV exports."
   jsonLd={jsonLd}
 >
   <div data-pricing-root data-api-base={apiBase}>
-    <p class="eyebrow">AI Stack Watchlist · Change Alerts · Audit Trail</p>
+    <p class="eyebrow">AI Stack Watchlist · Change Alerts · Dated Exports</p>
     <h1>Never get caught by a silent AI policy change</h1>
     <p class="lead">
-      The public catalog stays free forever. Upgrade when your IT, security, privacy, or legal team needs a watchlist for your exact AI stack, alerts when a tool's published verdict changes, and dated evidence for audits.
+      The public catalog stays free forever. Upgrade when your IT, security, privacy, or legal team needs a watchlist for your exact AI stack, alerts when a tool's published verdict changes, and dated exports for your records.
     </p>
 
     <div class="status-banner" data-checkout-banner hidden role="status">
@@ -79,11 +80,11 @@ const jsonLd = {
         </p>
         <p class="tier-desc">For IT, ops, security, and privacy leads monitoring one company's AI stack.</p>
         <ul>
-          <li><strong>Up to 15 monitored tools</strong> in your watchlist</li>
-          <li>Rechecks by PolicyPeek: up to 3 catalog tools a day, longest overdue first</li>
+          <li><strong>Up to 25 monitored tools</strong> in your watchlist</li>
+          <li>Rechecks by PolicyPeek: up to {MAX_PER_RUN} catalog tools a day, longest overdue first</li>
           <li><strong>Email &amp; Slack alerts</strong> when a tool's published verdict changes</li>
-          <li>Monthly <strong>"All-Clear" attestation</strong> email when nothing changes</li>
-          <li>Archived policy snapshots &amp; dated <strong>CSV/PDF audit packs</strong></li>
+          <li><strong>Monthly summary</strong> of recorded verdict changes, sent even when there are none</li>
+          <li>Dated <strong>CSV export</strong> and printable watchlist: each tool's verdict and last-checked date</li>
           <li>Self-serve Stripe billing &amp; VAT invoices</li>
         </ul>
         <button type="button" class="tier-btn primary" data-select-plan="starter">Start Starter monitoring</button>
@@ -99,10 +100,9 @@ const jsonLd = {
         <p class="tier-desc">For larger stacks, and consultancies managing multiple clients.</p>
         <ul>
           <li><strong>Up to 75 monitored tools</strong> across watchlists</li>
-          <li>Everything in Starter (Email/Slack alerts, monthly all-clear, audit packs)</li>
+          <li>Everything in Starter (Email/Slack alerts, monthly summary, CSV export)</li>
           <li><strong>Save private DPA links</strong> (not monitored, and never published)</li>
-          <li><strong>Multi-client workspaces</strong> &amp; per-client audit exports</li>
-          <li>Priority rechecks when you need a fresh review fast</li>
+          <li><strong>Multi-client workspaces</strong> &amp; per-client CSV exports</li>
         </ul>
         <p class="tier-sub">Privacy-as-Code</p>
         <ul>
@@ -205,7 +205,7 @@ const jsonLd = {
       <dl>
         <div>
           <dt>Why pay when the public catalog and /changes/ are free?</dt>
-          <dd>The public catalog is built for quick lookups and open citations. Paid plans filter out the noise to watch <em>your</em> exact stack, send Email/Slack alerts when a tool's published verdict changes, send a monthly "all-clear" record even when nothing changes, and package timestamped snapshots into audit-ready CSV/PDF evidence.</dd>
+          <dd>The public catalog is built for quick lookups and open citations. Paid plans filter out the noise to watch <em>your</em> exact stack, send Email/Slack alerts when a tool's published verdict changes, send a monthly summary of recorded verdict changes, and export your watchlist as a dated CSV.</dd>
         </div>
         <div>
           <dt>How do billing, VAT invoices, and cancellation work?</dt>
@@ -263,7 +263,7 @@ const jsonLd = {
     const bannerText = document.querySelector<HTMLElement>("[data-stack-banner-text]");
     if (banner && bannerText && stack.length > 0) {
       banner.hidden = false;
-      const rec = stack.length <= 15 ? "Starter (up to 15 tools)" : "Pro / Agency (up to 75 tools)";
+      const rec = stack.length <= 25 ? "Starter (up to 25 tools)" : "Pro / Agency (up to 75 tools)";
       bannerText.textContent = `Your AI stack has ${stack.length} tool${stack.length === 1 ? "" : "s"} selected — ${rec} covers your whole list.`;
     }
 
