@@ -86,6 +86,9 @@ const apiBase = import.meta.env.PUBLIC_API_BASE_URL as string | undefined;
 
 <script>
   import { VERDICTS } from "../verdicts";
+  // DOMAIN_RE mirrors the API's own rule, so a typo is caught here with a specific
+  // message instead of coming back as a generic 400.
+  import { cleanDomain, DOMAIN_RE } from "../lib/liveCheck";
 
   const form = document.getElementById("submit-form") as HTMLFormElement | null;
   const status = document.getElementById("submit-status");
@@ -94,10 +97,6 @@ const apiBase = import.meta.env.PUBLIC_API_BASE_URL as string | undefined;
     const domainInput = form.elements.namedItem("domain") as HTMLInputElement;
     const sourceInput = form.elements.namedItem("source_url") as HTMLInputElement;
     const button = form.querySelector("button") as HTMLButtonElement;
-
-    // Mirrors the API's own isValidDomain() so a typo is caught here, with a
-    // specific message, instead of coming back as a generic 400.
-    const DOMAIN_RE = /^[a-z0-9.-]+\.[a-z]{2,}$/;
 
     function show(tone: "ok" | "error" | "", msg: string, field?: HTMLInputElement) {
       status!.dataset.tone = tone;
@@ -110,17 +109,6 @@ const apiBase = import.meta.env.PUBLIC_API_BASE_URL as string | undefined;
       }
     }
 
-    // Accepts "example.com", "www.example.com", "https://www.Example.com/some/page?x=1".
-    // Returns just the bare hostname the API expects (no scheme, path, port or leading www.).
-    function cleanDomain(raw: string): string {
-      let t = raw.trim().toLowerCase();
-      t = t.replace(/^[a-z][a-z0-9+.-]*:\/\//, ""); // scheme
-      t = t.replace(/^[^@/]*@/, "");                   // user:pass@
-      t = t.split(/[/?#]/)[0];                         // path / query / fragment
-      t = t.replace(/:\d+$/, "");                      // port
-      t = t.replace(/^www\./, "");
-      return t.replace(/\.$/, "");
-    }
     // Accepts "example.com/privacy" as well as a full URL; returns a full https URL or "".
     function cleanSource(raw: string): string {
       const t = raw.trim();

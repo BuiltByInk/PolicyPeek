@@ -119,8 +119,8 @@ test("built /benchmarks/index.html renders headline stats, categories, JSON-LD, 
   const html = readFileSync(pagePath, "utf8");
   const stats = ts("src/benchmarks.ts", `m.computeBenchmarks(tools)`);
 
-  assert.match(html, /<title>State of AI privacy policies — live benchmark data<\/title>/);
-  assert.ok(html.includes(`>${stats.totalTools}</p>`), "renders totalTools headline stat");
+  assert.match(html, /<title>State of AI Privacy: live report on AI tool policies<\/title>/);
+  assert.match(html, new RegExp(`<p[^>]*>${stats.totalTools}</p>`), "renders totalTools headline stat");
   assert.ok(html.includes(`${stats.trainsByDefault.pct}%`), "renders trainsByDefault pct");
   assert.ok(html.includes(`${stats.noOptOut.pct}%`), "renders noOptOut pct");
   assert.ok(html.includes(`${stats.doesNotTrain.pct}%`), "renders doesNotTrain pct");
@@ -145,4 +145,45 @@ test("built /benchmarks/index.html renders headline stats, categories, JSON-LD, 
   // Discoverability from /data/
   const dataHtml = readFileSync(join(dist, "data", "index.html"), "utf8");
   assert.match(dataHtml, /href="\/benchmarks\/"/, "/data/ links to /benchmarks/");
+});
+
+test("plan contrast compares the same tools on both plans, and only plans that were checked", () => {
+  const PRE = `const { snapshotTools } = await import(${JSON.stringify(toFileUrl(join(FRONTEND, "../packages/cli/src/catalog.ts")))}); const tiers = new Map(snapshotTools().map((t) => [t.domain, t.tier_facts])); const records = tools.map((t) => ({ ...t, tier_facts: tiers.get(t.domain) ?? {} }));`;
+  const plans = ts("src/planContrast.ts", `await (async () => { ${PRE} return m.computePlanContrast(records); })()`);
+  const sum = (s) => s.noOptOut + s.optOut + s.doesNotTrain + s.unclear;
+  const tiers = ts("../packages/cli/src/catalog.ts", `m.snapshotTools().map((t) => [t.domain, Object.keys(t.tier_facts ?? {})])`);
+  const eligible = new Set(tools.filter((t) => !["not_ai_tool", "shared_domain_unverified"].includes(t.compliance_status) && !t.shared_domain).map((t) => t.domain));
+  for (const p of plans) {
+    assert.equal(p.total, tiers.filter(([d, k]) => eligible.has(d) && k.includes(p.context)).length, `${p.context} total`);
+    assert.equal(sum(p.consumer), p.total);
+    assert.equal(sum(p.plan), p.total);
+  }
+  assert.deepEqual(ts("src/planContrast.ts", `m.computePlanContrast([])`).map((p) => p.total), [0, 0]);
+  // With no plan checks at all, nothing is claimed about plans.
+  const none = ts("src/benchmarks.ts", `m.buildSnippets(m.computeBenchmarks(tools), [])`);
+  assert.ok(none.every((s) => !s.text.includes("Plan matters")));
+});
+
+test("every number in the snippets and the category split comes from the stats", () => {
+  const { stats, snippets } = ts("src/benchmarks.ts", `(() => { const stats = m.computeBenchmarks(tools); return { stats, snippets: m.buildSnippets(stats, []) }; })()`);
+  const { trainsByDefault: t, noOptOut, optOutAvailable, doesNotTrain, unclearOrShared } = stats;
+  const known = new Set([stats.totalTools, ...[t, noOptOut, optOutAvailable, doesNotTrain, unclearOrShared].flatMap((m) => [m.count, m.pct])].map(String));
+  for (const s of snippets) {
+    const text = s.text.replace(/https:\S+|CC BY 4\.0|\d{4}-\d{2}-\d{2}/g, "");
+    for (const n of text.match(/\d+/g)) assert.ok(known.has(n), `${s.id}: ${n}`);
+    assert.ok(s.text.includes("https://getpolicypeek.com/benchmarks/"), s.id);
+    assert.doesNotMatch(s.text, /\bcompliant\b|undefined|NaN/i, s.id);
+  }
+  assert.ok(snippets.find((s) => s.id === "cite-hn").text.split("\n")[0].length <= 80, "HN titles stop at 80 characters");
+  for (const c of stats.categories) assert.equal(c.split.noOptOut + c.split.optOut + c.split.doesNotTrain + c.split.unclear, c.total, c.slug);
+});
+
+test("share images exist at the size the pages declare", () => {
+  const html = readFileSync(join(dist, "benchmarks", "index.html"), "utf8");
+  assert.match(html, /og:image" content="https:\/\/getpolicypeek\.com\/og-state-of-ai-privacy\.png"/);
+  assert.match(readFileSync(join(dist, "index.html"), "utf8"), /og:image" content="https:\/\/getpolicypeek\.com\/og-image\.png"/);
+  for (const f of ["og-image.png", "og-state-of-ai-privacy.png"]) {
+    const png = readFileSync(join(dist, f));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], f);
+  }
 });

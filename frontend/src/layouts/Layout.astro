@@ -8,6 +8,8 @@ export interface Props {
   noindex?: boolean;
   /** Path or absolute URL of the social-share image. Defaults to the site-wide card. */
   ogImage?: string;
+  /** What `ogImage` shows. Pass it with every ogImage. */
+  ogImageAlt?: string;
   /** schema.org structured data for the page: one object or an array. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Path of a plain-Markdown copy of this page (advertised as rel="alternate" for AI agents). */
@@ -19,7 +21,8 @@ export interface Props {
   titleSuffix?: boolean;
 }
 
-const { title, description, noindex = false, ogImage = "/og-image.png", jsonLd, markdownAlt, feeds = [], titleSuffix = true } = Astro.props;
+const OG_ALT = "PolicyPeek: Does it train on your data? Plain-English verdicts on AI tools, sourced from each tool's own privacy policy.";
+const { title, description, noindex = false, ogImage = "/og-image.png", ogImageAlt = OG_ALT, jsonLd, markdownAlt, feeds = [], titleSuffix = true } = Astro.props;
 // One string for <title>, og:title and twitter:title, so they can never differ.
 const docTitle = titleSuffix ? `${title} · PolicyPeek` : title;
 const siteOrigin = "https://getpolicypeek.com";
@@ -76,12 +79,13 @@ const jsonLdString = jsonLd
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="PolicyPeek: Does it train on your data? Plain-English verdicts on AI tools, sourced from each tool's own privacy policy." />
+    <meta property="og:image:alt" content={ogImageAlt} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={docTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     {/* Same-origin fonts (no third-party request). Both are used above the fold on every page. */}
     <link rel="preload" href="/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />

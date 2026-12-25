@@ -3,6 +3,7 @@ import { tokensFrom, totalPhrase } from "../../../integrations/catalog-counts-co
 import Layout from "../../layouts/Layout.astro";
 import Badge from "../../components/Badge.astro";
 import SubmitTool from "../../components/SubmitTool.astro";
+import LiveCheckPrompt from "../../components/LiveCheckPrompt.astro";
 import type { Tool } from "../../types";
 import { VERDICTS, VERDICT_SLUG, reasonFor } from "../../verdicts";
 import toolsData from "../../../data/tools.json";
@@ -107,9 +108,9 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
   </ul>
 
   <div id="no-match" class="no-match" hidden>
-    <p class="nm-head">No match for “<span id="nm-q"></span>”.</p>
-    <p>We haven't checked that one yet. It's free to add — <a href="#submit" id="nm-add">check it now</a>.</p>
-    <p><button type="button" id="nm-clear" class="linklike">Clear the search and filters</button></p>
+    <div id="nm-check"><LiveCheckPrompt /></div>
+    <p id="nm-filter" class="nm-head" hidden>Nothing matches with this filter on.</p>
+    <p class="nm-clear"><button type="button" id="nm-clear" class="linklike">Clear the search and filters</button></p>
   </div>
 
   <SubmitTool />
@@ -176,8 +177,9 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
 
   /* ---- no match ---- */
   .no-match { margin: 1.5rem 0 0; padding: 1.4rem 1.5rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow-sm); }
-  .no-match p { margin: 0 0 0.5rem; }
-  .nm-head { font-weight: 600; font-size: 1.4rem; overflow-wrap: anywhere; }
+  .no-match .nm-clear { margin: 1rem 0 0; }
+  .no-match .nm-head { margin: 0; }
+  .nm-head { font-weight: 600; font-size: 1.2rem; }
   .no-match[hidden] { display: none; }
   .linklike {
     font: inherit; background: none; border: 0; padding: 0; color: var(--id);
@@ -189,6 +191,7 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
   // Progressive enhancement: with JS off the whole list is simply visible.
   // Everything below only shows/hides/reorders existing <li> nodes and sets
   // textContent -- no innerHTML anywhere, and tool text is never re-parsed.
+  import { openLiveCheck, searchNeedle } from "../../lib/liveCheck";
   const list = document.getElementById("register") as HTMLUListElement | null;
   if (list) {
     const rows = Array.from(list.querySelectorAll<HTMLLIElement>("li.row"));
@@ -197,7 +200,9 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
     const chips = Array.from(document.querySelectorAll<HTMLButtonElement>(".chip"));
     const count = document.getElementById("count")!;
     const noMatch = document.getElementById("no-match")!;
-    const nmQ = document.getElementById("nm-q")!;
+    const nmCheck = document.getElementById("nm-check")!;
+    const nmFilter = document.getElementById("nm-filter")!;
+    const nmQ = noMatch.querySelector("[data-lc-query]")!;
     const total = rows.length;
     const original = rows.slice(); // A–Z order from the build
     let status = "";
@@ -215,11 +220,15 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
     if (params.get("sort") === "verdict") sort.value = "verdict";
 
     function apply(updateUrl: boolean) {
-      const needle = q.value.trim().toLowerCase();
+      const typed = q.value.trim();
+      const needle = searchNeedle(typed);
       let shown = 0;
+      let inCatalog = false; // found, whatever the verdict filter says
       for (const row of rows) {
         const hay = (row.dataset.name ?? "") + " " + (row.dataset.domain ?? "") + " " + (row.dataset.aliases ?? "");
-        const ok = (!needle || hay.includes(needle)) && (!status || row.dataset.status === status);
+        const found = !needle || hay.includes(needle);
+        inCatalog ||= found;
+        const ok = found && (!status || row.dataset.status === status);
         row.hidden = !ok;
         if (ok) shown++;
       }
@@ -230,10 +239,12 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
       for (const c of chips) c.setAttribute("aria-pressed", String(c.dataset.status === status));
       count.textContent = shown === total ? `Showing all ${total}.` : `Showing ${shown} of ${total}.`;
       noMatch.hidden = shown !== 0;
-      nmQ.textContent = needle || (status ? "this filter" : "");
+      nmCheck.hidden = inCatalog;
+      nmFilter.hidden = !inCatalog;
+      nmQ.textContent = typed;
       if (updateUrl) {
         const u = new URL(location.href);
-        needle ? u.searchParams.set("q", needle) : u.searchParams.delete("q");
+        typed ? u.searchParams.set("q", typed.toLowerCase()) : u.searchParams.delete("q");
         status ? u.searchParams.set("v", slugFor(status)) : u.searchParams.delete("v");
         sort.value === "verdict" ? u.searchParams.set("sort", "verdict") : u.searchParams.delete("sort");
         history.replaceState(null, "", u);
@@ -251,13 +262,9 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
     document.getElementById("nm-clear")?.addEventListener("click", () => {
       q.value = ""; status = ""; apply(true); q.focus();
     });
-    // "Check it now": carry what they typed into the submit form's domain
-    // field when it looks like a domain, then move focus there.
-    document.getElementById("nm-add")?.addEventListener("click", () => {
-      const dom = document.querySelector<HTMLInputElement>("#submit-form input[name=domain]");
-      const typed = q.value.trim();
-      if (dom && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(typed) && !dom.value) dom.value = typed.toLowerCase();
-      setTimeout(() => dom?.focus(), 0);
+    noMatch.querySelector("[data-live-check]")!.addEventListener("click", (e) => {
+      e.preventDefault();
+      openLiveCheck(q.value);
     });
     // Rewrite a legacy ?v=<status> to the slug form without adding history.
     apply(Boolean(v) && !bySlug && Boolean(status));

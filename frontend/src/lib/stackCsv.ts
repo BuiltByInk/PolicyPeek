@@ -24,7 +24,7 @@ export function csvCell(value: unknown): string {
 }
 
 const TRAINING: Record<string, string> = { yes: "Yes", no: "No", not_applicable: "Not applicable" };
-const training = (v: string) => TRAINING[v] ?? "Unclear";
+export const training = (v: string) => TRAINING[v] ?? "Unclear";
 
 /**
  * One row per picked tool, judged on the chosen plan. When that plan's terms were

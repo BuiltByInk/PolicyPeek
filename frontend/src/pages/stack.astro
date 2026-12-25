@@ -185,7 +185,7 @@ const jsonLd = {
       ))}
     </div>
     <p class="missing-note">
-      Missing a tool your team uses? <a href="/tools/#submit-tool">Submit it to the free checker</a>.
+      Missing a tool your team uses? <a href="/tools/#submit">Submit it to the free checker</a>.
     </p>
   </section>
   </section>
@@ -287,6 +287,22 @@ const jsonLd = {
         </div>
       </li>
     </ul>
+    <section class="embed" aria-labelledby="disc-h" data-disc hidden>
+      <h3 id="disc-h">AI subprocessors page</h3>
+      <p>
+        A ready-to-publish list of these vendors for your website, trust center or repo: plan, verdict, training, opt-out and DPA answers, with policy links and dates. It uses the plan chosen above. Check it lists only the vendors that handle your customers' data before you publish it.
+      </p>
+      <div class="out-actions">
+        <button type="button" class="btn-primary" data-disc-download>Download AI-SUBPROCESSORS.md</button>
+        <button type="button" class="btn-secondary" data-disc-copy="md">Copy Markdown</button>
+        <button type="button" class="btn-secondary" data-disc-copy="html">Copy HTML</button>
+      </div>
+      <p class="disc-status" role="status" data-disc-status></p>
+      <div class="embed-snip" data-disc-preview hidden>
+        <label for="stack-disclosure">Preview</label>
+        <textarea id="stack-disclosure" rows="10" readonly spellcheck="false"></textarea>
+      </div>
+    </section>
     <section class="embed" aria-labelledby="embed-h" data-badge-panel hidden>
       <h3 id="embed-h">Badge for your README or website</h3>
       <p>
@@ -546,7 +562,48 @@ const jsonLd = {
       });
     }
 
+    // --- AI subprocessors disclosure --------------------------------------
+    const discPanel = document.querySelector<HTMLElement>("[data-disc]")!;
+    const discStatus = discPanel.querySelector<HTMLElement>("[data-disc-status]")!;
+    const discPreview = discPanel.querySelector<HTMLElement>("[data-disc-preview]")!;
+    const discText = discPreview.querySelector("textarea")!;
+    const loadDisclosure = () => Promise.all([loadEvaluations(), import("../lib/subprocessors")]);
+    // Loaded as someone reaches for the buttons: browsers may refuse a copy that waits on the network.
+    for (const type of ["pointerenter", "focusin"]) discPanel.addEventListener(type, () => void loadDisclosure().catch(() => {}), { once: true });
+
+    /** The text never becomes markup here: it goes into a textarea, a file or the clipboard. */
+    async function disclosure(format: "md" | "html"): Promise<string> {
+      const [data, lib] = await loadDisclosure();
+      const input = { domains: getSelectedTools().map((t) => t.domain), plan: context, data, labels, created: new Date().toISOString().slice(0, 10) };
+      const text = format === "md" ? lib.disclosureMarkdown(input) : lib.disclosureHtml(input);
+      discText.value = text;
+      discPreview.hidden = false;
+      return text;
+    }
+    discPanel.querySelector("[data-disc-download]")!.addEventListener("click", async () => {
+      try {
+        const text = await disclosure("md");
+        saveFile(text, "text/markdown;charset=utf-8", "AI-SUBPROCESSORS.md");
+        discStatus.textContent = "AI-SUBPROCESSORS.md downloaded.";
+      } catch {
+        discStatus.textContent = "Couldn't load the vendor data. Try again.";
+      }
+    });
+    for (const btn of discPanel.querySelectorAll<HTMLButtonElement>("[data-disc-copy]")) {
+      btn.addEventListener("click", async () => {
+        try {
+          const ok = await copyText(await disclosure(btn.dataset.discCopy as "md" | "html"));
+          discStatus.textContent = ok ? `${btn.dataset.discCopy === "md" ? "Markdown" : "HTML"} copied.` : "Copy failed. Select the text below and copy it.";
+        } catch {
+          discStatus.textContent = "Couldn't load the vendor data. Try again.";
+        }
+      });
+    }
+
     function render() {
+      // An old preview must not outlive a change of tools or plan.
+      discPreview.hidden = true;
+      discStatus.textContent = "";
       const domains = getStack();
       const selected = domains.map((d) => byDomain.get(d)).filter((t): t is CatalogTool => Boolean(t)).map(onPlan);
       const n = selected.length;
@@ -583,6 +640,7 @@ const jsonLd = {
           : `All ${n} verdicts are for ${PLAN[context]} terms.`;
       }
       renderBadge(selected);
+      discPanel.hidden = n === 0;
       if (emptyMsg) emptyMsg.hidden = n > 0;
       if (selectedWrap) selectedWrap.hidden = n === 0;
 
@@ -1238,6 +1296,7 @@ const jsonLd = {
     .summary-panel, .import, .picker, .samples { padding: 1.1rem; }
     .flow li:not(:last-child)::after { right: 0.4rem; }
   }
+  .disc-status { margin: 0.6rem 0; min-height: 1.6em; font-size: 0.92rem; }
   .embed-preview { overflow-x: auto; }
   .embed-preview img { display: block; max-width: 100%; height: auto; }
   .embed ol { padding-left: 1.25rem; }

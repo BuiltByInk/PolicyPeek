@@ -22,7 +22,7 @@ for (const name of ["playwright", "playwright-core"]) {
 const skip = chromium ? false : "Playwright not found (set NODE_PATH to a directory that has it)";
 const SITE = "http://localhost:4999";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2" };
-const PAGES = ["/", "/tools/", "/tools/openai.com/", "/stack/", "/pricing/", "/changes/", "/developers/", "/data/", "/watchlist/"];
+const PAGES = ["/", "/tools/", "/tools/openai.com/", "/stack/", "/pricing/", "/changes/", "/developers/", "/data/", "/watchlist/", "/benchmarks/"];
 // Long words on both sides, so the redline has something to overflow with.
 const CHANGE = {
   id: "layout-1", date: "2026-12-02", toolName: "ChatGPT", toolDomain: "openai.com", summary: "Training default changed.",
