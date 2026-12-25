@@ -33,6 +33,8 @@
     { "name": "compare_tools", "description": "Compare 2 to 6 vendors on one plan" },
     { "name": "get_opt_out_guide", "description": "How to opt out of training" },
     { "name": "search_safe_alternatives", "description": "Vendors in the same category that say they don't train on your data" },
+    { "name": "find_compliant_alternatives", "description": "Vendors in the same category verified not to train on your data on one plan" },
+    { "name": "compare_plans", "description": "Compare one vendor's free, paid, business and API plans" },
     { "name": "get_policy_changes", "description": "Recent published policy and verdict changes" },
     { "name": "submit_tool_check", "description": "Ask PolicyPeek to check an unrated vendor (Pro API key needed over HTTP)" },
     { "name": "issue_pbom_attestation", "description": "Sign an AI-PBOM (Pro API key)" },

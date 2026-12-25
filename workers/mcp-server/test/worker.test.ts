@@ -92,6 +92,40 @@ describe("MCP over HTTP", () => {
     expect(upstream).toHaveLength(3);
   });
 
+  it("finds alternatives verified on the API plan without a key, and caches the answer", async () => {
+    for (let i = 0; i < 2; i++) {
+      const r = (await tool("find_compliant_alternatives", { domain: "mistral.ai" })).structuredContent;
+      expect(r.tier).toBe("api_sdk");
+      expect(r.alternatives.map((a: { domain: string }) => a.domain)).toEqual(["openai.com", "claude.com"]);
+      for (const a of r.alternatives) {
+        expect(a).toMatchObject({ status: "compliant", verified_for_this_plan: true });
+        expect([a.source_urls[0], a.last_verified_at, a.dpa_status]).toEqual([expect.stringMatching(/^https:/), expect.stringMatching(/^\d{4}-/), expect.any(String)]);
+      }
+      expect(r.not_checked_separately).toBeGreaterThan(0);
+    }
+    expect(upstream.map((u) => new URL(u.url).pathname)).toEqual(["/v2/audit"]);
+  });
+
+  it("compares a vendor's plans from one lookup, and marks the unchecked ones", async () => {
+    const r = (await tool("compare_plans", { domain: "openai.com" })).structuredContent;
+    expect(r.summary).toMatchObject({ no_training_by_default: ["business_team", "api_sdk"], not_checked_separately: ["paid_personal"] });
+    expect(r.plans[1]).toMatchObject({ verdict: "Not checked separately", trains_by_default: null, evidence: {} });
+    expect(r.plans[3].evidence.trains_by_default.quote).toMatch(/our API/);
+    expect(upstream.map((u) => new URL(u.url).pathname)).toEqual(["/v2/lookup"]);
+  });
+
+  it("rejects bad input to both without calling the API, and explains an unknown vendor or a failure", async () => {
+    for (const args of [{}, { category: "nope" }, { category: "llm-api", limit: 16 }, { category: "llm-api", tier: "nope" }]) {
+      expect((await tool("find_compliant_alternatives", args)).isError, JSON.stringify(args)).toBe(true);
+    }
+    for (const args of [{}, { domain: "mystery thing" }]) expect((await tool("compare_plans", args)).isError).toBe(true);
+    expect(upstream).toHaveLength(0);
+    expect((await tool("compare_plans", { domain: "never-rated.example" })).content[0].text).toMatch(/no verdict/);
+    failUpstream = true;
+    expect((await tool("compare_plans", { domain: "openai.com" })).isError).toBe(true);
+    expect((await tool("find_compliant_alternatives", { category: "llm-api" })).isError).toBe(true);
+  });
+
   it("does not cache failures", async () => {
     failUpstream = true;
     expect((await tool("lookup_tool", { tool: "openai" })).isError).toBe(true);

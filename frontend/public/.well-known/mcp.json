@@ -62,6 +62,14 @@
       "description": "Vendors in the same category that say they don't train on your data"
     },
     {
+      "name": "find_compliant_alternatives",
+      "description": "Vendors in the same category verified not to train on your data on one plan"
+    },
+    {
+      "name": "compare_plans",
+      "description": "Compare one vendor's free, paid, business and API plans"
+    },
+    {
       "name": "get_policy_changes",
       "description": "Recent published policy and verdict changes"
     },

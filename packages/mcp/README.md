@@ -18,6 +18,8 @@ training on your data, with quotes and sources.
 | `compare_tools` | 2 to 6 vendors side by side |
 | `get_opt_out_guide` | Opt-out steps and the vendor's link |
 | `search_safe_alternatives` | Vendors in the same category that say they don't train on your data |
+| `find_compliant_alternatives` | Same, but only vendors whose terms for your plan (`tier`, default `api_sdk`) were checked, with DPA status |
+| `compare_plans` | One vendor's free, paid personal, business and API plans side by side. Unchecked plans say so |
 | `get_policy_changes` | Recent published changes |
 | `scan_local_repo` | AI vendors in a local repo. This server only, never the remote one |
 | `submit_tool_check` | Ask for an unrated vendor to be checked (the remote server needs a Pro key) |

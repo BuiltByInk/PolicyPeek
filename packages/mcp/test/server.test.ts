@@ -6,7 +6,8 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { SNAPSHOT_DATE } from "../../cli/src/catalog.ts";
+import { offlineCatalog, SNAPSHOT_DATE } from "../../cli/src/catalog.ts";
+import { evaluateContext, type ToolRecordV2 } from "../../core/src/index.ts";
 import { apiAdapter, offlineAdapter, type PolicyPeekAdapter } from "../src/adapter.ts";
 import { localScanner } from "../src/local.ts";
 import { createPolicyPeekMcpServer, type ServerOptions } from "../src/server.ts";
@@ -42,13 +43,13 @@ const call = async (client: Client, name: string, args: Record<string, unknown> 
   (await client.callTool({ name, arguments: args })) as unknown as Result;
 
 const ALL = [
-  "audit_stack", "compare_tools", "get_opt_out_guide", "get_policy_changes", "issue_pbom_attestation",
+  "audit_stack", "compare_plans", "compare_tools", "find_compliant_alternatives", "get_opt_out_guide", "get_policy_changes", "issue_pbom_attestation",
   "lookup_tool", "scan_local_repo", "search_safe_alternatives", "submit_tool_check",
 ];
 const names = async (c: Client) => (await c.listTools()).tools.map((t) => t.name).sort();
 
 describe("tool surface", () => {
-  it("offers nine tools locally, eight without a scanner, and fewer when read-only", async () => {
+  it("offers eleven tools locally, ten without a scanner, and fewer when read-only", async () => {
     expect(await names(await connect())).toEqual(ALL);
     expect(await names(await connect({}, {}))).toEqual(ALL.filter((n) => n !== "scan_local_repo"));
     expect(await names(await connect({}, { readOnly: true }))).toEqual(
@@ -121,6 +122,180 @@ describe("read tools", () => {
     expect((await call(c, "get_policy_changes", { tool: "openai", since: "2026-12-01" })).structuredContent.total).toBe(0);
     expect(seen).toEqual([{ domain: "openai.com", since: "2026-12-01", limit: 20 }]);
     expect((await call(await connect(), "get_policy_changes")).content[0].text).toMatch(/--offline/);
+  });
+});
+
+/** The bundled catalog with some records changed, so a test doesn't depend on today's facts. */
+const patched = (patch: Record<string, (t: ToolRecordV2) => Partial<ToolRecordV2>>): Partial<PolicyPeekAdapter> => {
+  const lookup = async (d: string) => {
+    const t = await offlineCatalog.lookup(d);
+    return t && patch[t.domain] ? { ...t, ...patch[t.domain]!(t) } : t;
+  };
+  return {
+    catalog: {
+      lookup,
+      evaluate: async (domains, ctx) => ({
+        evaluations: (await Promise.all(domains.map(lookup))).flatMap((t) => (t ? [evaluateContext(t, ctx)] : [])),
+        unknownDomains: [],
+        snapshotDate: SNAPSHOT_DATE,
+      }),
+    },
+  };
+};
+
+describe("find_compliant_alternatives", () => {
+  const find = async (args: Record<string, unknown>, over?: Partial<PolicyPeekAdapter>) => call(await connect(over), "find_compliant_alternatives", args);
+  const domainsOf = (r: Result) => r.structuredContent.alternatives.map((a: { domain: string }) => a.domain);
+
+  it("defaults to verified API terms with no training, and gives source, date and DPA status", async () => {
+    const r = await find({ domain: "mistral.ai" });
+    expect(r.structuredContent).toMatchObject({ category: "llm-api", replacing: "mistral.ai", tier: "api_sdk", require_no_training: true });
+    expect(domainsOf(r)).toEqual(["openai.com", "claude.com"]);
+    const [openai, claude] = r.structuredContent.alternatives;
+    const facts = (await offlineCatalog.lookup("claude.com"))!.tier_facts.api_sdk!;
+    expect(claude).toMatchObject({ status: "compliant", verified_for_this_plan: true, trains_by_default: "no", dpa_available: "yes", dpa_status: "yes", dpa_url: facts.dpa_url, last_verified_at: facts.last_verified_at });
+    expect(claude.source_urls).toEqual([facts.source_url]);
+    expect(openai).toMatchObject({ dpa_available: "unclear", dpa_status: "not verified", dpa_url: null });
+  });
+
+  it("cites only the chosen plan's own source, as compare_plans does", async () => {
+    const c = await connect();
+    let seen = 0;
+    for (const category of ["llm-api", "coding-assistant", "design-media"]) {
+      for (const tier of ["consumer_free", "paid_personal", "business_team", "api_sdk"]) {
+        const r = await call(c, "find_compliant_alternatives", { category, tier, require_no_training: false, limit: 15 });
+        for (const a of r.structuredContent.alternatives) {
+          const { plans } = (await call(c, "compare_plans", { domain: a.domain })).structuredContent;
+          expect(a.source_urls, `${a.domain} ${tier}`).toEqual(plans.find((p: { plan: string }) => p.plan === tier).source_urls);
+          if (tier !== "consumer_free") seen++;
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it("does the same for a consumer plan that has facts of its own, as in the live catalog", async () => {
+    const own = { ...(await offlineCatalog.lookup("claude.com"))!.tier_facts.api_sdk!, tier: "consumer_free" as const, source_url: "https://cohere.com/consumer-terms" };
+    const over = patched({ "cohere.com": () => ({ tier_facts: { consumer_free: own } }) });
+    const r = await find({ category: "llm-api", tier: "consumer_free", limit: 15 }, over);
+    expect(r.structuredContent.alternatives.find((a: { domain: string }) => a.domain === "cohere.com").source_urls).toEqual([own.source_url]);
+  });
+
+  it("leaves out vendors whose plan was not checked, even with a good consumer verdict, and says how many", async () => {
+    const api = await find({ category: "llm-api", limit: 15 });
+    expect(evaluateContext((await offlineCatalog.lookup("cohere.com"))!, "api_sdk")).toMatchObject({ effective_status: "compliant", tier_verified: false });
+    expect(domainsOf(api)).not.toContain("cohere.com");
+    expect(api.structuredContent.not_checked_separately).toBeGreaterThan(0);
+    expect(api.structuredContent.note).toMatch(/API \/ SDK terms were not checked separately/);
+    expect(domainsOf(await find({ category: "llm-api", tier: "consumer_free", limit: 15 }))).toContain("cohere.com");
+  });
+
+  it("returns an empty list rather than a weaker match", async () => {
+    const r = await find({ domain: "windsurf.com" });
+    expect(r.isError).toBeUndefined();
+    expect(r.structuredContent).toMatchObject({ category: "coding-assistant", alternatives: [], total_matches: 0 });
+    expect(r.structuredContent.note).toMatch(/Do not suggest one as verified/);
+  });
+
+  it("require_no_training: false adds only vendors with an opt-out, after the others", async () => {
+    const args = { category: "llm-api", tier: "consumer_free", limit: 15 };
+    const strict = await find(args);
+    const loose = await find({ ...args, require_no_training: false });
+    const statuses = loose.structuredContent.alternatives.map((a: { status: string }) => a.status);
+    expect(new Set(strict.structuredContent.alternatives.map((a: { status: string }) => a.status))).toEqual(new Set(["compliant"]));
+    expect(new Set(statuses)).toEqual(new Set(["compliant", "compliant_with_caveats"]));
+    expect(statuses).toEqual([...statuses].sort());
+    expect(domainsOf(loose).slice(0, domainsOf(strict).length)).toEqual(domainsOf(strict));
+  });
+
+  it("never returns the vendor being replaced, and lets category override its own", async () => {
+    expect(domainsOf(await find({ domain: "@anthropic-ai/sdk" }))).toEqual(["openai.com"]);
+    expect(domainsOf(await find({ domain: "claude.com", category: "llm-api" }))).toEqual(["openai.com"]);
+    expect(domainsOf(await find({ domain: "claude.com", category: "design-media" }))).toEqual(["recraft.ai"]);
+  });
+
+  it("applies the limit and still reports the total", async () => {
+    const r = await find({ category: "llm-api", limit: 1 });
+    expect([domainsOf(r).length, r.structuredContent.total_matches]).toEqual([1, 2]);
+  });
+
+  it("leaves out a vendor with no source, no date or a company-wide policy", async () => {
+    const without = async (change: Partial<ToolRecordV2>) =>
+      domainsOf(await find({ category: "llm-api", tier: "consumer_free", limit: 15 }, patched({ "cohere.com": () => change })));
+    expect(await without({})).toContain("cohere.com");
+    expect(await without({ source_urls: [] })).not.toContain("cohere.com");
+    expect(await without({ policy_facts: null, last_checked_at: null })).not.toContain("cohere.com");
+    expect(await without({ shared_domain: true })).not.toContain("cohere.com");
+  });
+
+  it("rejects bad input", async () => {
+    const c = await connect();
+    for (const args of [
+      {}, { domain: "" }, { domain: "mystery thing" }, { domain: "never-rated.example" }, { category: "no-such-category" },
+      { category: "llm-api", tier: "enterprise" }, { category: "llm-api", limit: 0 }, { category: "llm-api", limit: 16 },
+      { category: "llm-api", limit: 1.5 }, { category: "llm-api", require_no_training: "yes" },
+    ]) expect((await call(c, "find_compliant_alternatives", args)).isError, JSON.stringify(args)).toBe(true);
+  });
+});
+
+describe("compare_plans", () => {
+  const compare = async (domain: string, over?: Partial<PolicyPeekAdapter>) => (await call(await connect(over), "compare_plans", { domain })).structuredContent;
+
+  it("shows all four plans in order, with where training stops and the quotes", async () => {
+    const r = await compare("openai.com");
+    expect(r.plans.map((p: { plan: string }) => p.plan)).toEqual(["consumer_free", "paid_personal", "business_team", "api_sdk"]);
+    expect(r.summary).toEqual({
+      no_training_by_default: ["business_team", "api_sdk"],
+      opt_out_needed: ["consumer_free"],
+      trains_without_documented_opt_out: [],
+      unclear: [],
+      not_checked_separately: ["paid_personal"],
+    });
+    const tool = (await offlineCatalog.lookup("openai.com"))!;
+    const [free, , , api] = r.plans;
+    expect(free).toMatchObject({ checked_separately: true, trains_by_default: "yes", opt_out: { available: "yes", url: tool.policy_facts!.opt_out_url } });
+    expect(free.evidence.trains_by_default).toEqual(tool.policy_facts!.evidence!.trains_by_default);
+    expect(free.evidence).not.toHaveProperty("business_plan_differs");
+    expect(r.vendor_note_on_other_plans.evidence.quote).toMatch(/ChatGPT Business/);
+    const facts = tool.tier_facts.api_sdk!;
+    expect(api).toMatchObject({ status: "compliant", dpa_status: "not verified", evidence: facts.evidence, source_urls: [facts.source_url], last_verified_at: facts.last_verified_at });
+    expect((await compare("claude.com")).plans[3]).toMatchObject({ dpa_available: "yes", dpa_status: "yes" });
+  });
+
+  it("marks an unchecked plan and never fills it with the consumer facts", async () => {
+    const r = await compare("elevenlabs.io");
+    expect(r.summary.not_checked_separately).toEqual(["paid_personal", "business_team", "api_sdk"]);
+    for (const p of r.plans.slice(1)) {
+      expect(p).toMatchObject({
+        checked_separately: false, verdict: "Not checked separately", status: null, trains_by_default: null, opt_out: null,
+        dpa_available: null, dpa_status: "not checked separately", dpa_url: null, evidence: {}, source_urls: [], last_verified_at: null,
+      });
+    }
+  });
+
+  it("keeps an unclear plan and one with no opt-out apart", async () => {
+    expect((await compare("mistral.ai")).summary.unclear).toEqual(["api_sdk"]);
+    const r = await compare("openai.com", patched({
+      "openai.com": (t) => ({ tier_facts: { ...t.tier_facts, paid_personal: { ...t.tier_facts.api_sdk!, tier: "paid_personal", trains_by_default: "yes", opt_out_available: "no" } } }),
+    }));
+    expect(r.summary).toMatchObject({ trains_without_documented_opt_out: ["paid_personal"], not_checked_separately: [] });
+  });
+
+  it("counts no plan as checked for a company-wide policy or a tool that isn't AI", async () => {
+    for (const [domain, status] of [["google.com", "shared_domain_unverified"], ["hancocyber.com", "not_ai_tool"]] as const) {
+      const r = await compare(domain);
+      expect(r.summary.not_checked_separately).toHaveLength(4);
+      for (const p of r.plans) expect(p).toMatchObject({ status, checked_separately: false, trains_by_default: null });
+    }
+  });
+
+  it("rejects a vendor it does not know, and bad input", async () => {
+    const c = await connect();
+    const unknown = await call(c, "compare_plans", { domain: "never-rated.example" });
+    expect([unknown.isError, unknown.content[0].text]).toEqual([true, expect.stringMatching(/no verdict/)]);
+    for (const args of [{}, { domain: "" }, { domain: "mystery thing" }, { domain: 5 }, { domain: "x".repeat(301) }]) {
+      expect((await call(c, "compare_plans", args)).isError, JSON.stringify(args)).toBe(true);
+    }
   });
 });
 

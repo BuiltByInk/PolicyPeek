@@ -15,7 +15,7 @@ import {
 import { CATALOG_REGISTRY } from "../../core/src/registry/index.ts";
 import { auditVendors } from "../../cli/src/audit.ts";
 import { CliError } from "../../cli/src/errors.ts";
-import { CONTEXT_LABEL, DISCLAIMER, STATUS_LABEL, toolUrl } from "../../cli/src/labels.ts";
+import { CONTEXT_LABEL, DISCLAIMER, FEATURE_LABEL, STATUS_LABEL, toolUrl } from "../../cli/src/labels.ts";
 import { CONTEXTS, PRESETS, validateConfig } from "../../cli/src/policy.ts";
 import { resolveVendor } from "../../cli/src/resolve.ts";
 import { isRecord } from "../../cli/src/scanner/manifests.ts";
@@ -88,6 +88,54 @@ function comparison(ev: ContextEvaluation) {
     eu_data_residency: ev.eu_data_residency,
     warnings: ev.warnings,
     source_urls: ev.source_urls,
+    last_verified_at: ev.last_verified_at,
+  };
+}
+
+const dpa = (ev: ContextEvaluation) => ({ dpa_available: ev.dpa_available, dpa_status: FEATURE_LABEL[ev.dpa_available], dpa_url: ev.dpa_url });
+
+const PLANS = ["consumer_free", "paid_personal", "business_team", "api_sdk"] as const satisfies readonly UsageContext[];
+const NOT_CHECKED = "Not checked separately";
+
+/**
+ * One column of compare_plans. evaluateContext() falls back to the consumer facts
+ * for a plan nobody checked. Side by side those would read as that plan's own
+ * terms, so every fact is null instead.
+ */
+function planColumn(tool: ToolRecordV2, ctx: UsageContext) {
+  const ev = evaluateContext(tool, ctx);
+  const plan = { plan: ctx, label: CONTEXT_LABEL[ctx] };
+  // Neither verdict is about a plan, so no plan was checked.
+  const wholeVendor = ev.effective_status === "shared_domain_unverified" || ev.effective_status === "not_ai_tool";
+  if (wholeVendor || !ev.tier_verified) {
+    return {
+      ...plan,
+      checked_separately: false,
+      verdict: wholeVendor ? STATUS_LABEL[ev.effective_status] : NOT_CHECKED,
+      status: wholeVendor ? ev.effective_status : null,
+      trains_by_default: null,
+      opt_out: null,
+      dpa_available: null,
+      dpa_status: NOT_CHECKED.toLowerCase(),
+      dpa_url: null,
+      evidence: {},
+      source_urls: [],
+      last_verified_at: null,
+    };
+  }
+  const facts = tool.tier_facts[ctx];
+  // This quote is about other plans. It is returned once, for the vendor.
+  const { business_plan_differs: _, ...evidence } = evidenceFor(tool, ctx);
+  return {
+    ...plan,
+    checked_separately: true,
+    verdict: STATUS_LABEL[ev.effective_status],
+    status: ev.effective_status,
+    trains_by_default: ev.trains_by_default,
+    opt_out: { available: ev.opt_out_available, method: ev.opt_out_method, url: ev.opt_out_url },
+    ...dpa(ev),
+    evidence,
+    source_urls: facts ? [facts.source_url] : ev.source_urls,
     last_verified_at: ev.last_verified_at,
   };
 }
@@ -209,7 +257,7 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
       guard(async () => {
         const tool = await load(query);
         // Consumer first: that is the plan people usually have to opt out of.
-        const plans = (["consumer_free", "paid_personal", "business_team", "api_sdk"] as const).map((c) => ({ c, ev: evaluateContext(tool, c) }))
+        const plans = PLANS.map((c) => ({ c, ev: evaluateContext(tool, c) }))
           .filter(({ ev }) => ev.tier_verified)
           .map(({ c, ev }) => ({
             plan: CONTEXT_LABEL[c],
@@ -264,6 +312,109 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
           note: alternatives.length
             ? "Same category only. PolicyPeek does not judge whether a tool does the same job."
             : "No catalog vendor in this category meets that bar.",
+          source: adapter.source,
+        });
+      }),
+  );
+
+  server.registerTool(
+    "find_compliant_alternatives",
+    {
+      title: "Find alternatives verified on your plan",
+      description: `Vendors in the same category whose terms for one plan were checked and say they don't train on your data by default, with sources, dates and DPA status. Pass domain or category. Categories: ${categories.join(", ")}.`,
+      inputSchema: {
+        domain: vendorId.optional().describe(`Vendor to replace. ${VENDOR_HINT}`),
+        category: z.enum(categories as [string, ...string[]]).optional().describe("Used instead of the category of domain when both are given"),
+        tier: context.default("api_sdk"),
+        require_no_training: z.boolean().default(true).describe("false also returns vendors that train by default but let you opt out"),
+        limit: z.number().int().min(1).max(15).default(5),
+      },
+      annotations: READ,
+    },
+    (input) =>
+      guard(async () => {
+        const domain = input.domain ? requireVendor(input.domain) : null;
+        const category = input.category ?? CATALOG_REGISTRY.entries.find((e) => e.domain === domain)?.category;
+        if (!category) return problem(domain ? `${domain} has no category here. Pass one: ${categories.join(", ")}` : "Pass a domain or a category.");
+        const domains = CATALOG_REGISTRY.entries.filter((e) => e.category === category && e.domain !== domain).map((e) => e.domain);
+        const { evaluations } = domains.length ? await adapter.catalog.evaluate(domains, input.tier) : { evaluations: [] };
+        const meetsBar = (ev: ContextEvaluation) =>
+          (ev.effective_status === "compliant" && ev.trains_by_default === "no") ||
+          (!input.require_no_training && ev.effective_status === "compliant_with_caveats");
+        // Without a source and a date there is nothing for the caller to check.
+        const verified = evaluations.filter((ev) => ev.tier_verified && ev.source_urls.length > 0 && ev.last_verified_at);
+        const matches = verified
+          .filter(meetsBar)
+          .sort((a, b) => Number(b.effective_status === "compliant") - Number(a.effective_status === "compliant") || (a.name < b.name ? -1 : 1));
+        const shown = matches.slice(0, input.limit);
+        // evaluateContext() lists the plan's own source first, then the vendor's general
+        // pages, which say nothing about this plan. Only the consumer plan can be verified
+        // without facts of its own, and only the full record tells whether it has them.
+        const sources = await Promise.all(
+          shown.map(async (ev) =>
+            input.tier === "consumer_free" && !(await adapter.catalog.lookup(ev.domain))?.tier_facts.consumer_free ? ev.source_urls : ev.source_urls.slice(0, 1),
+          ),
+        );
+        const notChecked = evaluations.filter((ev) => !ev.tier_verified).length;
+        const notes = [
+          matches.length
+            ? "Same category only, in alphabetical order within each verdict. PolicyPeek does not judge whether a tool does the same job."
+            : "No catalog vendor in this category is verified to meet that bar on this plan. Do not suggest one as verified.",
+        ];
+        if (notChecked) notes.push(`${notChecked} other vendor(s) in this category were left out because their ${CONTEXT_LABEL[input.tier]} terms were not checked separately.`);
+        return ok({
+          category,
+          replacing: domain,
+          tier: input.tier,
+          require_no_training: input.require_no_training,
+          alternatives: shown.map((ev, i) => ({
+            name: ev.name,
+            domain: ev.domain,
+            ...verdict(ev),
+            trains_by_default: ev.trains_by_default,
+            opt_out: { available: ev.opt_out_available, method: ev.opt_out_method, url: ev.opt_out_url },
+            ...dpa(ev),
+            source_urls: sources[i],
+            last_verified_at: ev.last_verified_at,
+            page: toolUrl(ev.domain),
+          })),
+          total_matches: matches.length,
+          not_checked_separately: notChecked,
+          note: notes.join(" "),
+          source: adapter.source,
+        });
+      }),
+  );
+
+  server.registerTool(
+    "compare_plans",
+    {
+      title: "Compare one vendor's plans",
+      description: "One vendor's free, paid personal, business and API plans side by side: default training, opt-out, DPA, quotes and dates. Plans nobody checked are marked, not guessed.",
+      inputSchema: { domain: vendorId.describe(VENDOR_HINT) },
+      annotations: READ,
+    },
+    ({ domain }) =>
+      guard(async () => {
+        const tool = await load(domain);
+        const plans = PLANS.map((c) => planColumn(tool, c));
+        const having = (test: (p: (typeof plans)[number]) => boolean) => plans.filter(test).map((p) => p.plan);
+        const facts = tool.policy_facts;
+        return ok({
+          name: tool.name,
+          domain: tool.domain,
+          summary: {
+            no_training_by_default: having((p) => p.status === "compliant"),
+            opt_out_needed: having((p) => p.status === "compliant_with_caveats"),
+            trains_without_documented_opt_out: having((p) => p.status === "not_compliant"),
+            unclear: having((p) => p.status === "unrated"),
+            not_checked_separately: having((p) => !p.checked_separately),
+          },
+          plans,
+          vendor_note_on_other_plans:
+            facts?.business_plan_differs === "yes" ? { note: facts.business_plan_note, evidence: facts.evidence?.business_plan_differs ?? null } : null,
+          note: "Where checked_separately is false, PolicyPeek has no verdict for that plan. Do not assume it matches another plan.",
+          page: toolUrl(tool.domain),
           source: adapter.source,
         });
       }),
