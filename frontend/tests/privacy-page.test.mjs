@@ -49,6 +49,8 @@ test("/privacy/ covers blocker 1: who, purpose, lawful basis, retention, recipie
     "We don't record who asked", "about 14 days after", "about 90 days after the last request", "The extension's lookups aren't counted",
     // Extension 0.3.0: the button on listed tools, and the team policy (extension/popup.js, policy.js).
     'press "Get DPA and latest facts", which sends that tool\'s domain name', "it is stored on your device only and never sent to us",
+    // GitHub repo scan on /stack/ (src/lib/githubRepo.ts).
+    "If you scan a GitHub repo on our stack page, or open a link that does, your browser fetches its project files directly from GitHub, which sees your IP address and the repo name. The files aren't sent to us.",
     "Information Commissioner's Office", "ico.org.uk/make-a-complaint",
     "Reply \"stop\"", "object",
     "The use of information received from Chrome APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.",
