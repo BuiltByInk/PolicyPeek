@@ -53,6 +53,12 @@ const CODE_TOOLS = [
   { id: "editor", href: "/developers/#editor", title: "VS Code & Cursor", text: "See a vendor's verdict on the line where you add it.", live: DEV_TOOLS_RELEASED },
   { id: "mcp", href: "/developers/#mcp", title: "MCP for AI agents", text: "Let your coding agent look a vendor up first.", live: DEV_TOOLS_RELEASED },
 ];
+// The hero only names the repo scan, CI and editor tools once they are released.
+const lede = `We read AI tools' privacy policies plan by plan and quote the exact answer. ${
+  DEV_TOOLS_RELEASED
+    ? "Look up a tool here, scan your repo, or enforce rules in CI and your editor."
+    : "Look up a tool here or scan a package.json in your browser."
+}`;
 // The small pictures on those cards show one real answer: the catalog's verdict on
 // OpenAI's API terms. They are decoration (aria-hidden, and data-preview keeps
 // them out of the Markdown twin), and never show an install command.
@@ -60,7 +66,7 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
 ---
 <Layout
   title="Does it train on your data?"
-  description="PolicyPeek checks AI tools' own privacy policies and tells you, in one line, whether they train on your data — sourced from the policy itself, not a guess."
+  description="PolicyPeek reads AI tools' privacy policies plan by plan and tells you whether they train on your data, quoted from the policy itself, not a guess."
   jsonLd={{
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -74,10 +80,10 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
 >
   <section class="hero">
     <div class="hero-main">
-    <p class="eyebrow">Free · AI tools · Sourced from the policy</p>
+    <p class="eyebrow">AI privacy verdicts · By plan · Quoted from the policy</p>
     <h1>Does it train on your data?</h1>
     <p class="lede">
-      We read AI tools' privacy policies and give you a one-line answer, quoted from the policy itself.
+      {lede}
     </p>
     <form class="find" action="/tools/" method="get" role="search">
       <label for="home-q">Which AI tool do you use?</label>
