@@ -1,173 +1,188 @@
-/* Color tokens ported from frontend/src/layouts/Layout.astro -- keep in
-   sync by hand. gray-bg/gray-fg have no site equivalent (extension-only
-   states: not_in_catalog, loading), chosen to sit visually alongside the
-   ported green/amber/red without implying a compliance verdict. */
+/* The website's design system (frontend/src/styles/global.css), cut down to a
+   popup. The colour tokens are copies: tests/design.test.mjs fails if they drift
+   from the site, or if any text pair here drops below WCAG AA.
+   Same rules as the site: Geist for our words, Geist Mono for domains, dates and
+   vendors' own words; hairlines separate; verdict colours only mean a verdict. */
+
+/* SIL OFL 1.1, licence in fonts/OFL-Geist.txt. Bundled, so nothing is downloaded. */
+@font-face { font-family: "Geist"; font-weight: 100 900; src: url("fonts/geist-latin-variable.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 100 900; src: url("fonts/geist-mono-latin-variable.woff2") format("woff2"); }
+
 :root {
-  --green-bg: #e6f4ea; --green-fg: #1e7a34;
-  --amber-bg: #fef3e2; --amber-fg: #92600a;
-  --red-bg: #fce8e6; --red-fg: #b3261e;
-  --caveat-bg: #e2eef4; --caveat-fg: #12586f;
-  --gray-bg: #eceef1; --gray-fg: #4b5563;
-  --text: #1a1a1a;
+  color-scheme: light dark;
+  --canvas: #f8f9fb;
   --bg: #ffffff;
+  --panel: #f3f4f7;
+  --fg: #0c111d;
+  --muted: #525a6b;
+  --edge: #d8dce4;
+  --line-soft: #e6e8ee;
+  --field: #828a9b;
+  --id: #1f4596;
+  --green-bg: #e8f5ec; --green-fg: #1a6e2f;
+  --amber-bg: #fdf4e3; --amber-fg: #875708;
+  --red-bg: #fdecea; --red-fg: #b3261e;
+  --caveat-bg: #e4f0f5; --caveat-fg: #12586f;
+  --gray-bg: #eceef1; --gray-fg: #40464f;
+  --r-sm: 6px;
+  --r: 10px;
+  --shadow-sm: 0 1px 2px rgb(12 17 29 / 0.05);
+  --font-body: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --green-bg: #123821; --green-fg: #6fe39a;
-    --amber-bg: #3a2c0d; --amber-fg: #f2c14e;
-    --red-bg: #3a1414; --red-fg: #f28b82;
-    --caveat-bg: #0f2e38; --caveat-fg: #7fd4ec;
-    --gray-bg: #2a2e35; --gray-fg: #b0b8c1;
-    --text: #f0f0f0;
-    --bg: #1e1e1e;
+    --canvas: #0a0c11;
+    --bg: #11141b;
+    --panel: #181c25;
+    --fg: #eceef3;
+    --muted: #a0a8b8;
+    --edge: #2b313e;
+    --line-soft: #222732;
+    --field: #687184;
+    --id: #9dbbff;
+    --green-bg: #102b1b; --green-fg: #6fe39a;
+    --amber-bg: #302510; --amber-fg: #f2c14e;
+    --red-bg: #341616; --red-fg: #f59a92;
+    --caveat-bg: #0e2933; --caveat-fg: #7fd4ec;
+    --gray-bg: #22262e; --gray-fg: #c2c6cc;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }
 
-body {
-  width: 320px;
-  margin: 0;
-  padding: 0.75rem;
-  font-family: system-ui, -apple-system, sans-serif;
-  color: var(--text);
-  background: var(--bg);
-}
-
-header {
-  margin-bottom: 0.5rem;
-}
-
-.brand {
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-  margin-bottom: 0.5rem;
-}
-.badge.green { background: var(--green-bg); color: var(--green-fg); }
-.badge.amber { background: var(--amber-bg); color: var(--amber-fg); }
-.badge.red { background: var(--red-bg); color: var(--red-fg); }
-.badge.caveat { background: var(--caveat-bg); color: var(--caveat-fg); }
-.badge.gray { background: var(--gray-bg); color: var(--gray-fg); }
-
-/* Same "solid vs outline" accessibility rule as Badge.astro's
-   amber-outline -- shape carries the distinction, not color alone. */
-.badge.ring {
-  background: transparent;
-  border: 1.5px solid currentColor;
-  padding: calc(0.2rem - 1.5px) calc(0.65rem - 1.5px);
-}
-
-/* Ported from Badge.astro's compliant_with_caveats treatment (a double
-   rule instead of a single keyline) -- reads as "qualified," distinct
-   from both the plain solid badges and the dashed amber-outline ring. */
-.badge.double {
-  background: var(--caveat-bg);
-  border: 4px double currentColor;
-  padding: calc(0.2rem - 3px) calc(0.65rem - 3px);
-}
-
-#status {
-  font-size: 0.85rem;
-  margin: 0 0 0.5rem;
-}
-
-#actions button {
-  width: 100%;
-  padding: 0.5rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border: none;
-  border-radius: 6px;
-  background: var(--amber-fg);
-  color: var(--bg);
-  cursor: pointer;
-}
-#actions button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.hint {
-  font-size: 0.75rem;
-  color: var(--gray-fg);
-  margin: 0.5rem 0 0;
-}
-
-#details { margin-bottom: 0.5rem; }
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; margin-bottom: 0.5rem; }
-.tabs button, .secondary {
-  flex: 1;
-  padding: 0.35rem 0.5rem;
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  border: 1px solid var(--gray-fg);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text);
-  cursor: pointer;
-}
-.tabs button[aria-selected="true"] { background: var(--text); color: var(--bg); }
-#plan { font-size: 0.82rem; }
-#plan dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; margin: 0; }
-#plan dt { color: var(--gray-fg); }
-#plan dd { margin: 0; font-weight: 600; }
-#plan, #policy-banner { overflow-wrap: anywhere; }
-blockquote {
-  margin: 0.4rem 0;
-  padding-left: 0.6rem;
-  border-left: 3px solid var(--gray-fg);
-  max-height: 8rem;
-  overflow-y: auto;
-}
-#links { display: grid; gap: 0.4rem; margin-top: 0.75rem; font-size: 0.85rem; }
-a { color: inherit; font-weight: 600; }
-.primary {
-  display: block;
-  margin-top: 0.6rem;
-  padding: 0.5rem;
-  border-radius: 6px;
-  background: var(--text);
-  color: var(--bg);
-  text-align: center;
-  text-decoration: none;
-}
-button:focus-visible, a:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--caveat-fg); outline-offset: 2px; }
-footer { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--gray-bg); font-size: 0.75rem; }
-
-#policy-banner {
-  margin-bottom: 0.6rem;
-  padding: 0.5rem 0.65rem;
-  border: 2px solid var(--red-fg);
-  border-radius: 6px;
-  background: var(--red-bg);
-  color: var(--red-fg);
-  font-size: 0.85rem;
-}
-#policy-banner p { margin: 0.2rem 0 0; }
+*, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-
-summary { cursor: pointer; font-weight: 600; }
-#settings label { display: block; margin-top: 0.6rem; }
-textarea {
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: 0.3rem;
-  padding: 0.4rem;
-  border: 1px solid var(--gray-fg);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text);
-  font: 0.75rem/1.4 ui-monospace, monospace;
-  resize: vertical;
+body {
+  width: 360px;
+  margin: 0;
+  font: 13px/1.5 var(--font-body);
+  color: var(--fg);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
 }
-.buttons { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
+p { margin: 0; }
+strong { font-weight: 600; }
+button, textarea { font-family: inherit; }
+code, .mono, blockquote, textarea { font-family: var(--font-mono); font-variant-ligatures: none; }
+code { font-size: 0.92em; color: var(--fg); }
+a { color: var(--id); text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+:is(button, a, summary, textarea, input, blockquote):focus-visible { outline: 2px solid var(--id); outline-offset: 2px; border-radius: var(--r-sm); }
+.hint { font-size: 12px; color: var(--muted); }
+
+header { padding: 10px 14px; border-bottom: 1px solid var(--edge); background: var(--bg); }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; letter-spacing: 0.015em; line-height: 1.3; }
+/* The site's mark: a policy page with its one line that matters picked out. */
+.brand::before {
+  content: ""; flex: none; width: 15px; height: 17px; border-radius: 3px;
+  background:
+    linear-gradient(var(--bg), var(--bg)) 50% 28% / 58% 1.5px no-repeat,
+    linear-gradient(var(--bg), var(--bg)) 50% 72% / 58% 1.5px no-repeat,
+    linear-gradient(var(--id), var(--id)) 50% 50% / 100% 26% no-repeat,
+    var(--fg);
+}
+main { display: grid; gap: 10px; padding: 12px; }
+main > * { min-width: 0; }
+.card, #settings { border: 1px solid var(--edge); border-radius: var(--r); background: var(--bg); box-shadow: var(--shadow-sm); }
+.card { padding: 12px 14px 14px; }
+
+#status { overflow-wrap: anywhere; }
+#status .name { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
+#status .mono { font-size: 12px; color: var(--muted); }
+
+/* ---- verdicts: the glyphs of the site's .badge ----
+   Solid disc, half disc inside a double rule, barred disc, open ring, dashed
+   ring, dash: the shape says it without the colour. */
+.badge {
+  display: inline-flex; align-items: center; gap: 0.45em; max-width: 100%; margin-top: 10px;
+  padding: 4px 10px 4px 9px;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent); border-radius: 7px;
+  font-weight: 600; line-height: 1.35; letter-spacing: -0.005em;
+}
+.badge::before { content: ""; flex: none; width: 0.68em; height: 0.68em; border: 0.14em solid currentColor; border-radius: 50%; }
+.badge.green { background: var(--green-bg); color: var(--green-fg); }
+.badge.green::before { background: currentColor; }
+.badge.red { background: var(--red-bg); color: var(--red-fg); }
+.badge.red::before { background: linear-gradient(var(--red-bg), var(--red-bg)) 50% 50% / 70% 0.15em no-repeat, currentColor; }
+.badge.amber { background: var(--amber-bg); color: var(--amber-fg); }
+.badge.gray { background: var(--gray-bg); color: var(--gray-fg); }
+.badge.gray::before { height: 0; border-width: 0.07em; border-radius: 0; }
+/* The double rule reads as "qualified", and must stay: see CLAUDE.md. */
+.badge.caveat { background: var(--caveat-bg); color: var(--caveat-fg); }
+.badge.double { border: 3px double currentColor; padding-block: 2px; }
+.badge.double::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.badge.ring { background: transparent; border: 1px dashed currentColor; }
+.badge.ring::before { height: 0.68em; border: 1px dashed currentColor; border-radius: 50%; }
+
+/* ---- plan switcher ---- */
+.tabs { display: flex; gap: 2px; margin: 10px 0 2px; padding: 3px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel); }
+.tabs button {
+  flex: 1 1 auto; padding: 4px 8px; border: 1px solid transparent; border-radius: 5px; background: none;
+  color: var(--muted); font-size: 12.5px; font-weight: 550; line-height: 1.5; cursor: pointer;
+}
+.tabs button:hover { color: var(--fg); }
+.tabs button[aria-selected="true"] { border-color: var(--field); background: var(--bg); color: var(--fg); box-shadow: var(--shadow-sm); }
+@media (forced-colors: active) {
+  .tabs button { border-color: ButtonFace; }
+  .tabs button[aria-selected="true"] { border-color: Highlight; }
+}
+
+#plan { overflow-wrap: anywhere; }
+#plan > * { margin: 10px 0 0; }
+#plan dl { border-top: 1px solid var(--line-soft); }
+#plan dl div { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); }
+#plan dt { flex: 0 0 108px; color: var(--muted); }
+#plan dd { flex: 1; min-width: 0; margin: 0; font-weight: 550; }
+blockquote {
+  max-height: 9rem; padding: 8px 10px; overflow-y: auto;
+  border: 1px solid var(--line-soft); border-radius: var(--r-sm); background: var(--panel);
+  font-size: 11.5px; line-height: 1.6;
+}
+
+/* ---- actions ---- */
+.primary, .secondary {
+  display: block; width: 100%; padding: 7px 10px; border: 1px solid var(--edge); border-radius: var(--r-sm);
+  background: var(--bg); color: var(--fg); font-size: 12.5px; font-weight: 550; line-height: 1.4;
+  text-align: center; text-decoration: none; overflow-wrap: anywhere; cursor: pointer;
+}
+.secondary:hover { border-color: var(--field); background: var(--panel); }
+.primary { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+.primary:hover { background: color-mix(in srgb, var(--fg) 86%, var(--bg)); }
+:is(.primary, .secondary):disabled { border-color: var(--edge); background: var(--panel); color: var(--muted); cursor: default; }
+#links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#links button { grid-column: 1 / -1; }
+#actions:empty { display: none; }
+#actions .hint { margin-top: 6px; text-align: center; }
+
+/* ---- team policy ---- */
+#policy-banner {
+  position: relative; padding: 9px 12px 9px 36px; overflow-wrap: anywhere;
+  border: 1px solid color-mix(in srgb, var(--red-fg) 38%, transparent); border-radius: var(--r);
+  background: var(--red-bg); color: var(--red-fg);
+}
+/* The toolbar's "!", repeated here. Empty alt text: the words already say it. */
+#policy-banner::before {
+  content: "!" / ""; position: absolute; top: 10px; left: 12px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--red-fg); color: var(--red-bg); font-size: 11px; font-weight: 700; line-height: 16px; text-align: center;
+}
+#policy-banner strong { display: block; line-height: 1.4; }
+#policy-banner p { margin-top: 2px; font-size: 12px; color: var(--fg); }
+
+footer { padding: 0 12px 12px; }
+footer > .hint { margin-top: 10px; text-align: center; }
+summary { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; font-weight: 550; cursor: pointer; list-style: none; }
+summary::after { content: ""; width: 6px; height: 6px; margin-right: 2px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+[open] > summary::after { transform: translateY(1px) rotate(225deg); }
+.drawer { padding: 10px 14px 14px; border-top: 1px solid var(--line-soft); }
+.check { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line-soft); }
+.check input { width: 14px; height: 14px; margin: 0; accent-color: var(--id); }
+.field { display: block; margin-top: 10px; font-weight: 550; }
+textarea {
+  display: block; width: 100%; margin-top: 8px; padding: 8px 10px; resize: vertical;
+  border: 1px solid var(--field); border-radius: var(--r-sm); background: var(--bg); color: var(--fg);
+  font-size: 11.5px; line-height: 1.6;
+}
+::placeholder { color: var(--muted); opacity: 1; }
+.buttons { display: flex; gap: 6px; margin-top: 8px; }
+#policy-status .hint { margin-top: 8px; }

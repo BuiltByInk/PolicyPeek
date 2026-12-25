@@ -9,6 +9,8 @@ export const PLANS = {
   business_team: "Business & Team",
   api_sdk: "API",
 };
+/** The popup's tab names. Each is part of the full name above, which screen readers get. */
+export const PLAN_TABS = { consumer_free: "Free", paid_personal: "Paid", business_team: "Business", api_sdk: "API" };
 const VERDICTS = ["compliant", "compliant_with_caveats", "not_compliant", "unrated", "shared_domain_unverified", "not_ai_tool"];
 export const isVerdict = (v) => VERDICTS.includes(v);
 
