@@ -5,14 +5,14 @@
 // plan ("When we start ...") where the code hasn't shipped. Keep it in step
 // with backend/src/rateLimit.ts (IP purge at 03:30 UTC),
 // backend/src/v2/unknownDemand.ts (domain counts and their purge), backend/wrangler.toml
-// (invocation_logs = false), the Cloudflare Web Analytics beacon in
+// (invocation_logs = false), src/lib/githubRepo.ts (repo scan), the Cloudflare Web Analytics beacon in
 // layouts/Layout.astro, and, once they ship, workers/outreach (emails, replies,
 // suppression, retention purge) and workers/policy-watcher (policy snapshots).
 // Do not claim ICO registration unless confirmed.
 import Layout from "../layouts/Layout.astro";
 const title = "Privacy notice";
 const description = "What personal data PolicyPeek handles (site, extension, emails to companies' privacy teams and policy-page snapshots), why, how long it's kept, and your rights.";
-const updated = "24 December 2026";
+const updated = "25 December 2026";
 ---
 <Layout title={title} description={description}>
   <h1>Privacy notice</h1>
@@ -67,6 +67,11 @@ const updated = "24 December 2026";
       device only and never sent to us. The extension uses it to warn you about
       sites that break the policy. We don't see the policy, the warnings or which
       plan you look at.
+    </li>
+    <li>
+      If you scan a GitHub repo on our stack page, or open a link that does,
+      your browser fetches its project files directly from GitHub, which sees
+      your IP address and the repo name. The files aren't sent to us.
     </li>
     <li>
       The use of information received from Chrome APIs will adhere to the Chrome
