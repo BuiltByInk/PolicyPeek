@@ -1,0 +1,6 @@
+Source: https://wandb.ai/site/dpa/
+Read: 2026-12-25T07:59:33.138Z, live page, rendered in Chromium.
+Date on the page: last updated April 22, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+“GDPR” means Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the protection of natural persons with regard to the processing of Personal Data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation).

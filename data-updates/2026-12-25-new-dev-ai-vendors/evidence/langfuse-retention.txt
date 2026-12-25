@@ -1,0 +1,6 @@
+Source: https://langfuse.com/docs/administration/data-retention
+Read: 2026-12-25T07:59:42.981Z, live page, rendered in Chromium.
+Date on the page: last updated 12/22/2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Without a retention policy, Langfuse does not automatically delete event data (Traces, Observations, Scores, and Media Assets). On self-hosted instances, data is stored indefinitely by default. On Langfuse Cloud, each plan includes a data access window (Hobby: 30 days, Core: 90 days, Pro and Enterprise: 3 years). The data access window limits how much history you can view, but does not delete data. See data access vs. data retention for details.

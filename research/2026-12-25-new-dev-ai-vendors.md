@@ -1,7 +1,8 @@
 # New developer and API-first AI vendors: research notes
 
-**Status: incomplete.** Package and environment variable names are checked for all 20 vendors.
-Policy pages have been read for 6 of them. The other 14 have no quotes, facts or verdicts yet.
+**Status:** 19 of the 20 vendors are researched and in the held package. xAI is left out because
+its site refused every policy page with HTTP 403. Package and environment variable names are
+checked for all 20.
 
 None of the 20 domains was in `frontend/data/tools.json` on 24 December 2026.
 
@@ -18,13 +19,25 @@ Read live on 25 December 2026. Quotes, URLs and tier facts are in
 | OpenRouter | `unrated` | It does not train, but some model providers it routes to may |
 | Hugging Face | `unrated` | Only the Inference Providers docs rule out training; the Hub's terms do not say |
 | Replicate | `unrated` | Neither the terms nor the privacy policy says |
+| Deepgram | `compliant_with_caveats` | Trains by default; the API opt-out is set on each request |
+| AssemblyAI | `not_compliant` | Trains by default; Free accounts cannot opt out, paid accounts can |
+| Pinecone | `unrated` | May use customer data to "improve" services; training is not mentioned |
+| LangChain (LangSmith) | `compliant` | Training needs an opt-in |
+| Cerebras | `compliant` | The terms give no right to train on service content |
+| Modal | `compliant` | Training needs prior written consent |
+| Cartesia | `compliant_with_caveats` | Trains by default; opt out with an online form |
+| Voyage AI | `compliant_with_caveats` | Trains by default; opting out needs a payment method on file |
+| Black Forest Labs | `compliant_with_caveats` | Trains by default; the Playground terms allow opting out by email, the API terms mention no opt-out |
+| fal | `unrated` | The API terms rule out training; the main terms allow AI development with anonymized or aggregated data |
+| Weights & Biases | `unrated` | May use customer data to improve AI features; does not say whether that means training |
+| Langfuse | `compliant` | Its privacy FAQ says it does not train on customer data |
+| Helicone | `unrated` | Neither the terms nor the privacy policy says |
 
-Not read: Fireworks AI's terms of service (the connection failed), and the DPA pages of all six.
+**Not read:** every xAI page (HTTP 403), Fireworks AI's terms of service and Cartesia's docs site
+(connections failed), and the DPA pages of the first six vendors in the table.
 
-**Still to read:** xAI, Deepgram, AssemblyAI, Pinecone, LangChain, Cerebras, Modal, Cartesia,
-Voyage AI, Black Forest Labs, fal, Weights & Biases, Langfuse, Helicone.
-
-These vendor hosts were added to the PolicyPeek environment's network allowlist on 24 December:
+These vendor hosts were added to the PolicyPeek environment's network allowlist on 24 and
+25 December:
 
 | Vendor | Domain | Hosts allowed |
 |---|---|---|
@@ -41,12 +54,12 @@ These vendor hosts were added to the PolicyPeek environment's network allowlist 
 | LangChain | langchain.com | www.langchain.com, docs.langchain.com |
 | Cerebras | cerebras.ai | www.cerebras.ai, inference-docs.cerebras.ai |
 | Modal | modal.com | modal.com |
-| Cartesia | cartesia.ai | cartesia.ai, docs.cartesia.ai |
+| Cartesia | cartesia.ai | cartesia.ai, www.cartesia.ai, docs.cartesia.ai |
 | Voyage AI | voyageai.com | www.voyageai.com, docs.voyageai.com |
 | Black Forest Labs | bfl.ai | bfl.ai, docs.bfl.ai |
 | fal | fal.ai | fal.ai, docs.fal.ai |
-| Weights & Biases | wandb.ai | wandb.ai, site.wandb.ai, docs.wandb.ai |
-| Langfuse | langfuse.com | langfuse.com |
+| Weights & Biases | wandb.ai | wandb.ai, site.wandb.ai, docs.wandb.ai, www.coreweave.com, docs.coreweave.com |
+| Langfuse | langfuse.com | langfuse.com, clickhouse.com |
 | Helicone | helicone.ai | www.helicone.ai, docs.helicone.ai |
 
 ## Package names, for `packages/core/src/registry/catalog-fingerprints.json`

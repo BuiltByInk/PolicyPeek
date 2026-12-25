@@ -1,0 +1,9 @@
+Source: https://www.pinecone.io/legal/master-subscription-agreement/
+Read: 2026-12-25T07:59:23.808Z, live page, rendered in Chromium.
+Date on the page: 2026-02-23
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Customer Data. Customer, on behalf of itself and applicable Affiliates (if any), hereby grants Pinecone the right to use and process Customer Data solely to provide Services and as otherwise expressly provided in this Agreement. Subject to this Agreement and the DPA, Pinecone may use Customer Data to provide, maintain, operate, improve, and support Services used by Customer, to calculate Fees due from Customer, to prevent or address technical problems, to share insights and other reporting with End Users, and to fulfill legal obligations. The terms of the DPA are hereby incorporated by reference into this Agreement with respect to Customer Data that contain Personal Information.
+Usage Data. Pinecone may collect and use Usage Data to develop, provide, maintain, market, operate, improve and support present and future Pinecone products and services; provided, however, that Pinecone may not disclose Usage Data to any third party unless (a) the disclosure is made strictly in accordance with Section 10 or (b) the Usage Data has been aggregated or anonymized and does not identify, and cannot be reasonably associated with, Customer, any Customer Affiliate, any End User or other identifiable individual, or any Customer Confidential Information.
+“DPA” means Pinecone’s Data Processing Addendum, made available at https://www.pinecone.io/legal/data-processing-addendum/.
+“Usage Data” means operations and telemetry data about Customer’s configuration, access and use of Services, including End User queries (but not the query results).

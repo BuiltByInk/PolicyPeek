@@ -1,0 +1,6 @@
+Source: https://www.cartesia.ai/legal/privacy
+Read: 2026-12-25T07:59:24.668Z, live page, rendered in Chromium.
+Date on the page: last revised November 15, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Provide, operate and improve the Services, our products offerings and our business, including to generate Output and train and enhance the models that power our Services. You may request that we not use certain categories of your Content to train our models by completing this online form. Once we’ve processed your request, we will no longer use the selected categories of Content to train our models in the future, but this will not affect any uses of your Content (or improvements to the models as a result) prior to that date.

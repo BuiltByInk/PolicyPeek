@@ -1,0 +1,8 @@
+Source: https://fal.ai/legal/terms-of-service
+Read: 2026-12-25T07:57:33.703Z, live page, rendered in Chromium.
+Date on the page: last updated September 8, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+“Usage Data” means anonymized or aggregated data collected, computed, originated, or stored by Company resulting from the use or provision of the Services, which may include data based on or derived from Customer Input.
+Notwithstanding anything to the contrary in this Agreement, Customer acknowledges and agrees that Company may generate, collect, store, use, transfer, and/or disclose to third parties Usage Data and use Usage Data to perform data analytics; to monitor, improve, and support the Services; to design, develop, and offer Company products, services, and AI models; and for any other lawful purposes. Company owns and retains all rights to Usage Data, and no rights are granted to Customer, whether by implication, estoppel, waiver, or otherwise in or to any Usage Data.
+To the extent applicable, Company's Data Processing Addendum located at https://fal.ai/legal/data-processing-addendum is incorporated by reference into these Terms of Service.

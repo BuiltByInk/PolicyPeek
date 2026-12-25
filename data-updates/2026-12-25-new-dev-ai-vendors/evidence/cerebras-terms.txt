@@ -1,0 +1,6 @@
+Source: https://www.cerebras.ai/terms-of-service
+Read: 2026-12-25T07:57:23.645Z, live page, rendered in Chromium.
+Date on the page: effective August 27, 2024
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Monitoring of Service Content. We reserve the right to use Service Content to provide the Service to you, comply with applicable law and enforce these Terms. For clarity, the foregoing does not grant Cerebras the right to use Service Content for the purpose of training or fine-tuning models.

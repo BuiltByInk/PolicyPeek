@@ -1,0 +1,7 @@
+Source: https://deepgram.com/privacy
+Read: 2026-12-25T07:57:16.620Z, live page, rendered in Chromium.
+Date on the page: updated November 5, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Model Training Opt-Out. We may use your Content to train and improve our models. With more data, our models get sharper at understanding how people actually talk — accents, dialects, slang, natural pauses, and rhythm. If you'd rather we not use your Content to improve our models, you can do the following:
+For such processing, Deepgram acts as a data “processor” (e.g., under General Data Protection Regulation (GDPR) (EU 2016/679) and the UK General Data Protection Regulation (UK GDPR)), or a "service provider” (e.g., under the California Consumer Privacy Act (CCPA) as amended by the California Privacy Rights Act (CPRA)). Deepgram processes personal data to provide the Services, in accordance with a customer’s instructions and the agreements with the customer. We enter into data processing agreements with our customers which set out our obligations under applicable privacy laws, which include forwarding our customers any end user individual rights requests and providing reasonable and timely assistance to our customers in complying with our customer’s obligations with respect to consumer access and deletion requests. These agreements include the EU Commission’s Standard Contractual Clauses as the legal mechanism to transfer Customer Data outside of the European Economic Area, United Kingdom, or Switzerland to the US.

@@ -1,0 +1,7 @@
+Source: https://www.cartesia.ai/legal/terms
+Read: 2026-12-25T07:59:27.851Z, live page, rendered in Chromium.
+Date on the page: last revised June 14, 2024
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+You acknowledge that, unless otherwise agreed between you and Cartesia, Inputs, Outputs, and user interactions with the Services may be used by Cartesia to train, enhance, evolve and improve its machine learning and artificial intelligence models and algorithms (collectively, “Models”), including for labeling, classification, content moderation and model training purposes.As such, you hereby grant to Cartesia a non-exclusive, irrevocable, perpetual, worldwide, royalty-free, fully paid, transferable, sublicensable right and license to use any Inputs and Outputs made available by you or otherwise generated in connection with your use of the Services at any point, in connection with the purposes described above.You acknowledge and agree that, notwithstanding the automated suggestions provided by the Services, you remain solely responsible for the content, legality, accuracy, and completeness of the Outputs, and any use thereof.
+You may request that we not use certain categories of Your Content to train our Models by completing this online form. Once we’ve processed your request, we will no longer use the selected categories of Your Content to train our Models in the future, but this will not affect any uses of Your Content (or improvements to the Models as a result) prior to that date.

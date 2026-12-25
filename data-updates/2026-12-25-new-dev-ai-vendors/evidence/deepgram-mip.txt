@@ -1,0 +1,6 @@
+Source: https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program
+Read: 2026-12-25T07:57:17.223Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Add mip_opt_out=true as a query parameter of all API requests that you want to be excluded from the Model Improvement Program. Data from opted-out requests is retained only for the duration necessary to process the request.

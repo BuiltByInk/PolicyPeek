@@ -1,0 +1,8 @@
+Source: https://docs.voyageai.com/docs/faq
+Read: 2026-12-25T07:57:27.074Z, live page, rendered in Chromium.
+Date on the page: updated 14 days before reading
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+For Voyage-hosted model API endpoints, customers can opt-out from Voyage storing and using their data for future model training so that there is a zero-day retention of the data.
+To opt out, you must have a payment method on file and be an organization Admin. Log into your account dashboard and navigate to the Terms of Service section under Organization in the navigation sidebar. Scroll to the bottom and toggle the Opted In slider to Opted Out.
+For content submitted do the direct Voyage-hosted API after the effective date and time of your opt-out, we process inputs synchronously and discard them immediately after processing. We do not retain this content for training or later use, and we do not use it to train, improve, or further develop the service.

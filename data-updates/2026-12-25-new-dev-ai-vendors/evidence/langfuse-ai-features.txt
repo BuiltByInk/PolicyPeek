@@ -1,0 +1,7 @@
+Source: https://langfuse.com/security/ai-features
+Read: 2026-12-25T08:01:12.163Z, live page, rendered in Chromium.
+Date on the page: last updated 12/18/2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+All AI-powered features require an opt-in; they are not enabled by default. The opt-in is managed at the organization level and can be changed by an admin or owner. Admins and owners can also separately enable or disable AI feature tracing for product and service improvement. This does not disable the AI features themselves.
+If your organization has enabled AI Data sharing with Langfuse for product and service improvement, inference continues to use AWS Bedrock with the protections described above. However, Langfuse (and its service providers subject to confidentiality obligations) may use and retain AI feature inputs, outputs, and related traces for product and service improvement purposes, such as evaluating and improving the quality of AI features. We do not use your inputs, outputs, or related traces to train AI models.

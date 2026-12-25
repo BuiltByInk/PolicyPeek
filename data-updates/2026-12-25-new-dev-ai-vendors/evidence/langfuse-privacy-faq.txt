@@ -1,0 +1,6 @@
+Source: https://langfuse.com/security/privacy-faq
+Read: 2026-12-25T08:01:15.023Z, live page, rendered in Chromium.
+Date on the page: last updated 11/25/2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+No. Langfuse does not train or fine-tune ML/LLM models on customer data. See Section 3.1 of the Langfuse Cloud Addendum for the terms on AI Data.

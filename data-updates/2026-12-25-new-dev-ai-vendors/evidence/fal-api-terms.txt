@@ -1,0 +1,6 @@
+Source: https://fal.ai/legal/api-services
+Read: 2026-12-25T07:59:27.334Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Use of Client Content. Company will not use Client Content to create, train, develop (directly or indirectly) Company’s products or services. This restriction applies to all third-party APIs, except for APIs marked as “Pending Enterprise Ready” (or another designation notified by Company to Client in advance) (“Excluded Models”). In addition, Company’s information security and other obligations (such as the DPA) will not apply to Excluded Models.

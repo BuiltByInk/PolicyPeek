@@ -1,0 +1,6 @@
+Source: https://bfl.ai/legal/flux-api-service-terms
+Read: 2026-12-25T07:57:35.115Z, live page, rendered in Chromium.
+Date on the page: last revised August 4, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+b. License to the Company. Developer grants the Company a fully paid, royalty-free, perpetual, irrevocable, worldwide, non-exclusive, and fully sublicensable right and license to use, sub-license, distribute, reproduce, modify, adapt, publicly perform, and publicly display Developer's Input and Output for the purpose of operating the FLUX Services, improving the Company's products and services, and developing new products and services. Developer acknowledges that the foregoing means the Company may use Inputs and Outputs to train and improve its artificial intelligence models, algorithms, and related technology, products, and services.
