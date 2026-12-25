@@ -8,7 +8,7 @@
  * "unreleased" to "released" in public/openapi.json, public/.well-known/mcp.json
  * and public/.well-known/agent.json. tests/developers.test.mjs checks they agree.
  */
-export const DEV_TOOLS_RELEASED = false;
+export const DEV_TOOLS_RELEASED = true;
 export const UNRELEASED_NOTE =
   "Not released yet. The npm packages, the MCP server and API v2 are not published, so don't run these commands until this notice is gone. The v1 lookup API is live.";
 

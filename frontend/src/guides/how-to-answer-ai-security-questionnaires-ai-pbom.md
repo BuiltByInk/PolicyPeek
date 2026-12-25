@@ -65,9 +65,9 @@ Unsigned means nothing in the file proves it wasn't edited later. Say so if the 
 
 ## What about signed AI-PBOMs and automation?
 
-**Not released yet.** PolicyPeek's signed AI-PBOMs, Verified Trust Report and command-line scanner aren't available today. Signing is planned for the Pro plan. The [pricing page](https://getpolicypeek.com/pricing/) marks each of these "At launch", and the [developer page](https://getpolicypeek.com/developers/) previews the tools. Don't run the commands there until its "not released" notice is gone.
+PolicyPeek's command-line scanner and GitHub Action are available now on the [developer page](https://getpolicypeek.com/developers/). Signed AI-PBOMs and Verified Trust Reports are included on the [Pro plan](https://getpolicypeek.com/pricing/).
 
-When signing is available, a signature will show that PolicyPeek issued the record and that nobody has changed it since. It won't show that a vendor complies with the law.
+A signature shows that PolicyPeek issued the record and that nobody has changed it since. It doesn't show that a vendor complies with the law.
 
 ## Keep the answers current
 
@@ -85,7 +85,7 @@ No. It summarises what vendors publish. It doesn't certify that a vendor or your
 
 ### Can I make an AI-PBOM for free?
 
-Yes. The stack checker exports an unsigned AI-PBOM in your browser, with no account. Signed ones are not released yet.
+Yes. The stack checker exports an unsigned AI-PBOM in your browser, with no account. Signed AI-PBOMs are included on the [Pro plan](https://getpolicypeek.com/pricing/).
 
 ### What if a vendor's answer is unclear?
 

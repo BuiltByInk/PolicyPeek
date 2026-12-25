@@ -2,7 +2,7 @@
   "protocolVersion": "0.3.0",
   "name": "PolicyPeek",
   "version": "0.1.0",
-  "status": "unreleased",
+  "status": "released",
   "description": "Reports what AI vendors' own published policies say about training on user data, with verbatim quotes and source links. Facts are turned into verdicts by fixed rules, not by a model. Reached over MCP; there is no A2A task endpoint. Not legal advice.",
   "url": "https://mcp.getpolicypeek.com/mcp",
   "preferredTransport": "MCP",
