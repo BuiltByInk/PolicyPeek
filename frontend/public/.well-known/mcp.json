@@ -2,7 +2,7 @@
   "name": "policypeek",
   "title": "PolicyPeek",
   "version": "0.1.0",
-  "status": "unreleased",
+  "status": "released",
   "description": "What AI vendors' published policies say about training on your data, with quotes and sources.",
   "homepage": "https://getpolicypeek.com/developers/",
   "documentation": "https://getpolicypeek.com/developers/",
