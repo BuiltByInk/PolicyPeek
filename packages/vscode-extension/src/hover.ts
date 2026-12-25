@@ -10,7 +10,7 @@ import { cell, code, link } from "../../cli/src/formatters/markdown.ts";
 import { CONTEXT_LABEL, DISCLAIMER, STATUS_LABEL, toolUrl } from "../../cli/src/labels.ts";
 
 /** VS Code's own icons: a badge image from the website would tell it which vendors you use. */
-const ICON: Record<ComplianceStatus, string> = {
+export const ICON: Record<ComplianceStatus, string> = {
   compliant: "$(pass-filled)",
   compliant_with_caveats: "$(info)",
   not_compliant: "$(error)",
@@ -18,9 +18,9 @@ const ICON: Record<ComplianceStatus, string> = {
   shared_domain_unverified: "$(warning)",
   not_ai_tool: "$(circle-slash)",
 };
-const NONE = "Not on file";
-const TRAINS = { yes: "Yes", no: "No", not_applicable: "Not applicable", unclear: NONE };
-const FEATURE: Record<TierFeatureState, string> = { ...TRAINS, enterprise_only: "Enterprise plans only" };
+export const NONE = "Not on file";
+export const TRAINS = { yes: "Yes", no: "No", not_applicable: "Not applicable", unclear: NONE };
+export const FEATURE: Record<TierFeatureState, string> = { ...TRAINS, enterprise_only: "Enterprise plans only" };
 
 /** `context` is the plan the workspace is judged on. */
 export function hoverMarkdown(tool: ToolRecordV2, context: UsageContext): string {

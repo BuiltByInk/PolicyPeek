@@ -1,6 +1,12 @@
 import { applyEdits, modify, parseTree, findNodeAtLocation } from "jsonc-parser";
 import { DEFAULT_CONFIG } from "./findings.ts";
 
+/**
+ * What a new policypeek.json holds: the policy already in use, spelled out. No
+ * "$schema", because the editor would download that address on its own.
+ */
+export const NEW_CONFIG = `${JSON.stringify({ ...DEFAULT_CONFIG, rules: {}, ignore_paths: [], custom_mappings: {} }, null, 2)}\n`;
+
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
 /** policypeek.json with one more allowed domain. Keeps comments and formatting. */

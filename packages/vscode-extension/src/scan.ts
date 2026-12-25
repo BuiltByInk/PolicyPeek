@@ -66,3 +66,16 @@ export function vendorsIn(scans: Iterable<FileScan>, customMappings: Record<stri
   }
   return [...vendors.values()].sort((a, b) => (a.domain < b.domain ? -1 : a.domain > b.domain ? 1 : 0));
 }
+
+/** Adds what a full scan found in files the live view doesn't read. The live view stays right about its own files. */
+export function withSourceFiles(live: DetectedVendor[], full: DetectedVendor[]): DetectedVendor[] {
+  const vendors = new Map(live.map((v) => [v.domain, { ...v, sources: [...v.sources] }]));
+  for (const v of full) {
+    const sources = v.sources.filter((s) => !isWatchedFile(s.file_path));
+    if (!sources.length) continue;
+    const known = vendors.get(v.domain);
+    if (known) known.sources.push(...sources);
+    else vendors.set(v.domain, { ...v, sources });
+  }
+  return [...vendors.values()].sort((a, b) => (a.domain < b.domain ? -1 : a.domain > b.domain ? 1 : 0));
+}

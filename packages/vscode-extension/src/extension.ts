@@ -1,21 +1,26 @@
 import { lstat, writeFile } from "node:fs/promises";
 import { basename, join, relative, sep } from "node:path";
 import * as vscode from "vscode";
-import type { PolicyConfig } from "../../core/src/index.ts";
+import type { DetectedVendor, PolicyConfig } from "../../core/src/index.ts";
 import { auditVendors, type AuditOutput } from "../../cli/src/audit.ts";
+import type { ScanRun } from "../../cli/src/commands/scan.ts";
+import { formatHtml, safeUrl } from "../../cli/src/formatters/html.ts";
 import { formatMarkdown } from "../../cli/src/formatters/markdown.ts";
 import { formatPretty } from "../../cli/src/formatters/pretty.ts";
 import { CONFIG_FILE, validateConfig } from "../../cli/src/policy.ts";
-import { scanDirectory } from "../../cli/src/scanner/index.ts";
+import { scanDirectory, type ScanResult } from "../../cli/src/scanner/index.ts";
 import { parseJsonc } from "../../cli/src/scanner/manifests.ts";
-import { allowDomain } from "./allow.ts";
+import { allowDomain, NEW_CONFIG } from "./allow.ts";
 import { BUNDLED, catalogOf, fetchDataset, mergeDataset, type CatalogData } from "./catalog.ts";
 import { findWatchedFiles, inIgnoredFolder, isWatchedFile, readPlainFile, WATCH_GLOB } from "./files.ts";
 import { DEFAULT_CONFIG, findingsOf, statusText, type Finding } from "./findings.ts";
 import { hoverMarkdown, unknownHover } from "./hover.ts";
-import { scanText, vendorsIn, type FileScan } from "./scan.ts";
+import { scanText, vendorsIn, withSourceFiles, type FileScan } from "./scan.ts";
+import { StackView, VIEW } from "./sidebar.ts";
+import { vendorGroups, type TreeNode, type VendorLink } from "./tree.ts";
 
 const REPORT = "AI-PRIVACY.md";
+const HTML_REPORT = "AI-PRIVACY.html";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const STORED = "catalogDataset";
 
@@ -29,6 +34,12 @@ interface FolderState {
   audit: AuditOutput | null;
   findings: Placed[];
 }
+/** The last full scan's vendors, and the settings it ran with. */
+interface FullScan {
+  settings: string;
+  vendors: DetectedVendor[];
+}
+const settingsOf = (c: PolicyConfig) => JSON.stringify([c.ignore_paths, c.custom_mappings]);
 
 const SEVERITY = {
   error: vscode.DiagnosticSeverity.Error,
@@ -41,6 +52,13 @@ class PolicyPeek {
   private readonly status = vscode.window.createStatusBarItem("policypeek.status", vscode.StatusBarAlignment.Left, 0);
   private readonly output = vscode.window.createOutputChannel("PolicyPeek");
   private readonly folders = new Map<string, FolderState>();
+  /** Kept until the next full scan, so vendors in source files stay listed while manifests change. */
+  private readonly fullScans = new Map<string, FullScan>();
+  private readonly tree = new StackView(async () => {
+    await this.queue;
+    return this.treeRoots();
+  });
+  private readonly view = vscode.window.createTreeView(VIEW, { treeDataProvider: this.tree, showCollapseAll: true });
   private readonly timers = new Map<string, NodeJS.Timeout>();
   /** Scans run one at a time, so an older one can't overwrite a newer one. */
   private queue: Promise<void> = Promise.resolve();
@@ -61,7 +79,7 @@ class PolicyPeek {
     };
     const selector: vscode.DocumentSelector = { scheme: "file", pattern: WATCH_GLOB };
     this.context.subscriptions.push(
-      this.diagnostics, this.status, this.output, watcher,
+      this.diagnostics, this.status, this.output, this.view, this.tree, watcher,
       { dispose: () => this.timers.forEach((t) => clearTimeout(t)) },
       watcher.onDidCreate(onDisk), watcher.onDidChange(onDisk), watcher.onDidDelete(onDisk),
       vscode.workspace.onDidChangeTextDocument((e) => {
@@ -78,6 +96,10 @@ class PolicyPeek {
       }),
       vscode.commands.registerCommand("policypeek.auditWorkspace", () => this.auditCommand()),
       vscode.commands.registerCommand("policypeek.generateReport", () => this.reportCommand()),
+      vscode.commands.registerCommand("policypeek.generateHtmlReport", () => this.htmlReportCommand()),
+      vscode.commands.registerCommand("policypeek.refreshScan", () => this.refreshCommand()),
+      vscode.commands.registerCommand("policypeek.openConfig", (folder?: unknown) => this.openConfigCommand(folder)),
+      vscode.commands.registerCommand("policypeek.openVendorPage", (node?: TreeNode) => this.openVendorCommand(node)),
       vscode.commands.registerCommand("policypeek.allowDomain", (folder: string, domain: string) => this.allow(folder, domain)),
     );
     const timer = setInterval(() => void this.refreshCatalog(), DAY_MS / 24);
@@ -117,11 +139,16 @@ class PolicyPeek {
     return this.queue;
   }
 
-  private scanAll(): Promise<void> {
+  /** `full` also scans source files, as the command-line tool does. */
+  private scanAll(full = false): Promise<void> {
     const open = (vscode.workspace.workspaceFolders ?? []).filter((f) => f.uri.scheme === "file").map((f) => f.uri.fsPath);
     return this.run(async () => {
-      for (const folder of this.folders.keys()) if (!open.includes(folder)) this.folders.delete(folder);
-      for (const folder of open) await this.scanFolder(folder);
+      for (const folder of this.folders.keys()) {
+        if (open.includes(folder)) continue;
+        this.folders.delete(folder);
+        this.fullScans.delete(folder);
+      }
+      for (const folder of open) await this.scanFolder(folder, full);
       this.publish();
     });
   }
@@ -151,7 +178,7 @@ class PolicyPeek {
     }
   }
 
-  private async scanFolder(folder: string): Promise<void> {
+  private async scanFolder(folder: string, full = false): Promise<void> {
     if (!vscode.workspace.workspaceFolders?.some((f) => f.uri.fsPath === folder)) return;
     const { config, error } = await this.readConfig(folder);
     const state: FolderState = { scans: new Map(), config, configError: error, audit: null, findings: [] };
@@ -159,6 +186,8 @@ class PolicyPeek {
       const text = await this.read(folder, path);
       if (text !== null) this.addScan(state, path, text);
     }
+    const last = this.fullScans.get(folder);
+    if (!error && (full || (last && last.settings !== settingsOf(config)))) this.scanEverything(folder, config);
     this.folders.set(folder, state);
     await this.judge(folder, state);
   }
@@ -188,7 +217,8 @@ class PolicyPeek {
       state.audit = null;
       state.findings = [];
     } else {
-      state.audit = await this.audit(folder, state.config, vendorsIn(state.scans.values(), state.config.custom_mappings));
+      const live = vendorsIn(state.scans.values(), state.config.custom_mappings);
+      state.audit = await this.audit(folder, state.config, withSourceFiles(live, this.fullScans.get(folder)?.vendors ?? []));
       state.findings = findingsOf(state.audit, state.config).map((f) => {
         const [from, to] = state.scans.get(f.file)?.columns.get(`${f.line}:${f.identifier}`) ?? [0, 0];
         return { ...f, range: new vscode.Range(f.line - 1, from, f.line - 1, to) };
@@ -208,6 +238,8 @@ class PolicyPeek {
     for (const [folder, state] of this.folders) {
       const byFile = new Map<string, vscode.Diagnostic[]>();
       for (const f of state.findings) {
+        // Source files aren't followed as they change, so an underline there could sit on the wrong line.
+        if (!state.scans.has(f.file)) continue;
         const d = new vscode.Diagnostic(f.range, f.message, SEVERITY[f.severity]);
         d.source = "PolicyPeek";
         d.code = f.evidenceUrl ? { value: f.rule, target: vscode.Uri.parse(f.evidenceUrl) } : f.rule;
@@ -218,6 +250,10 @@ class PolicyPeek {
       }
       for (const [file, list] of byFile) this.diagnostics.set(vscode.Uri.file(join(folder, file)), list);
     }
+    this.tree.refresh();
+    this.view.message = this.folders.size > this.fullScans.size && [...this.folders.values()].some((s) => s.findings.length)
+      ? "Manifests and configs only. Refresh to include source files."
+      : undefined;
     const states = [...this.folders.values()];
     if (!states.length) return this.status.hide();
     const results = states.flatMap((s) => s.audit?.result ?? []);
@@ -225,7 +261,7 @@ class PolicyPeek {
     this.status.text = statusText(results, broken);
     this.status.backgroundColor =
       broken || results.some((r) => !r.passed) ? new vscode.ThemeColor("statusBarItem.errorBackground") : undefined;
-    this.status.tooltip = `From manifests, env templates and MCP configs. Catalog checked ${this.catalog.date}.\nClick to audit the workspace, including source files.`;
+    this.status.tooltip = `From manifests, env templates and MCP configs, and source files after a full scan. Catalog checked ${this.catalog.date}.\nClick to audit the workspace, including source files.`;
     this.status.show();
   }
 
@@ -267,7 +303,74 @@ class PolicyPeek {
     return [...out.values()];
   }
 
+  private treeRoots(): TreeNode[] {
+    const roots = [...this.folders].map(([folder, state]): TreeNode => {
+      const problem: TreeNode = {
+        id: `${folder}\nproblem`, kind: "problem", label: `${CONFIG_FILE} needs fixing`,
+        description: state.configError ?? "", tooltip: state.configError ?? "", icon: "error", color: "list.errorForeground",
+      };
+      const columns = new Map(state.findings.map((f) => [f, [f.range.start.character, f.range.end.character] as [number, number]]));
+      const children = state.audit
+        ? vendorGroups(folder, state.findings, state.audit, state.config, (f) => columns.get(f as Placed) ?? [0, 0])
+        : state.configError ? [problem] : [];
+      return { id: folder, kind: "folder", label: basename(folder) || folder, icon: "root-folder", tooltip: folder, children };
+    });
+    return roots.length === 1 ? roots[0]!.children! : roots.filter((r) => r.children!.length);
+  }
+
   // --- Commands ---
+
+  private async refreshCommand(): Promise<void> {
+    await vscode.window.withProgress({ location: { viewId: VIEW } }, () => this.scanAll(true));
+  }
+
+  /** Null when nothing is open, or the user picked nothing. */
+  private async pickFolder(): Promise<string | null> {
+    const folders = [...this.folders.keys()];
+    if (!folders.length) void vscode.window.showInformationMessage("Open a folder first.");
+    const folder = folders.length > 1 ? (await vscode.window.showWorkspaceFolderPick())?.uri.fsPath : folders[0];
+    return folder && this.folders.has(folder) ? folder : null;
+  }
+
+  private async openConfigCommand(from?: unknown): Promise<void> {
+    const folder = typeof from === "string" && this.folders.has(from) ? from : await this.pickFolder();
+    if (!folder) return;
+    const path = join(folder, CONFIG_FILE);
+    const info = await lstat(path).catch(() => null);
+    // A link could point at a real .env.
+    if (info && !info.isFile()) return void vscode.window.showErrorMessage(`${CONFIG_FILE} is not a normal file, so it was not opened.`);
+    try {
+      // "wx" never replaces a file that appeared in the meantime.
+      if (!info) await writeFile(path, NEW_CONFIG, { flag: "wx" });
+    } catch {
+      return void vscode.window.showErrorMessage(`Could not create ${CONFIG_FILE}.`);
+    }
+    await vscode.window.showTextDocument(vscode.Uri.file(path));
+  }
+
+  /** From a vendor's own button, else the vendor selected in the sidebar, else a list to pick from. */
+  private async openVendorCommand(node?: TreeNode): Promise<void> {
+    let links: VendorLink[] | undefined = node?.links ?? this.view.selection[0]?.links;
+    if (!links) {
+      const vendors = new Map<string, TreeNode>();
+      const collect = (n: TreeNode): void => {
+        if (n.kind !== "vendor") n.children?.forEach(collect);
+        else if (n.links?.length) vendors.set(n.id.split("\n")[1]!, n);
+      };
+      this.treeRoots().forEach(collect);
+      if (!vendors.size) return void vscode.window.showInformationMessage("No vendor with a policy link was found.");
+      const items = [...vendors.values()].map((n) => ({ label: n.label, description: n.description, links: n.links }));
+      links = (await vscode.window.showQuickPick(items, { placeHolder: "Which vendor?" }))?.links;
+      if (!links) return;
+    }
+    if (!links.length) return void vscode.window.showInformationMessage("We have no policy link on file for this vendor.");
+    const choice = links.length === 1
+      ? links[0]
+      : (await vscode.window.showQuickPick(links.map((l) => ({ label: l.title, description: l.url, url: l.url })), { placeHolder: "Which page?" }));
+    // Checked again here: other extensions can call this command with anything.
+    const url = safeUrl(choice?.url);
+    if (url) await vscode.env.openExternal(vscode.Uri.parse(url, true));
+  }
 
   private async allow(folder: string, domain: string): Promise<void> {
     if (!this.folders.has(folder)) return;
@@ -287,17 +390,25 @@ class PolicyPeek {
     this.later(folder, null);
   }
 
-  /** The CLI's full scan, which also looks for vendor API hosts in source files. */
-  private async fullAudit(folder: string): Promise<AuditOutput | null> {
+  /** The CLI's full scan, which also looks for vendor API hosts in source files. It never opens a real `.env`. */
+  private scanEverything(folder: string, config: PolicyConfig): ScanResult {
+    const scan = scanDirectory(folder, { ignorePaths: config.ignore_paths, customMappings: config.custom_mappings });
+    for (const w of scan.warnings) this.output.appendLine(`warning: ${w}`);
+    this.fullScans.set(folder, { settings: settingsOf(config), vendors: scan.vendors });
+    return scan;
+  }
+
+  private async fullAudit(folder: string): Promise<ScanRun | null> {
     const { config, error } = await this.readConfig(folder);
     if (error) {
       void vscode.window.showErrorMessage(error);
       return null;
     }
     return vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: "PolicyPeek: scanning" }, async () => {
-      const scan = scanDirectory(folder, { ignorePaths: config.ignore_paths, customMappings: config.custom_mappings });
-      for (const w of scan.warnings) this.output.appendLine(`warning: ${w}`);
-      return this.audit(folder, config, scan.vendors);
+      const { vendors, warnings } = this.scanEverything(folder, config);
+      // So the sidebar lists what the report does.
+      await this.run(() => this.scanFolder(folder));
+      return { ...(await this.audit(folder, config, vendors)), config, warnings };
     });
   }
 
@@ -319,21 +430,38 @@ class PolicyPeek {
   }
 
   private async reportCommand(): Promise<void> {
-    const folders = [...this.folders.keys()];
-    const folder = folders.length > 1 ? (await vscode.window.showWorkspaceFolderPick())?.uri.fsPath : folders[0];
-    if (!folder) return void (folders.length || vscode.window.showInformationMessage("Open a folder first."));
-    const audit = await this.fullAudit(folder);
-    if (!audit) return;
-    const text = formatMarkdown(audit);
-    const path = join(folder, REPORT);
+    const path = await this.writeReport(REPORT, formatMarkdown);
+    if (path) await vscode.window.showTextDocument(vscode.Uri.file(path));
+  }
+
+  /** The same page as `policypeek report --format html`, made here from the catalog in use. */
+  private async htmlReportCommand(): Promise<void> {
+    const path = await this.writeReport(HTML_REPORT, formatHtml);
+    if (!path) return;
+    const uri = vscode.Uri.file(path);
+    const answer = await vscode.window.showInformationMessage(`Wrote ${HTML_REPORT}.`, "Open in Browser", "Open in Editor");
+    // A remote folder's files can't be opened by the local browser.
+    if (answer === "Open in Editor" || (answer === "Open in Browser" && !(await vscode.env.openExternal(uri)))) await vscode.window.showTextDocument(uri);
+  }
+
+  /** The path written, or null. Asks before replacing a file that differs. */
+  private async writeReport(name: string, format: (run: ScanRun) => string): Promise<string | null> {
+    const folder = await this.pickFolder();
+    const audit = folder && (await this.fullAudit(folder));
+    if (!folder || !audit) return null;
+    const text = format(audit);
+    const path = join(folder, name);
     const info = await lstat(path).catch(() => null);
-    if (info && !info.isFile()) return void vscode.window.showErrorMessage(`${REPORT} is not a normal file, so it was left alone.`);
+    if (info && !info.isFile()) {
+      void vscode.window.showErrorMessage(`${name} is not a normal file, so it was left alone.`);
+      return null;
+    }
     if (info && (await readPlainFile(path)) !== text) {
-      const answer = await vscode.window.showWarningMessage(`Replace the existing ${REPORT}?`, { modal: true }, "Replace");
-      if (answer !== "Replace") return;
+      const answer = await vscode.window.showWarningMessage(`Replace the existing ${name}?`, { modal: true }, "Replace");
+      if (answer !== "Replace") return null;
     }
     await writeFile(path, text);
-    await vscode.window.showTextDocument(vscode.Uri.file(path));
+    return path;
   }
 
   // --- Optional catalog update ---

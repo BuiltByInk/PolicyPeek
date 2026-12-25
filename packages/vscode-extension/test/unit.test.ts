@@ -8,12 +8,13 @@ import { loadConfig } from "../../cli/src/config.ts";
 import { presetLabel, validateConfig } from "../../cli/src/policy.ts";
 import { scanDirectory } from "../../cli/src/scanner/index.ts";
 import { parseJsonc } from "../../cli/src/scanner/manifests.ts";
-import { allowDomain } from "../src/allow.ts";
+import { allowDomain, NEW_CONFIG } from "../src/allow.ts";
 import { BUNDLED, catalogOf, DATASET_URL, fetchDataset, mergeDataset } from "../src/catalog.ts";
 import { findWatchedFiles, isWatchedFile, readPlainFile } from "../src/files.ts";
 import { DEFAULT_CONFIG, findingsOf, statusText } from "../src/findings.ts";
 import { hoverMarkdown, unknownHover } from "../src/hover.ts";
-import { scanText, vendorsIn } from "../src/scan.ts";
+import { scanText, vendorsIn, withSourceFiles } from "../src/scan.ts";
+import { groupOf, linksOf, vendorGroups, type TreeNode } from "../src/tree.ts";
 import { makeRepo, REPO, SECRET } from "./helpers.ts";
 
 const audit = async (files: Record<string, string>, config: PolicyConfig = DEFAULT_CONFIG) => {
@@ -186,4 +187,75 @@ test("a newer dataset updates consumer facts only, and bad rows are ignored", ()
   assert.equal(merged.tools.get("openai.com"), BUNDLED.tools.get("openai.com"));
   assert.equal(merged.tools.get("cohere.com"), BUNDLED.tools.get("cohere.com"));
   for (const bad of [null, "x", {}, { version: "2000-01-01", tools: [row] }, { version: "2099-01-02", tools: {} }]) assert.equal(mergeDataset(BUNDLED, bad), BUNDLED);
+});
+
+const thing = { "package.json": '{"dependencies":{"thing":"1"}}' };
+const groupsFor = async (domain: string, extra: Partial<PolicyConfig> = {}) => {
+  const config: PolicyConfig = { version: "1", context: "api_sdk", custom_mappings: { thing: domain }, ...extra };
+  const out = await audit(thing, config);
+  return vendorGroups("/w", out.findings, out, config);
+};
+const facts = (groups: TreeNode[]) => Object.fromEntries(groups[0]!.children![0]!.children!.filter((n) => n.kind === "fact").map((n) => [n.label, n.description]));
+
+test("each vendor lands in one group, decided by the policy first", async () => {
+  const caveats = find((t) => t.compliance_status === "compliant_with_caveats" && !t.tier_facts.api_sdk).domain;
+  const label = async (...a: Parameters<typeof groupsFor>) => (await groupsFor(...a)).map((g) => `${g.label} ${g.description}`);
+  assert.deepEqual(await label("claude.com"), ["Compliant / Allowed 1"]);
+  assert.deepEqual(await label(caveats), ["Warnings / Caveats 1"]);
+  assert.deepEqual(await label(caveats, { preset: "api-zero-training" }), ["Errors / Policy Violations 1"]);
+  assert.deepEqual(await label(caveats, { rules: { allow_domains: [caveats] } }), ["Compliant / Allowed 1"]);
+  // The policy ignoring a verdict doesn't make it clean.
+  assert.deepEqual(await label(caveats, { rules: { fail_on_status: [], warn_on_status: [] } }), ["Warnings / Caveats 1"]);
+  assert.deepEqual(await label("new.example"), ["Unknown Vendors 1"]);
+  assert.deepEqual(await label("new.example", { rules: { fail_on_unknown: true } }), ["Errors / Policy Violations 1"]);
+  assert.deepEqual(await label("claude.com", { rules: { deny_domains: ["claude.com"], allow_domains: ["claude.com"] } }), ["Errors / Policy Violations 1"]);
+});
+
+test("every verdict in the catalog gets a group and plain wording", async () => {
+  for (const tool of BUNDLED.tools.values()) {
+    const [group, ...rest] = await groupsFor(tool.domain);
+    assert.equal(rest.length, 0);
+    if (group!.id.endsWith(":ok")) assert.ok(["compliant", "not_ai_tool"].includes(evaluateContext(tool, "api_sdk").effective_status), tool.domain);
+    assert.doesNotMatch(JSON.stringify(group), /undefined|null|not_compliant|with_caveats/, tool.domain);
+  }
+});
+
+test("a vendor shows its plan verdict, training, opt-out, DPA and places", async () => {
+  const groups = await groupsFor("claude.com");
+  assert.deepEqual(facts(groups), {
+    "API / SDK plan": "Doesn't train on your data", "Policy check": "Passes", "Trains by default": "No", "Opt-out": "Not needed", "DPA offered": "Yes",
+  });
+  const place = groups[0]!.children![0]!.children!.at(-1)!;
+  assert.deepEqual([place.label, place.at], ["package.json:1", { folder: "/w", file: "package.json", line: 1, columns: [0, 0] }]);
+  const unverified = find((t) => t.compliance_status === "compliant_with_caveats" && !t.tier_facts.api_sdk && t.policy_facts?.trains_by_default === "yes");
+  const borrowed = facts(await groupsFor(unverified.domain, { preset: "dpa-required" }));
+  assert.match(borrowed["API / SDK plan"]!, /^Not verified\. Consumer verdict: /);
+  assert.equal(borrowed["Trains by default"], "Yes (consumer terms)");
+  assert.equal(borrowed["DPA offered"], "Not on file");
+  assert.match(borrowed["Policy error"]!, /DPA/);
+});
+
+test("vendor links are https or left out", async () => {
+  const { findings } = await audit({ "package.json": REPO["package.json"]! });
+  const f = findings.find((x) => x.domain === "claude.com")!;
+  assert.ok(linksOf(f).length);
+  const evaluation = { ...f.evaluation!, opt_out_url: "http://a.com", source_urls: ["javascript:alert(1)"], dpa_url: "https://a.com/dpa" };
+  assert.deepEqual(linksOf({ ...f, evaluation }), [{ title: "Data processing agreement", url: "https://a.com/dpa" }]);
+  assert.deepEqual(linksOf({ ...f, evaluation: null }), []);
+  assert.equal(groupOf({ ...f, evaluation: null }, DEFAULT_CONFIG), "unknown");
+});
+
+test("a full scan only adds files the live view doesn't read", () => {
+  const vendor = (domain: string, ...files: string[]) => ({ domain, inferred_name: domain, inferred_context: "api_sdk" as const, sources: files.map((file_path) => ({ ecosystem: "npm" as const, identifier: "x", file_path, line: 1 })) });
+  const live = [vendor("b.com", "package.json")];
+  const merged = withSourceFiles(live, [vendor("a.com", "src/a.ts"), vendor("b.com", "package.json", "src/b.ts"), vendor("c.com", "go.mod")]);
+  assert.deepEqual(merged.map((v) => [v.domain, v.sources.map((s) => s.file_path)]), [["a.com", ["src/a.ts"]], ["b.com", ["package.json", "src/b.ts"]]]);
+  assert.equal(live[0]!.sources.length, 1);
+});
+
+test("a new policypeek.json is valid and changes nothing", () => {
+  const config = validateConfig(JSON.parse(NEW_CONFIG));
+  assert.deepEqual(resolvePolicyRules(config), resolvePolicyRules(DEFAULT_CONFIG));
+  assert.equal(presetLabel(config), presetLabel(DEFAULT_CONFIG));
+  assert.doesNotMatch(NEW_CONFIG, /https?:/);
 });

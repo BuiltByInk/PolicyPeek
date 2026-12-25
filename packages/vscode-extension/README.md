@@ -7,6 +7,19 @@ See whether the AI services your project uses train on your data, on the line wh
   links to the vendor's own policy and opt-out page.
 - **Quick fixes** open the opt-out page, open our evidence, or allow a vendor in `policypeek.json`.
 - **Status bar:** `PolicyPeek: 3 AI vendors · Pass`
+- **Sidebar:** the AI Stack Explorer, described below
+
+## AI Stack Explorer
+
+The PolicyPeek icon in the Activity Bar lists every AI vendor found, in four groups: Errors / Policy Violations,
+Warnings / Caveats, Compliant / Allowed, and Unknown Vendors. The groups follow your policy. "Compliant" means the vendor
+says it doesn't train on your data on that plan. It isn't a legal finding.
+
+Open a vendor to see the verdict for your plan, whether it trains by default, its opt-out, whether it offers a DPA, and
+each place it's used. Click a place to go to that line.
+
+Until you press Refresh, the list comes from manifests and configs only. Refresh also scans source files. Those results
+stay until the next full scan.
 
 ## Commands
 
@@ -14,6 +27,12 @@ See whether the AI services your project uses train on your data, on the line wh
 |---|---|
 | `PolicyPeek: Audit Workspace` | Lists every AI vendor found, and whether your policy passes |
 | `PolicyPeek: Generate AI-PRIVACY.md` | Writes a summary you can commit. Asks before replacing a file |
+| `PolicyPeek: Generate Executive HTML Report` | Writes `AI-PRIVACY.html`, the same page as `policypeek report --format html`. Asks before replacing a file |
+| `PolicyPeek: Refresh Scan` | Scans the folder again, including source files |
+| `PolicyPeek: Open or Create policypeek.json` | Opens your policy, or creates one with the default settings |
+| `PolicyPeek: Open Vendor Policy / Opt-Out Page` | Opens a vendor's own page in your browser. `https://` links only |
+
+The last four are also buttons at the top of the sidebar.
 
 ## What it reads
 
@@ -24,7 +43,7 @@ As you work, it reads only these files in the open folder:
 - `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`
 - `policypeek.json` and `.gitignore`
 
-It skips anything in `.gitignore`. The two commands run the same scan as the `policypeek` command-line tool. That scan
+It skips anything in `.gitignore`. Audit, Refresh and the two reports run the same scan as the `policypeek` command-line tool. That scan
 also reads source files, to find AI vendors' API addresses, plus a few more manifest and config files.
 
 **It never opens a real `.env` file.** From env templates and configs it uses the names of keys, not their values.
