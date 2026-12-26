@@ -12,6 +12,17 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-26: Post-launch QA fixes (built and tested locally, not deployed)
+
+- **Product domains in the other tools:** site search, `policypeek lookup` and the MCP server's lookups now use the same aliases as
+  the API and extension (`packages/core/src/aliases.ts`; a test keeps the lists equal). MCP audits and signing still use exact
+  names. Site search also accepts subdomains such as `gemini.google.com`.
+- **Company-wide cards** (Amazon, Atlassian, Google, Microsoft, Vercel) no longer show PolicyPeek's own sentence as the vendor's
+  words.
+- **CLI:** `lookup otter` finds otter.ai. The unknown-vendor advice no longer says `lookup` submits a policy. A failed `verify`
+  suggests `--jwks`, not the `--offline` flag it doesn't have.
+- **Headers:** dropped `interest-cohort` from Permissions-Policy. Chrome logged a warning about it on every page.
+
 ## 2026-12-26: Product domains resolve to their catalog entry (built and tested locally; not deployed)
 
 - **Extension:** `chatgpt.com`, `claude.ai`, `anthropic.com`, `perplexity.com`, `notion.so` and `duck.ai` now show the verdict

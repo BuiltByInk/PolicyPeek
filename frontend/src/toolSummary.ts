@@ -26,7 +26,8 @@ export function toolSummary(tool: Tool): string | null {
   if (tool.compliance_status === "unrated" && tool.opt_out_available === true) parts.push(`Its published policy doesn't clearly say whether your data is used for training by default, but describes a way to opt out.`);
   else if (optOut[tool.compliance_status]) parts.push(optOut[tool.compliance_status]);
 
-  const quote = tool.summary && tool.summary.trim() ? sentence(tool.summary).replace(/\s+/g, " ") : null;
+  // A company-wide card's summary is PolicyPeek's own sentence, not the policy's.
+  const quote = tool.compliance_status !== "shared_domain_unverified" && tool.summary && tool.summary.trim() ? sentence(tool.summary).replace(/\s+/g, " ") : null;
   if (quote) parts.push(`What we recorded from the policy: ${/[.!?"”)]$/.test(quote) ? quote : quote + "."}`);
 
   const ret = tool.data_retention && tool.data_retention.trim() ? tool.data_retention.trim().replace(/\s+/g, " ") : null;

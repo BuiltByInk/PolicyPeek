@@ -32,6 +32,18 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 
 ---
 
+## Open (2026-12-26): found in the post-launch QA
+
+- [ ] **Cloudflare hides email addresses in the HTML.** On 19 tool pages, opt-out addresses such as support@kling.ai are sent as
+      "[email protected]" and restored by script. Search engines, AI crawlers and visitors without JavaScript don't see them. Turn
+      off Email Address Obfuscation in the Cloudflare dashboard.
+- [ ] **`/tools/gemini.com` and `/tools/chatgpt.ai` redirect to the Google and OpenAI cards.** Confirm both addresses belong to
+      those vendors, or remove the redirects. Neither is in the alias lists.
+- [ ] **Company-wide cards contradict themselves.** The five cards say "Trains by default? Not verified for this product", then list
+      "Trains on user data: Yes" further down. A test requires that row to match the catalog, so it was left alone. Show "Not
+      verified for this product" there too?
+- [ ] **CLI and MCP release.** The lookup fixes reach npm users only with a new version of `policypeek` and `@policypeek/mcp`.
+
 ## Open (2026-12-25): found while finishing the launch catalogue
 
 - [ ] **14 cards have no policy facts in live D1** though the repo has them: apollo.io, asana.com, cohere.com, dust.tt, harvey.ai,

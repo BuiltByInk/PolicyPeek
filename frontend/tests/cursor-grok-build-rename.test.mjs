@@ -70,5 +70,5 @@ test("/tools/ search: the row carries the old name as an alias", () => {
   assert.match(row, /data-name="grok build desktop app \(formerly cursor\)"/);
   assert.match(row, /data-aliases="cursor"/);
   // Rows without aliases don't get an empty attribute.
-  assert.doesNotMatch(h.match(/<li[^>]*data-domain="openai\.com"[^>]*>/)[0], /data-aliases/);
+  assert.doesNotMatch(h.match(/<li[^>]*data-domain="groq\.com"[^>]*>/)[0], /data-aliases/);
 });

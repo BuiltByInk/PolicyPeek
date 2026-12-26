@@ -26,6 +26,10 @@ export function domainFromQuery(query: string): string {
 /** What to look for in a tool's search text. A pasted link is looked up by its website. */
 export const searchNeedle = (query: string): string => domainFromQuery(query) || query.trim().toLowerCase();
 
+/** Whether a card's search text answers the search. "gemini.google.com" finds google.com. */
+export const matchesSearch = (text: string, needle: string): boolean =>
+  text.includes(needle) || (DOMAIN_RE.test(needle) && text.split(" ").some((word) => DOMAIN_RE.test(word) && needle.endsWith(`.${word}`)));
+
 /** Fills the form's website field when the search named one, and moves to the first field left to fill. */
 export function openLiveCheck(query: string): void {
   const panel = document.getElementById("submit");

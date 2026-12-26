@@ -191,7 +191,7 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
   // Progressive enhancement: with JS off the whole list is simply visible.
   // Everything below only shows/hides/reorders existing <li> nodes and sets
   // textContent -- no innerHTML anywhere, and tool text is never re-parsed.
-  import { openLiveCheck, searchNeedle } from "../../lib/liveCheck";
+  import { matchesSearch, openLiveCheck, searchNeedle } from "../../lib/liveCheck";
   const list = document.getElementById("register") as HTMLUListElement | null;
   if (list) {
     const rows = Array.from(list.querySelectorAll<HTMLLIElement>("li.row"));
@@ -226,7 +226,7 @@ const rank = Object.fromEntries(VERDICTS.map((v, i) => [v.status, i]));
       let inCatalog = false; // found, whatever the verdict filter says
       for (const row of rows) {
         const hay = (row.dataset.name ?? "") + " " + (row.dataset.domain ?? "") + " " + (row.dataset.aliases ?? "");
-        const found = !needle || hay.includes(needle);
+        const found = !needle || matchesSearch(hay, needle);
         inCatalog ||= found;
         const ok = found && (!status || row.dataset.status === status);
         row.hidden = !ok;

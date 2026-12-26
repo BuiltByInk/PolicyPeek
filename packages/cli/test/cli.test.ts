@@ -210,6 +210,16 @@ describe("init", () => {
   });
 });
 
+describe("verify", () => {
+  it("points to --jwks, not --offline, when the API can't be reached", async (t) => {
+    const dir = tempRepo(t, { "pbom.json": '{"payload":{}}' });
+    const r = await run(dir, ["verify", "pbom.json"], { api: () => { throw new Error("down"); } });
+    assert.equal(r.code, 2);
+    assert.match(r.err, /Could not reach .*--jwks <file>/);
+    assert.doesNotMatch(r.err, /--offline/);
+  });
+});
+
 describe("lookup", () => {
   it("accepts domains, packages, key names, MCP servers and product names", () => {
     const cases: Record<string, string | null> = {
@@ -220,10 +230,15 @@ describe("lookup", () => {
       GEMINI_API_KEY: "google.com",
       "@notionhq/notion-mcp-server": "notion.com",
       chatgpt: "openai.com",
+      "chatgpt.com": "openai.com",
+      "https://claude.ai/new": "claude.com",
+      "notchatgpt.com": "notchatgpt.com",
+      otter: "otter.ai",
       "never-rated.example": "never-rated.example",
       "some random text": null,
     };
     for (const [q, want] of Object.entries(cases)) assert.equal(resolveVendor(q), want, q);
+    assert.equal(resolveVendor("chatgpt.com", { aliases: false }), "chatgpt.com");
   });
   it("shows the evidence, and says which plans are not verified", async (t) => {
     const r = await run(tempRepo(t, {}), ["lookup", "@anthropic-ai/sdk", "--offline"]);

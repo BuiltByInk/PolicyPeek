@@ -179,8 +179,10 @@ export function outerQuotes(s: string): string[] | null {
  *  words that don't end a sentence are fragments inside PolicyPeek's own sentence ("not for consumer
  *  use"), not a clause that can stand alone, so they are left out. If only
  *  fragments are left there is no clause to show, unless the summary opens with
- *  the quoted term: then it is the policy's own definition, shown whole. */
+ *  the quoted term: then it is the policy's own definition, shown whole.
+ *  A company-wide card's summary is PolicyPeek's own sentence, never a quote. */
 export function quoteParts(tool: Tool): string[] {
+  if (tool.compliance_status === "shared_domain_unverified") return [];
   const s = tool.summary?.trim();
   if (!s) return [];
   const quoted = outerQuotes(s) ?? [...s.matchAll(/"([^"]{12,})"/g)].map((m) => m[1].trim());
