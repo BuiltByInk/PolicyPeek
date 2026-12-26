@@ -58,6 +58,65 @@ describe("Docker", () => {
     ]);
   });
 
+  /** Each package a RUN line installs, as "ecosystem name". */
+  const installs = (run: string) => parseDockerfile(`FROM x\nRUN ${run}`, "Dockerfile").map((d) => `${d.ecosystem} ${d.identifier}`);
+
+  it("finds AI SDKs that RUN installs with pip, uv, npm, pnpm and yarn, on the right line", (t) => {
+    const text = [
+      "FROM python:3.12",
+      "RUN pip install openai",
+      "RUN uv pip install --system anthropic==0.40.0",
+      "RUN npm install @mistralai/mistralai@latest",
+      "RUN pnpm add cohere-ai",
+      "run yarn add groq-sdk",
+      "RUN apt-get update && apt-get install -y curl \\",
+      "    # not the app's own code",
+      "    && pip install --no-cache-dir \\",
+      "      flask \\",
+      '      "langchain_openai[all]>=0.2" \\',
+      "      elevenlabs",
+      "# RUN pip install deepl",
+      "RUN npm ci && pip install -r requirements.txt",
+    ].join("\n");
+    assert.deepEqual(found(t, { Dockerfile: text }), [
+      "claude.com anthropic Dockerfile:3",
+      "cohere.com cohere-ai Dockerfile:5",
+      "elevenlabs.io elevenlabs Dockerfile:12",
+      "groq.com groq-sdk Dockerfile:6",
+      "mistral.ai @mistralai/mistralai Dockerfile:4",
+      "openai.com langchain_openai Dockerfile:11",
+      "openai.com openai Dockerfile:2",
+    ]);
+  });
+
+  it("knows the usual ways to write an install", () => {
+    const cases: Record<string, string[]> = {
+      "pip3 install openai": ["pypi openai"],
+      "/venv/bin/pip3.12 --no-cache-dir install 'openai[voice]~=1.0' anthropic": ["pypi openai", "pypi anthropic"],
+      "python3 -m pip install openai>=1.0 > /tmp/anthropic 2>&1": ["pypi openai"],
+      "--mount=type=cache,target=/root/.cache --network=default pip install openai": ["pypi openai"],
+      '["pip", "install", "openai==1"]': ["pypi openai"],
+      '--mount=type=cache,target=/c ["npm", "install", "-g", "openai"]': ["npm openai"],
+      "set -eux; (PIP_NO_INPUT=1 sudo pip install openai) || true": ["pypi openai"],
+      "if [ -f x ]; then npm i openai@4 --save-exact; else yarn global add openai; fi": ["npm openai", "npm openai"],
+      "npm install llm@npm:openai@^4 @anthropic-ai/sdk@0.30": ["npm openai", "npm @anthropic-ai/sdk"],
+      "pnpm add -w -D openai && pnpm --filter web add cohere-ai": ["npm openai", "npm cohere-ai"],
+      "pip install openai # anthropic": ["pypi openai"],
+      'pip install "openai @ https://files.example/openai.whl"': ["pypi openai"],
+    };
+    for (const [run, want] of Object.entries(cases)) assert.deepEqual(installs(run), want, run);
+  });
+
+  it("does not take a package from another command, an option's value, a path or a URL", () => {
+    for (const run of [
+      "echo pip install openai", 'echo "x && pip install openai"', "pip uninstall openai", "pip download openai", "uv pip uninstall openai", "npm run openai",
+      "npm uninstall openai", "yarn remove openai", "pip install --no-binary openai .", "pip install -r openai -c anthropic -e openai", "pip install -t openai .",
+      "npm install --registry openai", "npm install -w openai", "pip install ./openai /tmp/openai.whl", "npm install openai/openai-node ./openai",
+      "pip install git+https://github.com/openai/openai-python", "npm install https://npm.example/openai.tgz", "pip install $OPENAI ${ANTHROPIC}",
+      "pip install 'openai", 'pip install "openai', '["pip", "install", "openai"', "python -m venv openai", "python setup.py install openai", "pip",
+    ]) assert.deepEqual(installs(run), [], run);
+  });
+
   it("reads every docker-compose*.yml, inline maps and ${KEY}", (t) => {
     const got = found(t, {
       "docker-compose-prod.eu.yaml": `services:\n  a:\n    environment: { OPENAI_API_KEY: ${SECRET}, "COHERE_API_KEY": x }\n    command: run --key \${GEMINI_API_KEY:-${SECRET}} $$KAGI_API_KEY\n`,
@@ -205,6 +264,14 @@ ENV ANTHROPIC_API_KEY=${secret("dockerenv")} MY_PRIVATE_THING="${secret("dockeru
   COHERE_API_KEY='${secret("dockercont")}'
 ENV MISTRAL_API_KEY ${secret("dockerlegacy")}
 ENV ${secret("BROKENLINE", "SK_")}
+RUN ${secret("RUNASSIGNED", "SK_")}=${secret("runenv")} OPENAI_API_KEY=${secret("runkey")} pip install openai==${secret("runversion")} \\
+  --index-url https://user:${secret("runindex")}@pypi.example/${secret("runindexpath")}/simple --proxy ${secret("runproxy")} \\
+  --unknown-option ${secret("runoption")} ${secret("runpackage")} "cohere @ https://${secret("runpipurl")}@files.example/x.whl"
+RUN uv pip install --default-index https://${secret("runuv")}@pypi.example groq && echo ${secret("runecho")}
+RUN npm install --//registry.example/:_authToken=${secret("runnpmtoken")} --otp ${secret("runotp")} @anthropic-ai/sdk@${secret("runnpmversion")} git+https://${secret("runnpmgit")}@github.com/a/b.git ${secret("runnpmpackage")}
+RUN ["pnpm", "add", "elevenlabs@${secret("runexec")}", "${secret("runexecpackage")}"]
+RUN yarn add "@${secret("runscope")}/openai" "openai@npm:${secret("runalias")}" # ${secret("runcomment")}
+RUN pip install "${secret("rununterminated")}
 ENV HF_TOKEN="${secret("dockerunterminated")}
 `,
   "docker-compose.prod.yml": `services:
@@ -238,6 +305,21 @@ const REAL_ENV = [".env", ".env.local", ".env.production", "apps/web/.env", ".en
 for (const [i, path] of REAL_ENV.entries()) LEAKY[path] = `OPENAI_API_KEY=${secret(`realenv${i}`)}\n`;
 
 describe("secret values", () => {
+  it("a RUN line gives up only names from the registry", (t) => {
+    const { vendors, warnings } = scanDirectory(tempRepo(t, { Dockerfile: LEAKY.Dockerfile! }));
+    const packages = vendors.flatMap((v) => v.sources).filter((s) => s.ecosystem === "npm" || s.ecosystem === "pypi");
+    assert.deepEqual(packages.map((s) => s.identifier).sort(), ["@anthropic-ai/sdk", "cohere", "elevenlabs", "groq", "openai"]);
+    assert.ok(!/Zq7|example/i.test(JSON.stringify([vendors, warnings])));
+  });
+
+  it("the parser itself drops versions, URLs, option values, assignments and comments", () => {
+    const names = JSON.stringify(parseDockerfile(LEAKY.Dockerfile!, "Dockerfile"));
+    for (const where of ["runenv", "RUNASSIGNED", "runkey", "runversion", "runindex", "runproxy", "runpipurl", "runuv", "runecho", "runnpmtoken", "runotp", "runnpmversion", "runexecZq7", "runcomment", "rununterminated"]) {
+      assert.ok(LEAKY.Dockerfile!.includes(where), where);
+      assert.ok(!names.includes(where), where);
+    }
+  });
+
   it("never reach any output format, the report, a warning or a request", async (t) => {
     const dir = tempRepo(t, LEAKY);
     const outputs: Record<string, string> = {};
@@ -293,6 +375,26 @@ describe("secret values", () => {
     const start = performance.now();
     scanDirectory(dir);
     assert.ok(performance.now() - start < 3000);
+  });
+
+  it("stays fast on hostile RUN lines", (t) => {
+    const join = (row: string, times: number) => `RUN ${`${row} \\\n`.repeat(times)}x\n`;
+    const files = Object.fromEntries(
+      [
+        join(`pip install "a${" ".repeat(3900)}`, 500),
+        join(`"'\\ $(\``.repeat(400), 300),
+        join("pip install openai &&".repeat(180), 400),
+        join("--mount=a ".repeat(390), 400),
+        join(`a[${",".repeat(3900)}`, 400),
+        join("&>".repeat(1900), 400),
+        `RUN [${'"pip",'.repeat(300_000)}"x"]\n`,
+        `${"RUN pip install '\n".repeat(90_000)}`,
+      ].map((text, i) => [`Dockerfile.${i}`, text]),
+    );
+    const start = performance.now();
+    const { warnings } = scanDirectory(tempRepo(t, files));
+    assert.ok(performance.now() - start < 5000);
+    assert.deepEqual(warnings, []);
   });
 
   it("stays fast on very many keys, and still reports the right line", (t) => {

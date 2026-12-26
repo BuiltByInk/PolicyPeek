@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runAstroBuild } from "./_helpers.mjs";
-import { DEV_TOOLS_RELEASED } from "../src/devtools.ts";
+import { DEV_TOOLS_RELEASED, EDITOR_EXTENSION_RELEASED } from "../src/devtools.ts";
 
 const FRONTEND = fileURLToPath(new URL("..", import.meta.url));
 let plain;
@@ -32,7 +32,7 @@ test("homepage: new eyebrow, label, quick picks, sample card, no jargon eyebrow"
   assert.match(h, /<h1[^>]*>Does it train on your data\?<\/h1>/);
   // The hero must not offer the repo scan, CI or editor tools before release.
   assert.equal(h.includes("Look up a tool here or scan a package.json in your browser."), !DEV_TOOLS_RELEASED);
-  assert.equal(h.includes("Look up a tool here, scan your repo, or enforce rules in CI and your editor."), DEV_TOOLS_RELEASED);
+  assert.equal(h.includes(`Look up a tool here, scan your repo, or enforce rules in CI${EDITOR_EXTENSION_RELEASED ? " and your editor" : ""}.`), DEV_TOOLS_RELEASED);
   assert.match(h, /Which AI tool do you use\?/);
   assert.doesNotMatch(h, /Data Practices Disclosure/);
   assert.match(h, /class="picks"/);

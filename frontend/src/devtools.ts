@@ -9,6 +9,12 @@
  * and public/.well-known/agent.json. tests/developers.test.mjs checks they agree.
  */
 export const DEV_TOOLS_RELEASED = true;
+/**
+ * False until the VS Code Marketplace and Open VSX listings are approved. Until then
+ * there is nothing to install, so the site says "Coming soon". Add the store links to
+ * /developers/#editor when setting it to true.
+ */
+export const EDITOR_EXTENSION_RELEASED = false;
 export const UNRELEASED_NOTE =
   "Not released yet. The npm packages, the MCP server and API v2 are not published, so don't run these commands until this notice is gone. The v1 lookup API is live.";
 

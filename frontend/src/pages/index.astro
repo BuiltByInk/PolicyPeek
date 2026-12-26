@@ -11,7 +11,7 @@ import type { Tool } from "../types";
 import { VERDICTS, VERDICT_SLUG, sentence } from "../verdicts";
 import toolsData from "../../data/tools.json";
 import { toolPath } from "../toolPaths.mjs";
-import { DEV_TOOLS_RELEASED } from "../devtools";
+import { DEV_TOOLS_RELEASED, EDITOR_EXTENSION_RELEASED } from "../devtools";
 import { planRowsFor } from "../planData";
 
 const tools = toolsData as Tool[];
@@ -46,17 +46,17 @@ const noTrain = tools.filter((t) => t.compliance_status === "compliant").sort((a
 // One AI-only count for the page (same helper as the guides and llms.txt tokens):
 // the not-an-AI-tool row is not counted as an AI tool (Marketing, 20 Nov 2026).
 const ratedCount = Number(tokensFrom(tools).RATED_COUNT);
-// Only the /stack/ entry works today; the rest are tagged until DEV_TOOLS_RELEASED is true.
+// Tagged until DEV_TOOLS_RELEASED is true. The editor extension has its own switch, because it waits for the stores.
 const CODE_TOOLS = [
   { id: "scan", href: "/stack/#scan", title: "Scan a package.json", text: "Drop it on the stack checker. It's read in your browser, not uploaded.", live: true },
   { id: "cli", href: "/developers/#cli", title: "CLI & GitHub Action", text: "Check a repo, or the AI vendors a pull request adds.", live: DEV_TOOLS_RELEASED },
-  { id: "editor", href: "/developers/#editor", title: "VS Code & Cursor", text: "See a vendor's verdict on the line where you add it.", live: DEV_TOOLS_RELEASED },
+  { id: "editor", href: "/developers/#editor", title: "VS Code & Cursor", text: "See a vendor's verdict on the line where you add it.", live: EDITOR_EXTENSION_RELEASED, tag: "Coming soon" },
   { id: "mcp", href: "/developers/#mcp", title: "MCP for AI agents", text: "Let your coding agent look a vendor up first.", live: DEV_TOOLS_RELEASED },
 ];
-// The hero only names the repo scan, CI and editor tools once they are released.
+// The hero only names the repo scan, CI and editor tools once each is released.
 const lede = `We read AI tools' privacy policies plan by plan and quote the exact answer. ${
   DEV_TOOLS_RELEASED
-    ? "Look up a tool here, scan your repo, or enforce rules in CI and your editor."
+    ? `Look up a tool here, scan your repo, or enforce rules in CI${EDITOR_EXTENSION_RELEASED ? " and your editor" : ""}.`
     : "Look up a tool here or scan a package.json in your browser."
 }`;
 // The small pictures on those cards show one real answer: the catalog's verdict on
@@ -193,7 +193,7 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
           )}
           <a href={c.href}>{c.title}</a>
           <span class="ct-text">{c.text}</span>
-          {c.live ? !DEV_TOOLS_RELEASED && <span class="soon now">Free, works now</span> : <span class="soon">Not released yet</span>}
+          {c.live ? !DEV_TOOLS_RELEASED && <span class="soon now">Free, works now</span> : <span class="soon">{c.tag ?? "Not released yet"}</span>}
         </li>
       ))}
     </ul>

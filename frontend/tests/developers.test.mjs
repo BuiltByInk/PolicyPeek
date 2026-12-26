@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { validateConfig, CONTEXTS, PRESETS } from "../../packages/cli/src/policy.ts";
 import { buildTesterRequest } from "../src/lib/apiTester.ts";
-import { ACTION_WORKFLOW, API_V2, CONFIG_EXAMPLE, DEV_TOOLS_RELEASED, MCP_SETUPS, quickstart } from "../src/devtools.ts";
+import { ACTION_WORKFLOW, API_V2, CONFIG_EXAMPLE, DEV_TOOLS_RELEASED, EDITOR_EXTENSION_RELEASED, MCP_SETUPS, quickstart } from "../src/devtools.ts";
 import { runAstroBuild } from "./_helpers.mjs";
 
 let dist;
@@ -17,6 +17,7 @@ before(() => {
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 const read = (p) => readFileSync(join(dist, p), "utf8");
 const json = (p) => JSON.parse(read(p));
+const heading = (html, id) => html.match(new RegExp(`<h2 id="${id}"[\\s\\S]*?</h2>`))[0];
 
 test("/developers/ has every client, the CLI, the Action, both API versions and the links", () => {
   const h = read("developers/index.html");
@@ -44,7 +45,27 @@ test("the quickstart can only run once the tools are released", () => {
   const h = read("developers/index.html");
   const shown = h.match(/<code data-quickstart[^>]*>([^<]*)<\/code>/)[1].replace(/&#39;/g, "'");
   assert.equal(shown, quickstart(DEV_TOOLS_RELEASED));
-  assert.equal(h.includes('class="soon"'), !DEV_TOOLS_RELEASED);
+  // The editor extension has its own switch: see the next test.
+  for (const id of ["quickstart", "mcp", "cli", "action"]) assert.equal(heading(h, id).includes('class="soon"'), !DEV_TOOLS_RELEASED, id);
+  assert.equal(h.includes("Not released yet"), !DEV_TOOLS_RELEASED);
+});
+
+test("the editor extension is 'Coming soon' until the stores list it, and nothing else is", () => {
+  const h = read("developers/index.html");
+  assert.equal(/class="soon"[^>]*>Coming soon</.test(heading(h, "editor")), !EDITOR_EXTENSION_RELEASED);
+  const section = h.slice(h.indexOf('<h2 id="editor"'), h.indexOf('<h2 id="api"'));
+  assert.equal(section.includes("there is nothing to install"), !EDITOR_EXTENSION_RELEASED);
+  assert.equal(/marketplace\.visualstudio\.com|open-vsx\.org/.test(section), EDITOR_EXTENSION_RELEASED, "store links appear with the release");
+  // Its heading and its entry in the contents list.
+  assert.equal(h.split("Coming soon").length - 1, EDITOR_EXTENSION_RELEASED ? 0 : 2);
+
+  const strip = read("index.html").match(/<section class="code-tools"[\s\S]*?<\/section>/)[0];
+  const cards = [...strip.matchAll(/<li[\s\S]*?<\/li>/g)].map(([li]) => li);
+  for (const [href, soon] of [["/developers/#editor", !EDITOR_EXTENSION_RELEASED], ["/developers/#cli", false], ["/developers/#mcp", false], ["/stack/#scan", false]]) {
+    const card = cards.find((li) => li.includes(`href="${href}"`));
+    assert.ok(card, href);
+    assert.equal(card.includes("Coming soon"), soon, href);
+  }
 });
 
 test("snippets are valid and the config example passes the CLI's own check", () => {

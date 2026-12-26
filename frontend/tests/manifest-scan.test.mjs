@@ -12,7 +12,7 @@ const FILES = {
   "go.mod": ["module example.com/x\n\ngo 1.23\n\nrequire (\n\tgithub.com/openai/openai-go/v3 v3.0.0\n\tgithub.com/x/y v1.0.0\n)\n", ["openai.com"]],
   "Cargo.toml": ['[package]\nname = "x"\n\n[dependencies]\nasync-openai = "0.27"\nserde = "1"\n', ["openai.com"]],
   ".env.example": ["# keys\nDATABASE_URL=\nexport OPENAI_API_KEY=your-key\nANTHROPIC_API_KEY=\n", ["claude.com", "openai.com"]],
-  Dockerfile: ["FROM node:22\nENV OPENAI_API_KEY=x \\\n  ANTHROPIC_API_KEY=y\n", ["claude.com", "openai.com"]],
+  Dockerfile: ["FROM node:22\nENV OPENAI_API_KEY=x \\\n  ANTHROPIC_API_KEY=y\nRUN npm install cohere-ai\n", ["claude.com", "cohere.com", "openai.com"]],
   ".mcp.json": ['{"mcpServers":{"n":{"command":"npx","args":["-y","@notionhq/notion-mcp-server"]}}}', ["notion.com"]],
 };
 const domains = (r) => r.value.vendors.map((v) => v.domain).sort();

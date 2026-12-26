@@ -53,7 +53,9 @@ test("invariant: every card's verdict, badge label, Why line and facts come from
     if (reasons[t.domain]) assert.equal(text(h.match(/<p class="why-t"[^>]*>([\s\S]*?)<\/p>/)[1]), reasons[t.domain].replace(/\s+/g, " ").trim(), `${t.domain}: Why line`);
     const facts = text(h.match(/<dl class="facts"[^>]*>([\s\S]*?)<\/dl>/)[1].replace(/<\/(dt|dd)>/g, " </$1>"));
     const yn = (v) => (t.compliance_status === "not_ai_tool" && v === null ? "Not applicable" : v === null ? "Unclear from policy" : v ? "Yes" : "No");
-    assert.ok(facts.includes(`Trains on user data ${yn(t.trains_on_user_data)}`), `${t.domain}: trains fact`);
+    // A company-wide policy says nothing about one product, so its catalog value is never shown as this product's answer.
+    const trains = t.compliance_status === "shared_domain_unverified" ? "Varies by product" : yn(t.trains_on_user_data);
+    assert.ok(facts.includes(`Trains on user data ${trains} `), `${t.domain}: trains fact`);
     assert.ok(facts.includes(`GDPR mentioned ${yn(t.gdpr_mentioned)}`), `${t.domain}: GDPR fact`);
   }
 });

@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { runAstroBuild } from "./_helpers.mjs";
-import { DEV_TOOLS_RELEASED } from "../src/devtools.ts";
+import { DEV_TOOLS_RELEASED, EDITOR_EXTENSION_RELEASED } from "../src/devtools.ts";
 
 const require = createRequire(import.meta.url);
 let chromium = null;
@@ -64,7 +64,10 @@ const sideways = (page) => page.evaluate(() => document.documentElement.scrollWi
 test("the homepage strip tags every tool that isn't released", () => {
   const strip = readFileSync(join(outDir, "index.html"), "utf8").match(/<section class="code-tools"[\s\S]*?<\/section>/)[0];
   assert.ok(strip.includes('href="/stack/#scan"'));
-  assert.equal((strip.match(/Not released yet/g) ?? []).length, DEV_TOOLS_RELEASED ? 0 : 3);
+  assert.equal((strip.match(/Not released yet/g) ?? []).length, DEV_TOOLS_RELEASED ? 0 : 2);
+  const tagged = [...strip.matchAll(/<li[\s\S]*?<\/li>/g)].map(([li]) => li).filter((li) => li.includes("Coming soon"));
+  assert.equal(tagged.length, EDITOR_EXTENSION_RELEASED ? 0 : 1);
+  for (const li of tagged) assert.ok(li.includes('href="/developers/#editor"'));
   assert.doesNotMatch(strip, /npx|npm install/);
 });
 
