@@ -115,7 +115,7 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
     )}
   </section>
   <script>
-    import { openLiveCheck, searchNeedle } from "../lib/liveCheck";
+    import { matchesSearch, openLiveCheck, searchNeedle } from "../lib/liveCheck";
     // A search that finds nothing offers the live check here. Anything else goes
     // to /tools/, and so does every search without JavaScript.
     const find = document.querySelector<HTMLFormElement>("form.find");
@@ -125,7 +125,7 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
       const catalog = Array.from(document.querySelectorAll<HTMLElement>("[data-tool-search]"), (el) => el.dataset.toolSearch ?? "");
       find.addEventListener("submit", (e) => {
         const needle = searchNeedle(input.value);
-        if (!needle || catalog.some((text) => text.includes(needle))) return;
+        if (!needle || catalog.some((text) => matchesSearch(text, needle))) return;
         e.preventDefault();
         none.querySelector("[data-lc-query]")!.textContent = input.value.trim().slice(0, 100);
         none.hidden = false;

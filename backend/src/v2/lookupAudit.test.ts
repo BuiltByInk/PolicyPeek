@@ -33,6 +33,20 @@ describe("GET /v2/lookup", () => {
     expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
   });
 
+  it("finds the card for a vendor's other host, on v1 and v2", async () => {
+    const { call, post } = await setup();
+    for (const [host, card] of [["chatgpt.com", "openai.com"], ["www.claude.ai", "claude.com"]]) {
+      const v1 = await call(`/v1/lookup?domain=${host}`);
+      expect(v1.status).toBe(200);
+      expect(await json(v1)).toMatchObject({ domain: host, matched_domain: card });
+      const { tool } = await json<LookupV2Response>(await call(`/v2/lookup?domain=${host}`));
+      expect([tool.domain, tool.matched_domain]).toEqual([host, card]);
+    }
+    expect((await call("/v1/lookup?domain=notchatgpt.com")).status).toBe(404);
+    const { result } = await json<AuditV2Response>(await post("/v2/audit", { domains: ["chatgpt.com", "openai.com"] }));
+    expect([result.summary.total_vendors, result.summary.unknown]).toEqual([1, 0]);
+  });
+
   it("returns the evidence quote with the tier facts", async () => {
     const { db, call } = await setup();
     seedTier(db, "claude.com", "api_sdk");

@@ -1,6 +1,7 @@
 import type { Env } from "./index";
 import type { Tier } from "./auth";
 import { isPublicSuffix } from "./domainUtil";
+import { catalogDomainForHost } from "../../packages/core/src/aliases.ts";
 
 interface ToolRow {
   id: number;
@@ -42,6 +43,12 @@ export function suffixCandidates(host: string): string[] {
     candidates.push(candidate);
   }
   return candidates;
+}
+
+/** Catalog domains to try for a host. A card for the host itself beats an alias's card. */
+export function lookupCandidates(host: string): string[] {
+  const alias = catalogDomainForHost(host);
+  return alias ? [...suffixCandidates(host), alias] : suffixCandidates(host);
 }
 
 async function findByCandidates(env: Env, candidates: string[]): Promise<ToolRow | null> {
@@ -87,7 +94,7 @@ export async function handleLookup(request: Request, env: Env, tier: Tier): Prom
     return Response.json({ error: "invalid_domain" }, { status: 400 });
   }
 
-  const candidates = suffixCandidates(host);
+  const candidates = lookupCandidates(host);
   const match = await findByCandidates(env, candidates);
 
   if (!match) {

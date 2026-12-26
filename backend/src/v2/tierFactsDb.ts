@@ -7,7 +7,7 @@ import type {
   UsageContext,
 } from "../../../packages/core/src/types.ts";
 import type { Env } from "../index";
-import { isValidDomain, suffixCandidates } from "../lookup";
+import { isValidDomain, lookupCandidates } from "../lookup";
 
 // Read-only D1 access for the v2 API. Only SELECTs are issued here.
 
@@ -49,7 +49,7 @@ export function normalizeHost(raw: string): string | null {
 }
 
 function candidatesFor(host: string): string[] {
-  return suffixCandidates(host.split(".").slice(-MAX_LABELS).join("."));
+  return lookupCandidates(host.split(".").slice(-MAX_LABELS).join("."));
 }
 
 const bool = (v: number | null): boolean | null => (v === null || v === undefined ? null : Boolean(v));
