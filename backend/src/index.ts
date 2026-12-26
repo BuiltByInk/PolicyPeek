@@ -58,7 +58,7 @@ export interface Env {
   GEMINI_MODEL?: string;
   ANTHROPIC_API_KEY?: string;
   ADMIN_TOKEN?: string;
-  // Optional: Cloudflare Email Sending binding, pinned to elliotink@pm.me.
+  // Optional: Cloudflare Email Sending binding, pinned to elliot@getpolicypeek.com.
   // Used for held-check, digest, stuck-pending and overdue-recheck alerts. See alert.ts.
   ALERT_EMAIL?: SendEmail;
   // Optional, read-only use: policypeek-outreach D1, so held alerts can show

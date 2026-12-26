@@ -30,7 +30,7 @@ describe("sendAlert", () => {
     const msg = send.mock.calls[0][0] as { from: { email: string; name: string }; to: string; replyTo: string; subject: string; text: string };
     expect(msg.to).toBe(ALERT_TO);
     expect(msg.replyTo).toBe(ALERT_REPLY_TO);
-    expect(msg.replyTo).toBe("elliotink@pm.me");
+    expect(msg.replyTo).toBe("elliot@getpolicypeek.com");
     expect(msg.from.email).toBe(ALERT_FROM_EMAIL);
     expect(msg.subject).toBe("PolicyPeek: hello");
     expect(msg.text).toBe("PolicyPeek: hello\n#1 example.com");
@@ -39,7 +39,7 @@ describe("sendAlert", () => {
   it("returns false and does not throw when send fails, and does not log the body", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const send = vi.fn(async () => {
-      throw new Error("smtp boom: elliotink@pm.me body=SECRET-BODY");
+      throw new Error("smtp boom: elliot@getpolicypeek.com body=SECRET-BODY");
     });
     expect(await sendAlert({ ALERT_EMAIL: { send } } as unknown as Env, "SECRET-BODY")).toBe(false);
     for (const call of warn.mock.calls) {
@@ -49,9 +49,9 @@ describe("sendAlert", () => {
 });
 
 describe("alert destination", () => {
-  it("targets the pinned Proton address from the existing outreach sender", () => {
-    expect(ALERT_TO).toBe("elliotink@pm.me");
-    expect(ALERT_REPLY_TO).toBe("elliotink@pm.me");
+  it("targets the pinned PolicyPeek address from the existing outreach sender", () => {
+    expect(ALERT_TO).toBe("elliot@getpolicypeek.com");
+    expect(ALERT_REPLY_TO).toBe("elliot@getpolicypeek.com");
     expect(ALERT_FROM_EMAIL).toBe("privacy@mail.getpolicypeek.com");
   });
 });

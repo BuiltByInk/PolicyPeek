@@ -41,13 +41,13 @@ invocation_logs = false
 # and overdue-recheck). NOT active until this Worker is redeployed with
 # Email Sending enabled for the account and this destination verified.
 # Sender must already be allowed (privacy@mail.getpolicypeek.com, same as
-# outreach). Destination elliotink@pm.me must be a verified Email Routing
-# destination (it already is, from outreach). Security review required
-# before deploy. Binding is pinned to that one destination so a bug cannot
-# mail anyone else.
+# outreach). Destination elliot@getpolicypeek.com must be a verified Email
+# Routing destination: confirm that before deploying, or alerts will fail to
+# send. Security review required before deploy. Binding is pinned to that one
+# destination so a bug cannot mail anyone else.
 [[send_email]]
 name = "ALERT_EMAIL"
-destination_address = "elliotink@pm.me"
+destination_address = "elliot@getpolicypeek.com"
 allowed_sender_addresses = ["privacy@mail.getpolicypeek.com"]
 
 # Read-only use (2026-11-18, held-alert detail): lets held alerts and the

@@ -14,7 +14,7 @@ description: PolicyPeek core Cloudflare/D1 architecture, key directories, and sa
 - **Backend (Worker):** `policypeek-backend` (`api.getpolicypeek.com`, `backend/wrangler.toml`) — serves `/v1/lookup`, `/v1/check`, `/v1/admin/*`, and crons (`*/15 * * * *`, `30 3 * * *`, `0 4 * * *`).
   - `DB` → D1 `PolicyPeek` (`95eb15f7-cce3-4d50-bba4-ffa2f3163f8c`; `tools`, `pending_checks`, `compliance_changelog`, `api_keys`, `anonymous_check_log`).
   - `OUTREACH_DB` → D1 `policypeek-outreach` (`1c15b227-8642-4642-9301-b1e8598a966a`, read-only `SELECT`s from backend).
-  - `ALERT_EMAIL` → pinned email alerts to `elliotink@pm.me`.
+  - `ALERT_EMAIL` → pinned email alerts to `elliot@getpolicypeek.com`.
 - **Policy Watcher (Worker):** `policypeek-policy-watcher` (prod, `0 2 * * *` cron) & `-dev` (`workers/policy-watcher/wrangler.jsonc`) — D1 `policypeek-watcher` (`aca8d977-d4b4-4b0d-bb3b-dabeceaa1f3f`) / `-dev` (`e29f6c61-7823-4dd9-9a63-dd6c6b11e14a`), R2 `policypeek-policy-snapshots` (`SNAPSHOTS`), Queue `policypeek-watch` (`WATCH_QUEUE`).
 - **Outreach (Workers):** `policypeek-outreach`, `policypeek-outreach-reply` using D1 `policypeek-outreach` / `policypeek-outreach-dev`.
 
