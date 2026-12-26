@@ -23,8 +23,6 @@
 /tools/chatgpt.com/ /tools/openai.com/ 301
 /tools/chat.openai.com /tools/openai.com/ 301
 /tools/chat.openai.com/ /tools/openai.com/ 301
-/tools/chatgpt.ai /tools/openai.com/ 301
-/tools/chatgpt.ai/ /tools/openai.com/ 301
 
 # claude.ai is the product hostname; the card is claude.com.
 /tools/claude.ai /tools/claude.com/ 301
@@ -32,11 +30,9 @@
 /tools/anthropic.com /tools/claude.com/ 301
 /tools/anthropic.com/ /tools/claude.com/ 301
 
-# Gemini / Bard aliases; the card is google.com.
+# Gemini / Bard aliases; the card is google.com. Not gemini.com: that is the Gemini crypto exchange.
 /tools/gemini /tools/google.com/ 301
 /tools/gemini/ /tools/google.com/ 301
-/tools/gemini.com /tools/google.com/ 301
-/tools/gemini.com/ /tools/google.com/ 301
 /tools/gemini.google.com /tools/google.com/ 301
 /tools/gemini.google.com/ /tools/google.com/ 301
 /tools/bard.google.com /tools/google.com/ 301

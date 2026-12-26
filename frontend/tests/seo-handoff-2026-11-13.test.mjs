@@ -95,3 +95,12 @@ test("_redirects maps chatgpt.com, claude.ai and gemini aliases to existing card
   assert.match(r, /\/tools\/gemini\/?\s+\/tools\/google\.com\/\s+301/);
   assert.match(r, /\/sitemap\.xml\s+\/sitemap-index\.xml\s+301/);
 });
+
+test("_redirects never sends an address the vendor isn't known to own to that vendor's card", () => {
+  const r = readFileSync(join(FRONTEND, "public/_redirects"), "utf8");
+  // gemini.com is the Gemini crypto exchange, not Google. Nothing shows OpenAI owns chatgpt.ai.
+  for (const d of ["gemini.com", "chatgpt.ai"]) assert.doesNotMatch(r, new RegExp(`^/tools/${d.replace(/\./g, "\\.")}/?\\s`, "m"), d);
+  for (const [from, to] of [["chatgpt.com", "openai.com"], ["chat.openai.com", "openai.com"], ["claude.ai", "claude.com"], ["gemini.google.com", "google.com"]]) {
+    for (const slash of ["", "/"]) assert.ok(r.split(/\r?\n/).includes(`/tools/${from}${slash} /tools/${to}/ 301`), from + slash);
+  }
+});
