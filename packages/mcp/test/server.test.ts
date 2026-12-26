@@ -309,10 +309,15 @@ describe("compare_plans", () => {
 });
 
 describe("tool and domain are the same parameter", () => {
-  const TOOLS = [["lookup_tool", "tool", "domain"], ["compare_plans", "domain", "tool"], ["find_compliant_alternatives", "domain", "tool"]] as const;
+  const TOOLS = [
+    ["lookup_tool", "tool", "domain"], ["get_opt_out_guide", "tool", "domain"], ["search_safe_alternatives", "tool", "domain"], ["get_policy_changes", "tool", "domain"],
+    ["compare_plans", "domain", "tool"], ["find_compliant_alternatives", "domain", "tool"],
+  ] as const;
+  // The bundled catalog has no change history, so this answers with the vendor it was asked for.
+  const changes: PolicyPeekAdapter["changes"] = async (q) => ({ changes: [{ domain: q.domain ?? "every vendor" }] as never, total: 1 });
 
   it.each(TOOLS)("%s gives the same answer for %s and %s", async (name, primary, alias) => {
-    const c = await connect();
+    const c = await connect({ changes });
     for (const vendor of ["claude.com", "@anthropic-ai/sdk", "mistral.ai"]) {
       const want = await call(c, name, { [primary]: vendor });
       expect(want.isError, vendor).toBeUndefined();
@@ -324,19 +329,36 @@ describe("tool and domain are the same parameter", () => {
   });
 
   it.each(TOOLS)("%s checks the other name as strictly", async (name, primary, alias) => {
-    const c = await connect();
+    const c = await connect({ changes });
     for (const bad of ["", "   ", "mystery thing", 5, null, "x".repeat(301)]) {
       expect((await call(c, name, { [alias]: bad })).isError, JSON.stringify(bad)).toBe(true);
       expect((await call(c, name, { [primary]: "claude.com", [alias]: bad })).isError, JSON.stringify(bad)).toBe(true);
     }
+    if (name === "get_policy_changes") return; // The one tool that works without a vendor.
     const none = await call(c, name);
     expect([none.isError, none.content[0].text]).toEqual([true, expect.stringMatching(new RegExp(`Pass (a )?${primary}\\b`))]);
   });
 
-  it("find_compliant_alternatives still never returns the vendor named by the other parameter", async () => {
-    const r = (await call(await connect(), "find_compliant_alternatives", { tool: "claude.com", category: "llm-api", limit: 15 })).structuredContent;
-    expect(r.replacing).toBe("claude.com");
-    expect(r.alternatives.map((a: { domain: string }) => a.domain)).not.toContain("claude.com");
+  it("neither alternatives tool returns the vendor named by the other parameter", async () => {
+    const c = await connect();
+    const find = async (name: string, args: object) =>
+      (await call(c, name, { category: "llm-api", ...args })).structuredContent.alternatives.map((a: { domain: string }) => a.domain);
+    for (const [name, args, vendor] of [["find_compliant_alternatives", { limit: 15 }, { tool: "claude.com" }], ["search_safe_alternatives", { context: "api_sdk" }, { domain: "claude.com" }]] as const) {
+      const all = await find(name, args);
+      expect(all, name).toContain("claude.com");
+      expect(await find(name, { ...args, ...vendor }), name).toEqual(all.filter((d: string) => d !== "claude.com"));
+    }
+  });
+
+  it("get_policy_changes filters by domain, and returns every vendor only when none is named", async () => {
+    const seen: unknown[] = [];
+    const c = await connect({ changes: async (q) => (seen.push(q), { changes: [], total: 0 }) });
+    await call(c, "get_policy_changes", { domain: "@anthropic-ai/sdk", since: "2026-12-01", limit: 5 });
+    await call(c, "get_policy_changes");
+    expect(seen).toEqual([{ domain: "claude.com", since: "2026-12-01", limit: 5 }, { domain: undefined, since: undefined, limit: 20 }]);
+    // A vendor nobody recognises must not turn into the unfiltered list.
+    expect((await call(c, "get_policy_changes", { domain: "mystery thing" })).isError).toBe(true);
+    expect(seen).toHaveLength(2);
   });
 
   it("lists the main name first, points the other at it, and uses no top-level anyOf", async () => {

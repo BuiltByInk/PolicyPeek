@@ -22,8 +22,9 @@ real record, not an empty log.
 - **Scanner:** Dockerfile `RUN` lines that install with pip, uv, npm, pnpm or yarn now count (`packages/cli/src/scanner/install.ts`).
   Only package names are read, never versions, URLs, option values or comments. Not covered: heredocs and `sh -c "..."`. The
   Action bundle was rebuilt. `/stack/` and the editor extension use the same parser.
-- **MCP:** `lookup_tool`, `compare_plans` and `find_compliant_alternatives` take the vendor as `tool` or `domain`. Two different
-  vendors are refused.
+- **MCP:** all six read tools about one vendor take it as `tool` or `domain`: `lookup_tool`, `compare_plans`, `get_opt_out_guide`,
+  `find_compliant_alternatives`, `search_safe_alternatives` and `get_policy_changes`. The last one used to ignore `domain` and
+  return every vendor's changes. Two different vendors are refused.
 
 ## 2026-12-26: Post-launch QA fixes (built and tested locally, not deployed)
 
