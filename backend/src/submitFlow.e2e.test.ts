@@ -580,7 +580,7 @@ describe.skipIf(!DatabaseSync)("submit flow, end to end", () => {
 
     expect(email.send).toHaveBeenCalledTimes(1);
     const heldBody = (email.send.mock.calls as unknown as Array<[{ text: string; to: string }]>)[0][0];
-    expect(heldBody.to).toBe("elliotink@pm.me");
+    expect(heldBody.to).toBe("elliot@getpolicypeek.com");
     // Since 2026-11-18 held alerts carry per-tool detail, including the policy URL (as text).
     expect(heldBody.text).toContain("held-tool.com - check #1");
     expect(heldBody.text).toContain("Policy checked: https://held-tool.com/privacy");

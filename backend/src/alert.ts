@@ -1,6 +1,6 @@
 import type { Env } from "./index";
 
-// Pushes a short plain-text email to elliotink@pm.me via a Cloudflare
+// Pushes a short plain-text email to elliot@getpolicypeek.com via a Cloudflare
 // Email Sending binding (ALERT_EMAIL) pinned to that one destination.
 // Elliot does not use Telegram, so this replaced the previous bot path.
 //
@@ -11,7 +11,7 @@ import type { Env } from "./index";
 
 export const ALERT_FROM_EMAIL = "privacy@mail.getpolicypeek.com";
 export const ALERT_FROM_NAME = "PolicyPeek";
-export const ALERT_TO = "elliotink@pm.me";
+export const ALERT_TO = "elliot@getpolicypeek.com";
 export const ALERT_REPLY_TO = ALERT_TO; // replies go to Elliot, not privacy@
 export const ALERT_TIMEOUT_MS = 5_000;
 const MAX_TEXT = 3500;
