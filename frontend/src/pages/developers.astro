@@ -1,7 +1,21 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { ACTION_WORKFLOW, API_V2, CLI_QUICKSTART, CONFIG_EXAMPLE, DEV_TOOLS_RELEASED, MCP_SETUPS, PRESETS, quickstart, UNRELEASED_NOTE } from "../devtools";
+import { orgRef, SITE } from "../siteEntity";
 const API = import.meta.env.PUBLIC_API_BASE_URL;
+const pageTitle = "MCP server, CLI and API for developers";
+const pageDescription = "Check what AI vendors' published policies say about training on your data, from your coding agent, terminal, CI or code. MCP server, CLI, GitHub Action and API.";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: pageTitle,
+  description: pageDescription,
+  url: `${SITE}/developers/`,
+  mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE}/developers/` },
+  inLanguage: "en-GB",
+  author: orgRef,
+  publisher: orgRef,
+};
 const SECTIONS = [
   { id: "mcp", title: "MCP server", text: "For coding agents" },
   { id: "cli", title: "Command line", text: "For your terminal" },
@@ -10,7 +24,7 @@ const SECTIONS = [
   { id: "api", title: "API", text: "For your own code" },
 ];
 ---
-<Layout title="MCP server, CLI and API for developers" description="Check what AI vendors' published policies say about training on your data, from your coding agent, terminal, CI or code. MCP server, CLI, GitHub Action and API.">
+<Layout title={pageTitle} description={pageDescription} jsonLd={jsonLd} markdownAlt="/developers.md">
   <h1>Check AI vendors from your agent, terminal or CI</h1>
   <p class="lead">Get the published data-training policy behind an SDK, API or MCP server, with the quote and source, before you add it. No sign-up. Not legal advice.</p>
 

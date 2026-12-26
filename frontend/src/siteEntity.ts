@@ -12,8 +12,14 @@ export const ORG_ALT_NAME = "PolicyPeek: AI Privacy Policy Checker";
 export const ORG_DESCRIPTION =
   "PolicyPeek is a free AI privacy policy checker at getpolicypeek.com. It reads AI tools' own privacy policies and terms and says whether each tool trains on your data, with the quoted clause, source link and date checked. Not affiliated with policypeek.com.";
 
-// TODO: official profiles only, added once confirmed by Elliot.
-export const SAME_AS: string[] = [];
+// Official profiles for Organization.sameAs entity disambiguation.
+// Append Chrome Web Store, LinkedIn, X, Product Hunt, Dev.to, etc. once live/confirmed.
+export const SAME_AS: string[] = [
+  "https://github.com/BuiltByInk/PolicyPeek",
+  "https://github.com/BuiltByInk/policypeek-action",
+  "https://github.com/marketplace/actions/policypeek-ai-vendor-check",
+  "https://x.com/inkllm",
+];
 
 export const organizationLd = {
   "@context": "https://schema.org",

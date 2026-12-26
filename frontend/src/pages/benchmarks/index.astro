@@ -78,7 +78,7 @@ const jsonLd = [
   },
 ];
 ---
-<Layout title={pageTitle} titleSuffix={false} description={pageDescription} jsonLd={jsonLd} ogImage="/og-state-of-ai-privacy.png" ogImageAlt="PolicyPeek report: State of AI Privacy. What AI tools' own policies say about training on your data.">
+<Layout title={pageTitle} titleSuffix={false} description={pageDescription} jsonLd={jsonLd} markdownAlt="/benchmarks.md" ogImage="/og-state-of-ai-privacy.png" ogImageAlt="PolicyPeek report: State of AI Privacy. What AI tools' own policies say about training on your data.">
   <p class="eyebrow">PolicyPeek report · {stats.latestCheckedDate ? <>Policies checked to <time datetime={stats.latestCheckedDate}>{latestDateText}</time></> : "Live catalog"} · {LICENSE_NAME}</p>
   <h1>State of AI Privacy</h1>
   <p class="lead">
