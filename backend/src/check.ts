@@ -4,7 +4,7 @@ import { isPublicSuffix, registrableDomain } from "./domainUtil";
 import { cleanText } from "./textUtil";
 import { safeFetchTextWithFinalUrl, SsrfBlockedError } from "./ssrf";
 import { extractFacts, type ExtractedFacts } from "./extraction";
-import { getClientIp, resolveTier, type Tier } from "./auth";
+import { getClientIp, resolveCaller, type Caller } from "./auth";
 import { cleanHtmlToText, isThinContent } from "./htmlClean";
 import { tryReserveDailySlot, releaseDailySlot } from "./rateLimit";
 import { isKnownSharedDomain } from "./sharedDomains";
@@ -57,13 +57,14 @@ export async function readBodyLimited(request: Request, maxBytes: number): Promi
   return new TextDecoder().decode(buf);
 }
 
-// Only a paid-key caller (in practice: Elliot's batch-submit script) may set
-// a tool's display name. The website form and the extension never send one,
-// so an anonymous caller supplying a name is someone hitting the API
-// directly -- the tool then just shows its domain. (2026-09-19, Elliot's
-// ruling: option A on the name question in DECISIONS_NEEDED.md.)
-export function nameForTier(tier: Tier, raw: unknown): string | null {
-  return tier === "paid" ? cleanSubmittedName(raw) : null;
+// Only a key we added by hand (Elliot's batch-submit script) may set a tool's
+// display name. The website form and the extension never send one, so anyone
+// else supplying a name is hitting the API directly -- the tool then just shows
+// its domain. (2026-09-19, Elliot's ruling: option A on the name question in
+// DECISIONS_NEEDED.md.) "Paid" is not enough since customers got their own Pro
+// keys (24 Dec 2026): a new domain can publish without review, name included.
+export function nameForCaller(caller: Pick<Caller, "operator">, raw: unknown): string | null {
+  return caller.operator ? cleanSubmittedName(raw) : null;
 }
 
 interface CheckBody {
@@ -487,7 +488,8 @@ export async function handleCheck(request: Request, env: Env, ctx: ExecutionCont
   // to GET /v1/lookup, rather than the old hard 401 on any unregistered
   // caller -- the daily cap below is what actually protects the costly
   // path (fetch + LLM extraction) now, not key possession.
-  const tier = await resolveTier(request, env);
+  const caller = await resolveCaller(request, env);
+  const { tier } = caller;
   // The remote MCP server asks for Pro only (Elliot's ruling, 2026-12-24), so its
   // users never draw on a daily slot. Opt-in, so it can only refuse more. Checked
   // before the slot is reserved.
@@ -535,7 +537,7 @@ export async function handleCheck(request: Request, env: Env, ctx: ExecutionCont
   // must give the slot back before the Worker returns its 500, or a caller
   // could lose their daily check to our failure.
   try {
-    return await processCheck(request, env, ctx, tier, failed);
+    return await processCheck(request, env, ctx, caller, failed);
   } catch (err) {
     await failed(new Response(null, { status: 500 })).catch(() => {});
     throw err;
@@ -546,7 +548,7 @@ async function processCheck(
   request: Request,
   env: Env,
   ctx: ExecutionContext,
-  tier: Tier,
+  caller: Caller,
   failed: (response: Response) => Promise<Response>
 ): Promise<Response> {
   // A legitimate submission is three short strings. Read the body as text
@@ -571,7 +573,7 @@ async function processCheck(
   // daily slot was already reserved.
   const domain = typeof body.domain === "string" ? body.domain.trim().toLowerCase() : undefined;
   const rawSourceUrl = typeof body.source_url === "string" ? body.source_url.trim() : undefined;
-  const name = nameForTier(tier, body.name);
+  const name = nameForCaller(caller, body.name);
   const holdForReview = body.hold_for_review === true;
 
   // A public suffix (co.uk, github.io, vercel.app ...) isn't anyone's domain:

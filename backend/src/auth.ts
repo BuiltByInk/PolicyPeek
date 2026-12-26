@@ -29,8 +29,21 @@ const LAST_USED_STEP_MS = 60 * 60 * 1000;
 // request, so cancelling or revoking takes effect at once. `tier` only counts
 // for keys added by hand (user_id NULL).
 export async function resolveTier(request: Request, env: Env): Promise<Tier> {
+  return (await resolveCaller(request, env)).tier;
+}
+
+export interface Caller {
+  tier: Tier;
+  /** The key was added by hand (Elliot's own scripts). Never true for a key a customer made. */
+  operator: boolean;
+}
+
+const FREE_CALLER: Caller = { tier: "free", operator: false };
+
+/** Like resolveTier, for callers that must tell our own keys from customers' paid ones. */
+export async function resolveCaller(request: Request, env: Env): Promise<Caller> {
   const key = request.headers.get("X-Api-Key");
-  if (!key) return "free";
+  if (!key) return FREE_CALLER;
 
   const hash = await sha256Hex(key);
   const row = await env.DB.prepare(
@@ -42,11 +55,11 @@ export async function resolveTier(request: Request, env: Env): Promise<Tier> {
     .bind(hash)
     .first<ApiKeyRow>();
 
-  if (!row) return "free";
-  if (row.user_id === null) return row.tier;
-  if (!isActivePro(row.plan, row.subscription_status)) return "free";
+  if (!row) return FREE_CALLER;
+  if (row.user_id === null) return { tier: row.tier, operator: row.tier === "paid" };
+  if (!isActivePro(row.plan, row.subscription_status)) return FREE_CALLER;
   await recordUse(env, row);
-  return "paid";
+  return { tier: "paid", operator: false };
 }
 
 // At most one write per key per hour. Failing to record it must not fail the request.
