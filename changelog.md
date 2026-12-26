@@ -12,6 +12,19 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-26: Pre-launch security fixes (built and tested locally, not deployed)
+
+- **Tool names:** only a key we added by hand can set a new tool's public name. Pro customers' own keys no longer can.
+- **Pro checks:** a Pro account can request 100 new checks a day, over all its keys (Elliot, 26 Dec 2026). It had no limit. The pricing
+  and privacy pages say so. Keys added by hand still have none.
+- **Stripe events:** an event is recorded as handled only after it has been applied, so Stripe's retry works after a failure.
+  Late events can't bring a canceled subscription back or change a newer one. A returning customer who checks out under a new
+  Stripe customer is activated, unless a subscription is still in use. That case is logged for a manual refund or merge.
+- **Request size:** the sign-in, checkout, watchlist and Stripe webhook routes stop reading at a fixed size.
+- **Blocked addresses (`ssrf.ts`, needs Elliot's sign-off):** adds `168.63.129.16`, `192.88.99.0/24` and every IPv6 address outside
+  the public range `2000::/3`, plus the IPv6 documentation ranges.
+- **CLI:** `policypeek diff` no longer treats a folder that only contains a repository's files as a repository.
+
 ## 2026-12-26: Post-launch QA fixes (built and tested locally, not deployed)
 
 - **Product domains in the other tools:** site search, `policypeek lookup` and the MCP server's lookups now use the same aliases as

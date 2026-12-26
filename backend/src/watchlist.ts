@@ -1,6 +1,7 @@
 import type { Env } from "./index";
 import { generateRandomToken, normalizeEmail, planLimits, requireCustomerSession, type PlanLimits } from "./customerAuth";
 import { sanitizeDomain } from "./billing";
+import { readJsonBody } from "./jsonBody";
 import {
   TEST_SUBJECT,
   WEBHOOK_NAMES,
@@ -193,12 +194,8 @@ export async function handleCreateWatchlist(request: Request, env: Env): Promise
     return Response.json({ error: "subscription_required" }, { status: 403 });
   }
 
-  let body: { name?: unknown; alert_email?: unknown } & WebhookInput;
-  try {
-    body = (await request.json()) as typeof body;
-  } catch {
-    return Response.json({ error: "invalid_json" }, { status: 400 });
-  }
+  const body = await readJsonBody<{ name?: unknown; alert_email?: unknown } & WebhookInput>(request);
+  if (body instanceof Response) return body;
 
   const name = typeof body.name === "string" ? body.name.trim() : "";
   if (name.length < 1 || name.length > 120) {
@@ -253,12 +250,8 @@ export async function handleUpdateWatchlist(
     .first<WatchlistRow>();
   if (!owned) return Response.json({ error: "not_found" }, { status: 404 });
 
-  let body: { name?: unknown; alert_email?: unknown } & WebhookInput;
-  try {
-    body = (await request.json()) as typeof body;
-  } catch {
-    return Response.json({ error: "invalid_json" }, { status: 400 });
-  }
+  const body = await readJsonBody<{ name?: unknown; alert_email?: unknown } & WebhookInput>(request);
+  if (body instanceof Response) return body;
 
   let nextName = owned.name;
   if (body.name !== undefined) {
@@ -363,12 +356,8 @@ export async function handleAddWatchlistItem(
     .first<{ id: number }>();
   if (!owned) return Response.json({ error: "not_found" }, { status: 404 });
 
-  let body: { domain?: unknown; custom_policy_url?: unknown };
-  try {
-    body = (await request.json()) as { domain?: unknown; custom_policy_url?: unknown };
-  } catch {
-    return Response.json({ error: "invalid_json" }, { status: 400 });
-  }
+  const body = await readJsonBody<{ domain?: unknown; custom_policy_url?: unknown }>(request);
+  if (body instanceof Response) return body;
 
   const domain = sanitizeDomain(body.domain);
   if (!domain) {

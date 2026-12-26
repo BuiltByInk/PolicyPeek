@@ -278,7 +278,7 @@ describe("handleCheck security edges (2026-09-19 independent review)", () => {
   });
 
   it("a caller with a paid key can still set a name; an anonymous caller's name is ignored", async () => {
-    // Behaviour is covered by nameForTier's unit tests; this just confirms the
+    // Behaviour is covered by nameForCaller's unit tests; this just confirms the
     // request is accepted with a name field present.
     const { env } = makeFakeEnvWithLog();
     const res = await handleCheck(

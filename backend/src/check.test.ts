@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isSourceHostAllowedForDomain, cleanSubmittedName, nameForTier, isSameSiteAfterRedirect, sourceHostChanged, sourceUrlChanged, unexpectedFirstSourceHost, readBodyLimited } from "./check";
+import { isSourceHostAllowedForDomain, cleanSubmittedName, nameForCaller, isSameSiteAfterRedirect, sourceHostChanged, sourceUrlChanged, unexpectedFirstSourceHost, readBodyLimited } from "./check";
 
 // Regression coverage for a real bug: the original check used a bare
 // hostname.endsWith(domain), which let "evil-acme.com" pass for domain
@@ -75,14 +75,14 @@ describe("cleanSubmittedName", () => {
   });
 });
 
-describe("nameForTier", () => {
-  it("ignores a submitted name from a free/anonymous caller", () => {
-    expect(nameForTier("free", "Stripe")).toBeNull();
+describe("nameForCaller", () => {
+  it("ignores a submitted name from anyone but us, a paying customer included", () => {
+    expect(nameForCaller({ operator: false }, "Stripe")).toBeNull();
   });
 
-  it("keeps a cleaned name for a paid-key caller", () => {
-    expect(nameForTier("paid", "  Acme AI ")).toBe("Acme AI");
-    expect(nameForTier("paid", undefined)).toBeNull();
+  it("keeps a cleaned name for a key we added by hand", () => {
+    expect(nameForCaller({ operator: true }, "  Acme AI ")).toBe("Acme AI");
+    expect(nameForCaller({ operator: true }, undefined)).toBeNull();
   });
 });
 

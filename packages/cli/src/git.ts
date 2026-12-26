@@ -16,10 +16,17 @@ export function checkRef(ref: string): string {
   return ref;
 }
 
+/**
+ * Settings that a repo's own files must not decide. Without safe.bareRepository, git
+ * treats a folder that merely contains HEAD, objects/, refs/ and config as a repository.
+ * Such a folder can be committed to any project, and its config can name commands to run.
+ */
+const SAFE_CONFIG = ["core.hooksPath=/dev/null", "core.fsmonitor=false", "safe.bareRepository=explicit"].flatMap((c) => ["-c", c]);
+
 const BATCH_BYTES = 32 * 1024 * 1024;
 
 function git(cwd: string, args: string[], input?: string): Buffer {
-  return execFileSync("git", ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", ...args], {
+  return execFileSync("git", [...SAFE_CONFIG, ...args], {
     cwd,
     input: input ?? "",
     shell: false,
