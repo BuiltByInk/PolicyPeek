@@ -41,7 +41,7 @@ const DOH_RECORD_TYPES = ["A", "AAAA"] as const;
 
 export class SsrfBlockedError extends Error {}
 
-function isBlockedIpv4(a: number, b: number, c: number = -1): boolean {
+function isBlockedIpv4(a: number, b: number, c: number, d: number): boolean {
   // Documentation ranges and the IETF protocol block are never real targets.
   if (a === 192 && b === 0 && (c === 0 || c === 2)) return true; // 192.0.0.0/24, 192.0.2.0/24 (TEST-NET-1)
   if (a === 198 && b === 51 && c === 100) return true; // TEST-NET-2
@@ -54,6 +54,8 @@ function isBlockedIpv4(a: number, b: number, c: number = -1): boolean {
   if (a === 172 && b >= 16 && b <= 31) return true; // RFC1918
   if (a === 192 && b === 168) return true; // RFC1918
   if (a === 169 && b === 254) return true; // link-local + cloud metadata
+  if (a === 168 && b === 63 && c === 129 && d === 16) return true; // Azure's internal platform address, public-looking
+  if (a === 192 && b === 88 && c === 99) return true; // retired 6to4 relays
   if (a === 0) return true;
   return false;
 }
@@ -111,7 +113,7 @@ export function isBlockedIpLiteral(rawHostname: string): boolean {
 
   const ipv4 = hostname.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (ipv4) {
-    return isBlockedIpv4(Number(ipv4[1]), Number(ipv4[2]), Number(ipv4[3]));
+    return isBlockedIpv4(Number(ipv4[1]), Number(ipv4[2]), Number(ipv4[3]), Number(ipv4[4]));
   }
 
   const groups = expandIpv6(hostname);
@@ -126,7 +128,7 @@ export function isBlockedIpLiteral(rawHostname: string): boolean {
   if (groups[0] === 0x2001 && groups[1] === 0) return true; // Teredo tunnelling
   // SIIT-translated IPv4: ::ffff:0:a.b.c.d
   if (groups.slice(0, 4).every(isZero) && groups[4] === 0xffff && groups[5] === 0) {
-    return isBlockedIpv4((groups[6] >> 8) & 0xff, groups[6] & 0xff, (groups[7] >> 8) & 0xff);
+    return isBlockedIpv4((groups[6] >> 8) & 0xff, groups[6] & 0xff, (groups[7] >> 8) & 0xff, groups[7] & 0xff);
   }
 
   // IPv4-mapped / IPv4-compatible: ::ffff:a.b.c.d or ::a.b.c.d
@@ -134,8 +136,15 @@ export function isBlockedIpLiteral(rawHostname: string): boolean {
     const a = (groups[6] >> 8) & 0xff;
     const b = groups[6] & 0xff;
     const c = (groups[7] >> 8) & 0xff;
-    return isBlockedIpv4(a, b, c);
+    return isBlockedIpv4(a, b, c, groups[7] & 0xff);
   }
+
+  // Public IPv6 addresses are all in 2000::/3. Everything else is refused rather than
+  // listed: multicast ff00::/8, retired site-local fec0::/10, discard 100::/64, and
+  // whatever gets reserved next.
+  if ((groups[0] & 0xe000) !== 0x2000) return true;
+  if (groups[0] === 0x2001 && groups[1] === 0xdb8) return true; // documentation
+  if (groups[0] === 0x3fff && groups[1] < 0x1000) return true; // documentation 3fff::/20
 
   return false;
 }

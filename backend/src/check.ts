@@ -4,9 +4,9 @@ import { isPublicSuffix, registrableDomain } from "./domainUtil";
 import { cleanText } from "./textUtil";
 import { safeFetchTextWithFinalUrl, SsrfBlockedError } from "./ssrf";
 import { extractFacts, type ExtractedFacts } from "./extraction";
-import { getClientIp, resolveTier, type Tier } from "./auth";
+import { getClientIp, resolveCaller, type Caller } from "./auth";
 import { cleanHtmlToText, isThinContent } from "./htmlClean";
-import { tryReserveDailySlot, releaseDailySlot } from "./rateLimit";
+import { CUSTOMER_DAILY_CHECK_CAP, tryReserveCustomerSlot, tryReserveDailySlot, releaseDailySlot } from "./rateLimit";
 import { isKnownSharedDomain } from "./sharedDomains";
 import { allowedCrossDomainSource } from "./crossDomainSources";
 import { evaluateAutoPublish } from "./autoPublish";
@@ -57,13 +57,14 @@ export async function readBodyLimited(request: Request, maxBytes: number): Promi
   return new TextDecoder().decode(buf);
 }
 
-// Only a paid-key caller (in practice: Elliot's batch-submit script) may set
-// a tool's display name. The website form and the extension never send one,
-// so an anonymous caller supplying a name is someone hitting the API
-// directly -- the tool then just shows its domain. (2026-09-19, Elliot's
-// ruling: option A on the name question in DECISIONS_NEEDED.md.)
-export function nameForTier(tier: Tier, raw: unknown): string | null {
-  return tier === "paid" ? cleanSubmittedName(raw) : null;
+// Only a key we added by hand (Elliot's batch-submit script) may set a tool's
+// display name. The website form and the extension never send one, so anyone
+// else supplying a name is hitting the API directly -- the tool then just shows
+// its domain. (2026-09-19, Elliot's ruling: option A on the name question in
+// DECISIONS_NEEDED.md.) "Paid" is not enough since customers got their own Pro
+// keys (24 Dec 2026): a new domain can publish without review, name included.
+export function nameForCaller(caller: Pick<Caller, "operator">, raw: unknown): string | null {
+  return caller.operator ? cleanSubmittedName(raw) : null;
 }
 
 interface CheckBody {
@@ -487,7 +488,8 @@ export async function handleCheck(request: Request, env: Env, ctx: ExecutionCont
   // to GET /v1/lookup, rather than the old hard 401 on any unregistered
   // caller -- the daily cap below is what actually protects the costly
   // path (fetch + LLM extraction) now, not key possession.
-  const tier = await resolveTier(request, env);
+  const caller = await resolveCaller(request, env);
+  const { tier, customerId } = caller;
   // The remote MCP server asks for Pro only (Elliot's ruling, 2026-12-24), so its
   // users never draw on a daily slot. Opt-in, so it can only refuse more. Checked
   // before the slot is reserved.
@@ -504,10 +506,13 @@ export async function handleCheck(request: Request, env: Env, ctx: ExecutionCont
   // check-then-record-on-success, which is what let concurrent requests all
   // pass the old check before any of them recorded (see DECISIONS_NEEDED.md,
   // 2026-09-06).
-  let reservedSlot = false;
+  //
+  // A customer's Pro key draws on its account's own daily checks, not on the
+  // free one. Keys added by hand have no cap.
+  let reservedSlot: string | undefined;
   let reservedBucket: string | undefined;
-  if (tier === "free") {
-    const reservation = await tryReserveDailySlot(env, clientIp);
+  if (tier === "free" || customerId !== null) {
+    const reservation = customerId !== null ? await tryReserveCustomerSlot(env, customerId) : await tryReserveDailySlot(env, clientIp);
     if (!reservation.reserved) {
       const headers = new Headers();
       if (reservation.resetsAt) {
@@ -518,16 +523,17 @@ export async function handleCheck(request: Request, env: Env, ctx: ExecutionCont
         {
           error: reservation.reason === "global_cap" ? "daily_capacity_reached" : "daily_check_limit_reached",
           resets_at: reservation.resetsAt,
+          ...(customerId !== null ? { daily_limit: CUSTOMER_DAILY_CHECK_CAP } : {}),
         },
         { status: 429, headers }
       );
     }
-    reservedSlot = true;
+    reservedSlot = reservation.slot;
     reservedBucket = reservation.bucket;
   }
 
   async function failed(response: Response): Promise<Response> {
-    if (reservedSlot) await releaseDailySlot(env, clientIp, reservedBucket);
+    if (reservedSlot) await releaseDailySlot(env, reservedSlot, reservedBucket);
     return response;
   }
 
@@ -535,7 +541,7 @@ export async function handleCheck(request: Request, env: Env, ctx: ExecutionCont
   // must give the slot back before the Worker returns its 500, or a caller
   // could lose their daily check to our failure.
   try {
-    return await processCheck(request, env, ctx, tier, failed);
+    return await processCheck(request, env, ctx, caller, failed);
   } catch (err) {
     await failed(new Response(null, { status: 500 })).catch(() => {});
     throw err;
@@ -546,7 +552,7 @@ async function processCheck(
   request: Request,
   env: Env,
   ctx: ExecutionContext,
-  tier: Tier,
+  caller: Caller,
   failed: (response: Response) => Promise<Response>
 ): Promise<Response> {
   // A legitimate submission is three short strings. Read the body as text
@@ -571,7 +577,7 @@ async function processCheck(
   // daily slot was already reserved.
   const domain = typeof body.domain === "string" ? body.domain.trim().toLowerCase() : undefined;
   const rawSourceUrl = typeof body.source_url === "string" ? body.source_url.trim() : undefined;
-  const name = nameForTier(tier, body.name);
+  const name = nameForCaller(caller, body.name);
   const holdForReview = body.hold_for_review === true;
 
   // A public suffix (co.uk, github.io, vercel.app ...) isn't anyone's domain:

@@ -501,7 +501,8 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
           }
           if (status === 429) {
             const reset = typeof data.resets_at === "string" ? ` It resets at ${data.resets_at}.` : "";
-            return problem(data.error === "daily_capacity_reached" ? `PolicyPeek has reached its check limit for today.${reset}` : `Today's free check has been used.${reset}`);
+            if (data.error === "daily_capacity_reached") return problem(`PolicyPeek has reached its check limit for today.${reset}`);
+            return problem(typeof data.daily_limit === "number" ? `This account's ${data.daily_limit} checks for today have been used.${reset}` : `Today's free check has been used.${reset}`);
           }
           const code = typeof data.error === "string" ? data.error.slice(0, 80) : `status ${status}`;
           return problem(`Not submitted: ${code}. No verdict was given.`);
