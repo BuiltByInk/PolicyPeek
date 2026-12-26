@@ -238,6 +238,7 @@ describe("lookup", () => {
       "some random text": null,
     };
     for (const [q, want] of Object.entries(cases)) assert.equal(resolveVendor(q), want, q);
+    assert.equal(resolveVendor("chatgpt.com", { aliases: false }), "chatgpt.com");
   });
   it("shows the evidence, and says which plans are not verified", async (t) => {
     const r = await run(tempRepo(t, {}), ["lookup", "@anthropic-ai/sdk", "--offline"]);

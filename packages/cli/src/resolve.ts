@@ -6,8 +6,9 @@ const ECOSYSTEMS: FingerprintEcosystem[] = ["npm", "pypi", "mcp", "host", "env",
 /**
  * A domain, URL, product name, package, env key name, API host or MCP server ->
  * the vendor domain. Null when nothing matches and it isn't a domain itself.
+ * `aliases: false` keeps chatgpt.com as itself, for audits, whose rules compare exact names.
  */
-export function resolveVendor(query: string): string | null {
+export function resolveVendor(query: string, { aliases = true }: { aliases?: boolean } = {}): string | null {
   const q = query.trim();
   if (!q || q.length > 300) return null;
   let host = q.toLowerCase();
@@ -19,7 +20,7 @@ export function resolveVendor(query: string): string | null {
   const entries = CATALOG_REGISTRY.entries;
   const byDomain = entries.find((e) => host === e.domain || host.endsWith(`.${e.domain}`));
   if (byDomain) return byDomain.domain;
-  const byAlias = catalogDomainForHost(host);
+  const byAlias = aliases ? catalogDomainForHost(host) : null;
   if (byAlias) return byAlias;
   for (const identifier of new Set([q, host])) {
     for (const ecosystem of ECOSYSTEMS) {

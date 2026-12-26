@@ -1,5 +1,6 @@
 import { evaluateContext } from "../../../packages/core/src/evaluate.ts";
 import type { LookupV2Response } from "../../../packages/core/src/types.ts";
+import { aliasTarget } from "../domainAliases";
 import type { Env } from "../index";
 import { loadTools, normalizeHost } from "./tierFactsDb";
 import { recordUnknownDemand } from "./unknownDemand";
@@ -16,7 +17,10 @@ export async function handleLookupV2(request: Request, env: Env, ctx: ExecutionC
   const context = params.get("context") ?? "consumer_free";
   if (!isContext(context)) return badRequest("invalid_context", `context must be one of ${CONTEXTS.join(", ")}`);
 
-  const tool = (await loadTools(env, [host])).get(host);
+  // An entry for the host itself or a parent always wins over an alias.
+  const alias = aliasTarget(host);
+  const tools = await loadTools(env, alias ? [host, alias] : [host]);
+  const tool = tools.get(host) ?? (alias ? tools.get(alias) : undefined);
   if (!tool) {
     ctx.waitUntil(recordUnknownDemand(env, [host]));
     return Response.json({ error: "not_found", domain: host }, { status: 404 });

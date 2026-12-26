@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 // Writes the content script's page matches into manifest.json: one explicit
-// pattern per catalog domain that belongs to a single product. Never a wildcard
-// host. Run it after scripts/generate-registry-snapshot.mjs.
+// pattern per catalog domain that belongs to a single product, and per alias of
+// one (aliases.js). Never a wildcard host. Run it after scripts/generate-registry-snapshot.mjs.
 // Usage: node extension/scripts/sync-manifest-matches.mjs [--check]
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { DOMAIN_ALIASES } from "../aliases.js";
 
 const MANIFEST = new URL("../manifest.json", import.meta.url);
 const CATALOG = new URL("../catalog-domains.json", import.meta.url);
 const DOMAIN = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
 export function matchesFor(catalog) {
-  return Object.entries(catalog.domains)
-    .filter(([, e]) => e.match)
-    .map(([domain]) => {
+  const domains = Object.keys(catalog.domains).filter((d) => catalog.domains[d].match);
+  const aliases = Object.keys(DOMAIN_ALIASES).filter((a) => domains.includes(DOMAIN_ALIASES[a]));
+  return [...new Set([...domains, ...aliases])]
+    .map((domain) => {
       if (!DOMAIN.test(domain)) throw new Error(`Not a plain domain: ${domain}`);
       // In a match pattern, *. covers the domain itself and its subdomains.
       return `https://*.${domain}/*`;

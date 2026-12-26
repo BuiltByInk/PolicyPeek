@@ -34,14 +34,11 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 
 ## Open (2026-12-26): found in the post-launch QA
 
-- [ ] **The extension doesn't run on chatgpt.com or claude.ai.** Its page matches come from catalog domains, so there is no
-      on-page badge there (the popup works once the API fix is deployed). Adding them needs a store update, and Chrome may ask
-      users to approve the new sites.
 - [ ] **Cloudflare hides email addresses in the HTML.** On 19 tool pages, opt-out addresses such as support@kling.ai are sent as
       "[email protected]" and restored by script. Search engines, AI crawlers and visitors without JavaScript don't see them. Turn
       off Email Address Obfuscation in the Cloudflare dashboard.
 - [ ] **`/tools/gemini.com` and `/tools/chatgpt.ai` redirect to the Google and OpenAI cards.** Confirm both addresses belong to
-      those vendors, or remove the redirects. They are left out of the new alias list.
+      those vendors, or remove the redirects. Neither is in the alias lists.
 - [ ] **Company-wide cards contradict themselves.** The five cards say "Trains by default? Not verified for this product", then list
       "Trains on user data: Yes" further down. A test requires that row to match the catalog, so it was left alone. Show "Not
       verified for this product" there too?
@@ -58,7 +55,7 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 - [ ] **The 22 December opt-out package is live.** All ten cards say the opt-out is on the free plan. The 24 December review
       found the evidence too weak for eight: openai, jetbrains, granola, claude, kimi, mistral, kling, photoroom. The repo
       mirrors live. Keep them, or set those eight back to `unclear`.
-- [ ] **Extension update:** the content script now matches 138 sites (was 81). Chrome may ask existing users to approve this again.
+- [ ] **Extension update:** the content script now matches 144 sites (was 81). Chrome may ask existing users to approve this again.
 
 ## Open (2026-12-24): publishing the editor extension
 

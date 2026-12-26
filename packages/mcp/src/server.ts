@@ -162,7 +162,7 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
     const vendors = new Map<string, DetectedVendor>();
     const unrecognized: string[] = [];
     for (const query of input.tools) {
-      const domain = resolveVendor(query);
+      const domain = resolveVendor(query, { aliases: false });
       if (!domain) unrecognized.push(query);
       else if (!vendors.has(domain)) vendors.set(domain, { domain, inferred_name: domain, inferred_context: config.context, sources: [] });
     }

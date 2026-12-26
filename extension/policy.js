@@ -1,5 +1,6 @@
 // A team's policypeek.json, kept in chrome.storage.local and never sent anywhere.
 // Same file and same meaning as the PolicyPeek CLI, for the rules a browser can check.
+import { aliasTarget } from "./aliases.js";
 import { BADGE_COPY } from "./badgeCopy.js";
 import { isVerdict, PLANS } from "./plans.js";
 
@@ -83,10 +84,10 @@ export function uncheckedRules(policy) {
   ].filter(Boolean);
 }
 
-/** The listed domain that covers a host: the host itself or a parent of it. */
+/** The listed domain that covers a host: the host itself, a parent of it, or the domain it is an alias of. */
 function covering(list, hostname) {
-  const host = `.${hostname.toLowerCase().replace(/\.$/, "")}`;
-  return (list ?? []).map((d) => d.toLowerCase().replace(/^www\./, "")).find((d) => host.endsWith(`.${d}`));
+  const hosts = [hostname.toLowerCase().replace(/\.$/, ""), aliasTarget(hostname)].filter(Boolean).map((h) => `.${h}`);
+  return (list ?? []).map((d) => d.toLowerCase().replace(/^www\./, "")).find((d) => hosts.some((h) => h.endsWith(`.${d}`)));
 }
 
 /**

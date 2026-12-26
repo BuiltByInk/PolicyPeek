@@ -14,14 +14,24 @@ real record, not an empty log.
 
 ## 2026-12-26: Post-launch QA fixes (built and tested locally, not deployed)
 
-- **Other vendor addresses:** `chatgpt.com`, `claude.ai`, `anthropic.com`, `copilot.com`, `duck.ai`, `notion.so` and `zoom.us` now
-  find their card in site search, API v1 and v2, the CLI and the MCP server (`packages/core/src/aliases.ts`). They returned
-  "not in the catalog", including in the extension popup on chatgpt.com. Site search also accepts subdomains.
+- **Product domains in the other tools:** site search, `policypeek lookup` and the MCP server's lookups now use the same aliases as
+  the API and extension (`packages/core/src/aliases.ts`; a test keeps the lists equal). MCP audits and signing still use exact
+  names. Site search also accepts subdomains such as `gemini.google.com`.
 - **Company-wide cards** (Amazon, Atlassian, Google, Microsoft, Vercel) no longer show PolicyPeek's own sentence as the vendor's
   words.
 - **CLI:** `lookup otter` finds otter.ai. The unknown-vendor advice no longer says `lookup` submits a policy. A failed `verify`
   suggests `--jwks`, not the `--offline` flag it doesn't have.
 - **Headers:** dropped `interest-cohort` from Permissions-Policy. Chrome logged a warning about it on every page.
+
+## 2026-12-26: Product domains resolve to their catalog entry (built and tested locally; not deployed)
+
+- **Extension:** `chatgpt.com`, `claude.ai`, `anthropic.com`, `perplexity.com`, `notion.so` and `duck.ai` now show the verdict
+  and plan switcher of the catalog entry that covers them, on the device (`extension/aliases.js`). Page matches: 144, was 138.
+  A team policy for `openai.com` also covers `chatgpt.com`. The hide button names the tool, not the domain.
+- **API:** `/v1/lookup` and `/v2/lookup` resolve the same aliases. `matched_domain` shows the entry used. Audits, badges and
+  attestations are unchanged.
+- **Shared domains:** `gemini.google.com`, `aistudio.google.com` and `copilot.microsoft.com` already found their parent entry.
+  They still get no label on the page.
 
 ## 2026-12-25: Launch catalogue brought into the repo (runbook step 3k; built and tested locally, not deployed)
 
