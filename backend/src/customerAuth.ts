@@ -1,5 +1,6 @@
 import type { Env } from "./index";
 import { getClientIp, isActivePro, sha256Hex } from "./auth";
+import { readJsonBody } from "./jsonBody";
 
 export type PlanTier = "free" | "starter" | "pro";
 export type SubscriptionStatus =
@@ -224,12 +225,8 @@ export async function handleRequestMagicLink(request: Request, env: Env): Promis
     );
   }
 
-  let body: { email?: unknown; next?: unknown };
-  try {
-    body = (await request.json()) as { email?: unknown; next?: unknown };
-  } catch {
-    return Response.json({ error: "invalid_json" }, { status: 400 });
-  }
+  const body = await readJsonBody<{ email?: unknown; next?: unknown }>(request);
+  if (body instanceof Response) return body;
 
   const email = normalizeEmail(body.email);
   if (!email) {
@@ -286,12 +283,8 @@ export async function handleRequestMagicLink(request: Request, env: Env): Promis
 }
 
 export async function handleVerifyMagicLink(request: Request, env: Env): Promise<Response> {
-  let body: { token?: unknown };
-  try {
-    body = (await request.json()) as { token?: unknown };
-  } catch {
-    return Response.json({ error: "invalid_json" }, { status: 400 });
-  }
+  const body = await readJsonBody<{ token?: unknown }>(request);
+  if (body instanceof Response) return body;
 
   if (typeof body.token !== "string" || body.token.length < 20 || body.token.length > 200) {
     return Response.json({ error: "invalid_token" }, { status: 400 });

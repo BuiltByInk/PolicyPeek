@@ -7,9 +7,13 @@ import {
   type PlanTier,
   type SubscriptionStatus,
 } from "./customerAuth";
+import { readBodyLimited } from "./check";
+import { readJsonBody } from "./jsonBody";
 
 const STRIPE_API_BASE = "https://api.stripe.com/v1";
 const WEBHOOK_TOLERANCE_SECONDS = 300;
+// Stripe's events are a few KB. The signature can only be checked after reading the body, so anyone can send one.
+const MAX_WEBHOOK_BYTES = 1_048_576;
 const DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 
 const VALID_SUBSCRIPTION_STATUSES = new Set<SubscriptionStatus>([
@@ -137,12 +141,8 @@ export async function handleCreateCheckoutSession(request: Request, env: Env): P
     return Response.json({ error: "stripe_not_configured" }, { status: 503 });
   }
 
-  let body: { plan?: unknown; interval?: unknown; email?: unknown; domains?: unknown };
-  try {
-    body = (await request.json()) as { plan?: unknown; interval?: unknown; email?: unknown; domains?: unknown };
-  } catch {
-    return Response.json({ error: "invalid_json" }, { status: 400 });
-  }
+  const body = await readJsonBody<{ plan?: unknown; interval?: unknown; email?: unknown; domains?: unknown }>(request);
+  if (body instanceof Response) return body;
 
   const plan = body.plan === "pro" ? "pro" : body.plan === "starter" ? "starter" : null;
   const interval = body.interval === "annual" ? "annual" : body.interval === "monthly" ? "monthly" : null;
@@ -270,174 +270,196 @@ export async function handleStripeWebhook(request: Request, env: Env): Promise<R
     return Response.json({ error: "webhook_not_configured" }, { status: 503 });
   }
 
-  const rawBody = await request.text();
+  const rawBody = await readBodyLimited(request, MAX_WEBHOOK_BYTES);
+  if (rawBody === null) {
+    return Response.json({ error: "payload_too_large" }, { status: 413 });
+  }
   const sigHeader = request.headers.get("Stripe-Signature");
   const valid = await verifyStripeSignature(rawBody, sigHeader, env.STRIPE_WEBHOOK_SECRET);
   if (!valid) {
     return Response.json({ error: "invalid_signature" }, { status: 400 });
   }
 
-  let event: StripeWebhookEvent;
+  let event: StripeWebhookEvent | null;
   try {
-    event = JSON.parse(rawBody) as StripeWebhookEvent;
+    event = JSON.parse(rawBody) as StripeWebhookEvent | null;
   } catch {
     return Response.json({ error: "invalid_json" }, { status: 400 });
   }
 
-  if (typeof event.id !== "string" || typeof event.type !== "string" || !event.data?.object) {
+  const obj = event?.data?.object;
+  if (typeof event?.id !== "string" || typeof event.type !== "string" || !obj) {
     return Response.json({ error: "invalid_event" }, { status: 400 });
   }
 
-  // Idempotency guard: ignore already-processed Stripe event IDs.
-  const inserted = await env.DB.prepare(
-    `INSERT OR IGNORE INTO stripe_webhook_events (event_id, event_type) VALUES (?, ?)`,
-  )
-    .bind(event.id, event.type)
-    .run();
-  if ((inserted.meta?.changes ?? 0) === 0) {
+  const done = await env.DB.prepare("SELECT 1 AS done FROM stripe_webhook_events WHERE event_id = ?").bind(event.id).first();
+  if (done) {
     return Response.json({ ok: true, duplicate: true });
   }
 
-  const obj = event.data.object;
+  // The event is recorded only after it has been applied. If anything here fails, Stripe
+  // gets an error and sends the event again. Recorded first, that retry would be dismissed
+  // as a duplicate, and a payment or a cancellation would be lost for good. Two copies at
+  // the same moment may both be applied, which gives the same result as one.
+  const ignored = !(await applyStripeEvent(env, event.type, obj));
+  await env.DB.prepare("INSERT OR IGNORE INTO stripe_webhook_events (event_id, event_type) VALUES (?, ?)")
+    .bind(event.id, event.type)
+    .run();
+  return Response.json(ignored ? { ok: true, ignored: true } : { ok: true });
+}
+
+const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
+
+/** Stripe never brings a subscription back from these. */
+const ENDED: readonly SubscriptionStatus[] = ["canceled", "incomplete_expired"];
+/** No working subscription, so a new purchase may replace the billing profile on file. */
+const LAPSED: readonly SubscriptionStatus[] = ["none", "incomplete", "unpaid", ...ENDED];
+
+/**
+ * Applies one verified event. False when it is of no use to us. Stripe doesn't promise
+ * to deliver events in order, and retries failed ones for days, so an event about a
+ * subscription that has ended, or that isn't the one on file, must not change the plan.
+ */
+async function applyStripeEvent(env: Env, type: string, obj: Record<string, unknown>): Promise<boolean> {
+  const customerId = str(obj.customer);
   const nowIso = new Date().toISOString();
 
-  if (event.type === "checkout.session.completed") {
-    if (
-      obj.mode !== "subscription" ||
-      (obj.payment_status !== "paid" && obj.payment_status !== "no_payment_required")
-    ) {
-      return Response.json({ ok: true, ignored: true });
-    }
+  if (type === "checkout.session.completed") return applyCheckout(env, obj, customerId, nowIso);
+  if (!customerId) return false;
 
-    const customerDetails = obj.customer_details as { email?: unknown } | undefined;
-    const rawEmail = customerDetails?.email ?? obj.customer_email;
-    const email = normalizeEmail(rawEmail);
-    const stripeCustomerId = typeof obj.customer === "string" ? obj.customer : null;
-    const stripeSubscriptionId = typeof obj.subscription === "string" ? obj.subscription : null;
-    const metadata = (obj.metadata as Record<string, string> | undefined) ?? {};
-    const plan: PlanTier = planFromMetadata(metadata.plan) ?? "starter";
-
-    if (email) {
-      const user = await ensureUserAndDefaultWatchlist(env, email);
-      if (user.stripe_customer_id && stripeCustomerId && user.stripe_customer_id !== stripeCustomerId) {
-        console.warn(
-          `[billing] Ignoring checkout.session.completed customer conflict for user ${user.id}: existing=${user.stripe_customer_id}, incoming=${stripeCustomerId}`,
-        );
-        return Response.json({ ok: true, ignored: true });
-      }
-      await env.DB.prepare(
-        `UPDATE users
-            SET stripe_customer_id = COALESCE(stripe_customer_id, ?),
-                stripe_subscription_id = COALESCE(?, stripe_subscription_id),
-                plan = ?,
-                subscription_status = 'active',
-                updated_at = ?
-          WHERE id = ?
-            AND (stripe_customer_id IS NULL OR ? IS NULL OR stripe_customer_id = ?)`,
-      )
-        .bind(stripeCustomerId, stripeSubscriptionId, plan, nowIso, user.id, stripeCustomerId, stripeCustomerId)
-        .run();
-
-      // Seed any stack domains carried over from /pricing/ into the user's primary watchlist.
-      if (typeof metadata.initial_domains === "string" && metadata.initial_domains.length > 0) {
-        const wl = await env.DB.prepare(
-          "SELECT id FROM watchlists WHERE user_id = ? ORDER BY id ASC LIMIT 1",
-        )
-          .bind(user.id)
-          .first<{ id: number }>();
-        if (wl) {
-          const maxTools = planLimits(plan, "active").maxTools;
-          const domains = metadata.initial_domains
-            .split(",")
-            .map((d) => sanitizeDomain(d))
-            .filter((d): d is string => d !== null)
-            .slice(0, maxTools);
-          for (const domain of domains) {
-            await env.DB.prepare(
-              "INSERT OR IGNORE INTO watchlist_items (watchlist_id, domain) VALUES (?, ?)",
-            )
-              .bind(wl.id, domain)
-              .run();
-          }
-        }
-      }
-    }
-    return Response.json({ ok: true });
-  }
-
-  if (
-    event.type === "customer.subscription.created" ||
-    event.type === "customer.subscription.updated"
-  ) {
-    const stripeCustomerId = typeof obj.customer === "string" ? obj.customer : null;
-    const stripeSubscriptionId = typeof obj.id === "string" ? obj.id : null;
-    const rawStatus = typeof obj.status === "string" ? (obj.status as SubscriptionStatus) : "none";
-    const status: SubscriptionStatus = VALID_SUBSCRIPTION_STATUSES.has(rawStatus) ? rawStatus : "none";
-    const periodEnd = toIsoFromUnix(obj.current_period_end);
+  if (type === "customer.subscription.created" || type === "customer.subscription.updated") {
+    const rawStatus = str(obj.status) as SubscriptionStatus | null;
+    const status: SubscriptionStatus = rawStatus && VALID_SUBSCRIPTION_STATUSES.has(rawStatus) ? rawStatus : "none";
     const items = obj.items as { data?: Array<{ price?: { id?: string } }> } | undefined;
-    const priceId = items?.data?.[0]?.price?.id;
     const metadata = (obj.metadata as Record<string, string> | undefined) ?? {};
-    const mappedPlan = planFromPriceId(env, priceId) ?? planFromMetadata(metadata.plan);
+    const plan = planFromPriceId(env, items?.data?.[0]?.price?.id) ?? planFromMetadata(metadata.plan);
+    // A different subscription takes over only when it is new and working, and the one on file isn't.
+    const mayReplace = type === "customer.subscription.created" && (status === "active" || status === "trialing");
+    await env.DB.prepare(
+      `UPDATE users
+          SET plan = COALESCE(?1, plan),
+              subscription_status = ?2,
+              stripe_subscription_id = COALESCE(?3, stripe_subscription_id),
+              current_period_end = COALESCE(?4, current_period_end),
+              updated_at = ?5
+        WHERE stripe_customer_id = ?6
+          AND CASE
+                WHEN ?3 IS NULL OR stripe_subscription_id IS NULL THEN 1
+                WHEN stripe_subscription_id = ?3 THEN subscription_status NOT IN ('canceled', 'incomplete_expired')
+                ELSE ?7 = 1 AND subscription_status IN ('none', 'incomplete', 'unpaid', 'canceled', 'incomplete_expired')
+              END`,
+    )
+      .bind(plan, status, str(obj.id), toIsoFromUnix(obj.current_period_end), nowIso, customerId, Number(mayReplace))
+      .run();
+    return true;
+  }
 
-    if (stripeCustomerId) {
-      if (mappedPlan) {
+  if (type === "customer.subscription.deleted") {
+    await env.DB.prepare(
+      `UPDATE users
+          SET plan = 'free',
+              subscription_status = 'canceled',
+              stripe_subscription_id = COALESCE(stripe_subscription_id, ?1),
+              updated_at = ?2
+        WHERE stripe_customer_id = ?3
+          AND (?1 IS NULL OR stripe_subscription_id IS NULL OR stripe_subscription_id = ?1)`,
+    )
+      .bind(str(obj.id), nowIso, customerId)
+      .run();
+    return true;
+  }
+
+  if (type === "invoice.payment_failed") {
+    // Newer Stripe API versions moved the subscription id under `parent`.
+    const parent = obj.parent as { subscription_details?: { subscription?: unknown } } | null | undefined;
+    const subscriptionId = str(obj.subscription) ?? str(parent?.subscription_details?.subscription);
+    await env.DB.prepare(
+      `UPDATE users
+          SET subscription_status = 'past_due',
+              updated_at = ?1
+        WHERE stripe_customer_id = ?2
+          AND subscription_status NOT IN ('canceled', 'incomplete_expired')
+          AND (?3 IS NULL OR stripe_subscription_id IS NULL OR stripe_subscription_id = ?3)`,
+    )
+      .bind(nowIso, customerId, subscriptionId)
+      .run();
+    return true;
+  }
+
+  return false;
+}
+
+async function applyCheckout(env: Env, obj: Record<string, unknown>, customerId: string | null, nowIso: string): Promise<boolean> {
+  if (obj.mode !== "subscription" || (obj.payment_status !== "paid" && obj.payment_status !== "no_payment_required")) {
+    return false;
+  }
+  const customerDetails = obj.customer_details as { email?: unknown } | undefined;
+  const email = normalizeEmail(customerDetails?.email ?? obj.customer_email);
+  const subscriptionId = str(obj.subscription);
+  const metadata = (obj.metadata as Record<string, string> | undefined) ?? {};
+  const plan: PlanTier = planFromMetadata(metadata.plan) ?? "starter";
+
+  // A Stripe customer already on file stays with that account, whatever email it has now.
+  const owner = customerId
+    ? await env.DB.prepare("SELECT email FROM users WHERE stripe_customer_id = ?").bind(customerId).first<{ email: string }>()
+    : null;
+  const accountEmail = owner?.email ?? email;
+  if (!accountEmail) {
+    console.warn("[billing] checkout.session.completed without a usable email: nothing was activated");
+    return false;
+  }
+  const user = await ensureUserAndDefaultWatchlist(env, accountEmail);
+
+  if (subscriptionId && user.stripe_subscription_id === subscriptionId && ENDED.includes(user.subscription_status)) {
+    return false; // This purchase has already been canceled.
+  }
+  // Checkout doesn't prove who owns the email, so it can't replace the billing profile of a
+  // subscription that is in use. Once that has lapsed, the buyer has to get what they paid for.
+  const conflict = user.stripe_customer_id !== null && customerId !== null && user.stripe_customer_id !== customerId;
+  if (conflict && !LAPSED.includes(user.subscription_status)) {
+    console.warn(
+      `[billing] PAID CHECKOUT NOT APPLIED, refund or merge by hand: user ${user.id} is ${user.subscription_status} on ${user.stripe_customer_id}, checkout was for ${customerId}`,
+    );
+    return false;
+  }
+
+  const updated = await env.DB.prepare(
+    `UPDATE users
+        SET stripe_customer_id = COALESCE(?1, stripe_customer_id),
+            stripe_subscription_id = COALESCE(?2, stripe_subscription_id),
+            plan = ?3,
+            subscription_status = 'active',
+            updated_at = ?4
+      WHERE id = ?5
+        AND stripe_customer_id IS ?6`,
+  )
+    .bind(customerId, subscriptionId, plan, nowIso, user.id, user.stripe_customer_id)
+    .run();
+  // Another checkout got in between. Failing makes Stripe send this one again.
+  if ((updated.meta?.changes ?? 0) !== 1) throw new Error("checkout raced with another billing change");
+
+  // Seed any stack domains carried over from /pricing/ into the user's primary watchlist.
+  if (typeof metadata.initial_domains === "string" && metadata.initial_domains.length > 0) {
+    const wl = await env.DB.prepare(
+      "SELECT id FROM watchlists WHERE user_id = ? ORDER BY id ASC LIMIT 1",
+    )
+      .bind(user.id)
+      .first<{ id: number }>();
+    if (wl) {
+      const maxTools = planLimits(plan, "active").maxTools;
+      const domains = metadata.initial_domains
+        .split(",")
+        .map((d) => sanitizeDomain(d))
+        .filter((d): d is string => d !== null)
+        .slice(0, maxTools);
+      for (const domain of domains) {
         await env.DB.prepare(
-          `UPDATE users
-              SET plan = ?,
-                  subscription_status = ?,
-                  stripe_subscription_id = COALESCE(?, stripe_subscription_id),
-                  current_period_end = COALESCE(?, current_period_end),
-                  updated_at = ?
-            WHERE stripe_customer_id = ?`,
+          "INSERT OR IGNORE INTO watchlist_items (watchlist_id, domain) VALUES (?, ?)",
         )
-          .bind(mappedPlan, status, stripeSubscriptionId, periodEnd, nowIso, stripeCustomerId)
-          .run();
-      } else {
-        await env.DB.prepare(
-          `UPDATE users
-              SET subscription_status = ?,
-                  stripe_subscription_id = COALESCE(?, stripe_subscription_id),
-                  current_period_end = COALESCE(?, current_period_end),
-                  updated_at = ?
-            WHERE stripe_customer_id = ?`,
-        )
-          .bind(status, stripeSubscriptionId, periodEnd, nowIso, stripeCustomerId)
+          .bind(wl.id, domain)
           .run();
       }
     }
-    return Response.json({ ok: true });
   }
-
-  if (event.type === "customer.subscription.deleted") {
-    const stripeCustomerId = typeof obj.customer === "string" ? obj.customer : null;
-    if (stripeCustomerId) {
-      await env.DB.prepare(
-        `UPDATE users
-            SET plan = 'free',
-                subscription_status = 'canceled',
-                updated_at = ?
-          WHERE stripe_customer_id = ?`,
-      )
-        .bind(nowIso, stripeCustomerId)
-        .run();
-    }
-    return Response.json({ ok: true });
-  }
-
-  if (event.type === "invoice.payment_failed") {
-    const stripeCustomerId = typeof obj.customer === "string" ? obj.customer : null;
-    if (stripeCustomerId) {
-      await env.DB.prepare(
-        `UPDATE users
-            SET subscription_status = 'past_due',
-                updated_at = ?
-          WHERE stripe_customer_id = ?`,
-      )
-        .bind(nowIso, stripeCustomerId)
-        .run();
-    }
-    return Response.json({ ok: true });
-  }
-
-  return Response.json({ ok: true, ignored: true });
+  return true;
 }
