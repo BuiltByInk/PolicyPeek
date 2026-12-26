@@ -12,6 +12,16 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-26: Product domains resolve to their catalog entry (built and tested locally; not deployed)
+
+- **Extension:** `chatgpt.com`, `claude.ai`, `anthropic.com`, `perplexity.com`, `notion.so` and `duck.ai` now show the verdict
+  and plan switcher of the catalog entry that covers them, on the device (`extension/aliases.js`). Page matches: 144, was 138.
+  A team policy for `openai.com` also covers `chatgpt.com`. The hide button names the tool, not the domain.
+- **API:** `/v1/lookup` and `/v2/lookup` resolve the same aliases. `matched_domain` shows the entry used. Audits, badges and
+  attestations are unchanged.
+- **Shared domains:** `gemini.google.com`, `aistudio.google.com` and `copilot.microsoft.com` already found their parent entry.
+  They still get no label on the page.
+
 ## 2026-12-25: Launch catalogue brought into the repo (runbook step 3k; built and tested locally, not deployed)
 
 - **Catalogue:** `tools.json` now matches the live pull: 144 entries, 143 of them AI tools (was 87 and 86). The 57 new vendors

@@ -29,6 +29,17 @@ plan you look at is never sent. If v2 is missing, fails or takes over 8 seconds,
 shown. It only has the consumer verdict, so the other plans say "Not checked separately". Answers
 are reused for five minutes.
 
+## Product domains
+
+`aliases.js` maps a product's site to its catalog entry when that is under another domain:
+`chatgpt.com` to `openai.com`, and `claude.ai` and `anthropic.com` to `claude.com`, for example.
+The label and popup then work there like on the catalog domain. An entry for the site itself
+always wins. A team policy that names the catalog domain covers its aliases too.
+`backend/src/domainAliases.ts` is the same map for the lookup API, and a test keeps them equal.
+
+Subdomains need no alias: `gemini.google.com` already finds `google.com`. Those shared domains
+get no label on the page, only the popup.
+
 ## Team policy
 
 Open the popup, then **Settings and team policy**, paste the file and save.
@@ -92,7 +103,7 @@ Load this folder with **Load unpacked** at `chrome://extensions`.
 node --test extension/tests/*.test.mjs
 ```
 
-After the catalog changes:
+After the catalog or `aliases.js` changes (the first command is for the catalog only):
 
 ```bash
 node scripts/generate-registry-snapshot.mjs

@@ -33,6 +33,33 @@ describe("GET /v2/lookup", () => {
     expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
   });
 
+  it("resolves product domains to their catalog entry, in v1 and v2", async () => {
+    const { db, call, settle } = await setup();
+    for (const [host, matched] of [
+      ["chatgpt.com", "openai.com"],
+      ["claude.ai", "claude.com"],
+      ["console.anthropic.com", "claude.com"],
+      ["gemini.google.com", "google.com"],
+    ]) {
+      const v1 = await call(`/v1/lookup?domain=${host}`);
+      expect([v1.status, await json(v1)]).toMatchObject([200, { domain: host, matched_domain: matched }]);
+      const v2 = await call(`/v2/lookup?domain=${host}`);
+      expect([v2.status, await json(v2)]).toMatchObject([200, { tool: { domain: host, matched_domain: matched } }]);
+    }
+    await settle();
+    expect(db.prepare("SELECT COUNT(*) AS n FROM unknown_tool_demand").get()).toEqual({ n: 0 });
+
+    for (const path of ["/v1/lookup", "/v2/lookup"]) {
+      expect((await call(`${path}?domain=notchatgpt.com`)).status).toBe(404);
+      // An alias whose target isn't in the catalog is simply not found.
+      expect((await call(`${path}?domain=perplexity.com`)).status).toBe(404);
+    }
+    db.prepare("INSERT INTO tools (name, domain, compliance_status, source_urls) VALUES ('Own', 'chatgpt.com', 'unrated', '[]')").run();
+    for (const path of ["/v1/lookup", "/v2/lookup"]) {
+      expect(JSON.stringify(await json(await call(`${path}?domain=chatgpt.com`)))).toContain('"matched_domain":"chatgpt.com"');
+    }
+  });
+
   it("returns the evidence quote with the tier facts", async () => {
     const { db, call } = await setup();
     seedTier(db, "claude.com", "api_sdk");

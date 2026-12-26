@@ -43,7 +43,7 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 - [ ] **The 22 December opt-out package is live.** All ten cards say the opt-out is on the free plan. The 24 December review
       found the evidence too weak for eight: openai, jetbrains, granola, claude, kimi, mistral, kling, photoroom. The repo
       mirrors live. Keep them, or set those eight back to `unclear`.
-- [ ] **Extension update:** the content script now matches 138 sites (was 81). Chrome may ask existing users to approve this again.
+- [ ] **Extension update:** the content script now matches 144 sites (was 81). Chrome may ask existing users to approve this again.
 
 ## Open (2026-12-24): publishing the editor extension
 

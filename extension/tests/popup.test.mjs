@@ -72,6 +72,17 @@ describe("popup", () => {
     assert.deepEqual(p.requests, []);
     assert.deepEqual(p.store, {}, "no visit is recorded");
   });
+  it("shows the card and plan switcher on an alias site without a request", async () => {
+    for (const [url, name] of [["https://chatgpt.com/c/secret", "ChatGPT"], ["https://claude.ai/chat/secret", "Claude"]]) {
+      const p = await open(url);
+      assert.equal(p.byId.status.textContent, `${name} ${new URL(url).hostname}`);
+      assert.equal(p.byId.badge.textContent, "Trains by default, you can opt out");
+      assert.equal(p.byId.plans.hidden, false);
+      await p.plan("api_sdk");
+      assert.equal(p.byId.badge.textContent, "Doesn't train on your data");
+      assert.deepEqual([p.requests, p.store], [[], {}]);
+    }
+  });
   it("asks for more facts on a listed site only when clicked, and keeps the plan", async () => {
     const t = structuredClone(claude);
     t.tier_facts.business_team.dpa_available = "yes";
