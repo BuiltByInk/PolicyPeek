@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import ContextualCta from "../../components/ContextualCta.astro";
 import { GUIDES, SITE, guideUrl, type Guide } from "../../guides";
 
 export function getStaticPaths() {
@@ -52,6 +53,15 @@ const others = GUIDES.filter((g) => g.slug !== guide.slug);
     <Content />
     <p class="updated">Last updated <time datetime={guide.modified}>{fmt(guide.modified)}</time>. Plain-text version for AI tools: <a href={`/guides/${guide.slug}.md`} type="text/markdown">{guide.slug}.md</a>.</p>
   </article>
+  <ContextualCta
+    intent={
+      /coding|developer|cli|api|github|mcp|sdk|code/i.test(guide.slug)
+        ? "developer"
+        : /gdpr|zdr|retention|enterprise|dpa|business/i.test(guide.slug)
+          ? "watchlist"
+          : "stack"
+    }
+  />
   <section class="more-guides" aria-labelledby="more-h">
     <h2 id="more-h">More guides</h2>
     <ul>

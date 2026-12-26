@@ -34,9 +34,9 @@ before(() => {
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 
-test("config: 13 pairs, unique slugs, every domain is a rated tool with policy facts, intros carry no verdict words", () => {
-  assert.equal(comparisons.length, 13);
-  assert.equal(new Set(comparisons.map((c) => c.slug)).size, 13);
+test("config: 23 pairs, unique slugs, every domain is a rated tool with policy facts, intros carry no verdict words", () => {
+  assert.equal(comparisons.length, 23);
+  assert.equal(new Set(comparisons.map((c) => c.slug)).size, 23);
   // windsurf-vs-cursor was taken out of the first release (12 Dec 2026) while the Cursor card is reviewed.
   assert.ok(!comparisons.some((c) => c.slug === "windsurf-vs-cursor"));
   for (const c of comparisons) {

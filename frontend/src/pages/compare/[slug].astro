@@ -6,6 +6,8 @@
 import Layout from "../../layouts/Layout.astro";
 import Badge from "../../components/Badge.astro";
 import PlanVerdictCell from "../../components/PlanVerdictCell.astro";
+import ContextualCta from "../../components/ContextualCta.astro";
+import { categoryFor } from "../../categories";
 import { COMPARISONS, SITE, compareUrl, hasPlanTable, type Comparison, type Side } from "../../comparisons";
 
 export function getStaticPaths() {
@@ -125,6 +127,14 @@ const sides: Side[] = [a, b];
 
     <p class="updated">Verdicts come from each company's own published policy, read by PolicyPeek: an AI model extracts the facts, then fixed rules decide the badge (<a href="/methodology/">methodology</a>). Not legal advice. Last updated <time datetime={c.modified}>{fmt(c.modified)}</time>. Plain-text version for AI tools: <a href={`/compare/${c.slug}.md`} type="text/markdown">{c.slug}.md</a>.</p>
   </article>
+  <ContextualCta
+    intent={
+      [categoryFor(a.domain)?.slug, categoryFor(b.domain)?.slug].some((s) => s === "coding" || s === "developer")
+        ? "developer"
+        : "stack"
+    }
+    subject={`${a.name} or ${b.name}`}
+  />
   <section class="more" aria-labelledby="more-h">
     <h2 id="more-h">More comparisons</h2>
     <ul>

@@ -7,6 +7,7 @@ import Badge from "../../components/Badge.astro";
 import PlanMatrix from "../../components/PlanMatrix.astro";
 import { hasPlanChecksFor, planRowsFor } from "../../planData";
 import VendorBadgeEmbed from "../../components/VendorBadgeEmbed.astro";
+import ContextualCta from "../../components/ContextualCta.astro";
 import { isBadgeEligible } from "../../vendorBadge";
 import type { Tool } from "../../types";
 import { VERDICTS, reasonFor, safeHttpUrl } from "../../verdicts";
@@ -554,6 +555,19 @@ const vendorFeedback = vendorFeedbackFor(tool.domain);
   <p class="chg-feed"><a href={toolFeedPath(tool.domain)}>{tool.name} policy change feed (JSON)</a></p>
 
   {isBadgeEligible(tool) && <VendorBadgeEmbed tool={tool} />}
+
+  {!isNotAi && (
+    <ContextualCta
+      intent={
+        category && (category.slug === "coding" || category.slug === "developer")
+          ? "developer"
+          : pf?.business_plan_differs === "yes" || pf?.zero_data_retention_offered === "yes"
+            ? "watchlist"
+            : "stack"
+      }
+      subject={tool.name}
+    />
+  )}
 
   <section class="next no-print" aria-label="What next">
     <form class="again" action="/tools/" method="get" role="search">

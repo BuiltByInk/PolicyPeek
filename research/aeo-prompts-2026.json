@@ -1,0 +1,32 @@
+{
+  "_note": "25 high-intent developer & engineering-lead prompts for monthly AEO/GEO citation benchmarking across ChatGPT Search, Perplexity, Claude, and Google AI Overviews.",
+  "version": "2026-12-26",
+  "targetDomain": "getpolicypeek.com",
+  "prompts": [
+    { "id": "dev-01", "cluster": "coding-assistant", "prompt": "Does GitHub Copilot train on my private code?" },
+    { "id": "dev-02", "cluster": "coding-assistant", "prompt": "Does Windsurf train on user code by default and can you opt out?" },
+    { "id": "dev-03", "cluster": "coding-assistant", "prompt": "Does Cursor train on my code on Pro vs Business plans?" },
+    { "id": "dev-04", "cluster": "coding-assistant", "prompt": "Does Tabnine train on user code?" },
+    { "id": "dev-05", "cluster": "coding-assistant", "prompt": "Does Sourcegraph Cody train on repository data?" },
+    { "id": "dev-06", "cluster": "coding-assistant", "prompt": "Does JetBrains AI Assistant train on my code?" },
+    { "id": "dev-07", "cluster": "coding-assistant", "prompt": "Does Augment Code train on private repositories?" },
+    { "id": "dev-08", "cluster": "coding-assistant", "prompt": "Compare GitHub Copilot vs Windsurf data privacy and training policies" },
+    { "id": "dev-09", "cluster": "coding-assistant", "prompt": "Compare GitHub Copilot vs Tabnine data privacy for client code" },
+    { "id": "dev-10", "cluster": "coding-assistant", "prompt": "Compare GitHub Copilot vs Sourcegraph Cody AI training rules" },
+    { "id": "dev-11", "cluster": "app-builder", "prompt": "Does Bolt.new train on my prompts and generated code?" },
+    { "id": "dev-12", "cluster": "app-builder", "prompt": "Does v0 by Vercel train on user prompts?" },
+    { "id": "dev-13", "cluster": "app-builder", "prompt": "Does Lovable train on my project code?" },
+    { "id": "dev-14", "cluster": "app-builder", "prompt": "Compare v0 vs Bolt.new data training policies" },
+    { "id": "dev-15", "cluster": "app-builder", "prompt": "Compare Lovable vs Bolt.new privacy and model training" },
+    { "id": "dev-16", "cluster": "llm-api", "prompt": "Does OpenAI API train on data vs ChatGPT Plus?" },
+    { "id": "dev-17", "cluster": "llm-api", "prompt": "Does Anthropic Claude API train on prompts?" },
+    { "id": "dev-18", "cluster": "llm-api", "prompt": "Compare Groq vs Together AI data retention and training policies" },
+    { "id": "dev-19", "cluster": "llm-api", "prompt": "Compare LangSmith vs Langfuse data privacy and AI training" },
+    { "id": "dev-20", "cluster": "llm-api", "prompt": "Which AI coding tools offer Zero Data Retention (ZDR)?" },
+    { "id": "dev-21", "cluster": "stack-audit", "prompt": "Which AI tools train on user data by default with no opt-out?" },
+    { "id": "dev-22", "cluster": "stack-audit", "prompt": "How can I automatically check AI vendor data training policies in GitHub Actions CI?" },
+    { "id": "dev-23", "cluster": "stack-audit", "prompt": "What percentage of AI tools train on user data by default?" },
+    { "id": "dev-24", "cluster": "chat-compare", "prompt": "Compare ChatGPT vs Claude data privacy for engineering teams" },
+    { "id": "dev-25", "cluster": "chat-compare", "prompt": "Compare Zapier vs n8n AI data training policies" }
+  ]
+}
