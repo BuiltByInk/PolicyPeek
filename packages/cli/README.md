@@ -112,7 +112,7 @@ such as `policypeek/status-not_compliant/example.com`, and links to the vendor's
 
 | Files | What is read |
 |---|---|
-| `Dockerfile*`, `*.dockerfile` | `ENV` and `ARG` names, known AI base images |
+| `Dockerfile*`, `*.dockerfile` | `ENV` and `ARG` names, known AI base images, package names in `RUN` lines that use pip, uv, npm, pnpm or yarn |
 | `docker-compose*.yml`, `compose*.yml` | Variable names, known AI images |
 | `.github/workflows/*.yml` | Names in `${{ secrets.NAME }}` |
 | `*.tf` | Provider, resource and variable names. Not `.tfvars` or state files |
