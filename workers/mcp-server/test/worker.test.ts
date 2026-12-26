@@ -114,6 +114,20 @@ describe("MCP over HTTP", () => {
     expect(upstream.map((u) => new URL(u.url).pathname)).toEqual(["/v2/lookup"]);
   });
 
+  it("takes tool or domain for the vendor, and refuses two different ones without calling the API", async () => {
+    for (const name of ["lookup_tool", "compare_plans", "find_compliant_alternatives"]) {
+      const [byTool, byDomain] = [await tool(name, { tool: "mistral.ai" }), await tool(name, { domain: "mistral.ai" })];
+      expect(byTool.isError, name).toBeUndefined();
+      expect(byDomain, name).toEqual(byTool);
+    }
+    // One lookup and one audit: the other name reaches the same cache entry.
+    expect(upstream.map((u) => new URL(u.url).pathname)).toEqual(["/v2/lookup", "/v2/audit"]);
+    for (const name of ["lookup_tool", "compare_plans", "find_compliant_alternatives"]) {
+      expect((await tool(name, { tool: "openai.com", domain: "claude.com" })).content[0].text, name).toMatch(/different vendors/);
+    }
+    expect(upstream).toHaveLength(2);
+  });
+
   it("rejects bad input to both without calling the API, and explains an unknown vendor or a failure", async () => {
     for (const args of [{}, { category: "nope" }, { category: "llm-api", limit: 16 }, { category: "llm-api", tier: "nope" }]) {
       expect((await tool("find_compliant_alternatives", args)).isError, JSON.stringify(args)).toBe(true);

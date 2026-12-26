@@ -66,6 +66,25 @@ function requireVendor(query: string): string {
   return domain;
 }
 
+/**
+ * lookup_tool calls the vendor `tool`; compare_plans and find_compliant_alternatives call it
+ * `domain`. Each takes the other name too, because agents mix them up. Both are optional in the
+ * schema and checked here: a top-level anyOf would be exact, but some clients refuse it.
+ */
+const aliasOf = (name: "tool" | "domain") => vendorId.optional().describe(`Same as ${name}. Pass only one`);
+function eitherName(input: { tool?: string; domain?: string }): string | undefined {
+  const { tool, domain } = input;
+  if (tool !== undefined && domain !== undefined && requireVendor(tool) !== requireVendor(domain)) {
+    throw new CliError("tool and domain name different vendors. Pass only one.");
+  }
+  return tool ?? domain;
+}
+function requireEither(input: { tool?: string; domain?: string }, name: "tool" | "domain"): string {
+  const query = eitherName(input);
+  if (query === undefined) throw new CliError(`Pass ${name}: a vendor's domain, product name or package name.`);
+  return query;
+}
+
 /** A named verdict, so an agent repeats PolicyPeek's wording and not an enum value. */
 const verdict = (ev: ContextEvaluation) => ({
   verdict: STATUS_LABEL[ev.effective_status],
@@ -175,12 +194,17 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
     {
       title: "Look up an AI vendor",
       description: "What one AI vendor's published policy says about training on your data, with verbatim quotes, opt-out link and sources.",
-      inputSchema: { tool: vendorId.describe(VENDOR_HINT), context: context.default("consumer_free") },
+      inputSchema: {
+        tool: vendorId.optional().describe(`Required. ${VENDOR_HINT}`),
+        context: context.default("consumer_free"),
+        domain: aliasOf("tool"),
+      },
       annotations: READ,
     },
-    ({ tool: query, context: ctx }) =>
+    (input) =>
       guard(async () => {
-        const tool = await load(query);
+        const ctx = input.context;
+        const tool = await load(requireEither(input, "tool"));
         const ev = evaluateContext(tool, ctx);
         return ok({
           name: tool.name,
@@ -328,12 +352,14 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
         tier: context.default("api_sdk"),
         require_no_training: z.boolean().default(true).describe("false also returns vendors that train by default but let you opt out"),
         limit: z.number().int().min(1).max(15).default(5),
+        tool: aliasOf("domain"),
       },
       annotations: READ,
     },
     (input) =>
       guard(async () => {
-        const domain = input.domain ? requireVendor(input.domain) : null;
+        const query = eitherName(input);
+        const domain = query === undefined ? null : requireVendor(query);
         const category = input.category ?? CATALOG_REGISTRY.entries.find((e) => e.domain === domain)?.category;
         if (!category) return problem(domain ? `${domain} has no category here. Pass one: ${categories.join(", ")}` : "Pass a domain or a category.");
         const domains = CATALOG_REGISTRY.entries.filter((e) => e.category === category && e.domain !== domain).map((e) => e.domain);
@@ -391,12 +417,12 @@ export function createPolicyPeekMcpServer(adapter: PolicyPeekAdapter, options: S
     {
       title: "Compare one vendor's plans",
       description: "One vendor's free, paid personal, business and API plans side by side: default training, opt-out, DPA, quotes and dates. Plans nobody checked are marked, not guessed.",
-      inputSchema: { domain: vendorId.describe(VENDOR_HINT) },
+      inputSchema: { domain: vendorId.optional().describe(`Required. ${VENDOR_HINT}`), tool: aliasOf("domain") },
       annotations: READ,
     },
-    ({ domain }) =>
+    (input) =>
       guard(async () => {
-        const tool = await load(domain);
+        const tool = await load(requireEither(input, "domain"));
         const plans = PLANS.map((c) => planColumn(tool, c));
         const having = (test: (p: (typeof plans)[number]) => boolean) => plans.filter(test).map((p) => p.plan);
         const facts = tool.policy_facts;

@@ -308,6 +308,51 @@ describe("compare_plans", () => {
   });
 });
 
+describe("tool and domain are the same parameter", () => {
+  const TOOLS = [["lookup_tool", "tool", "domain"], ["compare_plans", "domain", "tool"], ["find_compliant_alternatives", "domain", "tool"]] as const;
+
+  it.each(TOOLS)("%s gives the same answer for %s and %s", async (name, primary, alias) => {
+    const c = await connect();
+    for (const vendor of ["claude.com", "@anthropic-ai/sdk", "mistral.ai"]) {
+      const want = await call(c, name, { [primary]: vendor });
+      expect(want.isError, vendor).toBeUndefined();
+      expect(await call(c, name, { [alias]: vendor }), vendor).toEqual(want);
+      expect(await call(c, name, { [primary]: vendor, [alias]: "claude.com" }), vendor).toEqual(
+        vendor === "mistral.ai" ? expect.objectContaining({ isError: true, content: [{ type: "text", text: expect.stringMatching(/different vendors/) }] }) : want,
+      );
+    }
+  });
+
+  it.each(TOOLS)("%s checks the other name as strictly", async (name, primary, alias) => {
+    const c = await connect();
+    for (const bad of ["", "   ", "mystery thing", 5, null, "x".repeat(301)]) {
+      expect((await call(c, name, { [alias]: bad })).isError, JSON.stringify(bad)).toBe(true);
+      expect((await call(c, name, { [primary]: "claude.com", [alias]: bad })).isError, JSON.stringify(bad)).toBe(true);
+    }
+    const none = await call(c, name);
+    expect([none.isError, none.content[0].text]).toEqual([true, expect.stringMatching(new RegExp(`Pass (a )?${primary}\\b`))]);
+  });
+
+  it("find_compliant_alternatives still never returns the vendor named by the other parameter", async () => {
+    const r = (await call(await connect(), "find_compliant_alternatives", { tool: "claude.com", category: "llm-api", limit: 15 })).structuredContent;
+    expect(r.replacing).toBe("claude.com");
+    expect(r.alternatives.map((a: { domain: string }) => a.domain)).not.toContain("claude.com");
+  });
+
+  it("lists the main name first, points the other at it, and uses no top-level anyOf", async () => {
+    const { tools } = await (await connect()).listTools();
+    for (const [name, primary, alias] of TOOLS) {
+      const schema = tools.find((t) => t.name === name)!.inputSchema as { properties: Record<string, { description: string }> };
+      const keys = Object.keys(schema.properties);
+      expect(keys[0], name).toBe(primary);
+      expect(keys.at(-1), name).toBe(alias);
+      expect(schema.properties[primary]!.description, name).toMatch(/Domain, product name/);
+      expect(schema.properties[alias]!.description, name).toBe(`Same as ${primary}. Pass only one`);
+      for (const key of ["anyOf", "oneOf", "allOf"]) expect(schema, name).not.toHaveProperty(key);
+    }
+  });
+});
+
 describe("submitting and signing", () => {
   const submit = async (status: number, body: unknown) =>
     call(await connect({ submitCheck: async () => ({ status, body }) }), "submit_tool_check", { domain: "new.example", policy_url: "https://new.example/privacy" });
