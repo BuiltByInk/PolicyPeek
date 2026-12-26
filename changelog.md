@@ -12,6 +12,19 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-26: Remaining P1s from the live QA (built and tested locally, not deployed)
+
+- **Company-wide cards** (Amazon, Atlassian, Google, Microsoft, Vercel) show "Trains on user data: Varies by product". It was
+  "Yes", under "Not verified for this product". The catalog value is unchanged, and the test now enforces the new wording.
+- **Redirects:** removed `/tools/gemini.com` (the Gemini crypto exchange, not Google) and `/tools/chatgpt.ai`. Both now return 404.
+- **Editor extension:** "Coming soon" on `/developers/` and the homepage card until the stores list it
+  (`EDITOR_EXTENSION_RELEASED` in `frontend/src/devtools.ts`). The homepage intro no longer offers rules in your editor.
+- **Scanner:** Dockerfile `RUN` lines that install with pip, uv, npm, pnpm or yarn now count (`packages/cli/src/scanner/install.ts`).
+  Only package names are read, never versions, URLs, option values or comments. Not covered: heredocs and `sh -c "..."`. The
+  Action bundle was rebuilt. `/stack/` and the editor extension use the same parser.
+- **MCP:** `lookup_tool`, `compare_plans` and `find_compliant_alternatives` take the vendor as `tool` or `domain`. Two different
+  vendors are refused.
+
 ## 2026-12-26: Post-launch QA fixes (built and tested locally, not deployed)
 
 - **Product domains in the other tools:** site search, `policypeek lookup` and the MCP server's lookups now use the same aliases as
