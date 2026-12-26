@@ -6,7 +6,7 @@ import { safeFetchTextWithFinalUrl, SsrfBlockedError } from "./ssrf";
 import { extractFacts, type ExtractedFacts } from "./extraction";
 import { getClientIp, resolveCaller, type Caller } from "./auth";
 import { cleanHtmlToText, isThinContent } from "./htmlClean";
-import { tryReserveDailySlot, releaseDailySlot } from "./rateLimit";
+import { CUSTOMER_DAILY_CHECK_CAP, tryReserveCustomerSlot, tryReserveDailySlot, releaseDailySlot } from "./rateLimit";
 import { isKnownSharedDomain } from "./sharedDomains";
 import { allowedCrossDomainSource } from "./crossDomainSources";
 import { evaluateAutoPublish } from "./autoPublish";
@@ -489,7 +489,7 @@ export async function handleCheck(request: Request, env: Env, ctx: ExecutionCont
   // caller -- the daily cap below is what actually protects the costly
   // path (fetch + LLM extraction) now, not key possession.
   const caller = await resolveCaller(request, env);
-  const { tier } = caller;
+  const { tier, customerId } = caller;
   // The remote MCP server asks for Pro only (Elliot's ruling, 2026-12-24), so its
   // users never draw on a daily slot. Opt-in, so it can only refuse more. Checked
   // before the slot is reserved.
@@ -506,10 +506,13 @@ export async function handleCheck(request: Request, env: Env, ctx: ExecutionCont
   // check-then-record-on-success, which is what let concurrent requests all
   // pass the old check before any of them recorded (see DECISIONS_NEEDED.md,
   // 2026-09-06).
-  let reservedSlot = false;
+  //
+  // A customer's Pro key draws on its account's own daily checks, not on the
+  // free one. Keys added by hand have no cap.
+  let reservedSlot: string | undefined;
   let reservedBucket: string | undefined;
-  if (tier === "free") {
-    const reservation = await tryReserveDailySlot(env, clientIp);
+  if (tier === "free" || customerId !== null) {
+    const reservation = customerId !== null ? await tryReserveCustomerSlot(env, customerId) : await tryReserveDailySlot(env, clientIp);
     if (!reservation.reserved) {
       const headers = new Headers();
       if (reservation.resetsAt) {
@@ -520,16 +523,17 @@ export async function handleCheck(request: Request, env: Env, ctx: ExecutionCont
         {
           error: reservation.reason === "global_cap" ? "daily_capacity_reached" : "daily_check_limit_reached",
           resets_at: reservation.resetsAt,
+          ...(customerId !== null ? { daily_limit: CUSTOMER_DAILY_CHECK_CAP } : {}),
         },
         { status: 429, headers }
       );
     }
-    reservedSlot = true;
+    reservedSlot = reservation.slot;
     reservedBucket = reservation.bucket;
   }
 
   async function failed(response: Response): Promise<Response> {
-    if (reservedSlot) await releaseDailySlot(env, clientIp, reservedBucket);
+    if (reservedSlot) await releaseDailySlot(env, reservedSlot, reservedBucket);
     return response;
   }
 

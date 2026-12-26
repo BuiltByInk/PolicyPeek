@@ -15,6 +15,8 @@ real record, not an empty log.
 ## 2026-12-26: Pre-launch security fixes (built and tested locally, not deployed)
 
 - **Tool names:** only a key we added by hand can set a new tool's public name. Pro customers' own keys no longer can.
+- **Pro checks:** a Pro account can request 100 new checks a day, over all its keys (Elliot, 26 Dec 2026). It had no limit. The pricing
+  and privacy pages say so. Keys added by hand still have none.
 - **Stripe events:** an event is recorded as handled only after it has been applied, so Stripe's retry works after a failure.
   Late events can't bring a canceled subscription back or change a newer one. A returning customer who checks out under a new
   Stripe customer is activated, unless a subscription is still in use. That case is logged for a manual refund or merge.

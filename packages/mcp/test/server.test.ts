@@ -319,6 +319,8 @@ describe("submitting and signing", () => {
     expect((await submit(202, { already_queued: true })).structuredContent.status).toBe("already_queued");
     const limited = await submit(429, { error: "daily_check_limit_reached", resets_at: "2026-12-25T00:00:00.000Z" });
     expect([limited.isError, limited.content[0].text]).toEqual([true, "Today's free check has been used. It resets at 2026-12-25T00:00:00.000Z."]);
+    const proLimited = await submit(429, { error: "daily_check_limit_reached", daily_limit: 100, resets_at: "2026-12-25T00:00:00.000Z" });
+    expect(proLimited.content[0].text).toBe("This account's 100 checks for today have been used. It resets at 2026-12-25T00:00:00.000Z.");
     expect((await submit(400, { error: "source_url_domain_mismatch" })).content[0].text).toMatch(/source_url_domain_mismatch.*No verdict/);
   });
 

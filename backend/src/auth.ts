@@ -36,9 +36,11 @@ export interface Caller {
   tier: Tier;
   /** The key was added by hand (Elliot's own scripts). Never true for a key a customer made. */
   operator: boolean;
+  /** The account behind a customer's own working Pro key, else null. */
+  customerId: number | null;
 }
 
-const FREE_CALLER: Caller = { tier: "free", operator: false };
+const FREE_CALLER: Caller = { tier: "free", operator: false, customerId: null };
 
 /** Like resolveTier, for callers that must tell our own keys from customers' paid ones. */
 export async function resolveCaller(request: Request, env: Env): Promise<Caller> {
@@ -56,10 +58,10 @@ export async function resolveCaller(request: Request, env: Env): Promise<Caller>
     .first<ApiKeyRow>();
 
   if (!row) return FREE_CALLER;
-  if (row.user_id === null) return { tier: row.tier, operator: row.tier === "paid" };
+  if (row.user_id === null) return { tier: row.tier, operator: row.tier === "paid", customerId: null };
   if (!isActivePro(row.plan, row.subscription_status)) return FREE_CALLER;
   await recordUse(env, row);
-  return { tier: "paid", operator: false };
+  return { tier: "paid", operator: false, customerId: row.user_id };
 }
 
 // At most one write per key per hour. Failing to record it must not fail the request.

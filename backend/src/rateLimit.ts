@@ -2,10 +2,9 @@ import type { Env } from "./index";
 
 // "1 new check per day" per the ICP/monetization decision -- per UTC
 // calendar day now, not a rolling 24h window (see schema.sql's
-// anonymous_check_log comment for why that changed). Registered API key
-// holders (tier === "paid") are exempt entirely -- higher/unlimited cap is
-// the existing tiering story, no separate numeric cap invented here. The
-// cap of exactly 1 is structural here (one row per (ip, day) is physically
+// anonymous_check_log comment for why that changed). Customers' Pro keys have
+// their own cap (CUSTOMER_DAILY_CHECK_CAP below). Only keys added by hand
+// (Elliot's scripts) have none. The free cap of exactly 1 is structural here (one row per (ip, day) is physically
 // all the PRIMARY KEY allows), not a count compared against a configurable
 // number -- there's no constant to name.
 
@@ -14,6 +13,8 @@ interface ReserveResult {
   // The UTC day the slot was reserved under, so a later release removes that
   // row even if midnight passed in between.
   bucket?: string;
+  /** The client_ip value of the reserved row, to give the slot back with. */
+  slot?: string;
   resetsAt?: string;
   // Why a reservation was refused: this caller already used today's slot, or
   // the whole service has hit its daily ceiling. The two need different
@@ -25,7 +26,7 @@ interface ReserveResult {
 // Elliot's ruling: option A in DECISIONS_NEEDED.md). Each check is one paid
 // LLM call, and the per-client cap alone can't bound spend against someone
 // with many IPv4 addresses. Far above real usage today; raise it when real
-// traffic needs it. Paid-tier callers never reserve a slot, so they're exempt.
+// traffic needs it. Customers' checks have their own cap and don't count here.
 // Approximate on purpose: concurrent requests can overshoot it by a few.
 export const GLOBAL_DAILY_CHECK_CAP = 200;
 
@@ -77,7 +78,7 @@ export async function tryReserveDailySlot(env: Env, clientIp: string): Promise<R
   // Reserve first, then count, so concurrent requests can only overshoot the
   // ceiling slightly rather than all reading "under" before any reserved.
   // The count includes the slot just taken, hence > and not >=.
-  const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM anonymous_check_log WHERE day_bucket = ?")
+  const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM anonymous_check_log WHERE day_bucket = ? AND client_ip NOT GLOB 'customer:*'")
     .bind(bucket)
     .first<{ n: number }>();
   if (isOverGlobalCap(row?.n ?? 0)) {
@@ -86,7 +87,32 @@ export async function tryReserveDailySlot(env: Env, clientIp: string): Promise<R
     await releaseDailySlot(env, clientIp, bucket);
     return { reserved: false, resetsAt: nextDayResetAt(), reason: "global_cap" };
   }
-  return { reserved: true, bucket };
+  return { reserved: true, bucket, slot: clientIp };
+}
+
+/** New checks a day for one Pro account, over all its keys (Elliot's ruling, 26 Dec 2026). Each one is a paid model call. */
+export const CUSTOMER_DAILY_CHECK_CAP = 100;
+
+/**
+ * Reserves one of an account's checks for today. Rows share the free tier's table, so they
+ * are deleted by the same daily purge. They hold "customer:<account id>:<random>" where a
+ * free check has an IP address, which can never look like that (normalizeIpForRateLimit).
+ * The count is part of the INSERT, so parallel requests can't pass the cap.
+ */
+export async function tryReserveCustomerSlot(env: Env, customerId: number): Promise<ReserveResult> {
+  const bucket = todayBucket();
+  const slot = `customer:${customerId}:${crypto.randomUUID()}`;
+  // ";" is the character after ":", so the range is exactly this account's rows.
+  const result = await env.DB.prepare(
+    `INSERT INTO anonymous_check_log (client_ip, day_bucket)
+     SELECT ?1, ?2
+      WHERE (SELECT COUNT(*) FROM anonymous_check_log WHERE client_ip >= ?3 AND client_ip < ?4 AND day_bucket = ?2) < ?5`
+  )
+    .bind(slot, bucket, `customer:${customerId}:`, `customer:${customerId};`, CUSTOMER_DAILY_CHECK_CAP)
+    .run();
+  return result.meta.changes === 1
+    ? { reserved: true, bucket, slot }
+    : { reserved: false, resetsAt: nextDayResetAt(), reason: "already_used" };
 }
 
 // Compensating action for a reservation that turned out not to correspond

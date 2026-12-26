@@ -191,7 +191,9 @@ describe("using keys", () => {
       expect([200, 201, 202]).toContain(res.status);
     }
     expect(s.db.prepare("SELECT COUNT(*) AS n FROM pending_checks").get()).toEqual({ n: 2 });
-    expect(s.db.prepare("SELECT COUNT(*) AS n FROM anonymous_check_log").get()).toEqual({ n: 0 });
+    // Counted for the account, never under an IP address.
+    const slots = s.db.prepare("SELECT client_ip FROM anonymous_check_log").all() as { client_ip: string }[];
+    expect(slots.map((r) => r.client_ip.replace(/[^:]+$/, "*"))).toEqual(["customer:1:*", "customer:1:*"]);
   });
 
   it("stops working the moment it is revoked", async () => {
