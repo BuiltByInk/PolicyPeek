@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, it } from "node:test";
+import { DOMAIN_ALIASES as BACKEND_ALIASES } from "../../backend/src/domainAliases.ts";
+import { aliasTarget, DOMAIN_ALIASES } from "../aliases.js";
 import { matchesFor } from "../scripts/sync-manifest-matches.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -115,6 +117,64 @@ describe("visiting a page", () => {
   });
   it("has no network code in the content script", () => {
     assert.doesNotMatch(read("content.js"), /fetch\(|XMLHttpRequest|WebSocket|sendBeacon|innerHTML|location\b/);
+  });
+});
+
+describe("domain aliases", () => {
+  it("is the same map as the API's, and points only at single-product catalog entries", () => {
+    assert.deepEqual(DOMAIN_ALIASES, BACKEND_ALIASES);
+    for (const [alias, target] of Object.entries(DOMAIN_ALIASES)) {
+      assert.equal(catalog.domains[target]?.match, true, `${target} is one tool`);
+      assert.ok(!Object.hasOwn(catalog.domains, alias), `${alias} has its own entry, so drop the alias`);
+      assert.ok(manifest.content_scripts[0].matches.includes(`https://*.${alias}/*`), alias);
+    }
+  });
+  it("shows the catalog verdict on an alias site, on the device", async () => {
+    for (const [url, domain] of [
+      ["https://chatgpt.com/c/private", "openai.com"],
+      ["https://claude.ai/new", "claude.com"],
+      ["https://console.anthropic.com/", "claude.com"],
+      ["https://www.perplexity.com/", "perplexity.ai"],
+      ["https://www.notion.so/x", "notion.com"],
+      ["https://duck.ai/", "duckduckgo.com"],
+      ["https://poe.com/", "poe.com"],
+    ]) {
+      const info = await page(url);
+      assert.equal(info?.entry.domain, domain, url);
+      assert.equal(info.entry.name, catalog.domains[domain].name);
+    }
+    assert.deepEqual(requests, []);
+    assert.deepEqual(store, {}, "no visit is recorded");
+  });
+  it("covers only the alias and its subdomains", () => {
+    for (const host of ["notchatgpt.com", "chatgpt.com.evil.example", "claude.ai.example", "ai", "constructor", "character.ai"]) assert.equal(aliasTarget(host), null, host);
+    assert.equal(aliasTarget("CHATGPT.com."), "openai.com");
+  });
+  it("prefers the host's own entry", () => {
+    const domains = { ...catalog.domains, "chatgpt.com": { name: "Own" } };
+    assert.equal(findEntry(domains, "chatgpt.com").name, "Own");
+    assert.equal(findEntry({}, "chatgpt.com"), null);
+  });
+  it("finds the parent entry for shared-domain products, without a label on the page", async () => {
+    for (const [host, domain] of [["gemini.google.com", "google.com"], ["aistudio.google.com", "google.com"], ["copilot.microsoft.com", "microsoft.com"]]) {
+      const entry = findEntry(catalog.domains, host);
+      assert.deepEqual([entry.domain, entry.status], [domain, "shared_domain_unverified"]);
+      assert.equal(await page(`https://${host}/`), null);
+    }
+  });
+  it("applies a team policy written for either name", async () => {
+    const blocked = async (url, rules) => {
+      badges.length = 0;
+      store.teamPolicy = { version: "1", context: "consumer_free", rules };
+      await page(url);
+      return badges[0].text === "!";
+    };
+    assert.equal(await blocked("https://chatgpt.com/", { deny_domains: ["openai.com"] }), true);
+    assert.equal(await blocked("https://chatgpt.com/", { deny_domains: ["chatgpt.com"] }), true);
+    assert.equal(await blocked("https://openai.com/", { deny_domains: ["chatgpt.com"] }), false);
+    const strict = { fail_on_status: ["compliant_with_caveats"] };
+    assert.equal(await blocked("https://chatgpt.com/", strict), true);
+    assert.equal(await blocked("https://chatgpt.com/", { ...strict, allow_domains: ["openai.com"] }), false);
   });
 });
 

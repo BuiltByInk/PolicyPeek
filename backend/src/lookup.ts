@@ -1,5 +1,6 @@
 import type { Env } from "./index";
 import type { Tier } from "./auth";
+import { aliasTarget } from "./domainAliases";
 import { isPublicSuffix } from "./domainUtil";
 
 interface ToolRow {
@@ -87,7 +88,9 @@ export async function handleLookup(request: Request, env: Env, tier: Tier): Prom
     return Response.json({ error: "invalid_domain" }, { status: 400 });
   }
 
-  const candidates = suffixCandidates(host);
+  // An alias goes last, so an entry for the host itself or a parent always wins.
+  const alias = aliasTarget(host);
+  const candidates = [...suffixCandidates(host), ...(alias ? [alias] : [])];
   const match = await findByCandidates(env, candidates);
 
   if (!match) {

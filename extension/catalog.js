@@ -1,5 +1,7 @@
 // The bundled catalog, kept current by one download a day. Every lookup here is
 // local: no address a person visits is ever sent anywhere.
+import { aliasTarget } from "./aliases.js";
+
 const BUNDLED = "catalog-domains.json";
 export const DATASET_URL = "https://getpolicypeek.com/data/policypeek.json";
 const KEY = "catalogUpdate";
@@ -28,14 +30,15 @@ export async function loadCatalog() {
   return { ...base.domains, ...update.domains };
 }
 
-/** The catalog entry for a host: the host itself, or the closest parent domain. */
+/** The catalog entry for a host: the host itself, the closest parent domain, or the domain it is an alias of. */
 export function findEntry(domains, hostname) {
   const labels = hostname.toLowerCase().replace(/\.$/, "").split(".");
   for (let i = 0; i < labels.length - 1; i++) {
     const domain = labels.slice(i).join(".");
     if (Object.hasOwn(domains, domain)) return { domain, ...domains[domain] };
   }
-  return null;
+  const alias = aliasTarget(hostname);
+  return alias && Object.hasOwn(domains, alias) ? { domain: alias, ...domains[alias] } : null;
 }
 
 /**

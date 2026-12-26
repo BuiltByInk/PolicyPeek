@@ -35,7 +35,7 @@
     toggle.setAttribute("aria-expanded", String(!card.hidden));
   });
 
-  const dismiss = el("button", { type: "button", className: "dismiss", textContent: `Don't show on ${entry.domain}` });
+  const dismiss = el("button", { type: "button", className: "dismiss", textContent: `Don't show for ${entry.name}` });
   dismiss.addEventListener("click", async () => {
     host.remove();
     await chrome.storage.local.set({ [`dismissed:${entry.domain}`]: true }).catch(() => {});
