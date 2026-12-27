@@ -1,0 +1,7 @@
+Source: https://clerk.com/legal/standard-terms
+Read: 2026-12-27T11:46:44.510Z, live page, read in a Chrome browser.
+Date on the page: October 1, 2026
+Where: Section 3, Ownership, AI Features paragraph
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+Customer Data will not be used to train third-party foundation models.

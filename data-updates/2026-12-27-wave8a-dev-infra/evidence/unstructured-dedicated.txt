@@ -1,0 +1,7 @@
+Source: https://docs.unstructured.io/business/dedicated-instances/security/security-common-questions
+Read: 2026-12-27T11:47:40.919Z, live page, read in a Chrome browser.
+Date on the page: none found
+Where: Is customer data used to train models?
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+Customer data processed within a dedicated instance is not used to train models.

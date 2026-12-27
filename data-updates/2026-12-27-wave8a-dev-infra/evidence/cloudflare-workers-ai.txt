@@ -1,0 +1,7 @@
+Source: https://developers.cloudflare.com/workers-ai/platform/data-usage/
+Read: 2026-12-27T11:45:57.816Z, live page, read in a Chrome browser.
+Date on the page: none found
+Where: Our commitments for Customer Content
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+Cloudflare does not use Customer Content processed by Workers AI to train AI models.

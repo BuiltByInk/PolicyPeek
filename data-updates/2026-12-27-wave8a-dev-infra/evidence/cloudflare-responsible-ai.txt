@@ -1,0 +1,7 @@
+Source: https://www.cloudflare.com/trust-hub/responsible-ai/
+Read: 2026-12-27T11:46:19.369Z, live page, read in a Chrome browser.
+Date on the page: none found
+Where: FAQ, Do Cloudflare products incorporate AI?
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+We may also use samples of data transiting through our systems to train
