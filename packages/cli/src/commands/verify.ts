@@ -32,7 +32,7 @@ export async function verifyCommand(io: Io, file: string | undefined, flags: { j
   const doc = readJson(io, file);
   if (!isRecord(doc) || !isRecord(doc.payload)) throw new CliError(`${file} is not an AI-PBOM document`);
 
-  const jwks = (flags.jwks ? readJson(io, flags.jwks) : await new PolicyPeekApi({ base: flags["api-base"], fetch: io.fetch }).jwks()) as JwksDocument;
+  const jwks = (flags.jwks ? readJson(io, flags.jwks) : await new PolicyPeekApi({ base: flags["api-base"], fetch: io.fetch, offlineHint: " Use --jwks <file> to check against a saved key set." }).jwks()) as JwksDocument;
   if (!isRecord(jwks) || !Array.isArray(jwks.keys)) throw new CliError("The key set has no keys array");
 
   const att = isRecord(doc.attestation) ? doc.attestation : {};

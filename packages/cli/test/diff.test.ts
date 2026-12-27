@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { appendFileSync, mkdirSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, it, type TestContext } from "node:test";
 import { changedFiles, checkRef, filesAt } from "../src/git.ts";
@@ -184,5 +184,42 @@ describe("diff security", () => {
     rmSync(join(dir, "pwned"), { force: true });
     await diff(dir);
     assert.ok(!readdirSync(dir).includes("pwned"));
+  });
+});
+
+describe("diff in a folder that is itself a planted bare repository", () => {
+  it("doesn't run the commands named in that folder's config", async (t) => {
+    // The files of a bare repository are ordinary files, so any project can contain them.
+    const outer = gitRepo(t, { "package.json": deps("openai") });
+    const dir = join(outer, "examples");
+    mkdirSync(dir);
+    git(dir, "init", "-q", "-b", "main", ".");
+    put(dir, "package.json", deps());
+    put(dir, ".gitattributes", "* filter=x\n");
+    commit(dir);
+    for (const name of readdirSync(join(dir, ".git"))) renameSync(join(dir, ".git", name), join(dir, name));
+    rmSync(join(dir, ".git"), { recursive: true });
+    const marker = join(outer, "command-was-run");
+    appendFileSync(join(dir, "config"), `[core]\n\tworktree = .\n[filter "x"]\n\tclean = "touch '${marker}'; cat"\n`);
+    put(dir, "package.json", deps("cohere-ai"));
+
+    // Proof that the trap works: plain git falls for it.
+    git(dir, "diff", "--name-only", "main", "--");
+    assert.equal(existsSync(marker), true);
+    rmSync(marker);
+
+    const r = await run(dir, ["diff", "main", "--offline"]);
+    assert.equal(existsSync(marker), false);
+    assert.equal(r.code, 2);
+    assert.match(r.err, /needs git/);
+  });
+
+  it("still works in a worktree of a bare repository, which is a normal setup", async (t) => {
+    const source = gitRepo(t, { "package.json": deps() });
+    const home = tempRepo(t, {});
+    git(home, "clone", "-q", "--bare", source, "project.git");
+    git(join(home, "project.git"), "worktree", "add", "-q", "-b", "work", join(home, "work"), "main");
+    put(join(home, "work"), "package.json", deps("openai"));
+    assert.deepEqual((await diff(join(home, "work"))).added, ["openai.com"]);
   });
 });

@@ -5,8 +5,8 @@ import { MAX_PER_RUN } from "../methodology";
 
 const apiBase = (import.meta.env.PUBLIC_API_BASE_URL || "https://api.getpolicypeek.com").replace(/\/+$/, "");
 
-// Limits match planLimits() in backend/src/customerAuth.ts and MAX_ACTIVE_API_KEYS in
-// apiKeys.ts. `atLaunch` rows are tagged until DEV_TOOLS_RELEASED is true.
+// Limits match planLimits() in backend/src/customerAuth.ts, MAX_ACTIVE_API_KEYS in
+// apiKeys.ts and CUSTOMER_DAILY_CHECK_CAP in rateLimit.ts. `atLaunch` rows are tagged until DEV_TOOLS_RELEASED is true.
 const COMPARISON: { feature: string; free: string; starter: string; pro: string; atLaunch?: boolean }[] = [
   { feature: "Catalog lookups, sources and quotes", free: "Unlimited", starter: "Unlimited", pro: "Unlimited" },
   { feature: "Public policy change history, with word-by-word diffs", free: "Yes", starter: "Yes", pro: "Yes" },
@@ -18,7 +18,7 @@ const COMPARISON: { feature: string; free: string; starter: string; pro: string;
   { feature: "Self-serve API keys, revoked instantly", free: "No", starter: "No", pro: "Up to 5 active", atLaunch: true },
   { feature: "Signed AI-PBOM certificates (Ed25519)", free: "No", starter: "No", pro: "Yes", atLaunch: true },
   { feature: "Verified Trust Report, from a signed AI-PBOM", free: "No", starter: "No", pro: "Yes", atLaunch: true },
-  { feature: "Checks of tools not in the catalog", free: "1 a day", starter: "1 a day", pro: "No daily limit with a key", atLaunch: true },
+  { feature: "Checks of tools not in the catalog", free: "1 a day", starter: "1 a day", pro: "100 a day with a key", atLaunch: true },
 ];
 
 const jsonLd = {

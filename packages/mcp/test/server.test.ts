@@ -308,6 +308,73 @@ describe("compare_plans", () => {
   });
 });
 
+describe("tool and domain are the same parameter", () => {
+  const TOOLS = [
+    ["lookup_tool", "tool", "domain"], ["get_opt_out_guide", "tool", "domain"], ["search_safe_alternatives", "tool", "domain"], ["get_policy_changes", "tool", "domain"],
+    ["compare_plans", "domain", "tool"], ["find_compliant_alternatives", "domain", "tool"],
+  ] as const;
+  // The bundled catalog has no change history, so this answers with the vendor it was asked for.
+  const changes: PolicyPeekAdapter["changes"] = async (q) => ({ changes: [{ domain: q.domain ?? "every vendor" }] as never, total: 1 });
+
+  it.each(TOOLS)("%s gives the same answer for %s and %s", async (name, primary, alias) => {
+    const c = await connect({ changes });
+    for (const vendor of ["claude.com", "@anthropic-ai/sdk", "mistral.ai"]) {
+      const want = await call(c, name, { [primary]: vendor });
+      expect(want.isError, vendor).toBeUndefined();
+      expect(await call(c, name, { [alias]: vendor }), vendor).toEqual(want);
+      expect(await call(c, name, { [primary]: vendor, [alias]: "claude.com" }), vendor).toEqual(
+        vendor === "mistral.ai" ? expect.objectContaining({ isError: true, content: [{ type: "text", text: expect.stringMatching(/different vendors/) }] }) : want,
+      );
+    }
+  });
+
+  it.each(TOOLS)("%s checks the other name as strictly", async (name, primary, alias) => {
+    const c = await connect({ changes });
+    for (const bad of ["", "   ", "mystery thing", 5, null, "x".repeat(301)]) {
+      expect((await call(c, name, { [alias]: bad })).isError, JSON.stringify(bad)).toBe(true);
+      expect((await call(c, name, { [primary]: "claude.com", [alias]: bad })).isError, JSON.stringify(bad)).toBe(true);
+    }
+    if (name === "get_policy_changes") return; // The one tool that works without a vendor.
+    const none = await call(c, name);
+    expect([none.isError, none.content[0].text]).toEqual([true, expect.stringMatching(new RegExp(`Pass (a )?${primary}\\b`))]);
+  });
+
+  it("neither alternatives tool returns the vendor named by the other parameter", async () => {
+    const c = await connect();
+    const find = async (name: string, args: object) =>
+      (await call(c, name, { category: "llm-api", ...args })).structuredContent.alternatives.map((a: { domain: string }) => a.domain);
+    for (const [name, args, vendor] of [["find_compliant_alternatives", { limit: 15 }, { tool: "claude.com" }], ["search_safe_alternatives", { context: "api_sdk" }, { domain: "claude.com" }]] as const) {
+      const all = await find(name, args);
+      expect(all, name).toContain("claude.com");
+      expect(await find(name, { ...args, ...vendor }), name).toEqual(all.filter((d: string) => d !== "claude.com"));
+    }
+  });
+
+  it("get_policy_changes filters by domain, and returns every vendor only when none is named", async () => {
+    const seen: unknown[] = [];
+    const c = await connect({ changes: async (q) => (seen.push(q), { changes: [], total: 0 }) });
+    await call(c, "get_policy_changes", { domain: "@anthropic-ai/sdk", since: "2026-12-01", limit: 5 });
+    await call(c, "get_policy_changes");
+    expect(seen).toEqual([{ domain: "claude.com", since: "2026-12-01", limit: 5 }, { domain: undefined, since: undefined, limit: 20 }]);
+    // A vendor nobody recognises must not turn into the unfiltered list.
+    expect((await call(c, "get_policy_changes", { domain: "mystery thing" })).isError).toBe(true);
+    expect(seen).toHaveLength(2);
+  });
+
+  it("lists the main name first, points the other at it, and uses no top-level anyOf", async () => {
+    const { tools } = await (await connect()).listTools();
+    for (const [name, primary, alias] of TOOLS) {
+      const schema = tools.find((t) => t.name === name)!.inputSchema as { properties: Record<string, { description: string }> };
+      const keys = Object.keys(schema.properties);
+      expect(keys[0], name).toBe(primary);
+      expect(keys.at(-1), name).toBe(alias);
+      expect(schema.properties[primary]!.description, name).toMatch(/Domain, product name/);
+      expect(schema.properties[alias]!.description, name).toBe(`Same as ${primary}. Pass only one`);
+      for (const key of ["anyOf", "oneOf", "allOf"]) expect(schema, name).not.toHaveProperty(key);
+    }
+  });
+});
+
 describe("submitting and signing", () => {
   const submit = async (status: number, body: unknown) =>
     call(await connect({ submitCheck: async () => ({ status, body }) }), "submit_tool_check", { domain: "new.example", policy_url: "https://new.example/privacy" });
@@ -319,6 +386,8 @@ describe("submitting and signing", () => {
     expect((await submit(202, { already_queued: true })).structuredContent.status).toBe("already_queued");
     const limited = await submit(429, { error: "daily_check_limit_reached", resets_at: "2026-12-25T00:00:00.000Z" });
     expect([limited.isError, limited.content[0].text]).toEqual([true, "Today's free check has been used. It resets at 2026-12-25T00:00:00.000Z."]);
+    const proLimited = await submit(429, { error: "daily_check_limit_reached", daily_limit: 100, resets_at: "2026-12-25T00:00:00.000Z" });
+    expect(proLimited.content[0].text).toBe("This account's 100 checks for today have been used. It resets at 2026-12-25T00:00:00.000Z.");
     expect((await submit(400, { error: "source_url_domain_mismatch" })).content[0].text).toMatch(/source_url_domain_mismatch.*No verdict/);
   });
 

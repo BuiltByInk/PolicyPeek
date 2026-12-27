@@ -42,6 +42,7 @@ const BACKEND = {
       const r = await offlineCatalog.evaluate(domains, context);
       return Response.json({ result: { evaluations: r.evaluations, unknown_domains: r.unknownDomains }, catalog_snapshot_date: r.snapshotDate });
     }
+    if (url.pathname === "/v2/changes") return Response.json({ changes: [], total: 0 });
     if (url.pathname === "/v2/attestations/sign") {
       if (new Headers(init.headers).get("X-Api-Key") !== "pro") return Response.json({ error: "pro_key_required" }, { status: 403 });
       return Response.json({ document: { ...(JSON.parse(String(init.body)) as object), attestation: { kid: "k" } } });
@@ -112,6 +113,23 @@ describe("MCP over HTTP", () => {
     expect(r.plans[1]).toMatchObject({ verdict: "Not checked separately", trains_by_default: null, evidence: {} });
     expect(r.plans[3].evidence.trains_by_default.quote).toMatch(/our API/);
     expect(upstream.map((u) => new URL(u.url).pathname)).toEqual(["/v2/lookup"]);
+  });
+
+  it("takes tool or domain for the vendor, and refuses two different ones without calling the API", async () => {
+    const names = ["lookup_tool", "compare_plans", "get_opt_out_guide", "find_compliant_alternatives", "search_safe_alternatives", "get_policy_changes"];
+    for (const name of names) {
+      const [byTool, byDomain] = [await tool(name, { tool: "mistral.ai" }), await tool(name, { domain: "mistral.ai" })];
+      expect(byTool.isError, name).toBeUndefined();
+      expect(byDomain, name).toEqual(byTool);
+    }
+    // Three tools share one lookup, the alternatives tools ask about different plans, and the
+    // other name always reaches the same cache entry.
+    expect(upstream.map((u) => new URL(u.url).pathname)).toEqual(["/v2/lookup", "/v2/audit", "/v2/audit", "/v2/changes"]);
+    expect(new URL(upstream[3]!.url).searchParams.get("domain")).toBe("mistral.ai");
+    for (const name of names) {
+      expect((await tool(name, { tool: "openai.com", domain: "claude.com" })).content[0].text, name).toMatch(/different vendors/);
+    }
+    expect(upstream).toHaveLength(4);
   });
 
   it("rejects bad input to both without calling the API, and explains an unknown vendor or a failure", async () => {

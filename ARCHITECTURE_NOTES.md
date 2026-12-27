@@ -77,7 +77,7 @@ Defined in `backend/schema.sql`; changes to an existing database go through `bac
 
 **`api_keys`**: `key_hash` (SHA-256 hex of the key; the raw key is never stored), `tier` (`free` or `paid`), `label`, `revoked`, `created_at`. Customer-made keys also have `user_id`, `key_prefix`, `last_used_at` and `revoked_at`; their `tier` is always `free`, and `resolveTier` grants paid access from the owner's subscription on each request. The batch script `scripts/batch-submit.mjs` sends one (from the `POLICYPEEK_API_KEY` environment variable).
 
-**`anonymous_check_log`**: `client_ip`, `day_bucket` (UTC `YYYY-MM-DD`), `checked_at`, with PRIMARY KEY `(client_ip, day_bucket)`. One row is one used free check for that client on that UTC day.
+**`anonymous_check_log`**: `client_ip`, `day_bucket` (UTC `YYYY-MM-DD`), `checked_at`, with PRIMARY KEY `(client_ip, day_bucket)`. One row is one used free check for that client on that UTC day, or one check by a Pro account, with `customer:<user id>:<random>` in `client_ip`.
 
 ## 4. From submission to badge
 
@@ -116,7 +116,8 @@ In the Worker (all in code):
 
 - **Free tier: one check per client per UTC day.** `tryReserveDailySlot` (`src/rateLimit.ts`) does `INSERT OR IGNORE` into `anonymous_check_log`; the primary key makes the reservation atomic. If the insert is ignored, 429 `daily_check_limit_reached`. The slot is released (deleted) when the request fails validation, the fetch fails, or an unexpected error is thrown, so a failed request doesn't cost the caller their check. Once a 202 is returned the slot stays used, even if the background extraction later fails.
 - **Global ceiling.** After reserving, the day's rows are counted; if more than `GLOBAL_DAILY_CHECK_CAP` (200) the caller's slot is given back and the response is 429 `daily_capacity_reached`. Approximate by design (concurrent requests can overshoot slightly).
-- **Paid keys are exempt** from both (they never reserve a slot). Lookups are not counted at all.
+- **Pro accounts: 100 checks per UTC day**, over all of the account's keys (`tryReserveCustomerSlot`, `CUSTOMER_DAILY_CHECK_CAP`). Then 429 `daily_check_limit_reached` with `daily_limit`. These don't count towards the global ceiling. Failed requests give the slot back, as above.
+- **Keys added by hand are exempt** from all of these. Lookups are not counted at all.
 - **Client identity** (`src/auth.ts`): `CF-Connecting-IP`; `X-Forwarded-For` is believed only when the request URL is localhost; IPv6 is reduced to its /64; IPv4-mapped IPv6 maps to the IPv4 address; anything unparseable becomes `unknown` (one shared bucket).
 - **Input limits:** request body 16,384 bytes; `source_url` 2,048 characters; `name` 100 characters (paid only); hostnames 253 characters.
 - **Admin token:** SHA-256 of both sides, then a constant-time compare (`requireAdminToken`).

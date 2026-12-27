@@ -32,6 +32,15 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 
 ---
 
+## Open (2026-12-26): found in the post-launch QA
+
+- [ ] **Cloudflare hides email addresses in the HTML.** On 19 tool pages, opt-out addresses such as support@kling.ai are sent as
+      "[email protected]" and restored by script. Search engines, AI crawlers and visitors without JavaScript don't see them. Turn
+      off Email Address Obfuscation in the Cloudflare dashboard.
+- [x] **`/tools/gemini.com` and `/tools/chatgpt.ai` redirects.** Removed (Elliot, 2026-12-26).
+- [x] **Company-wide cards contradict themselves.** The "Trains on user data" row now says "Varies by product" (Elliot, 2026-12-26).
+- [ ] **CLI and MCP release.** The lookup fixes reach npm users only with a new version of `policypeek` and `@policypeek/mcp`.
+
 ## Open (2026-12-25): found while finishing the launch catalogue
 
 - [ ] **14 cards have no policy facts in live D1** though the repo has them: apollo.io, asana.com, cohere.com, dust.tt, harvey.ai,
@@ -51,6 +60,8 @@ Built on `feat/vscode-extension`. Not published. Steps are in `packages/vscode-e
 
 - [ ] **Publisher accounts.** Create the `policypeek` publisher on the VS Code Marketplace, and the same name on Open VSX for
       Cursor and Windsurf. Only you can do this, and neither name has been checked.
+- [ ] **After approval:** set `EDITOR_EXTENSION_RELEASED` to true in `frontend/src/devtools.ts` and add the store links to
+      `/developers/#editor`. The site says "Coming soon" until then.
 - [ ] **Store text.** The README becomes the public listing. Please read it before publishing.
 - [ ] **Licence file.** The other packages say MIT but have no licence file. This one adds an MIT `LICENSE` in the name of
       PolicyPeek. Change the name if the owner should be a person or company.

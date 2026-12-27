@@ -232,3 +232,48 @@ describe("safeFetchText -- hostname edge cases", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
+
+// Gaps flagged before launch, found again in the 26 Dec 2026 red-team pass.
+describe("isBlockedIpLiteral -- non-public ranges that used to pass", () => {
+  it("blocks Azure's platform address in every spelling, but not its neighbours", () => {
+    for (const ip of ["168.63.129.16", "::ffff:168.63.129.16", "::ffff:a83f:8110", "::ffff:0:168.63.129.16", "::168.63.129.16"]) {
+      expect([ip, isBlockedIpLiteral(ip)]).toEqual([ip, true]);
+    }
+    for (const ip of ["168.63.129.15", "168.63.129.17", "168.63.128.16", "::ffff:168.63.129.17"]) {
+      expect([ip, isBlockedIpLiteral(ip)]).toEqual([ip, false]);
+    }
+  });
+
+  it("blocks site-local, multicast and every other IPv6 address outside 2000::/3", () => {
+    for (const ip of ["fec0::1", "feff::1", "ff02::1", "ff0e::1", "FF05::2", "100::1", "5f00::1", "4000::1", "1::1", "2001:db8::1", "3fff:fff::1", "192.88.99.1"]) {
+      expect([ip, isBlockedIpLiteral(ip)]).toEqual([ip, true]);
+    }
+  });
+
+  it("still allows ordinary public IPv6 addresses", () => {
+    for (const ip of ["2606:4700::6810:84e5", "2a00:1450:4009:80b::200e", "2001:4860:4860::8888", "2001:db9::1", "3fff:1000::1", "192.88.98.1"]) {
+      expect([ip, isBlockedIpLiteral(ip)]).toEqual([ip, false]);
+    }
+  });
+
+  it("stops a request whose DNS answer or redirect points at one of them", async () => {
+    const pages: string[] = [];
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.hostname === "cloudflare-dns.com") {
+        const aaaa = url.searchParams.get("type") === "AAAA";
+        const name = url.searchParams.get("name");
+        if (name === "azure.example") return Response.json({ Answer: aaaa ? [] : [{ type: 1, data: "168.63.129.16" }] });
+        if (name === "site-local.example") return Response.json({ Answer: aaaa ? [{ type: 28, data: "fec0::1" }] : [] });
+        return Response.json({ Answer: aaaa ? [] : [{ type: 1, data: "93.184.216.34" }] });
+      }
+      pages.push(url.href);
+      return new Response(null, { status: 302, headers: { location: "https://[ff02::1]/" } });
+    });
+    for (const url of ["https://azure.example/", "https://site-local.example/", "https://168.63.129.16/", "https://[fec0::1]/", "https://redirects.example/"]) {
+      await expect(safeFetchText(url)).rejects.toBeInstanceOf(SsrfBlockedError);
+    }
+    expect(pages).toEqual(["https://redirects.example/"]);
+    vi.unstubAllGlobals();
+  });
+});

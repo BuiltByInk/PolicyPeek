@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { ACTION_WORKFLOW, API_V2, CLI_QUICKSTART, CONFIG_EXAMPLE, DEV_TOOLS_RELEASED, MCP_SETUPS, PRESETS, quickstart, UNRELEASED_NOTE } from "../devtools";
+import { ACTION_WORKFLOW, API_V2, CLI_QUICKSTART, CONFIG_EXAMPLE, DEV_TOOLS_RELEASED, EDITOR_EXTENSION_RELEASED, MCP_SETUPS, PRESETS, quickstart, UNRELEASED_NOTE } from "../devtools";
 import { orgRef, SITE } from "../siteEntity";
 const API = import.meta.env.PUBLIC_API_BASE_URL;
 const pageTitle = "MCP server, CLI and API for developers";
@@ -20,7 +20,7 @@ const SECTIONS = [
   { id: "mcp", title: "MCP server", text: "For coding agents" },
   { id: "cli", title: "Command line", text: "For your terminal" },
   { id: "action", title: "GitHub Action", text: "For pull requests" },
-  { id: "editor", title: "VS Code & Cursor", text: "For your editor" },
+  { id: "editor", title: "VS Code & Cursor", text: EDITOR_EXTENSION_RELEASED ? "For your editor" : "Coming soon" },
   { id: "api", title: "API", text: "For your own code" },
 ];
 ---
@@ -74,8 +74,9 @@ const SECTIONS = [
   <p>Marks the AI vendors a pull request adds, comments with the evidence, and fails the build when one breaks your policy.</p>
   <div class="snippet" data-file="GitHub Actions workflow"><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{ACTION_WORKFLOW}</code></pre></div>
 
-  <h2 id="editor">VS Code, Cursor and Windsurf {!DEV_TOOLS_RELEASED && <span class="soon">Not released yet</span>}</h2>
+  <h2 id="editor">VS Code, Cursor and Windsurf {!EDITOR_EXTENSION_RELEASED && <span class="soon">Coming soon</span>}</h2>
   <p>An editor extension that marks AI SDKs, API key names and MCP servers on the line where you add them.</p>
+  {!EDITOR_EXTENSION_RELEASED && <p>The extension isn't in the VS Code Marketplace or Open VSX yet, so there is nothing to install. Until it is, use the command line or MCP server above.</p>}
   <ul>
     <li>Hover to compare the consumer plan with your plan, with links to the vendor's own policy.</li>
     <li>Uses the same <code>policypeek.json</code> as the command line.</li>

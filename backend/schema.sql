@@ -148,6 +148,8 @@ CREATE INDEX IF NOT EXISTS idx_api_keys_user_id ON api_keys (user_id);
 -- IP -- see DECISIONS_NEEDED.md for the shared-IP/CGNAT/VPN tradeoff that
 -- choice carries; a client-supplied anonymous token was the alternative and
 -- is trivially resettable, which is worse for a real cost control.
+-- Checks with a customer's Pro key are counted here too, up to 100 a day per
+-- account: client_ip then holds "customer:<user id>:<random>" (src/rateLimit.ts).
 --
 -- (client_ip, day_bucket) PRIMARY KEY -- changed 2026-09-06 from an
 -- AUTOINCREMENT id + a rolling-24h SELECT-then-INSERT (see

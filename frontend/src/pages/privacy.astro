@@ -154,7 +154,9 @@ const jsonLd = {
     <li>
       <strong>API keys:</strong> a hash of each key, its first 12 characters, the
       name you gave it, and when it was made, last used (to about the hour) and
-      revoked. We show the full key once and don't store it.
+      revoked. We show the full key once and don't store it. When you ask for a
+      new tool check with a key, we record your account number and the date to
+      count your daily checks, and delete that early the next day (UTC).
     </li>
   </ul>
   <p>

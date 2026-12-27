@@ -489,7 +489,7 @@ export function evaluatePolicyRules(
       domain: normalized,
       tool_name: normalized,
       message: `${normalized} is not yet rated in the PolicyPeek catalog.`,
-      remediation: `Submit ${normalized}'s privacy policy via 'policypeek lookup ${normalized}' or https://getpolicypeek.com/tools/.`,
+      remediation: `Ask PolicyPeek to check ${normalized} at https://getpolicypeek.com/tools/#submit.`,
       source_url: null,
     });
   }

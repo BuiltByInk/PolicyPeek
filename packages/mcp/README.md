@@ -25,6 +25,8 @@ training on your data, with quotes and sources.
 | `submit_tool_check` | Ask for an unrated vendor to be checked (the remote server needs a Pro key) |
 | `issue_pbom_attestation` | A signed AI-PBOM. Needs a Pro API key |
 
+Every read tool about one vendor takes it as either `tool` or `domain`.
+
 Resources: `policypeek://catalog/summary`, `policypeek://tool/{domain}`,
 `policypeek://registry/fingerprints`. Prompts: `audit-before-installing`,
 `generate-ai-privacy-disclosure`.

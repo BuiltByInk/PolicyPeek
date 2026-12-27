@@ -83,6 +83,9 @@ const verdictLabel = labelOf(tool.compliance_status);
 // fact rows say "Not applicable" rather than "Unclear from policy" (which
 // reads as if the policy were vague, not as if the question doesn't apply).
 const yesNo = (v: boolean | null) => (isNotAi && v === null ? "Not applicable" : v === null ? "Unclear from policy" : v ? "Yes" : "No");
+// The catalog value describes the parent company's policy, so a plain "Yes" here
+// would contradict "Not verified for this product" at the top of the page.
+const trainsFact = tool.compliance_status === "shared_domain_unverified" ? "Varies by product" : yesNo(tool.trains_on_user_data);
 const retention = tool.data_retention && tool.data_retention.trim() ? tool.data_retention : "Not stated";
 // Short values keep the mono treatment (they read like label numerals);
 // sentences read better in the body face than in bold monospace.
@@ -391,7 +394,7 @@ const markdownAlt = `${new URL(toolUrl).pathname.replace(/\/$/, "")}.md`;
     <dl class="facts">
       <div>
         <dt>Trains on user data</dt>
-        <dd>{yesNo(tool.trains_on_user_data)}{ratedPlan}</dd>
+        <dd>{trainsFact}{ratedPlan}</dd>
       </div>
       <div>
         <dt>Data retention</dt>

@@ -365,7 +365,7 @@ function evaluatePolicyRules(evaluations, unknownDomains, config) {
       domain: normalized,
       tool_name: normalized,
       message: `${normalized} is not yet rated in the PolicyPeek catalog.`,
-      remediation: `Submit ${normalized}'s privacy policy via 'policypeek lookup ${normalized}' or https://getpolicypeek.com/tools/.`,
+      remediation: `Ask PolicyPeek to check ${normalized} at https://getpolicypeek.com/tools/#submit.`,
       source_url: null
     });
   }
@@ -16320,20 +16320,20 @@ var PolicyPeekApi = class {
   #fetch;
   #timeout;
   #hint;
-  constructor(options = {}) {
+  constructor(options2 = {}) {
     let url;
     try {
-      url = new URL(options.base ?? DEFAULT_API_BASE);
+      url = new URL(options2.base ?? DEFAULT_API_BASE);
     } catch {
-      throw new CliError(`Not a valid API address: ${options.base}`);
+      throw new CliError(`Not a valid API address: ${options2.base}`);
     }
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     if (url.protocol !== "https:" && !(local && url.protocol === "http:")) throw new CliError("The API address must use https");
     this.base = url.origin;
-    this.#key = options.apiKey || void 0;
-    this.#fetch = options.fetch ?? ((...a) => fetch(...a));
-    this.#timeout = options.timeoutMs ?? 15e3;
-    this.#hint = options.offlineHint ?? ` Use --offline to check against the bundled catalog (${SNAPSHOT_DATE}).`;
+    this.#key = options2.apiKey || void 0;
+    this.#fetch = options2.fetch ?? ((...a) => fetch(...a));
+    this.#timeout = options2.timeoutMs ?? 15e3;
+    this.#hint = options2.offlineHint ?? ` Use --offline to check against the bundled catalog (${SNAPSHOT_DATE}).`;
   }
   /** The key goes only to `sign`, the one call that needs it. */
   async request(path, init = {}, withKey = false) {
@@ -16762,6 +16762,129 @@ function parseAgentConfig(text, path) {
   return scan;
 }
 
+// ../packages/cli/src/scanner/install.ts
+function shellCommands(body) {
+  const commands = [];
+  let words = [];
+  let word = null;
+  const add = (s, at) => {
+    word ??= { text: "", at };
+    word.text += s;
+  };
+  const endWord = () => {
+    if (word) words.push(word);
+    word = null;
+  };
+  const endCommand = () => {
+    endWord();
+    if (words.length) commands.push(words);
+    words = [];
+  };
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (c === "\\") add(body[i + 1] ?? "", i++);
+    else if (c === "'" || c === '"') {
+      const start = i;
+      let quoted = "";
+      for (i++; i < body.length && body[i] !== c; i++) {
+        if (c === '"' && body[i] === "\\") i++;
+        quoted += body[i] ?? "";
+      }
+      if (i >= body.length) return commands;
+      add(quoted, start);
+    } else if (/\s/.test(c)) endWord();
+    else if (c === "#" && !word) break;
+    else if (c === "&" && (body[i - 1] === ">" || body[i + 1] === ">")) add(c, i);
+    else if (/[;&|()`]/.test(c)) endCommand();
+    else add(c, i);
+  }
+  endCommand();
+  return commands;
+}
+function execForm(body) {
+  let args;
+  try {
+    args = JSON.parse(body);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(args) || !args.every((a) => typeof a === "string")) return null;
+  const at = [...body.matchAll(/"(?:\\.|[^"\\])*"/g)].map((m) => m.index);
+  return args.map((text, i) => ({ text, at: at[i] }));
+}
+var options = (list) => new Set(list.split(" "));
+var PIP_VALUES = options(
+  "-r --requirement -c --constraint -e --editable -t --target -i --index-url --extra-index-url -f --find-links -C --config-settings --config-setting --trusted-host --platform --python-version --python --implementation --abi --root --prefix --src --upgrade-strategy --no-binary --only-binary --progress-bar --root-user-action --report --log --proxy --retries --timeout --exists-action --cert --client-cert --cache-dir --keyring-provider --use-feature --use-deprecated --global-option --hash"
+);
+var UV_VALUES = options(
+  "-p -b --build-constraint --build-constraints --override --overrides --requirements --constraints --extra --group --index --default-index --index-strategy --exclude-newer --exclude-newer-package --resolution --prerelease --fork-strategy --link-mode --python-platform --torch-backend -P --upgrade-package --refresh-package --reinstall-package --no-build-isolation-package --config-file --directory --project --allow-insecure-host --color"
+);
+var NPM_VALUES = options(
+  "-C --prefix -w --workspace --registry --cache --tag --omit --include --only --loglevel --userconfig --globalconfig --otp --before --access --install-strategy --script-shell --proxy --https-proxy --noproxy --cafile --cert --key --fetch-retries --fetch-timeout --maxsockets --cpu --os --libc --save-prefix"
+);
+var PNPM_VALUES = options("-C --dir -F --filter --registry --store-dir --virtual-store-dir --modules-dir --global-dir --global-bin-dir --reporter --loglevel --network-concurrency --cpu --os --libc --save-catalog-name");
+var YARN_VALUES = options("--cwd --registry --cache-folder --modules-folder --global-folder --prefix --mutex --network-timeout --network-concurrency --proxy --https-proxy --use-yarnrc --preferred-cache-folder --link-folder --otp");
+var BEFORE = /* @__PURE__ */ new Set(["sudo", "env", "exec", "command", "time", "nohup", "if", "then", "else", "elif", "do", "while", "until", "!", "{"]);
+var PIP_NAME = /^\s*([A-Za-z0-9][A-Za-z0-9._-]{0,99})\s*(?:\[[\w\s,.-]*\])?\s*(?:[=<>!~;@].*)?$/s;
+var NPM_NAME = /^((?:@[a-z0-9~][\w.~-]{0,99}\/)?[a-z0-9~][\w.~-]{0,99})(?:@(.*))?$/is;
+var pipName = (spec) => PIP_NAME.exec(spec.slice(0, 500))?.[1] ?? null;
+function npmName(spec) {
+  const m = NPM_NAME.exec(spec);
+  if (!m) return null;
+  return m[2]?.startsWith("npm:") ? NPM_NAME.exec(m[2].slice(4))?.[1] ?? null : m[1];
+}
+function positionals(words, ...takesValue) {
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    const { text } = words[i];
+    if (/^(?:\d*|&)[<>]+$/.test(text) || takesValue.some((set) => set.has(text))) i++;
+    else if (!text.startsWith("-") && !/^(?:\d*|&)[<>]/.test(text)) out.push(words[i]);
+  }
+  return out;
+}
+var isOneOf = (word, ...names) => word !== void 0 && names.includes(word.text);
+function installedBy(command) {
+  let start = 0;
+  while (start < command.length && (BEFORE.has(command[start].text) || /^[A-Za-z_]\w*=/.test(command[start].text))) start++;
+  let [program, ...rest] = command.slice(start);
+  if (!program) return [];
+  let tool = program.text.slice(program.text.lastIndexOf("/") + 1);
+  if (/^python[\d.]*$/.test(tool)) {
+    const m = rest.findIndex((w) => !w.text.startsWith("-") || w.text === "-m");
+    if (!isOneOf(rest[m], "-m") || !isOneOf(rest[m + 1], "pip")) return [];
+    tool = "pip";
+    rest = rest.slice(m + 2);
+  }
+  const names = (ecosystem, specs, nameOf) => specs.flatMap(({ text, at }) => {
+    const name = nameOf(text);
+    return name ? [{ ecosystem, name, at }] : [];
+  });
+  if (/^pip[\d.]*$/.test(tool)) {
+    const [sub, ...specs] = positionals(rest, PIP_VALUES);
+    return isOneOf(sub, "install") ? names("pypi", specs, pipName) : [];
+  }
+  if (tool === "uv") {
+    const [pip, sub, ...specs] = positionals(rest, PIP_VALUES, UV_VALUES);
+    return isOneOf(pip, "pip") && isOneOf(sub, "install") ? names("pypi", specs, pipName) : [];
+  }
+  if (tool === "npm" || tool === "pnpm") {
+    const [sub, ...specs] = positionals(rest, tool === "npm" ? NPM_VALUES : PNPM_VALUES);
+    return isOneOf(sub, "install", "i", "add") ? names("npm", specs, npmName) : [];
+  }
+  if (tool === "yarn") {
+    const args = positionals(rest, YARN_VALUES);
+    const [sub, ...specs] = isOneOf(args[0], "global") ? args.slice(1) : args;
+    return isOneOf(sub, "add") ? names("npm", specs, npmName) : [];
+  }
+  return [];
+}
+function installedPackages(body) {
+  const flags = /^(?:\s*--[a-z]+(?:=\S*)?(?=\s))*\s*/.exec(body)[0].length;
+  const command = body.slice(flags);
+  const exec2 = command.startsWith("[") ? execForm(command) : null;
+  return (exec2 ? [exec2] : shellCommands(command)).flatMap(installedBy).map((p) => ({ ...p, at: p.at + flags }));
+}
+
 // ../packages/cli/src/scanner/docker.ts
 var DOCKERFILE = /^(?:Dockerfile|Containerfile)(?:[.-].+)?$|\.(?:dockerfile|containerfile)$/i;
 var COMPOSE_FILE = /^(?:docker-compose[\w.-]*|compose(?:\.[\w-]+)*)\.ya?ml$/;
@@ -16772,7 +16895,7 @@ function parseDockerfile(text, path) {
   const out = [];
   const rows = rowsOf(text);
   for (let i = 0; i < rows.length; i++) {
-    const start = /^\s*(ENV|ARG|FROM|COPY)\s+(.*)$/i.exec(rows[i]);
+    const start = /^\s*(ENV|ARG|FROM|COPY|RUN)\s+(.*)$/i.exec(rows[i]);
     if (!start) continue;
     const line = i + 1;
     const starts = [[0, line]];
@@ -16796,13 +16919,20 @@ function parseDockerfile(text, path) {
       if (id) out.push(named("image", id, path, line));
       continue;
     }
+    let part = 0;
+    const lineOf = (offset) => {
+      while (part + 1 < starts.length && starts[part + 1][0] <= offset) part++;
+      return starts[part][1];
+    };
+    if (instruction === "RUN") {
+      for (const { ecosystem, name, at } of installedPackages(body)) out.push({ ecosystem, identifier: name, file_path: path, line: lineOf(at) });
+      continue;
+    }
     const words = [...body.matchAll(WORD)];
     const legacy = instruction === "ENV" && !words[0]?.[0].includes("=");
-    let part = 0;
     for (const word of legacy ? words.slice(0, 1) : words) {
-      while (part + 1 < starts.length && starts[part + 1][0] <= word.index) part++;
       const name = /^["']?([A-Za-z_]\w{0,99})(?=["']?(?:=|$))/.exec(word[0])?.[1];
-      if (name) out.push({ ecosystem: "env", identifier: name, file_path: path, line: starts[part][1] });
+      if (name) out.push({ ecosystem: "env", identifier: name, file_path: path, line: lineOf(word.index) });
     }
   }
   return out;
@@ -17012,15 +17142,15 @@ function isScannable(path) {
   return isSourceFile(name) || isConfigFile(name, path);
 }
 var isConfigFile = (name, path) => isManifest(name) || isEnvFile(name) || isMcpConfig(name) || isAgentConfig(path) || isDockerfile(name) || isWorkflow(path) || isTerraform(name);
-function scanDirectory(root, options = {}) {
+function scanDirectory(root, options2 = {}) {
   if (!statSync(root).isDirectory()) throw new Error(`Not a directory: ${root}`);
-  return scanWith(options, (scanFile, warnings) => walkDirectory(root, options, scanFile, warnings));
+  return scanWith(options2, (scanFile, warnings) => walkDirectory(root, options2, scanFile, warnings));
 }
-function scanWith(options, feed) {
-  const registry = options.registry ?? CATALOG_REGISTRY;
+function scanWith(options2, feed) {
+  const registry = options2.registry ?? CATALOG_REGISTRY;
   const findHosts = hostMatcher(registry);
   const goModules = new Set(registry.entries.flatMap((e) => e.go ?? []).map((m) => m.toLowerCase()));
-  const mappings = Object.assign(/* @__PURE__ */ Object.create(null), options.customMappings);
+  const mappings = Object.assign(/* @__PURE__ */ Object.create(null), options2.customMappings);
   const inputs = [];
   const remote = [];
   const warnings = [];
@@ -17028,7 +17158,7 @@ function scanWith(options, feed) {
   let truncated = false;
   const scanFile = (path, file) => {
     const name = path.slice(path.lastIndexOf("/") + 1);
-    if (!isScannable(path) || options.include && !options.include(path)) return true;
+    if (!isScannable(path) || options2.include && !options2.include(path)) return true;
     const config = isConfigFile(name, path);
     if (++filesScanned > MAX_FILES) {
       truncated = true;
@@ -17088,8 +17218,8 @@ function scanWith(options, feed) {
     warnings
   };
 }
-function walkDirectory(root, options, scanFile, warnings) {
-  const extra = parseIgnore((options.ignorePaths ?? []).join("\n"));
+function walkDirectory(root, options2, scanFile, warnings) {
+  const extra = parseIgnore((options2.ignorePaths ?? []).join("\n"));
   let full = false;
   const walk = (dir, parentRules) => {
     let entries;

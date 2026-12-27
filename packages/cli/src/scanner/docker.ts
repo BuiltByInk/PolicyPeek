@@ -1,4 +1,5 @@
 import type { DetectionInput } from "../../../core/src/index.ts";
+import { installedPackages } from "./install.ts";
 import { rowsOf } from "./manifests.ts";
 import { imageId, named } from "./names.ts";
 
@@ -11,12 +12,12 @@ export const isComposeFile = (fileName: string) => COMPOSE_FILE.test(fileName);
 /** A shell word: quoted parts and escaped spaces belong to it. */
 const WORD = /(?:[^\s"'\\]|\\[^]|"(?:\\[^]|[^"\\])*"|'[^']*')+/g;
 
-/** ENV and ARG names, and base images. The part after "=" is never kept. */
+/** ENV and ARG names, base images, and packages that RUN installs. The part after "=" is never kept. */
 export function parseDockerfile(text: string, path: string): DetectionInput[] {
   const out: DetectionInput[] = [];
   const rows = rowsOf(text);
   for (let i = 0; i < rows.length; i++) {
-    const start = /^\s*(ENV|ARG|FROM|COPY)\s+(.*)$/i.exec(rows[i]!);
+    const start = /^\s*(ENV|ARG|FROM|COPY|RUN)\s+(.*)$/i.exec(rows[i]!);
     if (!start) continue;
     // Join continuation lines, remembering where each one starts.
     const line = i + 1;
@@ -41,14 +42,21 @@ export function parseDockerfile(text: string, path: string): DetectionInput[] {
       if (id) out.push(named("image", id, path, line));
       continue;
     }
+    let part = 0; // words come in order, so this only moves forward
+    const lineOf = (offset: number) => {
+      while (part + 1 < starts.length && starts[part + 1]![0] <= offset) part++;
+      return starts[part]![1];
+    };
+    if (instruction === "RUN") {
+      for (const { ecosystem, name, at } of installedPackages(body)) out.push({ ecosystem, identifier: name, file_path: path, line: lineOf(at) });
+      continue;
+    }
     const words = [...body.matchAll(WORD)];
     // "ENV KEY some value" sets one key. Only the "=" form sets several.
     const legacy = instruction === "ENV" && !words[0]?.[0].includes("=");
-    let part = 0; // words come in order, so this only moves forward
     for (const word of legacy ? words.slice(0, 1) : words) {
-      while (part + 1 < starts.length && starts[part + 1]![0] <= word.index) part++;
       const name = /^["']?([A-Za-z_]\w{0,99})(?=["']?(?:=|$))/.exec(word[0])?.[1];
-      if (name) out.push({ ecosystem: "env", identifier: name, file_path: path, line: starts[part]![1] });
+      if (name) out.push({ ecosystem: "env", identifier: name, file_path: path, line: lineOf(word.index) });
     }
   }
   return out;
