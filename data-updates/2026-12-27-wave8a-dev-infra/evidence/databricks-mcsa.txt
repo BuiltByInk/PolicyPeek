@@ -1,0 +1,7 @@
+Source: https://www.databricks.com/legal/mcsa
+Read: 2026-12-27T11:49:49.226Z, live page, read in a Chrome browser.
+Date on the page: not in the part of the page read
+Where: Section 3.3, Usage Data
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+Databricks may collect and use Usage Data to develop, improve, operate, and support

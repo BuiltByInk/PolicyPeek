@@ -1,0 +1,7 @@
+Source: https://unstructured.io/platform-terms-of-service
+Read: 2026-12-27T11:45:54.691Z, live page, read in a Chrome browser.
+Date on the page: December 5, 2026
+Where: Section 3.2(a)
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+developing, training, improving, testing, and operating Unstructured's machine learning models
