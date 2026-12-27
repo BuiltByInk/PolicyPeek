@@ -1,0 +1,5 @@
+Source: https://languagetool.org/legal/terms
+Read: 2026-12-27T11:53:05Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+1. By sharing User Content, as defined in the Learneo Terms of Service, you give us a license (and permission) to use that User Content for the following purposes: (i) to provide the LanguageTool Services to you (for example, to paraphrase your text when you use our paraphraser tool); (ii) to comply with applicable laws and regulations; and (iii) to enforce the Learneo policies that are applicable to your use of the LanguageTool Services. We do not use any of your User Content to train our artificial intelligence models.

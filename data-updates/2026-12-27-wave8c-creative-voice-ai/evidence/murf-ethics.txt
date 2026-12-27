@@ -1,0 +1,5 @@
+Source: https://murf.ai/ethical-ai
+Read: 2026-12-27T11:52:27Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Any data you provide to us is used only for providing the service. We’re simply custodians of your data and do not use it for training our AI models in any way for our Enterprise customers.

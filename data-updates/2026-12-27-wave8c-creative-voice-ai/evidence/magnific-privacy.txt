@@ -1,0 +1,11 @@
+Source: https://www.magnific.com/legal/privacy
+Read: 2026-12-27T11:53:40Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+3.4. Models included in our content
+
+Your image and/or voice may be used for the purposes of development, training, testing or improvement of software, algorithms and machine learning and artificial intelligence models in combination with other images, texts, graphics, films, audio and audiovisual works, always in aggregate form, without the processing seeking or enabling your unique identification.
+
+4. Privacy Policy for AI Suite Services
+
+For the improvement of our services, based on our legitimate interest in achieving more useful, effective, efficient and satisfactory tools for the User by studying the relationship between Inputs-Outputs-feedback. Under no circumstances will we use your images or voices, or those of third parties that you upload to our platform, to train or improve our artificial intelligence models or those of third-party providers.

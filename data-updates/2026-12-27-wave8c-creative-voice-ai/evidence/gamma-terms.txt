@@ -1,0 +1,7 @@
+Source: https://gamma.app/terms
+Read: 2026-12-27T11:53:48Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+AI Model Training. If you are on a Team or Business plan, we do not train on Your Content. If your plan does not include privacy controls for AI training or if you do not have such privacy controls for AI training turned on, you agree that we may, and you hereby grant us, a fully paid, royalty-free, perpetual, irrevocable, worldwide, non-exclusive and fully sublicensable right (including any moral rights) and license to use Your Content to train, improve and refine our models, machine learning systems, products and services.
+
+To the extent the Services involve the processing of "personal data," "personal information," "personally identifiable information," (or any such similar term under applicable laws), the parties shall comply with their obligations under the Data Processing Addendum located at https://gamma.app/dpa as updated from time-to-time.

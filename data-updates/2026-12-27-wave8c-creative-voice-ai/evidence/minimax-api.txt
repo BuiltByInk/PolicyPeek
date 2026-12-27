@@ -1,0 +1,7 @@
+Source: https://platform.minimax.io/protocol/privacy-policy
+Read: 2026-12-27T11:54:52Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Please note that we do not use your input personal data to infer characteristics about an individual, nor use personal data for training to profile or target consumers.
+
+After collecting your Personal Information, we may perform automated data processing on your Personal Information. In this case, we will de-identify and/or anonymize the data in accordance with common national technical standards to form a user database. On the premise of not infringing on your personal privacy and complying with the Personal Information protection policy, we have the right to mine, analyze and utilize the database commercially.
