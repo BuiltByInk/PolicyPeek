@@ -4,6 +4,7 @@ import {
   normalizeEmail,
   planLimits,
   requireCustomerSession,
+  type CustomerUser,
   type PlanTier,
   type SubscriptionStatus,
 } from "./customerAuth";
@@ -136,6 +137,15 @@ async function stripePostForm<T>(
   return { ok: res.ok, status: res.status, data: data as T };
 }
 
+/**
+ * True when Stripe is already billing this customer, so a second checkout would charge
+ * them twice. `past_due` counts: Stripe is still retrying that subscription's invoice.
+ * Without a Stripe customer there is nothing for the Billing Portal to manage.
+ */
+export function hasBilledSubscription(user: Pick<CustomerUser, "stripe_customer_id" | "subscription_status">): boolean {
+  return user.stripe_customer_id !== null && ["active", "trialing", "past_due"].includes(user.subscription_status);
+}
+
 export async function handleCreateCheckoutSession(request: Request, env: Env): Promise<Response> {
   if (!env.STRIPE_SECRET_KEY) {
     return Response.json({ error: "stripe_not_configured" }, { status: 503 });
@@ -156,6 +166,20 @@ export async function handleCreateCheckoutSession(request: Request, env: Env): P
   }
 
   const session = await requireCustomerSession(request, env);
+  // Checkout always starts a new subscription, even for the same Stripe customer. Plan
+  // changes happen in the Billing Portal, and customer.subscription.updated brings them back.
+  if (session && hasBilledSubscription(session.user)) {
+    return Response.json(
+      {
+        error: "existing_subscription",
+        message: "You already have a subscription. Change your plan or payment details in the billing portal.",
+        plan: session.user.plan,
+        subscription_status: session.user.subscription_status,
+        portal_endpoint: "/v1/billing/portal",
+      },
+      { status: 409 },
+    );
+  }
   const email = session ? session.user.email : normalizeEmail(body.email);
 
   const sanitizedDomains: string[] = [];
@@ -184,7 +208,8 @@ export async function handleCreateCheckoutSession(request: Request, env: Env): P
     "line_items[0][quantity]": "1",
     "automatic_tax[enabled]": "true",
     allow_promotion_codes: "true",
-    success_url: `${appBase}/pricing/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+    // /watchlist/ opens the set-up checklist for ?checkout=success.
+    success_url: `${appBase}/watchlist/?checkout=success`,
     cancel_url: `${appBase}/pricing/?checkout=canceled`,
     "metadata[plan]": plan,
     "metadata[interval]": interval,
