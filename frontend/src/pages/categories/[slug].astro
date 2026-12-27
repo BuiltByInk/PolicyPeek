@@ -108,7 +108,7 @@ const jsonLd = [
     : []),
 ];
 ---
-<Layout title={category.pageTitle ?? category.title} description={category.description} jsonLd={jsonLd}>
+<Layout title={category.pageTitle ?? category.title} description={category.description} jsonLd={jsonLd} markdownAlt={`/categories/${category.slug}.md`}>
   <a class="back" href="/categories/">← All categories</a>
   <h1>{category.title}</h1>
   <p>These are the {category.name.toLowerCase()} already in PolicyPeek's catalog, with the badge already published for each one, sourced from that tool's own policy. This page adds no new claims.</p>

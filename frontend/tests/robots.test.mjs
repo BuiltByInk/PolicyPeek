@@ -38,13 +38,14 @@ const ALLOWED = [
   "PerplexityBot", "Perplexity-User",
   "DuckAssistBot", "Bravebot", "YouBot",
   "ExaSearchBot", "LinkupBot", "ShapBot",
-  "GPTBot", "ClaudeBot",
+  "GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended",
+  "meta-externalagent", "CCBot", "Amazonbot",
   "facebookexternalhit", "Twitterbot",
 ];
 
 const BLOCKED = [
-  "meta-externalagent", "meta-externalads", "Reflectionbot", "ElevenlabsCrawler",
-  "AionBot", "TokenFoundryBot", "Bytespider", "CCBot", "AwarioBot", "QlyzeBot",
+  "meta-externalads", "Reflectionbot", "ElevenlabsCrawler",
+  "AionBot", "TokenFoundryBot", "Bytespider", "AwarioBot", "QlyzeBot",
   "Barkrowler", "SERankingBacklinksBot", "SenderBot", "TernCrawler", "SQLSpider", "SpiderLing",
 ];
 

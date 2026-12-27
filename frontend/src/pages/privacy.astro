@@ -11,11 +11,22 @@
 // suppression, retention purge) and workers/policy-watcher (policy snapshots).
 // Do not claim ICO registration unless confirmed.
 import Layout from "../layouts/Layout.astro";
+import { orgRef, SITE } from "../siteEntity";
 const title = "Privacy notice";
 const description = "What personal data PolicyPeek handles (site, extension, optional accounts, emails to companies and policy snapshots), why, how long it's kept, and your rights.";
 const updated = "25 December 2026";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: title,
+  description,
+  url: `${SITE}/privacy/`,
+  inLanguage: "en-GB",
+  dateModified: "2026-12-25",
+  publisher: orgRef,
+};
 ---
-<Layout title={title} description={description}>
+<Layout title={title} description={description} jsonLd={jsonLd} markdownAlt="/privacy.md">
   <h1>Privacy notice</h1>
   <p class="lede">
     This page explains what personal data PolicyPeek handles, why, who else

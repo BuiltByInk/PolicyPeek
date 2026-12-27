@@ -245,8 +245,9 @@ const jsonLd = [
     : []),
 ];
 const vendorFeedback = vendorFeedbackFor(tool.domain);
+const markdownAlt = `${new URL(toolUrl).pathname.replace(/\/$/, "")}.md`;
 ---
-<Layout title={seoTitle.base} titleSuffix={seoTitle.suffix} description={pageDescription} noindex={isNotAi} jsonLd={jsonLd}>
+<Layout title={seoTitle.base} titleSuffix={seoTitle.suffix} description={pageDescription} noindex={isNotAi} jsonLd={jsonLd} markdownAlt={markdownAlt}>
   <a class="back" href="/tools/">← All tools</a>
 
   <header class="detail-head">

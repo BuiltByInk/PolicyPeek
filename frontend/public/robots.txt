@@ -47,11 +47,26 @@ Allow: /
 User-agent: ShapBot
 Allow: /
 
-# --- KEEP: GPTBot + ClaudeBot (training, brand in future models) ---
+# --- KEEP: major AI/LLM training & index crawlers (brand & facts in models) ---
 User-agent: GPTBot
 Allow: /
 
 User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Amazonbot
 Allow: /
 
 # --- KEEP: link preview bots ---
@@ -61,10 +76,7 @@ Allow: /
 User-agent: Twitterbot
 Allow: /
 
-# --- BLOCK: pure AI training + scraper freeloaders ---
-User-agent: meta-externalagent
-Disallow: /
-
+# --- BLOCK: low-value scrapers and ad/SEO crawlers ---
 User-agent: meta-externalads
 Disallow: /
 
@@ -81,9 +93,6 @@ User-agent: TokenFoundryBot
 Disallow: /
 
 User-agent: Bytespider
-Disallow: /
-
-User-agent: CCBot
 Disallow: /
 
 User-agent: AwarioBot

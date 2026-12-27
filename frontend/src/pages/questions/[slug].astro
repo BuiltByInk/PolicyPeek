@@ -64,7 +64,7 @@ const jsonLd = [
   },
 ];
 ---
-<Layout title={title} description={description} jsonLd={jsonLd}>
+<Layout title={title} description={description} jsonLd={jsonLd} markdownAlt={`/questions/${q.slug}.md`}>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/questions/">Questions</a> / <a href={toolUrl}>{tool.name} in the catalog</a></nav>
   <article class="qa">
     <h1>Does {tool.name} train on your data?</h1>
