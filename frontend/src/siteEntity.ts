@@ -13,12 +13,12 @@ export const ORG_DESCRIPTION =
   "PolicyPeek is a free AI privacy policy checker at getpolicypeek.com. It reads AI tools' own privacy policies and terms and says whether each tool trains on your data, with the quoted clause, source link and date checked. Not affiliated with policypeek.com.";
 
 // Official profiles for Organization.sameAs entity disambiguation.
-// Append Chrome Web Store, LinkedIn, X, Product Hunt, Dev.to, etc. once live/confirmed.
+// PolicyPeek's own profiles only: the public site never names other brands
+// (tests/pages.test.mjs). Add Chrome Web Store, LinkedIn, X etc. once live and confirmed.
 export const SAME_AS: string[] = [
   "https://github.com/BuiltByInk/PolicyPeek",
   "https://github.com/BuiltByInk/policypeek-action",
   "https://github.com/marketplace/actions/policypeek-ai-vendor-check",
-  "https://x.com/inkllm",
 ];
 
 export const organizationLd = {
