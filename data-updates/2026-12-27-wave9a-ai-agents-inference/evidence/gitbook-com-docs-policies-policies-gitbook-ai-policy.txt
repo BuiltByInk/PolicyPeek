@@ -1,0 +1,20 @@
+Source: https://gitbook.com/docs/policies/policies/gitbook-ai-policy
+Read: 2026-12-27T20:07:03.928Z, live page, rendered in Chromium.
+Date on the page: Last updated 1 month ago
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+GitBook stores the question, response, sources, and metadata for AI Insights. Metadata includes the model ID, session identifiers, and timestamp.
+
+This action does not use GitBook’s OpenAI enterprise agreement. GitBook’s zero-retention, retention, and no-training terms do not apply.
+
+Question text and AI-generated response
+
+Indefinite
+
+GitBook’s SOC 2 Type II certification and GDPR compliance cover AI processing.
+
+GitBook’s Data Processing Agreement covers AI data processing. OpenAI processes visitor queries as a subprocessor.
+
+GitBook does not use customer data to train AI or machine learning models. GitBook will not do so without prior written consent.
+
+This commitment covers all GitBook content. It includes documentation, API specifications, and internal knowledge bases. It applies whether AI features are enabled or disabled.

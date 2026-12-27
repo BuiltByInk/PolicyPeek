@@ -1,0 +1,8 @@
+Source: https://www.mintlify.com/legal/privacy
+Read: 2026-12-27T20:11:51.034Z, live page, rendered in Chromium.
+Date on the page: Last updated on October 28, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+The General Data Protection Regulation (GDPR) and UK GDPR require us to explain the valid legal bases we rely on in order to process your personal information. As such, we may rely on the following legal bases to process your personal information:
+
+Evaluate the quality and reliability of our AI features (we do not use customer content or user data to train large language models — see the relevant section of this notice)

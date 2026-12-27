@@ -1,0 +1,12 @@
+Source: https://dify.ai/legal/privacy-policy
+Read: 2026-12-27T20:11:54.579Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+About AI interaction data. LangGenius is a platform company. We do not train AI models ourselves, and we will not use your AI interaction data for model training. How your AI interaction data is used depends on the type of service you use:
+
+If you use a service where you select your own AI model provider and supply your own API key, your AI interaction data is transmitted directly to your chosen provider for processing. Whether such data is used for model training depends on the agreement between you and that provider, and we bear no responsibility for such use.
+
+If you use a service where AI models are selected and managed by us, your AI interaction data is processed by AI model providers acting as our Sub-processors. Under the data processing agreements we have entered into with these providers, they are prohibited from using your data for model training or their own purposes. Please refer to our Sub-processor List for details of such providers.
+
+Company Name: Instant EU GDPR Representative Ltd

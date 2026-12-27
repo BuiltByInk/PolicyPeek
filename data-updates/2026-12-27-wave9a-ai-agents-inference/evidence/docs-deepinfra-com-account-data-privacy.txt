@@ -1,0 +1,6 @@
+Source: https://docs.deepinfra.com/account/data-privacy
+Read: 2026-12-27T20:12:14.234Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+We do not use data you submit to our APIs for training models, except when using Google or Anthropic models, where the receiving company’s training policy applies.

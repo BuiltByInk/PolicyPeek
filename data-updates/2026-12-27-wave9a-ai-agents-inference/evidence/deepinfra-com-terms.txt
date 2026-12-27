@@ -1,0 +1,9 @@
+Source: https://deepinfra.com/terms
+Read: 2026-12-27T20:12:14.519Z, live page, rendered in Chromium.
+Date on the page: Last modified: October 15th, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+[…] Provider's data processing agreement made available at https://trust.deepinfra.com […]
+
+[…] Provider will not sell Customer Data, and will not use Customer Data to train, fine-tune, or otherwise improve any model, except as necessary to provide the Services (e.g., fine-tuning a model for Customer's use). […]
+[…] Zero Data Retention applies to models hosted by Provider […]

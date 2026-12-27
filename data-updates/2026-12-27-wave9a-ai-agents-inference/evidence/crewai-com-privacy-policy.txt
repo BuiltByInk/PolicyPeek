@@ -1,0 +1,6 @@
+Source: https://crewai.com/privacy-policy
+Read: 2026-12-27T20:11:55.520Z, live page, rendered in Chromium.
+Date on the page: Effective Date: September 24th, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+We never use Google user data for advertising or for training AI models.

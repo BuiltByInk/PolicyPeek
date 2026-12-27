@@ -1,0 +1,10 @@
+Source: https://www.greptile.com/security
+Read: 2026-12-27T20:06:58.010Z, live page, rendered in Chromium.
+Date on the page: Last updated: December 16, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Greptile may aggregate and anonymize Customer Data ("De-Identified Data") for analytical purposes and to monitor, improve, or expand our services, and may use such data to train and improve artificial intelligence algorithms and models ("AI Training and Learnings").
+
+To opt your organization out of AI training, an organization admin can open Organization Settings, go to Data & Privacy, and turn off Help us improve Greptile.
+
+For customers using our self-hosted solution, no Customer Data is collected or processed for machine learning purposes unless explicitly configured by the customer.
