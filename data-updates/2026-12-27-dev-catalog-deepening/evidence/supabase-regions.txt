@@ -1,0 +1,10 @@
+Source: https://supabase.com/docs/guides/platform/regions
+Read: 2026-12-27T11:02:16.860Z, live page, rendered in Chromium.
+Date on the page: Updated Dec 18, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+The region you choose also determines where your primary project data is stored. If your data residency requirements call for data to stay within a specific jurisdiction, choose a specific region rather than a general region grouping.
+
+Central EU (Frankfurt)
+
+eu-central-1

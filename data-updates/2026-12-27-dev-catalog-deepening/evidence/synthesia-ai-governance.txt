@@ -1,0 +1,6 @@
+Source: https://www.synthesia.io/ai-governance
+Read: 2026-12-27T11:03:02.390Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Synthesia does not use customer data, including inputs or outputs, to pre-train its AI components and any processing of customer data that requires, or results in, the fine-tuning of AI components is based on the written instructions of customers, in accordance with their governing agreement.

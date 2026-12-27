@@ -1,0 +1,6 @@
+Source: https://www.databricks.com/legal/service-specific-terms
+Read: 2026-12-27T11:05:18.770Z, live page, rendered in Chromium.
+Date on the page: Last Updated July 14, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+(c) Databricks shall not use Customer Content, Inputs, or Outputs to train, re-train, or fine-tune GenAI Models that Databricks makes available for use by third parties.

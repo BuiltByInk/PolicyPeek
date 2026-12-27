@@ -1,0 +1,6 @@
+Source: https://www.datadoghq.com/legal/msa/
+Read: 2026-12-27T11:01:43.639Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+The Parties agree to comply with the Data Processing Addendum, which is incorporated into this Agreement. Customer agrees that it will only transfer Personal Data to the Services to the extent necessary for Customer to access and make use of the Services and to the extent permitted by Data Protection Laws given the nature of the Personal Data and the specifics of the Services and the terms of this Agreement. Except as may otherwise be expressly provided in applicable Supplemental Terms, described in the Documentation, or otherwise agreed by the Parties in writing, Customer shall not use the Services to Process any Sensitive Information and shall use reasonable efforts to restrict the inclusion of other Personal Data in Customer Data, including by applying filters, masking, and other tools and configurations described in the Documentation, including at https://docs.datadoghq.com/data_security/.

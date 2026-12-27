@@ -1,0 +1,6 @@
+Source: https://arize.com/docs/ax/security-and-settings/compliance/data-regions
+Read: 2026-12-27T11:04:05.854Z, live page, rendered in Chromium.
+Date on the page: Last modified on November 9, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Arize AX runs in the United States, the European Union, and Canada. Your account is provisioned in one of these regions and its data stays there, which lets you meet data residency requirements by choosing where Arize stores your traces. Use the hosts for your region when you send data, call the API, or sign in. The sign-in page has a region selector.

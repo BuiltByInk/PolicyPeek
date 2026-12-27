@@ -1,0 +1,8 @@
+Source: https://elevenlabs.io/docs/overview/administration/data-residency
+Read: 2026-12-27T11:02:49.442Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Data residency is an Enterprise feature. For details on enabling this for your organization, please see the “Getting Access” section below.
+
+ElevenLabs offers “data residency” through isolated environments in certain jurisdictions, allowing customers to limit data storage to those locations. As a standard, ElevenLabs’ customer data is hosted/stored in the U.S., however ElevenLabs has released additional storage locations in the EU, India, and Singapore.

@@ -1,0 +1,6 @@
+Source: https://docs.dust.tt/docs/user-documentation/getting-started/faq/general-questions/can-i-move-my-workspace-to-another-region.md
+Read: 2026-12-27T11:13:43.395Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Dust hosts each workspace in one region: **US** or **EU**. You choose the region when you create the workspace. Your browser address doesn't show the region: EU workspaces also open at `app.dust.tt`. If you aren't sure which region your workspace uses, contact [support@dust.tt](mailto:support@dust.tt).

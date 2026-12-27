@@ -1,0 +1,6 @@
+Source: https://supabase.com/privacy
+Read: 2026-12-27T11:02:13.898Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+(e) Information you submit through our Supabase AI tool. When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output. We also collect information about the databases and other content you manage through the Service, but only the information about the structure of your databases and metadata, such as column and row headings or other information about how that content is organized. We will not access the content of the databases itself or the information you manage through the Service without your consent.
