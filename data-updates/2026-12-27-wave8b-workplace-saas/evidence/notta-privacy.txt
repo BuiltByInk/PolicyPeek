@@ -1,0 +1,16 @@
+Source: https://www.notta.ai/en/privacy
+Read: 2026-12-27T11:46:25.553Z, live page, rendered in Chromium.
+Date on the page: Effective as of December 1, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Policy describes how Notta PTE. LTD. / Notta 株式会社(hereinafter referred to as “Notta”, “our”, “we”, “us”) collects, uses, and discloses your personal information when you use our services, including Notta and Notta Showcase, websites
+
+To analyze and improve our Services. We may use the information gathered to perform statistical analysis of user behavior or to evaluate and improve the Notta Service.
+
+Google Workspace APIs are not used to develop, improve, or train generalized/non-personalized AI and/or ML models.
+
+Notta will not use tool requests, returned content, or logs processed through the Integration to train, fine-tune, or evaluate AI models, or use meeting content for advertising, marketing, or behavioral profiling unrelated to the request.
+
+We do not use enrollment recordings or enrolled voiceprints to train AI models.
+
+Where the EU or UK GDPR applies and Notta acts as controller for your enrollment, we rely on your consent to process your enrollment data for speaker matching.

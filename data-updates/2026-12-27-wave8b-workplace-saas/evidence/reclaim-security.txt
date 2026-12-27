@@ -1,0 +1,10 @@
+Source: https://reclaim.ai/security
+Read: 2026-12-27T11:51:54.707Z, live page, rendered in Chromium.
+Date on the page: Last updated May 06, 2025
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+As a company, Reclaim is committed to complying with the General Data Protection Regulation (GDPR) and the California Consumer Privacy Act (CCPA).
+
+If you are a company and sign up for Reclaim using our Business Terms of Service, our DPA is automatically in place for you.
+
+All data is hosted in the USA, with redundancy between us-east-1 and us-east-2 regions.

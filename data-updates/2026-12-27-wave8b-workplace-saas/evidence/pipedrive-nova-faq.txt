@@ -1,0 +1,16 @@
+Source: https://support.pipedrive.com/en/article/nova-faq
+Read: about 2026-12-27T11:45Z, live page, rendered in Chromium.
+Date on the page: Last updated: September 10, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Nova’s core meeting-intelligence features (AI Notetaker, pre-call briefs, meeting summaries and transcripts, and CRM updates) are included in all plans, at no additional cost for every user.
+
+Pipedrive does not permit third parties to use client data to improve or train AI models, nor do we use client data to train our models without your permission.
+
+For more information, see: DPA, Section 8 and Annex 2 (Technical and Organizational Measures): https://www.pipedrive.com/en/privacy/dpa
+
+Our providers are contractually prohibited from using your data to train their models. We maintain Data Processing Agreements (DPAs) with these providers, ensuring they adhere to the same level of data protection, privacy, and security that we commit to in our own DPA with you.
+
+New accounts are routed to the nearest regional data center based on your location: EU for EU clients, UK for non-EU European, Indian, and EMEA clients, ASPAC for Asia Pacific (except India), CA for Canada and US for the rest of the world. External factors, such as IP mappings, may occasionally result in a different data center assignment.
+
+For Client Data (your account data), the standard retention policy applies: data is retained for the duration of your subscription. After an account is closed, content is deleted within 180 days (60 days for free trial accounts). Server archival backups are kept for 90 days after that.

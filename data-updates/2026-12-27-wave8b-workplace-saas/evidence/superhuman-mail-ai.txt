@@ -1,0 +1,10 @@
+Source: https://help.superhuman.com/hc/en-us/articles/46005588676237-Superhuman-AI-Overview
+Read: about 2026-12-27T11:46Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+The queries used and responses received for Ask AI are stored to help improve quality and allow for debugging.
+
+Will anyone train on my data?
+
+Neither Mail nor any vendor trains on your data.

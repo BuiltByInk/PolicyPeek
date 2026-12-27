@@ -1,0 +1,14 @@
+Source: https://help.lucid.co/hc/en-us/articles/31463501699476-AI-in-Lucid-overview
+Read: about 2026-12-27T11:45Z, live page, rendered in Chromium.
+Date on the page: October 20, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+By default, AI capabilities are turned on for all Lucid accounts with access.
+
+Lucid does not use customer data to train models in a way that breaches the confidentiality of our customers' data.
+
+We do not use your prompt inputs to generate content for other customers based on your data.
+
+We do not permit our third-party AI service providers to use customer data to improve or train artificial intelligence models.
+
+Admin on Team and Enterprise accounts can disable AI for their accounts.

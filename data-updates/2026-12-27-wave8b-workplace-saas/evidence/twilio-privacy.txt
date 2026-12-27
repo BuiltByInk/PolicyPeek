@@ -1,0 +1,10 @@
+Source: https://www.twilio.com/en-us/legal/privacy
+Read: 2026-12-27T11:47:08.199Z, live page, rendered in Chromium.
+Date on the page: Last Updated: April 09, 2026. Reached from https://segment.com/legal/privacy, which redirects here
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+These BCRs serve as our global code of conduct, mandating how Twilio Inc. and its group companies (“Twilio”, “we”, or “our”) process personal data wherever we operate.
+
+Safeguarding systems against unauthorized access and security threats; identifying account takeovers and signs of spam or bot attacks; training AI/ML models to recognize evolving security vulnerabilities and fraud signatures;
+
+Providing global connectivity and routing communications; troubleshooting technical issues; training AI/ML models with performance metrics to optimize network reliability; providing dedicated customer support; and, refining our Service suite through usage insights.

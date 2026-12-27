@@ -1,0 +1,8 @@
+Source: https://www.smartsheet.com/enterprise-grade-security
+Read: 2026-12-27T11:52:27.316Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Does Smartsheet use customer data to train AI models?
+
+No, we do not. With AI, as in every area of our product, we remain fiercely committed to prioritizing customer data security and privacy. Smartsheet will never use your information to train our LLM providers’ models, nor do we aggregate or share your data across customers.

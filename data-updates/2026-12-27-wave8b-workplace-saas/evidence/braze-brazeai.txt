@@ -1,0 +1,8 @@
+Source: https://www.braze.com/docs/user_guide/brazeai
+Read: 2026-12-27T11:47:01.093Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Features that learn find patterns in outcomes across many users, or across one user’s own history. Predictive Suite, item recommendations, Intelligent Timing, the Intelligent Channel filter, and Decisioning Studio work this way.
+
+BrazeAI features that use a Braze-provided large language model send your prompt and inputs to that model. Data sent to a Braze-provided model is not used to train or improve it. Output belongs to you.

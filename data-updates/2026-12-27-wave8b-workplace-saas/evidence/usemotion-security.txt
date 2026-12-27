@@ -1,0 +1,10 @@
+Source: https://www.usemotion.com/security
+Read: 2026-12-27T11:45:01.952Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+NexusBird, Inc (dba Motion) successfully completed the AICPA Service Organization Control (SOC) 2 Type II audit.
+
+Data is not stored in the European Union, and at this time unfortunately it is not possible to request your data to only be stored in the European Union.
+
+Importantly, Motion does not—and never will—train AI models using your data. Additionally, our third-party LLM providers, including OpenAI, do not use your inputs or outputs to train or improve their models.

@@ -1,0 +1,10 @@
+Source: https://www.craft.do/terms
+Read: 2026-12-27T11:47:35.075Z, live page, rendered in Chromium.
+Date on the page: Updated November 10, 2025
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+TLDR: Craft does not own your data, nor do we sell it to others or use it for advertising. We will never read or access your private notes without written or verbal consent, and we will never use your data to train AI models - it's your data, period.
+
+No training on User Content. Craft does not use your User Content, and does not permit any of its service providers or subprocessors to use your User Content, to train, fine-tune, or otherwise improve any artificial intelligence or machine learning models used to provide the Service or any AI feature within it.
+
+If you voluntarily provide feedback on an AI feature (for example, by rating an Output, flagging an issue, or otherwise giving us your express permission), Craft may use the information you provide in that feedback to evaluate and improve the Service and the underlying models.

@@ -1,0 +1,16 @@
+Source: https://krisp.ai/security-for-ai-meeting-assistant/
+Read: about 2026-12-27T11:44Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Third-party LLM, no training on your data
+
+You connect each one. Integration data is never used to train AI models.
+
+Krisp sends only what a summary needs. Models run through AWS Bedrock and are not trained on customer data. AWS Bedrock security .
+
+Krisp has opted out of model training with every third-party AI provider.
+
+Meeting content is used only to deliver the features you turned on.
+
+Data is stored in the United States by default. An EU region is available for Voice Translation, and data can also be stored in a customer-owned storage bucket.
