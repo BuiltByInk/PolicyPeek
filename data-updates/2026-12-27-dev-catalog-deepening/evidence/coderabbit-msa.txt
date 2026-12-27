@@ -1,0 +1,8 @@
+Source: https://www.coderabbit.ai/legal/msa
+Read: 2026-12-27T11:04:01.659Z, live page, rendered in Chromium.
+Date on the page: UPDATED: DECEMBER 7, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+2.3 Personal Information. Use of the Services may involve the transmission of personal information which is governed by the Privacy Policy, made available at https://coderabbit.ai/privacy-policy. CodeRabbit maintains an industry standard security program with technical and organizational measures designed to protect the confidentiality, integrity, availability, and security of the Services and Customer Data, as more fully described in the Data Protection Addendum available at https://www.coderabbit.ai/dpa (the “DPA”). The DPA is hereby incorporated into and shall be fully governed by this Agreement.
+
+3.3 AI. CodeRabbit's Services use artificial intelligence, powered via API integration by OpenAI, Anthropic or other third-party AI model providers (each, a “Third-Party AI Model Provider”). Customer Data shared with OpenAI, Anthropic, and other Third-Party AI Model Providers is processed under such Third-Party AI Model Provider’s zero data retention policy. Neither CodeRabbit nor its Third-Party AI Model Providers use Customer's code to train any AI models. CodeRabbit is not responsible for the accuracy, completeness, availability, timeliness, validity, copyright compliance, legality, decency, quality, security or any other aspect of any output or content provided or made available by any third party.

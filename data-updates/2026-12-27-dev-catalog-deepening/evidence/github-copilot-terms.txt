@@ -1,0 +1,8 @@
+Source: https://github.com/customer-terms/github-copilot-product-specific-terms
+Read: 2026-12-27T11:02:13.114Z, live page, rendered in Chromium.
+Date on the page: effective 5 March 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+By using GitHub Copilot, you agree to the General Terms unless you and GitHub have another Agreement in place, and you agree to the Data Protection Agreement unless your Agreement with GitHub already includes a different data protection agreement.
+
+A. Generally. GitHub Copilot sends an encrypted Prompt from you to GitHub to provide Suggestions to you. Except as detailed below, Prompts are transmitted only to generate Suggestions in real-time, are deleted once Suggestions are generated, and are not used for any other purpose. Prompts are encrypted during transit and are not stored at rest without your permission.

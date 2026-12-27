@@ -1,0 +1,6 @@
+Source: https://www.synthesia.io/legal/customer-terms-of-service
+Read: 2026-12-27T11:03:03.257Z, live page, rendered in Chromium.
+Date on the page: Effective: July 20, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We will (a) make the Services and Synthesia Content available to Customer and its Authorized Users as described in the Contract; and (b) not use or process Customer Data for any purpose without Customer’s prior written instructions; provided, however, that “prior written instructions” will be deemed to include use of the Services by and on behalf of Authorized Users in connection with the Services and any processing related to such use or otherwise necessary for the performance of the Contract.

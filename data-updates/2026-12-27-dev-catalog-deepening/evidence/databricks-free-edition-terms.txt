@@ -1,0 +1,6 @@
+Source: https://www.databricks.com/legal/databricks-free-edition
+Read: 2026-12-27T11:05:19.062Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+You grant Databricks a license to use Your Content. You grant Databricks a royalty-free, perpetual, irrevocable, and worldwide license that covers any use (including relicensing and redistribution) of Your Content or any data, information, or code associated with your use of Free Edition Services. This license allows us to do things such as operate and improve the Free Edition Services and other services, develop new technologies and services, train and improve AI models, market our products and services, and customize the services for you.  If you choose to give us feedback, such as suggestions to improve our services, we may act on your feedback without any obligation to you.

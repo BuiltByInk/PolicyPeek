@@ -1,0 +1,14 @@
+Source: https://docs.replit.com/legal-and-security-info/model-improvement.md
+Read: 2026-12-27T11:13:39.657Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Pro users can opt out from their content being used to develop and improve our models.
+
+1. Go to [Personalization](https://replit.com/settings/personalization) in **Settings**.
+
+2. Opt out of **Model Improvement**.
+
+We use content you provide, including your prompts, instructions, context, and responses generated for you, to help develop and improve our models and AI features. This allows us to make our services more powerful.
+
+This control is available to Pro users. For Enterprise users, Replit does not use customer content to train its models.

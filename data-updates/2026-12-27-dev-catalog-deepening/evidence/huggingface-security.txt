@@ -1,0 +1,6 @@
+Source: https://huggingface.co/docs/hub/security
+Read: 2026-12-27T11:00:24.299Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Hugging Face is GDPR compliant. If a contract or specific data storage is something you’ll need, we recommend taking a look at our Team & Enterprise Support. Hugging Face can also offer Business Associate Addendums or GDPR data processing agreements through an Enterprise Plan.
