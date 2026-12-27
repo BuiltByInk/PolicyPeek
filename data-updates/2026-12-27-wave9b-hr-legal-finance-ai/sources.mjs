@@ -22,7 +22,6 @@ const RI_THIRD = q("https://developer.rippling.com/documentation/rippling-platfo
 const DE = "https://www.deel.com/legal/ai-terms-of-service/";
 const DE_NO = q(DE, "Deel does not use Clients' or Authorized Users personal data to train AI models.");
 const DE_ANON = q(DE, "Deel may use anonymised and aggregated platform usage data");
-const DE_NEVER = q("https://www.deel.com/blog/deel-in-chatgpt/", "Your data is never used to train AI models.");
 const DE_GDPR = q(DE, "the General Data Protection Regulation");
 const DE_DPA = q(DE, "where applicable, data processing is governed by our DPA.");
 
@@ -50,11 +49,9 @@ const AS_VOICE = q("https://www.ashbyhq.com/resources/product-specific-terms", "
 const AS_GDPR = q("https://www.ashbyhq.com/ai", "All candidate information is handled in compliance with GDPR");
 
 const BX_THIRD = q("https://www.brex.com/platform/intelligent-finance", "Your financial data is never used to train third-party AI models");
-const BX_EXTERNAL = q("https://www.brex.com/journal/articles/intelligent-finance", "Brex does not use it to train external AI models.");
 
-const RA_MASKED = q("https://ramp.com/blog/how-ramp-builds-customer-first-ai", "General models trained on aggregated and masked customer data to handle common tasks.");
 const RA_NEVER = q("https://ramp.com/applied-ai-solutions", "AI models never train on or view your data.");
-const RA_POLICY = q("https://support.ramp.com/policy-agent-overview/", "your business’s data is not used to train models for other customers.");
+const RA_POLICY = q("https://support.ramp.com/policy-agent-overview/", "Ramp does not mix customer data when training its own models — your business’s data is not used to train models for other customers.");
 
 const XE_JAX = q("https://www.xero.com/us/ai-in-accounting/jax/", "No, JAX chat doesn’t use your data to train the LLMs it uses.");
 const XE_ANON = q("https://www.xero.com/us/legal/terms/", "Once anonymised, we may use it for our own purposes, such as to provide and improve our services, to develop new services or product offerings");
@@ -133,10 +130,10 @@ export const TOOLS = [
   vendor({
     domain: "deel.com", name: "Deel",
     trains: false, optOut: false, gdpr: true,
-    quotes: [DE_NO, DE_NEVER, DE_ANON, DE_GDPR, DE_DPA],
-    facts: { trains_by_default: claim("no", DE_NO, DE_NEVER) },
-    summary: `Deel's AI terms say: "${DE_NO.quote}" Its ChatGPT page says: "${DE_NEVER.quote}" The terms add that "${DE_ANON.quote}" to improve its AI systems.`,
-    tiers: { business_team: { ...no(DE_NO, DE_NEVER), ...dpa(null, DE_DPA) } },
+    quotes: [DE_NO, DE_ANON, DE_GDPR, DE_DPA],
+    facts: { trains_by_default: claim("no", DE_NO) },
+    summary: `Deel's AI terms say: "${DE_NO.quote}" The terms add that "${DE_ANON.quote}" to improve its AI systems.`,
+    tiers: { business_team: { ...no(DE_NO), ...dpa(null, DE_DPA) } },
   }),
   vendor({
     domain: "workday.com", name: "Workday",
@@ -173,14 +170,14 @@ export const TOOLS = [
   vendor({
     domain: "brex.com", name: "Brex",
     trains: null, optOut: null, gdpr: null,
-    quotes: [BX_THIRD, BX_EXTERNAL],
-    summary: `Policy unclear: Brex rules out training other companies' AI. "${BX_THIRD.quote}", and "${BX_EXTERNAL.quote}" No page read says whether Brex trains its own models on customer data.`,
+    quotes: [BX_THIRD],
+    summary: `Policy unclear: Brex rules out training other companies' AI. "${BX_THIRD.quote}". No page read says whether Brex trains its own models on customer data.`,
   }),
   vendor({
     domain: "ramp.com", name: "Ramp",
     trains: null, optOut: null, gdpr: null,
-    quotes: [RA_MASKED, RA_NEVER, RA_POLICY],
-    summary: `Policy unclear: Ramp's pages disagree. A blog post describes "${RA_MASKED.quote}" Its AI services page says "${RA_NEVER.quote}" Its Policy Agent help page says "${RA_POLICY.quote}"`,
+    quotes: [RA_NEVER, RA_POLICY],
+    summary: `Policy unclear: Ramp's pages disagree. Its AI services page says "${RA_NEVER.quote}" Its Policy Agent help page says Ramp does train its own models: "${RA_POLICY.quote}"`,
   }),
   vendor({
     domain: "xero.com", name: "Xero",

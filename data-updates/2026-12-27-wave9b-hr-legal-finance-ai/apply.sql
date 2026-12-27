@@ -46,12 +46,12 @@ INSERT INTO tools (name, domain, compliance_status, summary, data_retention, tra
 VALUES ('Deel',
   'deel.com',
   'compliant',
-  'Deel''s AI terms say: "Deel does not use Clients'' or Authorized Users personal data to train AI models." Its ChatGPT page says: "Your data is never used to train AI models." The terms add that "Deel may use anonymised and aggregated platform usage data" to improve its AI systems.',
+  'Deel''s AI terms say: "Deel does not use Clients'' or Authorized Users personal data to train AI models." The terms add that "Deel may use anonymised and aggregated platform usage data" to improve its AI systems.',
   NULL,
   0,
   1,
   0,
-  '["https://www.deel.com/legal/ai-terms-of-service/","https://www.deel.com/blog/deel-in-chatgpt/"]',
+  '["https://www.deel.com/legal/ai-terms-of-service/"]',
   1,
   0,
   0,
@@ -70,7 +70,7 @@ SELECT id, 'no',
   NULL,
   'https://www.deel.com/legal/ai-terms-of-service/',
   '2026-12-27',
-  '{"trains_by_default":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models. […] Your data is never used to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/","https://www.deel.com/blog/deel-in-chatgpt/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"}}'
+  '{"trains_by_default":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"}}'
 FROM tools WHERE domain = 'deel.com';
 INSERT INTO tool_tier_facts (tool_id, tier, trains_by_default, opt_out_available, zero_data_retention, dpa_available, eu_data_residency, opt_out_method, opt_out_url, retention_days, retention_note, dpa_url, source_url, last_verified_at, evidence)
 SELECT id, 'business_team',
@@ -86,7 +86,7 @@ SELECT id, 'business_team',
   NULL,
   'https://www.deel.com/legal/ai-terms-of-service/',
   '2026-12-27',
-  '{"trains_by_default":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models. […] Your data is never used to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/","https://www.deel.com/blog/deel-in-chatgpt/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"},"opt_out_available":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models. […] Your data is never used to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/","https://www.deel.com/blog/deel-in-chatgpt/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"},"dpa_available":{"quote":"where applicable, data processing is governed by our DPA.","url":["https://www.deel.com/legal/ai-terms-of-service/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"}}'
+  '{"trains_by_default":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"},"opt_out_available":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"},"dpa_available":{"quote":"where applicable, data processing is governed by our DPA.","url":["https://www.deel.com/legal/ai-terms-of-service/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"}}'
 FROM tools WHERE domain = 'deel.com';
 
 -- workday.com: compliant_with_caveats
@@ -286,12 +286,12 @@ INSERT INTO tools (name, domain, compliance_status, summary, data_retention, tra
 VALUES ('Brex',
   'brex.com',
   'unrated',
-  'Policy unclear: Brex rules out training other companies'' AI. "Your financial data is never used to train third-party AI models", and "Brex does not use it to train external AI models." No page read says whether Brex trains its own models on customer data.',
+  'Policy unclear: Brex rules out training other companies'' AI. "Your financial data is never used to train third-party AI models". No page read says whether Brex trains its own models on customer data.',
   NULL,
   NULL,
   NULL,
   NULL,
-  '["https://www.brex.com/platform/intelligent-finance","https://www.brex.com/journal/articles/intelligent-finance"]',
+  '["https://www.brex.com/platform/intelligent-finance"]',
   1,
   0,
   0,
@@ -318,12 +318,12 @@ INSERT INTO tools (name, domain, compliance_status, summary, data_retention, tra
 VALUES ('Ramp',
   'ramp.com',
   'unrated',
-  'Policy unclear: Ramp''s pages disagree. A blog post describes "General models trained on aggregated and masked customer data to handle common tasks." Its AI services page says "AI models never train on or view your data." Its Policy Agent help page says "your business’s data is not used to train models for other customers."',
+  'Policy unclear: Ramp''s pages disagree. Its AI services page says "AI models never train on or view your data." Its Policy Agent help page says Ramp does train its own models: "Ramp does not mix customer data when training its own models — your business’s data is not used to train models for other customers."',
   NULL,
   NULL,
   NULL,
   NULL,
-  '["https://ramp.com/blog/how-ramp-builds-customer-first-ai","https://ramp.com/applied-ai-solutions","https://support.ramp.com/policy-agent-overview/"]',
+  '["https://ramp.com/applied-ai-solutions","https://support.ramp.com/policy-agent-overview/"]',
   1,
   0,
   0,
@@ -340,7 +340,7 @@ SELECT id, 'unclear',
   'unclear',
   'unclear',
   NULL,
-  'https://ramp.com/blog/how-ramp-builds-customer-first-ai',
+  'https://ramp.com/applied-ai-solutions',
   '2026-12-27',
   '{}'
 FROM tools WHERE domain = 'ramp.com';

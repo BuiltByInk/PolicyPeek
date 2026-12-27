@@ -5,7 +5,7 @@
 | Vendor | Verdict | Why |
 |---|---|---|
 | Rippling (rippling.com) | `unrated` | Says "usage data" isn't used for training, without defining it. |
-| Deel (deel.com) | `compliant` | Its AI terms rule out training on personal data. Other pages say "never". |
+| Deel (deel.com) | `compliant` | Its AI terms rule out training on personal data. |
 | Workday (workday.com) | `compliant_with_caveats` | On by default under the current contract. An administrator can turn it off. |
 | BambooHR (bamboohr.com) | `compliant` | Says no customer data trains its own or outside models. |
 | Greenhouse (greenhouse.io) | `not_compliant` | Trains on anonymised customer data. Turning AI off doesn't stop it. |
@@ -42,12 +42,15 @@ Someone can read them in a normal browser and add the quotes to `sources.mjs`.
    Its main contract separately allows training on usage data such as logs, and no opt-out is described for that.
 6. **Salesloft** rests on one sentence on a product page. Its contract and AI addendum couldn't be read. A stricter reading
    would give `unrated`.
-7. **Deel** may use anonymised usage data to "improve" its AI systems. Counting that as training would give `not_compliant`.
+7. **Deel** rests on its AI terms alone, which rule out training on *personal* data. They also let it use anonymised usage data
+   to "improve" its AI systems. Counting that as training would give `not_compliant`; calling it unclear would give `unrated`.
 8. **Rippling** is a close call. If you accept "usage data" as meaning your data, it gives `compliant`.
 9. **BambooHR's principles page is softer** than its help page. It says any use of customer data to improve its own services is
    subject to its contracts. The card follows the help page's plain "No".
 10. **Workday's older contract (MSA)** is opt-in. The card is for the current one.
-11. **Opt-outs are recorded as `business`**, because these are company accounts and no page read says free plans have them.
+11. **No card cites a blog.** Ramp's own blog also describes shared models trained on "aggregated and masked customer data".
+    That fits its `unrated` result, but the card doesn't use it.
+12. **Opt-outs are recorded as `business`**, because these are company accounts and no page read says free plans have them.
 
 ## Files
 

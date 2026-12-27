@@ -1,6 +1,0 @@
-Source: https://www.brex.com/journal/articles/intelligent-finance
-Read: 2026-12-27T20:12:20.560Z, live page, rendered in Chromium.
-Date on the page: none found on one line
-Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
-
-Beneath the surface, Brex AI combines machine learning for anomaly detection, large language models for context and memo generation, and integrations (Google Calendar, HRIS, ERP) for continuity and situational awareness. Your data remains private — Brex does not use it to train external AI models.

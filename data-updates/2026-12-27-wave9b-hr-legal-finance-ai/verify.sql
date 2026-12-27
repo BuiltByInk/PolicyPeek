@@ -31,12 +31,12 @@ SELECT 'rippling.com' AS check_name, CASE WHEN EXISTS (SELECT 1 FROM tools WHERE
 SELECT 'deel.com' AS check_name, CASE WHEN EXISTS (SELECT 1 FROM tools WHERE tools.name IS 'Deel'
   AND tools.domain IS 'deel.com'
   AND tools.compliance_status IS 'compliant'
-  AND tools.summary IS 'Deel''s AI terms say: "Deel does not use Clients'' or Authorized Users personal data to train AI models." Its ChatGPT page says: "Your data is never used to train AI models." The terms add that "Deel may use anonymised and aggregated platform usage data" to improve its AI systems.'
+  AND tools.summary IS 'Deel''s AI terms say: "Deel does not use Clients'' or Authorized Users personal data to train AI models." The terms add that "Deel may use anonymised and aggregated platform usage data" to improve its AI systems.'
   AND tools.data_retention IS NULL
   AND tools.trains_on_user_data IS 0
   AND tools.gdpr_mentioned IS 1
   AND tools.opt_out_available IS 0
-  AND tools.source_urls IS '["https://www.deel.com/legal/ai-terms-of-service/","https://www.deel.com/blog/deel-in-chatgpt/"]'
+  AND tools.source_urls IS '["https://www.deel.com/legal/ai-terms-of-service/"]'
   AND tools.verified IS 1
   AND tools.auto_published IS 0
   AND tools.shared_domain IS 0
@@ -54,7 +54,7 @@ SELECT 'deel.com' AS check_name, CASE WHEN EXISTS (SELECT 1 FROM tools WHERE too
   AND f.business_plan_note IS NULL
   AND f.source_url IS 'https://www.deel.com/legal/ai-terms-of-service/'
   AND f.last_verified_at IS '2026-12-27'
-  AND f.evidence IS '{"trains_by_default":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models. […] Your data is never used to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/","https://www.deel.com/blog/deel-in-chatgpt/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"}}')
+  AND f.evidence IS '{"trains_by_default":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"}}')
   AND EXISTS (SELECT 1 FROM tool_tier_facts x WHERE x.tool_id = tools.id AND x.tier IS 'business_team'
   AND x.trains_by_default IS 'no'
   AND x.opt_out_available IS 'not_applicable'
@@ -68,7 +68,7 @@ SELECT 'deel.com' AS check_name, CASE WHEN EXISTS (SELECT 1 FROM tools WHERE too
   AND x.dpa_url IS NULL
   AND x.source_url IS 'https://www.deel.com/legal/ai-terms-of-service/'
   AND x.last_verified_at IS '2026-12-27'
-  AND x.evidence IS '{"trains_by_default":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models. […] Your data is never used to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/","https://www.deel.com/blog/deel-in-chatgpt/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"},"opt_out_available":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models. […] Your data is never used to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/","https://www.deel.com/blog/deel-in-chatgpt/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"},"dpa_available":{"quote":"where applicable, data processing is governed by our DPA.","url":["https://www.deel.com/legal/ai-terms-of-service/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"}}')
+  AND x.evidence IS '{"trains_by_default":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"},"opt_out_available":{"quote":"Deel does not use Clients'' or Authorized Users personal data to train AI models.","url":["https://www.deel.com/legal/ai-terms-of-service/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"},"dpa_available":{"quote":"where applicable, data processing is governed by our DPA.","url":["https://www.deel.com/legal/ai-terms-of-service/"],"checked":"2026-12-27","origin":"live-page-2026-12-27"}}')
   AND (SELECT COUNT(*) FROM tool_tier_facts x WHERE x.tool_id = tools.id) = 1
 ) THEN 'ok' ELSE 'FAIL' END AS result;
 SELECT 'workday.com' AS check_name, CASE WHEN EXISTS (SELECT 1 FROM tools WHERE tools.name IS 'Workday'
@@ -246,12 +246,12 @@ SELECT 'ashbyhq.com' AS check_name, CASE WHEN EXISTS (SELECT 1 FROM tools WHERE 
 SELECT 'brex.com' AS check_name, CASE WHEN EXISTS (SELECT 1 FROM tools WHERE tools.name IS 'Brex'
   AND tools.domain IS 'brex.com'
   AND tools.compliance_status IS 'unrated'
-  AND tools.summary IS 'Policy unclear: Brex rules out training other companies'' AI. "Your financial data is never used to train third-party AI models", and "Brex does not use it to train external AI models." No page read says whether Brex trains its own models on customer data.'
+  AND tools.summary IS 'Policy unclear: Brex rules out training other companies'' AI. "Your financial data is never used to train third-party AI models". No page read says whether Brex trains its own models on customer data.'
   AND tools.data_retention IS NULL
   AND tools.trains_on_user_data IS NULL
   AND tools.gdpr_mentioned IS NULL
   AND tools.opt_out_available IS NULL
-  AND tools.source_urls IS '["https://www.brex.com/platform/intelligent-finance","https://www.brex.com/journal/articles/intelligent-finance"]'
+  AND tools.source_urls IS '["https://www.brex.com/platform/intelligent-finance"]'
   AND tools.verified IS 1
   AND tools.auto_published IS 0
   AND tools.shared_domain IS 0
@@ -275,12 +275,12 @@ SELECT 'brex.com' AS check_name, CASE WHEN EXISTS (SELECT 1 FROM tools WHERE too
 SELECT 'ramp.com' AS check_name, CASE WHEN EXISTS (SELECT 1 FROM tools WHERE tools.name IS 'Ramp'
   AND tools.domain IS 'ramp.com'
   AND tools.compliance_status IS 'unrated'
-  AND tools.summary IS 'Policy unclear: Ramp''s pages disagree. A blog post describes "General models trained on aggregated and masked customer data to handle common tasks." Its AI services page says "AI models never train on or view your data." Its Policy Agent help page says "your business’s data is not used to train models for other customers."'
+  AND tools.summary IS 'Policy unclear: Ramp''s pages disagree. Its AI services page says "AI models never train on or view your data." Its Policy Agent help page says Ramp does train its own models: "Ramp does not mix customer data when training its own models — your business’s data is not used to train models for other customers."'
   AND tools.data_retention IS NULL
   AND tools.trains_on_user_data IS NULL
   AND tools.gdpr_mentioned IS NULL
   AND tools.opt_out_available IS NULL
-  AND tools.source_urls IS '["https://ramp.com/blog/how-ramp-builds-customer-first-ai","https://ramp.com/applied-ai-solutions","https://support.ramp.com/policy-agent-overview/"]'
+  AND tools.source_urls IS '["https://ramp.com/applied-ai-solutions","https://support.ramp.com/policy-agent-overview/"]'
   AND tools.verified IS 1
   AND tools.auto_published IS 0
   AND tools.shared_domain IS 0
@@ -296,7 +296,7 @@ SELECT 'ramp.com' AS check_name, CASE WHEN EXISTS (SELECT 1 FROM tools WHERE too
   AND f.zero_data_retention_offered IS 'unclear'
   AND f.business_plan_differs IS 'unclear'
   AND f.business_plan_note IS NULL
-  AND f.source_url IS 'https://ramp.com/blog/how-ramp-builds-customer-first-ai'
+  AND f.source_url IS 'https://ramp.com/applied-ai-solutions'
   AND f.last_verified_at IS '2026-12-27'
   AND f.evidence IS '{}')
   AND (SELECT COUNT(*) FROM tool_tier_facts x WHERE x.tool_id = tools.id) = 0
