@@ -1,0 +1,6 @@
+Source: https://support.ramp.com/policy-agent-overview/
+Read: 2026-12-27T20:23:59.255Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Ramp does not mix customer data when training its own models — your business’s data is not used to train models for other customers.

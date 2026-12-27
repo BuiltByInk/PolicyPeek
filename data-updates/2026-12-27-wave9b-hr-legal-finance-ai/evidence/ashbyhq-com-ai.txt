@@ -1,0 +1,6 @@
+Source: https://www.ashbyhq.com/ai
+Read: 2026-12-27T20:12:19.971Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We do not train AI models on customer data and operate on the principle of data minimization. All candidate information is handled in compliance with GDPR, NY Local Law 144, and SOC 2 standards. Encryption and retention settings must be configurable by our team. Privacy and compliance are built into every part of our AI development process, not retrofitted later.

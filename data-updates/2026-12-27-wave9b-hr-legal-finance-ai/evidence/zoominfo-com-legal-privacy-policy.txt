@@ -1,0 +1,12 @@
+Source: https://www.zoominfo.com/legal/privacy-policy
+Read: 2026-12-27T20:15:08.767Z, live page, rendered in Chromium.
+Date on the page: Updated: November 16, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+In addition to the uses described in the above Section, we may also use collected information for one or more of the following purposes:
+
+Develop, test, improve, and enhance our products and services, including AI-enabled features and, where permitted by applicable law, to fine-tune or train large language models or other AI models using aggregated, de-identified, minimized, or other appropriately handled data where suitable;
+
+Fine-tune or train LLMs or other Artificial Intelligence models
+
+Data contributed through the Contributory Network may include, but is not limited to, contact and company data; IP addresses, device and browser data, and associated email domains; email delivery and disposition data; email signatures and headers; certain opportunity and engagement data; and content derived from call transcripts and emails. Information so received may be difficult to attribute to one specific source, and we will not disclose the source of particular data, if available, except as required by law (such as in response to a data subject request) or with the customer’s consent. Customers who wish to manage or restrict ZoomInfo’s use of such information may do so by visiting the “Data Sharing” settings page within the ZoomInfo Admin Portal and adjusting the appropriate controls.

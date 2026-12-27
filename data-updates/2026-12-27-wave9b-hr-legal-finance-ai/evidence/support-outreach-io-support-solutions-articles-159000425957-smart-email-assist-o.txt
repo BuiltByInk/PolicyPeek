@@ -1,0 +1,6 @@
+Source: https://support.outreach.io/support/solutions/articles/159000425957-smart-email-assist-overview
+Read: 2026-12-27T20:12:09.156Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Smart Email Assist uses Azure OpenAI by Microsoft. Microsoft has no access to Outreach and Outreach's Customer data. Customer data is also not incorporated or used to train Azure OpenAI models. Smart Email Assist calls Azure OpenAI Service for reply generation.

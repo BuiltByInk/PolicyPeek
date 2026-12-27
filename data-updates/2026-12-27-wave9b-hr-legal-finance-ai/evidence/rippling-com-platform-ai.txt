@@ -1,0 +1,6 @@
+Source: https://www.rippling.com/platform/ai
+Read: 2026-12-27T20:15:07.707Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Rippling AI follows the same data handling, storage, and privacy standards as the core Rippling platform. Your usage data will not be used to train AI models. For details about our privacy compliance, data processing, or contractual terms, please review our AI FAQs, Privacy FAQs, or contact your account manager.

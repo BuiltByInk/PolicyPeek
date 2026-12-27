@@ -1,0 +1,8 @@
+Source: https://www.salesloft.com/legal/privacy-policies
+Read: 2026-12-27T20:06:22.258Z, live page, rendered in Chromium.
+Date on the page: Updated October 15, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We process Personal Data to operate, improve, understand, and personalize our Services, Site, and Interactions. We use Personal Data for the following purposes. Where the GDPR or equivalent laws apply, the legal basis for each purpose is shown in brackets:
+
+Please note that the use of AI within Salesloft's products and services is governed separately by our Master Service Agreement (MSA), Data Processing Addendum (DPA), and AI Addendum, as applicable (or equivalent agreements). Customers should refer to these documents for information on how AI is used within our products and services.

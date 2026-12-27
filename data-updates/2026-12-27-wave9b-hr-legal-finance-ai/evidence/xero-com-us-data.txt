@@ -1,0 +1,6 @@
+Source: https://www.xero.com/us/data/
+Read: 2026-12-27T20:15:11.321Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+we benchmark ourselves against leading global standards for privacy and data protection, such as the European General Data Protection Regulation

@@ -1,0 +1,6 @@
+Source: https://www.zoho.com/projects/ai.html
+Read: 2026-12-27T20:12:08.176Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We do not use your data to train any AI models, ours or third-party ones. Your data is always stored safely on our own servers, and only you have access to it.
