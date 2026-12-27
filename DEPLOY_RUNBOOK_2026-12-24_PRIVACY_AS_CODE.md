@@ -43,6 +43,8 @@ or run it another day, without affecting any other row.
 **Don't run these two older packages:** `2026-12-22-optout-availability-triage` (3d replaces it) and
 `2026-12-23-wave1-facts-enrichment` (not part of this launch. After 3e it can't run any more).
 
+**If 3e and 3f stopped with `malformed JSON`** (as on 25 December), don't try them again. Section 12 replaces both.
+
 `scripts/tests/full-launch-rehearsal.test.mjs` runs this exact order, and every way back, on a local copy.
 
 ## 0. Before you start
@@ -750,3 +752,47 @@ install prompt lists 83 sites. In the data disclosure, say that a site's domain 
 when someone opens the popup on a site outside the list, or presses "Check this site".
 Ready answers for both stores: `docs/launch-kit/extension-privacy.md`. Deploy the website (step 8) first:
 Chrome requires the "Limited Use" sentence that is now on `/privacy/`.
+
+## 12. After the launch: developer tools and the 3e/3f corrections (prod, your choice)
+
+`2026-12-27-dev-catalog-deepening` replaces 3e and 3f. It needs 3a to 3c and 3g to 3j, which are already live.
+Never run 3e or 3f after it: they stop with `malformed JSON` and change nothing.
+
+**What visitors see:** nine ratings change in the live API **straight away**. The website follows when you deploy it.
+
+| Tool | Now | New |
+|---|---|---|
+| rev.com | `compliant` | `not_compliant` |
+| harvey.ai | `not_compliant` | `compliant` |
+| invideo.io | `not_compliant` | `compliant_with_caveats` |
+| synthesia.io | `unrated` | `compliant` |
+| dust.tt | `not_compliant` | `compliant` |
+| supabase.com | `not_compliant` | `compliant` |
+| cohere.com | `compliant` | `not_compliant` |
+| databricks.com | `unrated` | `not_compliant` |
+| replit.com | `unrated` | `not_compliant` |
+
+**Best before 31 December:** the daily recheck can pick up Synthesia from then on, and the package stops if a card has changed.
+
+**Look first** (the README has the smaller points):
+
+- **Databricks** turns red. It is rated on Free Edition, whose terms let Databricks "train and improve AI models" with your
+  content. Paid plans are different. Open <https://www.databricks.com/legal/databricks-free-edition>. Are you happy to rate the free plan?
+- **Replit** turns red. Open <https://docs.replit.com/legal-and-security-info/model-improvement>: it uses your content to improve its
+  models, and only Pro users can opt out. It doesn't mention free accounts by name. Do you read it as covering them?
+- **Cohere** turns red. Its policy says trial inputs "improve" its models, not "train". Is that training to you?
+- **Dust** turns green. Its security page and help pages both rule out training. Its contract terms could not be read.
+
+If any answer is no, don't run it. Ask an agent to take that tool out.
+
+```bash
+cd backend
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-27-dev-catalog-deepening/apply.sql
+npx wrangler d1 execute policypeek-db --remote --file ../data-updates/2026-12-27-dev-catalog-deepening/verify.sql
+```
+
+`verify.sql` must say `ok` on all five rows. If Wrangler prints only a summary, run step 3's count command: `plan_facts` goes up by
+21 (from 187 to 208 if nothing else changed). Then do step 3k for this package (its README lists the steps) and deploy the
+website as in step 8.
+
+**Way back:** the same command with `rollback.sql`. If you also want to undo a package from step 3, run this rollback first.

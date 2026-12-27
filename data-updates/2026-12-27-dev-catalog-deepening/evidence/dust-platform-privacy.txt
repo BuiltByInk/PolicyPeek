@@ -1,0 +1,8 @@
+Source: https://dust.tt/home/platform-privacy
+Read: 2026-12-27T11:03:07.902Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+"Internal Development" means when Dust improves and better develops the Platform including testing, research, reporting, benchmarking, machine learning, performance analyses, predictions and trend analysis. We process anonymised and aggregated data to the extent possible.
+
+Foundational Model Providers (OpenAI, Anthropic, Mistral, Google, Fireworks) are prohibited from using any customer and personal data for model training. They apply a "Zero Data Retention" policy, meaning that Customer Content will not be logged for human review and will not be saved to disk or retained by those providers. Certificates can be found in the Sub-Processors list.

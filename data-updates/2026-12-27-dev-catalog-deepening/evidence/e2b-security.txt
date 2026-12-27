@@ -1,0 +1,6 @@
+Source: https://e2b.dev/security
+Read: 2026-12-27T11:01:06.441Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+E2B commissions independent penetration testing, and the report is available under NDA. For GDPR, a Data Processing Addendum is available; request the template from the Trust Center, or email trust@e2b.dev for a signed copy.

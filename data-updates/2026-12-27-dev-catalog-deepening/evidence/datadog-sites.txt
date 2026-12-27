@@ -1,0 +1,8 @@
+Source: https://docs.datadoghq.com/getting_started/site/
+Read: 2026-12-27T11:08:28.030Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Datadog offers different sites throughout the world. Each site is completely independent, and you cannot share data across sites. Each site gives you benefits (for example, government security regulations) or allows you to store your data in specific locations around the world.
+
+EU1	https://app.datadoghq.eu	datadoghq.eu	EU (Germany)
