@@ -1,0 +1,111 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { evaluateContext } from "../../../../packages/core/src/index.ts";
+import { COMMAND_PATH, COMMAND_PR, COMMANDS, SLACK_APP_RELEASED } from "../../lib/slackCommand";
+import { training } from "../../lib/stackCsv";
+import { PLAN_RECORDS } from "../../planData";
+import { orgRef, SITE } from "../../siteEntity";
+import { verdictText } from "../../lib/auditPack";
+import { toolPath } from "../../toolPaths.mjs";
+
+const pageTitle = "Slack command for AI vendor checks";
+const pageDescription = "Coming soon: type /policypeek openai.com in Slack to see what an AI tool's published policy says about training on your data, with the source and date.";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: pageTitle,
+  description: pageDescription,
+  url: `${SITE}/slack/`,
+  inLanguage: "en-GB",
+  publisher: orgRef,
+};
+
+// The example is today's catalog answer, so it can't drift from the card it links to.
+const ev = evaluateContext(PLAN_RECORDS.find((t) => t.domain === "openai.com")!, "api_sdk");
+const source = ev.source_urls.find((u) => /^https:\/\//.test(u));
+const example = [
+  ["Plan", "API / SDK"],
+  ["Verdict", ev.tier_verified ? verdictText(ev.effective_status) : "Plan not checked separately"],
+  ["Trains by default", ev.tier_verified ? training(ev.trains_by_default) : "Not checked separately"],
+  ["Opt-out", ev.tier_verified ? training(ev.opt_out_available) : "Not checked separately"],
+  ["DPA", !ev.tier_verified ? "Not checked separately" : ev.dpa_available === "yes" ? "Yes" : ev.dpa_available === "no" ? "No" : ev.dpa_available === "enterprise_only" ? "Enterprise plans only" : "Not on file"],
+];
+---
+<Layout title={pageTitle} description={pageDescription} jsonLd={jsonLd}>
+  <h1>Check an AI vendor without leaving Slack</h1>
+  <p class="lead">Type <code>/policypeek</code> and a tool's website. You get what its published policy says about training on your data, with the source and the date we checked it.</p>
+
+  {!SLACK_APP_RELEASED && (
+    <p class="notice" role="note" data-slack-status><strong>Coming soon.</strong> There is no PolicyPeek Slack app to install yet. The command's code is <a href={COMMAND_PR}>open on GitHub</a> and still in review. Developers can already <a href="#self-host">run it themselves</a>.</p>
+  )}
+
+  <h2 id="what">What it does</h2>
+  <div class="tablewrap" tabindex="0" role="region" aria-labelledby="what">
+    <table>
+      <thead><tr><th scope="col">Command</th><th scope="col">Result</th></tr></thead>
+      <tbody>{COMMANDS.map((c) => <tr><td><code>{c.code}</code></td><td>{c.text}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p>If we haven't checked a plan separately, the answer says so. It never shows another plan's verdict as that plan's. A tool that isn't in the catalog gets no verdict.</p>
+  <p>The command only answers questions. To hear when a tool's published verdict changes, use <a href="/watchlist/">Slack alerts on your watchlist</a>, which need a <a href="/pricing/">Starter or Pro plan</a>.</p>
+
+  <h2 id="example">Example answer</h2>
+  <figure class="msg" aria-labelledby="msg-h">
+    <figcaption id="msg-h"><code>/policypeek openai.com api</code></figcaption>
+    <p class="msg-title"><strong>{ev.name}</strong> ({ev.domain})</p>
+    <dl>
+      {example.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+    <p>
+      {source && <><strong>Source:</strong> <a href={source} rel="nofollow noopener noreferrer">{new URL(source).hostname}</a><br /></>}
+      <strong>Last checked:</strong> {ev.last_verified_at?.slice(0, 10) ?? "date not on file"}<br />
+      <strong>Full record:</strong> <a href={toolPath(ev.domain)}>getpolicypeek.com{toolPath(ev.domain)}</a>
+    </p>
+    <p class="msg-foot">Based on what vendors publish. Not legal advice.</p>
+  </figure>
+  <p class="fine">Built from our current catalog data. The layout in Slack will look a little different.</p>
+
+  <h2 id="privacy">No tracking</h2>
+  <ul>
+    <li>We don't store who asked, what they asked or which channel they were in.</li>
+    <li>The command only reads our catalog. It can't read your messages, files or member list.</li>
+    <li>Your workspace's ID is used for a moment to limit how many lookups one workspace can send. We don't save it.</li>
+    <li>Slack passes the command to us, so Slack handles it under its own terms.</li>
+  </ul>
+
+  <h2 id="self-host">Run it yourself</h2>
+  <p>For developers. The code is MIT licensed, and it runs as part of the whole PolicyPeek backend on your own Cloudflare account. A new copy starts with an empty catalog, so you load your own tool records. Our <a href="/data/">open dataset</a> is a starting point.</p>
+  <ol class="steps">
+    <li>Check out the branch in <a href={COMMAND_PR}>pull request #203</a>, then deploy the <code>backend/</code> Worker with its D1 database.</li>
+    <li>In Slack's app settings (<code>api.slack.com/apps</code>), create an app and add a slash command named <code>/policypeek</code>.</li>
+    <li>Set its Request URL to <code>https://YOUR-WORKER-ADDRESS{COMMAND_PATH}</code>.</li>
+    <li>
+      Copy the app's Signing Secret from Basic Information and save it as a Worker secret. Never put it in a file:
+      <pre tabindex="0"><code>npx wrangler secret put SLACK_SIGNING_SECRET</code></pre>
+    </li>
+    <li>Install the app to your workspace and type <code>/policypeek help</code>. Until the secret is set, the endpoint refuses every request.</li>
+  </ol>
+
+  <h2 id="now">Until it's ready</h2>
+  <p>Look a tool up in <a href="/tools/">the catalog</a>, or <a href="/stack/">check your whole stack</a> and paste its summary into Slack. Both are free and need no account.</p>
+</Layout>
+
+<style>
+  h1 { max-width: 15em; font-size: clamp(2.3rem, 6vw, 3.6rem); line-height: 1.02; letter-spacing: -0.046em; }
+  h2 { margin: 3rem 0 0.75rem; }
+  .notice { max-width: none; margin: 1.5rem 0; padding: 0.9rem 1.2rem; border: 1px solid color-mix(in srgb, var(--amber-fg) 40%, transparent); border-radius: var(--r); background: var(--amber-bg); color: var(--fg); }
+  .notice strong { color: var(--amber-fg); }
+  .tablewrap { margin: 0.75rem 0 1.25rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+  th, td { padding: 0.75rem 1.1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+  .msg { max-width: 40rem; margin: 1rem 0 0.75rem; padding: 1.25rem 1.4rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow-sm); }
+  .msg figcaption { margin-bottom: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--line-soft); }
+  .msg p { margin: 0.8rem 0 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+  .msg dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 1.25rem; margin: 1rem 0; }
+  .msg dt { font-size: 0.88rem; font-weight: 600; }
+  .msg dd { margin: 0; font-size: 0.95rem; }
+  .msg-foot, .fine { color: var(--muted); }
+  .msg .msg-foot, .fine { font-size: 0.88rem; }
+  .steps li { margin-bottom: 0.7rem; overflow-wrap: anywhere; }
+  .steps pre { margin: 0.6rem 0 0; }
+</style>

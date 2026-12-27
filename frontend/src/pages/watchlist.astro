@@ -54,6 +54,32 @@ const jsonLd = {
         </div>
       </section>
 
+      <section class="panel onboard no-print" data-wl-onboard aria-labelledby="onboard-h" hidden>
+        <div class="panel-head">
+          <h2 id="onboard-h">Finish setting up</h2>
+          <button type="button" class="btn secondary" data-ob-dismiss>Dismiss</button>
+        </div>
+        <p class="muted small" role="status" data-ob-progress></p>
+        <ol class="ob-steps">
+          <li data-ob-step="tools">
+            <h3>Confirm your monitored tools <span class="ob-state" data-ob-state></span></h3>
+            <p data-ob-tools></p>
+            <p><a href="#wl-tools">Go to your tools</a></p>
+          </li>
+          <li data-ob-step="channel">
+            <h3>Connect Slack, Microsoft Teams, Discord or a webhook <span class="ob-state" data-ob-state></span></h3>
+            <p data-ob-channel></p>
+            <p><a href="#wl-alerts">Go to alert channels</a></p>
+          </li>
+          <li data-ob-step="key" hidden>
+            <h3>Create your first API key and sign an AI-PBOM <span class="ob-state" data-ob-state></span></h3>
+            <p data-ob-key></p>
+            {!DEV_TOOLS_RELEASED && <p><strong>Not released yet.</strong> You can create a key now, but the command-line tool isn't published.</p>}
+            <p><a href="#keys-h">Go to API &amp; MCP keys</a></p>
+          </li>
+        </ol>
+      </section>
+
       <section class="panel upgrade-callout no-print" data-wl-upgrade hidden>
         <p><strong>Monitoring is currently paused on the Free tier.</strong> Activate Starter (up to 25 tools) or Pro / Agency (up to 75 tools + custom DPA URLs) to add tools and receive email, Slack, Microsoft Teams, Discord or webhook alerts.</p>
         <a class="btn primary" href="/pricing/">Choose a monitoring plan →</a>
@@ -71,7 +97,7 @@ const jsonLd = {
         </form>
       </section>
 
-      <section class="panel">
+      <section class="panel" id="wl-tools">
         <div class="panel-head">
           <h2 data-wl-active-name>Primary AI Stack</h2>
           <div class="actions no-print">
@@ -108,9 +134,9 @@ const jsonLd = {
         <p class="muted small" data-wl-empty hidden>No tools monitored in this workspace yet.</p>
       </section>
 
-      <section class="panel no-print">
+      <section class="panel no-print" id="wl-alerts">
         <h2>Alert channels</h2>
-        <p class="muted small">Get a message when a monitored tool's published verdict changes (alerts go out once a day), plus a Monthly Verdict-Change Summary on the 1st, with the date each tool was last checked.</p>
+        <p class="muted small">Get a message when a monitored tool's published verdict changes (alerts go out once a day), plus a Monthly Verdict-Change Summary on the 1st, with the date each tool was last checked. A <a href="/slack/">Slack command for looking up a tool</a> is coming soon.</p>
         <form class="settings-form" data-wl-settings-form>
           <label>
             <span>Workspace name</span>
@@ -216,6 +242,7 @@ const jsonLd = {
     import { buildAuditPackCsv, safeAuditFilename, verdictText, type AuditPackItem } from "../lib/auditPack";
 
     import { KEY_PLACEHOLDER, mcpKeySnippet, signSnippet } from "../devtools";
+    import { onboardingSteps, remember, remembered, shouldOpen, type OnboardingState } from "../lib/onboarding";
 
     const SESSION_KEY = "policypeek:session:v1";
     const root = document.querySelector<HTMLElement>("[data-watchlist-root]");
@@ -398,10 +425,93 @@ const jsonLd = {
         const res = await fetch(`${apiBase}/v1/watchlist/${wl.id}/test-webhook`, { method: "POST", credentials: "include", headers: authHeaders() });
         const data = (await res.json()) as { message?: string };
         if (settingsMsg) settingsMsg.textContent = data.message ?? "The test was not sent. Sign in again, then retry.";
+        if (res.ok) {
+          testSent = true;
+          if (accountId() !== null) remember(localStorageOrNone(), accountId()!, { tested: true });
+          renderOnboarding();
+        }
       } catch {
         if (settingsMsg) settingsMsg.textContent = "The test was not sent. Try again.";
       }
       hookTest.disabled = false;
+    });
+
+    // --- Set-up checklist -------------------------------------------------
+    const onboardEl = document.querySelector<HTMLElement>("[data-wl-onboard]")!;
+    const obEl = (name: string) => onboardEl.querySelector<HTMLElement>(`[data-ob-${name}]`)!;
+    let fromCheckout = false;
+    let testSent = false;
+    /** Null until the key list has loaded. */
+    let activeKeys: number | null = null;
+    /** Once open it stays open until dismissed, so a step that gets done is seen being ticked. */
+    let onboardOpen = false;
+    const accountId = () => watchlists[0]?.id ?? null;
+
+    /** Browsers can refuse even to name localStorage. */
+    function localStorageOrNone(): Pick<Storage, "getItem" | "setItem"> {
+      try {
+        return window.localStorage;
+      } catch {
+        return { getItem: () => null, setItem: () => {} };
+      }
+    }
+
+    function renderOnboarding() {
+      const account = accountId();
+      if (!currentUser || !currentLimits || account === null) {
+        onboardOpen = false;
+        onboardEl.hidden = true;
+        return;
+      }
+      const saved = remembered(localStorageOrNone(), account);
+      const hooked = watchlists.find((w) => w.webhook_type);
+      const state: OnboardingState = {
+        monitoringActive: currentLimits.monitoringActive,
+        apiKeys: Boolean(currentLimits.apiKeys),
+        totalTools,
+        webhookSaved: Boolean(hooked),
+        testSent: testSent || saved.tested,
+        activeKeys,
+      };
+      onboardOpen = state.monitoringActive && (onboardOpen || shouldOpen(state, { dismissed: saved.dismissed, fromCheckout }));
+      onboardEl.hidden = !onboardOpen;
+      if (!onboardOpen) return;
+
+      const steps = onboardingSteps(state);
+      for (const li of onboardEl.querySelectorAll<HTMLElement>("[data-ob-step]")) {
+        const step = steps.find((s) => s.id === li.dataset.obStep);
+        li.hidden = !step;
+        li.classList.toggle("is-done", Boolean(step?.done));
+        li.querySelector("[data-ob-state]")!.textContent = step?.done ? "Done" : "To do";
+      }
+      const done = steps.filter((s) => s.done).length;
+      obEl("progress").textContent = done === steps.length ? "You're set up. You can dismiss this list." : `${done} of ${steps.length} steps done.`;
+
+      const inBrowser = getStack().length;
+      obEl("tools").textContent = totalTools
+        ? `You monitor ${totalTools} ${totalTools === 1 ? "tool" : "tools"}. Check that nothing is missing: tools picked before checkout should be listed, and you can add up to ${currentLimits.maxTools}.`
+        : inBrowser
+          ? `Nothing is monitored yet. Import the ${inBrowser} ${inBrowser === 1 ? "tool" : "tools"} saved in this browser, or add tools one by one.`
+          : "Nothing is monitored yet. Add the AI tools your team uses.";
+      const email = watchlists[0]?.alert_email;
+      obEl("channel").textContent = state.webhookSaved
+        ? state.testSent
+          ? "Connected, and a test alert was sent."
+          : "Connected. Now use Send test alert to check that messages arrive."
+        : `Save a channel's webhook address, then use Send test alert. ${email ? `Email alerts already go to ${email}, so you can skip this if email is enough.` : "Or add an alert email instead."}`;
+      obEl("key").textContent = state.activeKeys
+        ? "You have a key. Run the CLI command under Use your key to scan a repo and get a signed ai-pbom.json."
+        : "Create a key, copy it, then run the CLI command under Use your key to get a signed ai-pbom.json.";
+    }
+
+    obEl("dismiss").addEventListener("click", () => {
+      const account = accountId();
+      if (account !== null) remember(localStorageOrNone(), account, { dismissed: true });
+      onboardOpen = false;
+      onboardEl.hidden = true;
+      const next = document.querySelector<HTMLElement>("[data-wl-active-name]");
+      next?.setAttribute("tabindex", "-1");
+      next?.focus();
     });
 
     function activeWatchlist(): WatchlistData | null {
@@ -476,6 +586,8 @@ const jsonLd = {
         const data = (await res.json()) as { max_active: number; keys: ApiKey[] };
         keyEl("max").textContent = String(data.max_active);
         renderKeys(data.keys);
+        activeKeys = data.keys.filter((k) => !k.revoked_at).length;
+        renderOnboarding();
       } catch {
         keyMsg.textContent = "Your keys couldn't be loaded. Reload the page to try again.";
       }
@@ -543,12 +655,15 @@ const jsonLd = {
       if (!showKeys) {
         showNewKey(null);
         renderKeys([]);
+        activeKeys = null;
         keyMsg.textContent = "";
       }
       keysEl.hidden = !showKeys;
 
       if (!currentUser || !currentLimits) {
         showSecret(null);
+        testSent = false;
+        renderOnboarding();
         if (signedOutEl) signedOutEl.hidden = false;
         if (signedInEl) signedInEl.hidden = true;
         return;
@@ -582,6 +697,21 @@ const jsonLd = {
           opt.textContent = `${wl.name} (${wl.items.length})`;
           if (wl.id === selectedWatchlistId) opt.selected = true;
           selectEl.appendChild(opt);
+        }
+      }
+
+      renderOnboarding();
+      if (fromCheckout) {
+        // Stripe tells our server about the payment separately, so the plan can lag behind the visitor.
+        showBanner(
+          currentLimits.monitoringActive
+            ? "Thanks for subscribing. Finish setting up below."
+            : "Your plan isn't active here yet. That can take a minute after checkout. Reload the page to check again.",
+        );
+        // Handled once. While the plan is still pending the address stays, so a reload checks again.
+        if (currentLimits.monitoringActive) {
+          fromCheckout = false;
+          history.replaceState({}, "", location.pathname);
         }
       }
 
@@ -862,6 +992,8 @@ const jsonLd = {
 
     // Verify incoming ?token=... magic link if present, then load dashboard.
     const params = new URLSearchParams(location.search);
+    fromCheckout = params.get("checkout") === "success";
+    if (fromCheckout && !getSessionToken()) showBanner("Thanks for subscribing. Sign in with the email you used at checkout to finish setting up.");
     const magicToken = params.get("token");
     if (magicToken) {
       history.replaceState({}, "", location.pathname);
@@ -922,6 +1054,17 @@ const jsonLd = {
     gap: 1rem;
   }
   .account-meta { margin: 0 0 0.25rem; }
+  .onboard { border-color: color-mix(in srgb, var(--id) 40%, transparent); background: var(--bg); }
+  .onboard h2 { margin-bottom: 0; }
+  .ob-steps { list-style: none; counter-reset: ob; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+  .ob-steps li { counter-increment: ob; display: flex; flex-direction: column; padding: 1rem 1.1rem; border: 1px solid var(--edge); border-radius: var(--r); background: var(--panel); }
+  .ob-steps li::before { content: counter(ob); display: grid; place-items: center; width: 1.9rem; height: 1.9rem; margin-bottom: 0.6rem; border: 1px solid var(--fg); border-radius: 50%; background: var(--bg); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; }
+  .ob-steps li.is-done::before { content: "✓"; border-color: var(--green-fg); background: var(--green-bg); color: var(--green-fg); }
+  .ob-steps h3 { margin: 0 0 0.4rem; font-size: 1rem; line-height: 1.35; }
+  .ob-steps p { margin: 0 0 0.5rem; font-size: 0.92rem; overflow-wrap: anywhere; }
+  .ob-steps p:last-child { margin: auto 0 0; }
+  .ob-state { display: inline-block; padding: 0.05rem 0.5rem; border: 1px solid var(--field); border-radius: 99px; background: var(--bg); color: var(--fg); font-size: 0.75rem; font-weight: 550; }
+  .is-done .ob-state { border-color: var(--green-fg); background: var(--green-bg); color: var(--green-fg); }
   .upgrade-callout { border-color: color-mix(in srgb, var(--id) 40%, transparent); background: var(--id-soft); }
   .actions {
     display: flex;
