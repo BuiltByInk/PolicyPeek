@@ -24,7 +24,7 @@ real record, not an empty log.
 - **Pricing:** someone who already subscribes and clicks a plan now goes to the Stripe billing portal. If the portal can't be
   opened, the page says nothing was charged. It used to say that live checkout wasn't enabled.
 - **Policy facts rollback:** it now removes 9 rows, not 14, because five of those cards have their own rows in live D1.
-- **Tool pages:** quotes under five words are no longer shown as a clause of their own ("No, we do not.").
+- **Tool pages:** a short reply such as "No, we do not." is no longer shown as a clause of its own.
 
 ## 2026-12-26: Remaining P1s from the live QA (built and tested locally, not deployed)
 

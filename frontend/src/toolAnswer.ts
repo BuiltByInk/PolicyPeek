@@ -176,8 +176,9 @@ export function outerQuotes(s: string): string[] | null {
 
 /** The stored policy wording split into verbatim pieces: the quoted strings
  *  when the summary uses quotes, otherwise its sentences. Quotes under five
- *  words are fragments inside PolicyPeek's own sentence ("not for consumer use") or
- *  short replies ("No, we do not."), not a clause that can stand alone, so they are left out. If only
+ *  words that don't end a sentence are fragments inside PolicyPeek's own sentence ("not for consumer
+ *  use"), and short replies ("No, we do not.") mean nothing without their question. Neither is a
+ *  clause that can stand alone, so both are left out. If only
  *  fragments are left there is no clause to show, unless the summary opens with
  *  the quoted term: then it is the policy's own definition, shown whole.
  *  A company-wide card's summary is PolicyPeek's own sentence, never a quote. */
@@ -187,7 +188,7 @@ export function quoteParts(tool: Tool): string[] {
   if (!s) return [];
   const quoted = outerQuotes(s) ?? [...s.matchAll(/"([^"]{12,})"/g)].map((m) => m[1].trim());
   if (quoted.length) {
-    const clauses = quoted.filter((p) => p.split(/\s+/).length >= 5);
+    const clauses = quoted.filter((p) => p.split(/\s+/).length >= 5 || (/[.!?]$/.test(p) && !/^(?:yes|no)\b/i.test(p)));
     if (clauses.length || !s.startsWith('"')) return clauses;
   }
   return s.split(/(?<=[.!?])\s+(?=["A-Z])/).map((x) => x.trim()).filter(Boolean);

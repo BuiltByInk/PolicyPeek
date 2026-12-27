@@ -292,7 +292,7 @@ test("a customer who already pays goes from checkout to the billing portal, not 
 
   const ok = await open("/pricing/", { api: api({ json: { portal_url: PORTAL } }) });
   await Promise.all([ok.page.waitForRequest(PORTAL), ok.page.click('[data-select-plan="pro"]')]);
-  assert.deepEqual(ok.calls.filter((c) => /billing/.test(c.path)).map((c) => c.path), ["/v1/billing/checkout", "/v1/billing/portal", PORTAL]);
+  assert.deepEqual(ok.calls.filter((c) => c.path.startsWith("/v1/billing")).map((c) => c.path), ["/v1/billing/checkout", "/v1/billing/portal"]);
   await ok.page.context().close();
 
   for (const portal of [{ status: 404, json: { error: "no_billing_profile" } }, { json: { portal_url: "https://evil.example/" } }]) {
