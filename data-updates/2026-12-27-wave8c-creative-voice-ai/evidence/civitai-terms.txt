@@ -1,0 +1,7 @@
+Source: https://civitai.com/content/tos
+Read: 2026-12-27T11:47:19Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Civitai is a platform designed to boost the creation and exploration of AI models and AI-generated media. We offer an environment where users of the Service (“Users”) may be able to generate images (“Generated Images”) on the Service, as well as upload, share, and discover custom machine learning models (“Models”) that have been trained on distinct datasets to generate art or media in a specific style.
+
+By Posting User Content to or via the Service, you grant Civitai a worldwide, non-exclusive, irrevocable, royalty-free, fully paid right and license (with the right to sublicense through multiple tiers) to host, store, transfer, publicly display, publicly perform (including by means of a digital audio transmission), communicate to the public, reproduce, modify for the purpose of formatting for display, create derivative works as authorized in these Terms, and distribute your User Content, in whole or in part, in any media formats and through any media channels, in each instance whether now known or hereafter developed.
