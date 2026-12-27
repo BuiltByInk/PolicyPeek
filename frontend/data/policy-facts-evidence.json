@@ -62,6 +62,28 @@
     }
   },
   "amazon.com": {},
+  "amplitude.com": {
+    "trains_by_default": {
+      "quote": "Amplitude does not use your data to train AI models. [\u2026] Amplitude applies privacy, isolation, and no-training controls to every AI feature, including Agents.",
+      "url": [
+        "https://amplitude.com/docs/amplitude-ai/agent-analytics/faq",
+        "https://amplitude.com/docs/amplitude-ai/privacy-and-security"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
+  "apify.com": {
+    "trains_by_default": {
+      "quote": "Your inputs and the resulting outputs are not used to train any foundation model. [\u2026] to train AI models unless the customer has separately agreed",
+      "url": [
+        "https://docs.apify.com/legal/general-terms-and-conditions",
+        "https://docs.apify.com/legal/privacy-policy"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "apollo.io": {
     "trains_by_default": {
       "quote": "We may use information collected through the Services, including Contributor Database records and Usage Data, to train internal models.",
@@ -153,6 +175,7 @@
       "origin": "web-fetch-2026-12-25"
     }
   },
+  "auth0.com": {},
   "base44.com": {
     "trains_by_default": {
       "quote": "(5) train Company software tools (e.g. artificial intelligence and machine learning models)",
@@ -179,6 +202,16 @@
       ],
       "checked": "2026-10-24",
       "origin": "catalog-fact:opt_out_available=false"
+    }
+  },
+  "beautiful.ai": {
+    "trains_by_default": {
+      "quote": "Anything you input into Beautiful.ai is never used to train the AI models.",
+      "url": [
+        "https://support.beautiful.ai/hc/en-us/articles/37567933064973-What-Powers-Beautiful-ai-s-Generative-AI"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
     }
   },
   "bfl.ai": {
@@ -246,6 +279,7 @@
       "origin": "web-fetch-2026-12-25"
     }
   },
+  "braze.com": {},
   "browserbase.com": {
     "trains_by_default": {
       "quote": "We do not use your browser data to train any generative artificial intelligence models without your affirmative consent.",
@@ -265,6 +299,16 @@
     }
   },
   "buffer.com": {},
+  "calendly.com": {
+    "trains_by_default": {
+      "quote": "Calendly doesn't use your data to train AI models. Third-party AI companies also don't train on your data. This applies to all Calendly AI features.",
+      "url": [
+        "https://calendly.com/help/where-is-my-callie-data-stored-and-how-is-it-protected"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "canva.com": {},
   "cartesia.ai": {
     "trains_by_default": {
@@ -352,6 +396,7 @@
       "origin": "catalog-summary-quote"
     }
   },
+  "civitai.com": {},
   "claude.com": {
     "trains_by_default": {
       "quote": "We may use your Inputs and Outputs to train and improve Anthropic AI models, unless you opt out through your account settings.",
@@ -404,7 +449,9 @@
       "origin": "live-page-2026-12-25"
     }
   },
+  "clerk.com": {},
   "clickup.com": {},
+  "cloudflare.com": {},
   "coda.io": {
     "trains_by_default": {
       "quote": "We also use information we collect to train our AI models.",
@@ -485,17 +532,109 @@
   },
   "cohere.com": {
     "trains_by_default": {
-      "quote": "Cohere does not have access to data processed in connection with the use of Cohere models or products in Private Deployments or Deployments on Third-Party Managed AI services (e.g. on AWS, Azure, or GCP). The data remains within the enterprise customer's or the third-party cloud provider's controlled environment and is never accessible to or used by Cohere (for example, we do not train our models on it).",
+      "quote": "Analyzing usage patterns and using Trial or Research User Inputs/Outputs to improve the performance and safety of our AI models.",
       "url": [
         "https://cohere.com/privacy"
       ],
-      "checked": "2026-12-23",
-      "origin": "catalog-summary-quote"
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    },
+    "opt_out_method": {
+      "quote": "You can opt out from your prompts and generations being used to train Cohere models in your dashboard settings at any time. [\u2026] select \u201cData Controls\u201d under your Settings in the left hand menu bar of the Cohere Platform. Adjust the toggle to \u2018Off\u2019 to opt out.",
+      "url": [
+        "https://cohere.com/enterprise-data-commitments"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    },
+    "opt_out_available_on": {
+      "quote": "Enterprise customers can access opt out toggle in the Cohere dashboard settings.",
+      "url": [
+        "https://cohere.com/enterprise-data-commitments"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    },
+    "business_plan_differs": {
+      "quote": "Enterprise Users can control how we train on their data",
+      "url": [
+        "https://cohere.com/privacy"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    }
+  },
+  "composio.dev": {
+    "trains_by_default": {
+      "quote": "Composio does not use request arguments, response data, or trigger payloads to train",
+      "url": [
+        "https://docs.composio.dev/docs/security/data-retention"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
     }
   },
   "continue.dev": {},
   "copy.ai": {},
-  "databricks.com": {},
+  "craft.do": {
+    "trains_by_default": {
+      "quote": "Craft does not use your User Content, and does not permit any of its service providers or subprocessors to use your User Content, to train, fine-tune, or otherwise improve any artificial intelligence or machine learning models used to provide the Service or any AI feature within it.",
+      "url": [
+        "https://www.craft.do/terms"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
+  "d-id.com": {
+    "trains_by_default": {
+      "quote": "D-ID does not train models on customer content. [\u2026] the Applicative Data is not accessed for any purpose, including not accessed for model training.",
+      "url": [
+        "https://www.d-id.com/ai-avatars/",
+        "https://www.d-id.com/privacy-policy/"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
+  "databricks.com": {
+    "trains_by_default": {
+      "quote": "You grant Databricks a royalty-free, perpetual, irrevocable, and worldwide license that covers any use (including relicensing and redistribution) of Your Content [\u2026] This license allows us to do things such as operate and improve the Free Edition Services and other services, develop new technologies and services, train and improve AI models, market our products and services, and customize the services for you.",
+      "url": [
+        "https://www.databricks.com/legal/databricks-free-edition"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://www.databricks.com/legal/databricks-free-edition",
+        "https://www.databricks.com/legal/service-specific-terms",
+        "https://www.databricks.com/legal/mcsa"
+      ],
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://www.databricks.com/legal/databricks-free-edition",
+        "https://www.databricks.com/legal/service-specific-terms",
+        "https://www.databricks.com/legal/mcsa"
+      ],
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "business_plan_differs": {
+      "quote": "Databricks shall not use Customer Content, Inputs, or Outputs to train, re-train, or fine-tune GenAI Models that Databricks makes available for use by third parties.",
+      "url": [
+        "https://www.databricks.com/legal/service-specific-terms"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    }
+  },
   "datadoghq.com": {},
   "deepgram.com": {
     "trains_by_default": {
@@ -640,28 +779,13 @@
   },
   "dust.tt": {
     "trains_by_default": {
-      "quote": "\"Internal Development\" means when Dust improves and better develops the Platform including testing, research, reporting, benchmarking, machine learning, performance analyses, predictions and trend analysis.",
+      "quote": "Your data is never used to train models. [\u2026] Dust doesn't use your prompts or company data to train models.",
       "url": [
-        "https://dust.tt/home/platform-privacy"
+        "https://dust.tt/home/security",
+        "https://docs.dust.tt/docs/user-documentation/getting-started/faq/general-questions/how-does-dust-handle-user-data.md"
       ],
-      "checked": "2026-12-23",
-      "origin": "d1-extraction-2026-12-23"
-    },
-    "opt_out_method": {
-      "quote": null,
-      "url": [
-        "https://dust.tt/home/platform-privacy"
-      ],
-      "checked": "2026-12-23",
-      "origin": "catalog-fact:opt_out_available=false"
-    },
-    "opt_out_available_on": {
-      "quote": null,
-      "url": [
-        "https://dust.tt/home/platform-privacy"
-      ],
-      "checked": "2026-12-23",
-      "origin": "catalog-fact:opt_out_available=false"
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
     }
   },
   "e2b.dev": {},
@@ -720,6 +844,32 @@
     }
   },
   "fal.ai": {},
+  "fathom.video": {
+    "trains_by_default": {
+      "quote": "we may use and create de-identified data generated from Meeting Content Information to improve our Service by training, improving, and customizing our in-house artificial intelligence models.",
+      "url": [
+        "https://www.fathom.ai/privacy"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_method": {
+      "quote": "You can opt out from this use of your data in your account settings.",
+      "url": [
+        "https://www.fathom.ai/privacy"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_available_on": {
+      "quote": "You can opt out from this use of your data in your account settings.",
+      "url": [
+        "https://www.fathom.ai/privacy"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "figma.com": {
     "trains_by_default": {
       "quote": "By default, content training is turned on for Starter teams. Admins of a Starter team can toggle off content training at any time in the team's settings.",
@@ -807,6 +957,16 @@
       "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/fireworks-data-handling.txt"
     }
   },
+  "fly.io": {
+    "trains_by_default": {
+      "quote": "Fly.io does not train, fine-tune or improve AI or machine-learning models on customer data.",
+      "url": [
+        "https://fly.io/legal/security-questionnaire/"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "framer.com": {
     "trains_by_default": {
       "quote": "Unless AI model training is disabled in the applicable Workspace settings, Customers on a non-Enterprise plan grant Framer a worldwide, non-exclusive license to use their Inputs and Outputs to train and improve Framer's AI models.",
@@ -851,6 +1011,7 @@
       "origin": "catalog-summary-quote"
     }
   },
+  "freepik.com": {},
   "freshdesk.com": {
     "trains_by_default": {
       "quote": "By using the AI Services, unless Customer opts-out as further set forth below and in the Documentation Customer grants Freshworks a royalty-free license to use its Customer Data and AI Output for AI Training and expressly consents to such AI Training.",
@@ -867,6 +1028,42 @@
       ],
       "checked": "2026-11-17",
       "origin": "catalog-summary-quote"
+    }
+  },
+  "front.com": {},
+  "gamma.app": {
+    "trains_by_default": {
+      "quote": "Individuals (Free, Plus, Pro, and Ultra): Data is allowed to be used to train AI models.",
+      "url": [
+        "https://help.gamma.app/en/articles/12281928-does-gamma-use-my-content-to-train-its-ai-features"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_method": {
+      "quote": "You can opt-out any time. [\u2026] select Settings, then open the Data control tab.",
+      "url": [
+        "https://help.gamma.app/en/articles/12281928-does-gamma-use-my-content-to-train-its-ai-features"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_available_on": {
+      "quote": "Individuals (Free, Plus, Pro, and Ultra): Data is allowed to be used to train AI models. [\u2026] You can opt-out any time.",
+      "url": [
+        "https://help.gamma.app/en/articles/12281928-does-gamma-use-my-content-to-train-its-ai-features"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "business_plan_differs": {
+      "quote": "Organizations (Enterprise, Business and Teams): always off. [\u2026] If you are on a Team or Business plan, we do not train on Your Content.",
+      "url": [
+        "https://help.gamma.app/en/articles/12281928-does-gamma-use-my-content-to-train-its-ai-features",
+        "https://gamma.app/terms"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
     }
   },
   "google.com": {},
@@ -983,31 +1180,16 @@
       "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/groq-your-data.txt"
     }
   },
+  "hailuoai.video": {},
   "hancocyber.com": {},
   "harvey.ai": {
     "trains_by_default": {
-      "quote": "We use publicly available information (for example, judgments, decisions, public filings, etc.,) to develop, train, and improve our AI platform (\u201c Publicly Available Information \u201d).",
+      "quote": "Harvey will not train any AI models using Your Content or Customer Data.",
       "url": [
-        "https://www.harvey.ai/legal/privacy-policy"
+        "https://www.harvey.ai/legal/platform-agreement"
       ],
-      "checked": "2026-12-23",
-      "origin": "d1-extraction-2026-12-23"
-    },
-    "opt_out_method": {
-      "quote": null,
-      "url": [
-        "https://www.harvey.ai/legal/privacy-policy"
-      ],
-      "checked": "2026-12-23",
-      "origin": "catalog-fact:opt_out_available=false"
-    },
-    "opt_out_available_on": {
-      "quote": null,
-      "url": [
-        "https://www.harvey.ai/legal/privacy-policy"
-      ],
-      "checked": "2026-12-23",
-      "origin": "catalog-fact:opt_out_available=false"
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
     }
   },
   "hebbia.com": {
@@ -1028,7 +1210,62 @@
       "origin": "web-fetch-2026-12-25"
     }
   },
+  "hedra.com": {
+    "trains_by_default": {
+      "quote": "We may use this aggregated, de-identified and/or anonymized data and share it with third parties for our lawful business purposes, including to analyze and improve the Service and promote our business and to train our AI models and for other machine learning purposes. [\u2026] improving and training any algorithmic models underpinning the Solution",
+      "url": [
+        "https://www.hedra.com/privacy",
+        "https://www.hedra.com/api-terms"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://www.hedra.com/privacy",
+        "https://www.hedra.com/api-terms"
+      ],
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://www.hedra.com/privacy",
+        "https://www.hedra.com/api-terms"
+      ],
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
+    }
+  },
   "helicone.ai": {},
+  "helpscout.com": {
+    "trains_by_default": {
+      "quote": "Customer authorizes Help Scout to aggregate a de-identified version of Customer Data with similar de-identified data from other companies to create training datasets [\u2026] to train and develop Help Scout\u2019s artificial intelligence offerings.",
+      "url": [
+        "https://www.helpscout.com/company/legal/terms-of-service/"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_method": {
+      "quote": "Customer may opt out of having Customer Data used for creating Training Datasets at any time by emailing help@helpscout.com.",
+      "url": [
+        "https://www.helpscout.com/company/legal/terms-of-service/"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_available_on": {
+      "quote": "Customer may opt out of having Customer Data used for creating Training Datasets at any time by emailing help@helpscout.com.",
+      "url": [
+        "https://www.helpscout.com/company/legal/terms-of-service/"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "heygen.com": {
     "trains_by_default": {
       "quote": "may use the input that you provide us to improve our services, for example, to train and enhance the models",
@@ -1112,28 +1349,36 @@
   },
   "invideo.io": {
     "trains_by_default": {
-      "quote": "We may use your User Data to train, fine-tune or otherwise adjust the parameters of our artificial intelligence and machine-learning models.",
+      "quote": "We and our Affiliates may use your User Data (as defined in our Terms of Service) to research, train, fine-tune, evaluate and otherwise develop and improve artificial intelligence and machine-learning models",
       "url": [
         "https://invideo.io/privacy-policy/"
       ],
-      "checked": "2026-10-24",
-      "origin": "catalog-summary-quote"
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
     },
     "opt_out_method": {
-      "quote": "You can stop this use by deleting the relevant User Data or closing your account",
+      "quote": "If you are in the European Economic Area or the United Kingdom, we use your User Data for these purposes only if you have turned on model training in your privacy settings. [\u2026] Everywhere else, you can stop these uses at any time by turning off model training in your privacy settings, or by deleting your account.",
       "url": [
         "https://invideo.io/privacy-policy/"
       ],
-      "checked": "2026-10-24",
-      "origin": "catalog-summary-quote"
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
     },
     "opt_out_available_on": {
-      "quote": null,
+      "quote": "Everywhere else, you can stop these uses at any time by turning off model training in your privacy settings, or by deleting your account. [\u2026] We do not use User Data from Business or Enterprise plans for these purposes unless the workspace owner has consented.",
       "url": [
         "https://invideo.io/privacy-policy/"
       ],
-      "checked": "2026-10-24",
-      "origin": "catalog-fact:opt_out_available=false"
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    },
+    "business_plan_differs": {
+      "quote": "We do not use User Data from Business or Enterprise plans for these purposes unless the workspace owner has consented.",
+      "url": [
+        "https://invideo.io/privacy-policy/"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
     }
   },
   "jasper.ai": {
@@ -1209,6 +1454,16 @@
       "origin": "d1-raw:pending_checks#162"
     }
   },
+  "kapwing.com": {
+    "trains_by_default": {
+      "quote": "Kapwing does not train AI models on customer content or customer personal data.",
+      "url": [
+        "https://www.kapwing.com/help/security-and-data-privacy-faq/"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "kimi.com": {
     "trains_by_default": {
       "quote": "the platform may use users' input data, instructions, and generated responses for model training.",
@@ -1243,6 +1498,32 @@
       "origin": "d1-raw:pending_checks#114"
     }
   },
+  "klaviyo.com": {
+    "trains_by_default": {
+      "quote": "To improve and train our proprietary models, Klaviyo uses aggregated or de-identified data.",
+      "url": [
+        "https://www.klaviyo.com/legal/ai-faqs"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://www.klaviyo.com/legal/ai-faqs"
+      ],
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://www.klaviyo.com/legal/ai-faqs"
+      ],
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
+    }
+  },
   "kling.ai": {
     "trains_by_default": {
       "quote": "(f) create, test, improve, train, or otherwise develop the artificial intelligence or machine learning models, systems, architecture, weights or related technology used by Kling AI in connection with the Services.",
@@ -1270,6 +1551,17 @@
     }
   },
   "krea.ai": {},
+  "krisp.ai": {
+    "trains_by_default": {
+      "quote": "customer data is not used for model training. [\u2026] Meeting content is used only to deliver the features you turned on.",
+      "url": [
+        "https://krisp.ai/",
+        "https://krisp.ai/security-for-ai-meeting-assistant/"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "langchain.com": {
     "trains_by_default": {
       "quote": "We do not use data that customers process or store in the LangSmith Platform to train or fine-tune our AI models unless the customer opts in through the LangSmith Platform.",
@@ -1314,6 +1606,17 @@
       "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/langfuse-retention.txt"
     }
   },
+  "languagetool.org": {
+    "trains_by_default": {
+      "quote": "We do not use any of your User Content to train our artificial intelligence models. [\u2026] Learneo does not use inputs from any LanguageTool user (Individual or Team Plan) to train its language algorithms or models.",
+      "url": [
+        "https://languagetool.org/legal/terms",
+        "https://languagetool.org/legal/privacy"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "linear.app": {
     "trains_by_default": {
       "quote": "Linear will not use Customer Data, including Prompts or Outputs, to train, fine-tune, or otherwise improve",
@@ -1322,6 +1625,17 @@
       ],
       "checked": "2026-12-25",
       "origin": "web-fetch-2026-12-25"
+    }
+  },
+  "litellm.ai": {},
+  "llamaindex.ai": {
+    "trains_by_default": {
+      "quote": "we do not use User Content to train or fine-tune any artificial intelligence",
+      "url": [
+        "https://www.llamaindex.ai/terms-of-service"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
     }
   },
   "loom.com": {},
@@ -1351,6 +1665,7 @@
       "origin": "catalog-summary-quote"
     }
   },
+  "lucid.co": {},
   "lumalabs.ai": {
     "trains_by_default": {
       "quote": "Train, develop, and improve the artificial intelligence, machine learning, and models that we use to support our Services",
@@ -1377,7 +1692,9 @@
       "origin": "catalog-fact:opt_out_available=false"
     }
   },
+  "magnific.ai": {},
   "mailchimp.com": {},
+  "make.com": {},
   "meshy.ai": {
     "trains_by_default": {
       "quote": "Meshy may use Customer Inputs and Customer Outputs (collectively, \"User Content\") from non-Enterprise Customers to train, validate, test, or improve Services unless otherwise agreed to in the Order.",
@@ -1441,6 +1758,8 @@
       "origin": "catalog-fact:opt_out_available=false"
     }
   },
+  "milvus.io": {},
+  "minimax.io": {},
   "miro.com": {
     "trains_by_default": {
       "quote": "Starting February 3, 2025, we will collect AI interaction data from Free Plan users to improve Miro AI features like AI summaries, diagrams and sidekicks.",
@@ -1509,6 +1828,16 @@
       "origin": "d1-raw:pending_checks#113"
     }
   },
+  "mixpanel.com": {
+    "trains_by_default": {
+      "quote": "Mixpanel will not use Inputs or Outputs to train or fine-tune the AI Features, except solely for the benefit of Customer.",
+      "url": [
+        "https://mixpanel.com/legal/supplemental-terms/"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "modal.com": {
     "trains_by_default": {
       "quote": "Modal will not, except with Customer's prior written consent: (i) train any AI model using Customer Data",
@@ -1547,6 +1876,8 @@
       "origin": "catalog-summary-quote"
     }
   },
+  "usemotion.com": {},
+  "murf.ai": {},
   "n8n.io": {
     "trains_by_default": {
       "quote": "We do not use any personal data, including data received through any third-party services, for developing, improving, or training AI and/or ML models.",
@@ -1555,6 +1886,17 @@
       ],
       "checked": "2026-10-24",
       "origin": "catalog-summary-quote"
+    }
+  },
+  "neon.com": {},
+  "netlify.com": {
+    "trains_by_default": {
+      "quote": "We do not use your code or content to train AI models",
+      "url": [
+        "https://www.netlify.com/privacy/"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
     }
   },
   "notion.com": {
@@ -1591,7 +1933,45 @@
       "origin": "qa-snapshot"
     }
   },
+  "notta.ai": {},
+  "obsidian.md": {},
   "openrouter.ai": {},
+  "opus.pro": {
+    "trains_by_default": {
+      "quote": "For individual (non-enterprise) users, we may use your data to improve our AI models and enhance the quality of our services.",
+      "url": [
+        "https://help.opus.pro/docs/article/opusclip-data-training"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://help.opus.pro/docs/article/opusclip-data-training",
+        "https://www.opus.pro/privacy-policy"
+      ],
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://help.opus.pro/docs/article/opusclip-data-training",
+        "https://www.opus.pro/privacy-policy"
+      ],
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "business_plan_differs": {
+      "quote": "For enterprise customers, we do not use your data to train AI models.",
+      "url": [
+        "https://help.opus.pro/docs/article/opusclip-data-training"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "otter.ai": {
     "trains_by_default": {
       "quote": "training our proprietary AI technology on de-identified audio recordings and on transcriptions (which may contain Personal Information)",
@@ -1708,6 +2088,16 @@
     }
   },
   "pinecone.io": {},
+  "pipedrive.com": {
+    "trains_by_default": {
+      "quote": "Pipedrive does not permit third parties to use client data to improve or train AI models, nor do we use client data to train our models without your permission.",
+      "url": [
+        "https://support.pipedrive.com/en/article/nova-faq"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "poe.com": {
     "trains_by_default": {
       "quote": "Developers that create bots and apps on Poe using APIs may view and store your chats on their servers to train their models.",
@@ -1761,7 +2151,43 @@
       "origin": "web-fetch-2026-12-25"
     }
   },
+  "qdrant.tech": {},
   "qodo.ai": {},
+  "quillbot.com": {
+    "trains_by_default": {
+      "quote": "Your inputs and usage data are also used for both (1) training to improve the services generally and (2) personalizing the service to you.",
+      "url": [
+        "https://help.quillbot.com/hc/en-us/articles/360056530894-How-does-Quillbot-use-my-data"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_method": {
+      "quote": "For extensions users on versions 4.37.0 or above, we offer two data controls to opt out of: (1) allowing Quillbot to store text inputs (all users) and (2) allowing Quillbot to use text inputs to train the models that power our AI tools (available to account-holders).",
+      "url": [
+        "https://help.quillbot.com/hc/en-us/articles/360056530894-How-does-Quillbot-use-my-data"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_available_on": {
+      "quote": "For extensions users on versions 4.37.0 or above, we offer two data controls to opt out of: (1) allowing Quillbot to store text inputs (all users) and (2) allowing Quillbot to use text inputs to train the models that power our AI tools (available to account-holders).",
+      "url": [
+        "https://help.quillbot.com/hc/en-us/articles/360056530894-How-does-Quillbot-use-my-data"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "business_plan_differs": {
+      "quote": "We do not train on any text inputs from Team Plan users.",
+      "url": [
+        "https://help.quillbot.com/hc/en-us/articles/360056530894-How-does-Quillbot-use-my-data"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
+  "railway.com": {},
   "raycast.com": {
     "trains_by_default": {
       "quote": "Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.",
@@ -1814,6 +2240,17 @@
       "origin": "d1-extraction-2026-12-23"
     }
   },
+  "reclaim.ai": {
+    "trains_by_default": {
+      "quote": "No AI training on your data [\u2026] to train any large language or other generative AI models unless we have separately and explicitly obtained your prior consent",
+      "url": [
+        "https://reclaim.ai/",
+        "https://reclaim.ai/privacy"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "recraft.ai": {
     "trains_by_default": {
       "quote": "We may use such information, including content you submit through our MCP server, to train Recraft's own proprietary AI models, but you may disallow such use of your information by opting out in your account profile settings.",
@@ -1858,8 +2295,42 @@
       "origin": "catalog-fact:opt_out_available=false"
     }
   },
+  "render.com": {},
   "replicate.com": {},
-  "replit.com": {},
+  "replit.com": {
+    "trains_by_default": {
+      "quote": "We use content you provide, including your prompts, instructions, context, and responses generated for you, to help develop and improve our models and AI features.",
+      "url": [
+        "https://docs.replit.com/legal-and-security-info/model-improvement.md"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    },
+    "opt_out_method": {
+      "quote": "Go to [Personalization](https://replit.com/settings/personalization) in **Settings**. 2. Opt out of **Model Improvement**.",
+      "url": [
+        "https://docs.replit.com/legal-and-security-info/model-improvement.md"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    },
+    "opt_out_available_on": {
+      "quote": "Pro users can opt out from their content being used to develop and improve our models. [\u2026] This control is available to Pro users.",
+      "url": [
+        "https://docs.replit.com/legal-and-security-info/model-improvement.md"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    },
+    "business_plan_differs": {
+      "quote": "Pro users can opt out from their content being used to develop and improve our models. [\u2026] For Enterprise users, Replit does not use customer content to train its models.",
+      "url": [
+        "https://docs.replit.com/legal-and-security-info/model-improvement.md"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    }
+  },
   "retellai.com": {
     "trains_by_default": {
       "quote": "If you do not opt-out of recording, you give Retell AI permission to record calls made using the Service and process communication data (\u201cCommunications\u201d) and User Content for offering AI-powered analytics and the development, training, and improvement of artificial intelligence and machine learning models that are included in the Service.",
@@ -1900,12 +2371,30 @@
   },
   "rev.com": {
     "trains_by_default": {
-      "quote": "We do not permit our AI and communications service providers to use your call recordings, transcripts, or messages to train their own models or for any purpose other than providing services to Rev.",
+      "quote": "If you subscribe to any of Rev\u2019s speech-to-text services, your Customer Content will be analyzed by our ASR models and other Rev artificial intelligence models and may be used for continuous training of those models.",
       "url": [
+        "https://www.rev.com/legal/terms"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://www.rev.com/legal/terms",
         "https://www.rev.com/legal/privacy"
       ],
-      "checked": "2026-12-23",
-      "origin": "catalog-summary-quote"
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://www.rev.com/legal/terms",
+        "https://www.rev.com/legal/privacy"
+      ],
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
     },
     "retention_period": {
       "quote": "We keep call recordings and transcripts for 12 months unless needed longer to resolve a dispute or comply with law.",
@@ -1942,6 +2431,7 @@
       "origin": "catalog-fact:opt_out_available=false"
     }
   },
+  "segment.com": {},
   "semrush.com": {
     "trains_by_default": {
       "quote": "Semrush does not train or develop its models, and does not allow its third-party providers to train or develop its models on User Input.",
@@ -1998,6 +2488,16 @@
       "origin": "catalog-summary-quote"
     }
   },
+  "smartsheet.com": {
+    "trains_by_default": {
+      "quote": "Does Smartsheet use customer data to train AI models? [\u2026] No, we do not. [\u2026] Smartsheet will never use your information to train our LLM providers\u2019 models, nor do we aggregate or share your data across customers.",
+      "url": [
+        "https://www.smartsheet.com/enterprise-grade-security"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "snowflake.com": {},
   "sourcegraph.com": {
     "trains_by_default": {
@@ -2017,6 +2517,7 @@
       "origin": "d1-raw:pending_checks#198"
     }
   },
+  "speechify.com": {},
   "spellbook.com": {
     "trains_by_default": {
       "quote": "Email data is not used for any secondary purpose beyond provision of the Spellbook services and is not used to train generalized AI or machine learning models.",
@@ -2028,6 +2529,8 @@
     }
   },
   "stability.ai": {},
+  "stackblitz.com": {},
+  "submagic.co": {},
   "suno.com": {
     "trains_by_default": {
       "quote": "to train and enhance the models that power our Services",
@@ -2056,31 +2559,26 @@
   },
   "supabase.com": {
     "trains_by_default": {
-      "quote": "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output.",
+      "quote": "To the extent Supabase utilizes artificial intelligence to provide features to Customer via the Services, and in Supabase's provision of the AI Tools, Supabase will not use, nor allow any third-party to use, Customer Data, Customer's AI Input, or any AI Output to train, fine-tune, or otherwise improve any artificial intelligence or machine learning model, without Customer's prior written consent.",
       "url": [
-        "https://supabase.com/privacy"
+        "https://supabase.com/terms"
       ],
-      "checked": "2026-12-21",
-      "origin": "d1-extraction-2026-12-21"
-    },
-    "opt_out_method": {
-      "quote": null,
-      "url": [
-        "https://supabase.com/privacy"
-      ],
-      "checked": "2026-12-21",
-      "origin": "catalog-fact:opt_out_available=false"
-    },
-    "opt_out_available_on": {
-      "quote": null,
-      "url": [
-        "https://supabase.com/privacy"
-      ],
-      "checked": "2026-12-21",
-      "origin": "catalog-fact:opt_out_available=false"
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
     }
   },
-  "synthesia.io": {},
+  "superhuman.com": {},
+  "synthesia.io": {
+    "trains_by_default": {
+      "quote": "Synthesia does not use customer data, including inputs or outputs, to pre-train its AI components and any processing of customer data that requires, or results in, the fine-tuning of AI components is based on the written instructions of customers [\u2026] not use or process Customer Data for any purpose without Customer\u2019s prior written instructions",
+      "url": [
+        "https://www.synthesia.io/ai-governance",
+        "https://www.synthesia.io/legal/customer-terms-of-service"
+      ],
+      "checked": "2026-12-27",
+      "origin": "dev-catalog-deepening-2026-12-27:updated"
+    }
+  },
   "tabnine.com": {
     "trains_by_default": {
       "quote": "Tabnine does not train on your code.",
@@ -2165,7 +2663,55 @@
       "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/together-data-settings.txt"
     }
   },
+  "turso.tech": {
+    "trains_by_default": {
+      "quote": "to train, fine-tune, or otherwise improve any artificial intelligence or machine learning model [\u2026] Your use of Turso is governed by the Supabase Terms of Service.",
+      "url": [
+        "https://supabase.com/terms",
+        "https://turso.tech/pricing"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
   "typeform.com": {},
+  "unstructured.io": {
+    "trains_by_default": {
+      "quote": "developing, training, improving, testing, and operating Unstructured's machine learning models",
+      "url": [
+        "https://unstructured.io/platform-terms-of-service"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_method": {
+      "quote": null,
+      "url": [
+        "https://unstructured.io/platform-terms-of-service",
+        "https://docs.unstructured.io/business/dedicated-instances/security/security-common-questions"
+      ],
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "opt_out_available_on": {
+      "quote": null,
+      "url": [
+        "https://unstructured.io/platform-terms-of-service",
+        "https://docs.unstructured.io/business/dedicated-instances/security/security-common-questions"
+      ],
+      "checked": "2026-12-27",
+      "origin": "catalog-fact:opt_out_available=false"
+    },
+    "business_plan_differs": {
+      "quote": "Customer data processed within a dedicated instance is not used to train models.",
+      "url": [
+        "https://docs.unstructured.io/business/dedicated-instances/security/security-common-questions"
+      ],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
+  "upstash.com": {},
   "v0.app": {
     "trains_by_default": {
       "quote": "Such content may also be used by Vercel's models and learning systems to improve our AI Products and provide more accurate and relevant recommendations to our users.",
@@ -2313,6 +2859,7 @@
       "origin": "new-dev-ai-vendors-2026-12-25:data-updates/2026-12-25-new-dev-ai-vendors/evidence/voyage-faq.txt"
     }
   },
+  "weaviate.io": {},
   "webflow.com": {
     "trains_by_default": {
       "quote": "Webflow will not (and will not permit its subcontractors to) use them to train, improve, or fine-tune the AI Offerings or any underlying models without Customer\u2019s prior consent.",

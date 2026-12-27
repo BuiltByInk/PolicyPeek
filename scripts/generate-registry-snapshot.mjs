@@ -28,13 +28,17 @@ import { STATUS as WAVE3 } from "../data-updates/2026-12-25-tier-facts-wave3/sou
 import { buildTools as devVendors } from "../data-updates/2026-12-25-new-dev-ai-vendors/generate.mjs";
 import { ROWS as WAVE6_VENDORS } from "../data-updates/2026-12-25-new-wave6-vendors/generate.mjs";
 import { ROWS as WAVE7_VENDORS } from "../data-updates/2026-12-25-new-wave7-vendors/generate.mjs";
+import { TIER_FILLS, TIER_ROWS } from "../data-updates/2026-12-27-dev-catalog-deepening/generate.mjs";
+import { ROWS as WAVE8A_VENDORS } from "../data-updates/2026-12-27-wave8a-dev-infra/generate.mjs";
+import { ROWS as WAVE8B_VENDORS } from "../data-updates/2026-12-27-wave8b-workplace-saas/generate.mjs";
+import { ROWS as WAVE8C_VENDORS } from "../data-updates/2026-12-27-wave8c-creative-voice-ai/generate.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (p) => JSON.parse(readFileSync(resolve(root, p), "utf8"));
 
-/** Plan rows of the new-vendor packages, which Elliot applied to the live D1 on 25 December 2026. */
+/** Plan rows of the new-vendor packages, which Elliot applied to the live D1 on 25 and 27 December 2026. */
 const vendorRows = () =>
-  [...devVendors(), ...WAVE6_VENDORS, ...WAVE7_VENDORS].flatMap(({ card, tiers }) =>
+  [...devVendors(), ...WAVE6_VENDORS, ...WAVE7_VENDORS, ...WAVE8A_VENDORS, ...WAVE8B_VENDORS, ...WAVE8C_VENDORS].flatMap(({ card, tiers }) =>
     tiers.map((t) => ({ domain: card.domain, ...t, evidence: JSON.parse(t.evidence) })),
   );
 
@@ -42,6 +46,14 @@ const vendorRows = () =>
 export function approvedTierRows() {
   const rows = [[WAVE1, wave1], [WAVE2, wave2], [WAVE3, wave3]].flatMap(([status, build]) => (status === "approved" ? build() : []));
   rows.push(...vendorRows());
+  // 2026-12-27-dev-catalog-deepening, live since 27 December 2026: new rows, and gaps filled in rows above.
+  const blank = { opt_out_method: null, opt_out_url: null, zero_data_retention: "unclear", retention_days: null, retention_note: null, dpa_available: "unclear", dpa_url: null, eu_data_residency: "unclear" };
+  rows.push(...TIER_ROWS.map(({ domain, tier, trains_by_default, opt_out_available, ...r }) => ({ domain, tier, trains_by_default, opt_out_available, ...blank, ...r })));
+  for (const { domain, tier, set, evidence } of TIER_FILLS) {
+    const i = rows.findIndex((r) => r.domain === domain && r.tier === tier);
+    if (i === -1) throw new Error(`${domain}/${tier}: no plan row to fill`);
+    rows[i] = { ...rows[i], ...set, evidence: { ...rows[i].evidence, ...evidence } };
+  }
   const seen = new Set();
   for (const r of rows) {
     const id = `${r.domain}/${r.tier}`;

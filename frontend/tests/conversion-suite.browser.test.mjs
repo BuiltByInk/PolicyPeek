@@ -285,6 +285,27 @@ test("the stack goes from /stack/ and a tool page through /pricing/ to checkout"
   await page.context().close();
 });
 
+test("a customer who already pays goes from checkout to the billing portal, not the activation fallback", { skip }, async () => {
+  const PORTAL = "https://billing.stripe.com/p/session/test_123";
+  const api = (portal) => (_method, path) =>
+    path === "/v1/billing/checkout" ? { status: 409, json: { error: "existing_subscription" } } : path === "/v1/billing/portal" ? portal : { status: 404, json: {} };
+
+  const ok = await open("/pricing/", { api: api({ json: { portal_url: PORTAL } }) });
+  await Promise.all([ok.page.waitForRequest(PORTAL), ok.page.click('[data-select-plan="pro"]')]);
+  assert.deepEqual(ok.calls.filter((c) => /billing/.test(c.path)).map((c) => c.path), ["/v1/billing/checkout", "/v1/billing/portal", PORTAL]);
+  await ok.page.context().close();
+
+  for (const portal of [{ status: 404, json: { error: "no_billing_profile" } }, { json: { portal_url: "https://evil.example/" } }]) {
+    const { page, calls } = await open("/pricing/", { api: api(portal) });
+    await page.click('[data-select-plan="starter"]');
+    await page.getByText("We couldn't open the Stripe billing portal").waitFor();
+    assert.equal(await page.locator("[data-checkout-panel]").isVisible(), false);
+    assert.equal(await page.locator('[data-select-plan="starter"]').isEnabled(), true);
+    assert.ok(!calls.some((c) => c.path.startsWith("https://evil")));
+    await page.context().close();
+  }
+});
+
 test("sample AI-PBOM: checked, labelled as a sample everywhere, and the visitor's stack is untouched", { skip }, async () => {
   const { page, errors, calls } = await open("/stack/?tools=zoom.com");
   await page.click("[data-sample-load]");

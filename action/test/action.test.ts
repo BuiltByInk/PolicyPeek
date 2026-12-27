@@ -14,7 +14,7 @@ const BASE = { "package.json": `{\n "dependencies": {\n  "@notionhq/client": "1"
 const HEAD = {
   "package.json": `{\n "dependencies": {\n  "@notionhq/client": "1",\n  "openai": "4"\n }\n}`,
   ".env": `MISTRAL_API_KEY=${SECRET}\n`,
-  ".env.example": `DEEPSEEK_API_KEY=${SECRET}\nPRIVATE_NAME=${SECRET}\n`,
+  ".env.example": `ELEVENLABS_API_KEY=${SECRET}\nPRIVATE_NAME=${SECRET}\n`,
   ".mcp.json": `{"mcpServers":{"x":{"url":"https://mcp.unrated.example/${SECRET}","headers":{"Authorization":"${SECRET}"}}}}`,
 };
 const git = (cwd: string, ...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "-C", cwd, ...args], { encoding: "utf8" }).trim();
@@ -92,7 +92,7 @@ describe("gate", () => {
       "violation-count": a.outputs["violation-count"],
       "sarif-path": "policypeek.sarif",
       "pbom-path": "ai-pbom.json",
-      "new-vendors-json": JSON.stringify(["deepseek.com", "mcp.unrated.example", "openai.com"]),
+      "new-vendors-json": JSON.stringify(["elevenlabs.io", "mcp.unrated.example", "openai.com"]),
     });
     assert.ok(Number(a.outputs["violation-count"]) > 0);
     const sarif = JSON.parse(readFileSync(join(r.ws, "policypeek.sarif"), "utf8"));
@@ -158,7 +158,7 @@ describe("pull request comment", () => {
     const { posted, comment } = await action(repo(t), { preset: "api-zero-training" });
     assert.deepEqual([posted!.method, posted!.path], ["POST", "/repos/acme/app/issues/7/comments"]);
     assert.ok(comment.startsWith(MARKER));
-    assert.match(comment, /### New AI vendors in this pull request\n\n- \*\*DeepSeek/);
+    assert.match(comment, /### New AI vendors in this pull request\n\n- \*\*ElevenLabs/);
     assert.match(comment, /\| \[ChatGPT[^|]*\*\*new\*\* \|[^\n]*`package\.json:4`/);
     assert.match(comment, /\| \[Notion[^|*]*\|/);
     assert.match(comment, /### What to do\n\n- \*\*Fails:\*\*/);
@@ -232,7 +232,7 @@ describe("what leaves the runner", () => {
     const everything = files + JSON.stringify(a.calls) + a.log + JSON.stringify(a.outputs) + readFileSync(join(r.dir, "summary"), "utf8");
     for (const s of [SECRET, "PRIVATE_NAME", "mistral"]) assert.ok(!everything.includes(s), s);
     const call = a.calls.find((c) => c.path === "/v2/audit")!;
-    assert.deepEqual(JSON.parse(call.body), { domains: ["deepseek.com", "notion.com", "openai.com"], context: "api_sdk" });
+    assert.deepEqual(JSON.parse(call.body), { domains: ["elevenlabs.io", "notion.com", "openai.com"], context: "api_sdk" });
     assert.equal(call.headers.get("X-Api-Key"), null);
     assert.equal(a.log.split("pp-pro-key").length, 2, "only in add-mask");
   });

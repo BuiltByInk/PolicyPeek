@@ -35,14 +35,14 @@ The files hold the quoted paragraphs only, not full pages.
 | Frase (frase.io) | `paid_personal` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://www.frase.io/company/privacy) |
 | Frase (frase.io) | `business_team` | no | not_applicable | DPA | `compliant` (same) | 2026-12-24 | [source](https://www.frase.io/company/privacy) |
 | Freshdesk Freddy (freshdesk.com) | `business_team` | yes | yes | DPA | `compliant_with_caveats` (same) | 2026-12-24 | [source](https://www.freshworks.com/terms/supplemental-terms/) |
-| Harvey (harvey.ai) | `business_team` | no | not_applicable | DPA | `not_compliant` → `compliant` | 2026-12-24 | [source](https://www.harvey.ai/legal/platform-agreement) |
+| Harvey (harvey.ai) | `business_team` | no | not_applicable | DPA | `compliant` (same) | 2026-12-24 | [source](https://www.harvey.ai/legal/platform-agreement) |
 | HeyGen (heygen.com) | `paid_personal` | yes | yes | – | `compliant_with_caveats` (same) | 2026-12-24 | [source](https://www.heygen.com/terms) |
 | HeyGen (heygen.com) | `business_team` | yes | yes | DPA | `compliant_with_caveats` (same) | 2026-12-24 | [source](https://www.heygen.com/terms) |
 | Ideogram (ideogram.ai) | `consumer_free` | yes | unclear | – | `not_compliant` (same) | 2026-12-24 | [source](https://ideogram.ai/legal/privacy) |
 | Ideogram (ideogram.ai) | `paid_personal` | yes | unclear | – | `not_compliant` (same) | 2026-12-24 | [source](https://ideogram.ai/legal/privacy) |
 | Ideogram (ideogram.ai) | `api_sdk` | no | not_applicable | – | `not_compliant` → `compliant` | 2026-12-24 | [source](https://ideogram.ai/legal/api-tos/) |
-| InVideo (invideo.io) | `paid_personal` | yes | yes | – | `not_compliant` → `compliant_with_caveats` | 2026-12-24 | [source](https://invideo.io/privacy-policy/) |
-| InVideo (invideo.io) | `business_team` | no | not_applicable | – | `not_compliant` → `compliant` | 2026-12-24 | [source](https://invideo.io/privacy-policy/) |
+| InVideo (invideo.io) | `paid_personal` | yes | yes | – | `compliant_with_caveats` (same) | 2026-12-24 | [source](https://invideo.io/privacy-policy/) |
+| InVideo (invideo.io) | `business_team` | no | not_applicable | – | `compliant_with_caveats` → `compliant` | 2026-12-24 | [source](https://invideo.io/privacy-policy/) |
 | Jasper (jasper.ai) | `paid_personal` | yes | yes | – | `compliant_with_caveats` (same) | 2026-12-24 | [source](https://www.jasper.ai/legal/terms) |
 | Kagi (kagi.com) | `paid_personal` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://help.kagi.com/kagi/ai/assistant.html) |
 | Kling AI (kling.ai) | `consumer_free` | yes | yes | – | `compliant_with_caveats` (same) | 2026-12-24 | [source](https://kling.ai/docs/user-policy) |
@@ -63,14 +63,14 @@ The files hold the quoted paragraphs only, not full pages.
 | Raycast AI (raycast.com) | `consumer_free` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://www.raycast.com/terms-of-service) |
 | Raycast AI (raycast.com) | `paid_personal` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://www.raycast.com/terms-of-service) |
 | Raycast AI (raycast.com) | `business_team` | no | not_applicable | DPA | `compliant` (same) | 2026-12-24 | [source](https://www.raycast.com/terms-of-service) |
-| Rev (rev.com) | `paid_personal` | yes | unclear | – | `compliant` → `not_compliant` | 2026-12-24 | [source](https://www.rev.com/legal/terms) |
-| Rev (rev.com) | `business_team` | yes | unclear | DPA | `compliant` → `not_compliant` | 2026-12-24 | [source](https://www.rev.com/legal/terms) |
+| Rev (rev.com) | `paid_personal` | yes | unclear | – | `not_compliant` (same) | 2026-12-24 | [source](https://www.rev.com/legal/terms) |
+| Rev (rev.com) | `business_team` | yes | unclear | DPA | `not_compliant` (same) | 2026-12-24 | [source](https://www.rev.com/legal/terms) |
 | Semrush (semrush.com) | `consumer_free` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://www.semrush.com/company/legal/semrush-artificial-intelligence-services-terms/) |
 | Semrush (semrush.com) | `paid_personal` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://www.semrush.com/company/legal/semrush-artificial-intelligence-services-terms/) |
 | Semrush (semrush.com) | `business_team` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://www.semrush.com/company/legal/semrush-artificial-intelligence-services-terms/) |
 | Stability AI (DreamStudio) (stability.ai) | `api_sdk` | yes | yes | – | `unrated` → `compliant_with_caveats` | 2026-12-24 | [source](https://stability.ai/terms-of-service) |
-| Synthesia (synthesia.io) | `paid_personal` | no | not_applicable | – | `unrated` → `compliant` | 2026-12-24 | [source](https://www.synthesia.io/ai-governance) |
-| Synthesia (synthesia.io) | `business_team` | no | not_applicable | – | `unrated` → `compliant` | 2026-12-24 | [source](https://www.synthesia.io/ai-governance) |
+| Synthesia (synthesia.io) | `paid_personal` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://www.synthesia.io/ai-governance) |
+| Synthesia (synthesia.io) | `business_team` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://www.synthesia.io/ai-governance) |
 | Teal (tealhq.com) | `consumer_free` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://www.tealhq.com/terms) |
 | Teal (tealhq.com) | `paid_personal` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://www.tealhq.com/terms) |
 | tl;dv (tldv.io) | `consumer_free` | no | not_applicable | – | `compliant` (same) | 2026-12-24 | [source](https://tldv.io/privacy/) |

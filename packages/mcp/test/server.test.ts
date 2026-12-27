@@ -176,20 +176,20 @@ describe("find_compliant_alternatives", () => {
   });
 
   it("does the same for a consumer plan that has facts of its own, as in the live catalog", async () => {
-    const own = { ...(await offlineCatalog.lookup("claude.com"))!.tier_facts.api_sdk!, tier: "consumer_free" as const, source_url: "https://cohere.com/consumer-terms" };
-    const over = patched({ "cohere.com": () => ({ tier_facts: { consumer_free: own } }) });
+    const own = { ...(await offlineCatalog.lookup("claude.com"))!.tier_facts.api_sdk!, tier: "consumer_free" as const, source_url: "https://cerebras.ai/consumer-terms" };
+    const over = patched({ "cerebras.ai": () => ({ tier_facts: { consumer_free: own } }) });
     const r = await find({ category: "llm-api", tier: "consumer_free", limit: 15 }, over);
-    expect(r.structuredContent.alternatives.find((a: { domain: string }) => a.domain === "cohere.com").source_urls).toEqual([own.source_url]);
+    expect(r.structuredContent.alternatives.find((a: { domain: string }) => a.domain === "cerebras.ai").source_urls).toEqual([own.source_url]);
   });
 
   it("leaves out vendors whose plan was not checked, even with a good consumer verdict, and says how many", async () => {
-    const over = patched({ "cohere.com": () => ({ tier_facts: {} }) });
+    const over = patched({ "cerebras.ai": () => ({ tier_facts: {} }) });
     const api = await find({ category: "llm-api", limit: 15 }, over);
-    expect(evaluateContext({ ...(await offlineCatalog.lookup("cohere.com"))!, tier_facts: {} }, "api_sdk")).toMatchObject({ effective_status: "compliant", tier_verified: false });
-    expect(domainsOf(api)).not.toContain("cohere.com");
+    expect(evaluateContext({ ...(await offlineCatalog.lookup("cerebras.ai"))!, tier_facts: {} }, "api_sdk")).toMatchObject({ effective_status: "compliant", tier_verified: false });
+    expect(domainsOf(api)).not.toContain("cerebras.ai");
     expect(api.structuredContent.not_checked_separately).toBeGreaterThan(0);
     expect(api.structuredContent.note).toMatch(/API \/ SDK terms were not checked separately/);
-    expect(domainsOf(await find({ category: "llm-api", tier: "consumer_free", limit: 15 }, over))).toContain("cohere.com");
+    expect(domainsOf(await find({ category: "llm-api", tier: "consumer_free", limit: 15 }, over))).toContain("cerebras.ai");
   });
 
   it("returns an empty list rather than a weaker match", async () => {
@@ -230,11 +230,11 @@ describe("find_compliant_alternatives", () => {
 
   it("leaves out a vendor with no source, no date or a company-wide policy", async () => {
     const without = async (change: Partial<ToolRecordV2>) =>
-      domainsOf(await find({ category: "llm-api", tier: "consumer_free", limit: 15 }, patched({ "cohere.com": () => change })));
-    expect(await without({})).toContain("cohere.com");
-    expect(await without({ source_urls: [] })).not.toContain("cohere.com");
-    expect(await without({ policy_facts: null, last_checked_at: null })).not.toContain("cohere.com");
-    expect(await without({ shared_domain: true })).not.toContain("cohere.com");
+      domainsOf(await find({ category: "llm-api", tier: "consumer_free", limit: 15 }, patched({ "cerebras.ai": () => change })));
+    expect(await without({})).toContain("cerebras.ai");
+    expect(await without({ source_urls: [] })).not.toContain("cerebras.ai");
+    expect(await without({ policy_facts: null, last_checked_at: null })).not.toContain("cerebras.ai");
+    expect(await without({ shared_domain: true })).not.toContain("cerebras.ai");
   });
 
   it("rejects bad input", async () => {
@@ -449,8 +449,8 @@ describe("resources and prompts", () => {
     expect((await c.listResources()).resources.map((r) => r.uri).sort()).toEqual(["policypeek://catalog/summary", "policypeek://registry/fingerprints"]);
     expect((await c.listResourceTemplates()).resourceTemplates.map((r) => r.uriTemplate)).toEqual(["policypeek://tool/{domain}"]);
     const summary = await read("policypeek://catalog/summary");
-    expect([summary.tools, summary.last_checked]).toEqual([143, SNAPSHOT_DATE]);
-    expect((await read("policypeek://registry/fingerprints")).entries).toHaveLength(143);
+    expect([summary.tools, summary.last_checked]).toEqual([198, SNAPSHOT_DATE]);
+    expect((await read("policypeek://registry/fingerprints")).entries).toHaveLength(198);
     expect((await read("policypeek://tool/openai.com")).evaluations).toHaveLength(4);
     await expect(read("policypeek://tool/never-rated.example")).rejects.toThrow(/not in the PolicyPeek catalog/);
   });

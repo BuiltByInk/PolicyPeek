@@ -1,8 +1,8 @@
 # Which AI coding tools train on your code?
 
-*Published 1 December 2026 · Sources checked 25 December 2026*
+*Published 1 December 2026 · Sources checked 27 December 2026*
 
-Of the 20 AI coding tools PolicyPeek tracks, four train on your code with no opt-out on the rated plan (Windsurf Free, Devin Free, Base44 and Supabase), five train by default with an opt-out, and five (Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI and Augment Code) say they don't. Five are unclear, including Cursor; Amazon Q Developer has a company-wide policy.
+Of the 20 AI coding tools PolicyPeek tracks, four train on your code with no opt-out on the rated plan (Windsurf Free, Devin Free, Base44 and Replit Free), five train by default with an opt-out, and six (Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code and Supabase) say they don't. Four are unclear, including Cursor; Amazon Q Developer has a company-wide policy.
 
 ## How we checked
 
@@ -15,25 +15,25 @@ Every verdict comes from the vendor's own published privacy policy and terms, no
 | [Windsurf (now Devin Desktop)](https://getpolicypeek.com/tools/windsurf.com/) | **Trains on your data, no opt-out** | Yes (rated on the Free plan) | None on the Free plan. Paid plans: Settings > General > Data controls & privacy > turn off Allow training (on Teams, admin only) | Paid plans can opt out. Enterprise: never trained on without express prior written consent | 2026-11-30 |
 | [Devin (Cognition)](https://getpolicypeek.com/tools/cognition.ai/) | **Trains on your data, no opt-out** | Yes (rated on the Free plan) | None on the Free plan. Paid plans: Settings > General > Data controls & privacy > turn off Allow training (on Teams, admin only) | Paid plans can opt out. Enterprise: never trained on without express prior written consent | 2026-12-25 |
 | [Base44](https://getpolicypeek.com/tools/base44.com/) | **Trains on your data, no opt-out** | Yes | None found | Not stated | 2026-10-24 |
-| [Supabase](https://getpolicypeek.com/tools/supabase.com/) | **Trains on your data, no opt-out** | Yes | None found | Paid and business plans: its terms rule out training without your prior written consent | 2026-12-21 |
+| [Replit AI](https://getpolicypeek.com/tools/replit.com/) | **Trains on your data, no opt-out** | Yes (rated on the free plan) | None on the free plan. Pro: Settings > Personalization, opt out of Model Improvement | Pro can opt out. Enterprise: Replit says it doesn't train on customer content | 2026-12-27 |
 | [GitHub Copilot](https://getpolicypeek.com/tools/github.com/) | **Trains by default, you can opt out** | Yes (rated on Free, Pro and Pro+) | Opt out in your GitHub settings under "Privacy" | Copilot Business and Enterprise aren't affected | 2026-10-24 |
-| [JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/) | **Trains by default, you can opt out** | Yes | In the product settings. Recorded for the free Non-commercial licence only | Not stated for other licences | 2026-10-28 |
-| [Lovable](https://getpolicypeek.com/tools/lovable.dev/) | **Trains by default, you can opt out** | Yes | In account settings, on any plan, at no cost | The card says Business and Enterprise content isn't trained on; the structured business-plan field is unclear | 2026-10-24 |
-| [Bolt.new](https://getpolicypeek.com/tools/bolt.new/) | **Trains by default, you can opt out** | Yes, unless you opt out | Opt-out exists; steps not recorded | EEA, UK and Swiss accounts aren't used for AI model development. Teams and Enterprise workspaces are excluded too | 2026-10-28 (dataset 2026-09-06) |
+| [JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/) | **Trains by default, you can opt out** | Yes | In the product settings. Recorded for the free Non-commercial licence only | Commercial users: code-related data isn't collected without consent | 2026-10-28 |
+| [Lovable](https://getpolicypeek.com/tools/lovable.dev/) | **Trains by default, you can opt out** | Yes | In account settings, on any plan, at no cost | Business and Enterprise content isn't trained on | 2026-10-24 |
+| [Bolt.new](https://getpolicypeek.com/tools/bolt.new/) | **Trains by default, you can opt out** | Yes, unless you opt out | In account settings, or by emailing privacy@stackblitz.com | EEA, UK and Swiss accounts aren't used for AI model development. Teams and Enterprise workspaces are excluded too | 2026-10-28 (dataset 2026-09-06) |
 | [v0](https://getpolicypeek.com/tools/v0.app/) | **Trains by default, you can opt out** | Yes (rated on the Hobby plan) | Team Settings, on Hobby and trial Pro | Paid Pro: not used unless you opt in. Enterprise: never used | 2026-12-02 |
 | [Tabnine](https://getpolicypeek.com/tools/tabnine.com/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-10-24 |
 | [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) | **Doesn't train on your data** | No, unless you give permission | Not needed | The recorded notice names Cody Enterprise and Cody Pro teams only | 2026-11-30 |
 | [Abacus.AI](https://getpolicypeek.com/tools/abacus.ai/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-11-04 |
 | [Retool AI](https://getpolicypeek.com/tools/retool.com/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-12-23 |
 | [Augment Code](https://getpolicypeek.com/tools/augmentcode.com/) | **Doesn't train on your data** | No, on all the paid plans it sells | Not needed | Older Community terms, still published, do allow training. The pricing page lists no free or Community plan | 2026-12-25 |
+| [Supabase](https://getpolicypeek.com/tools/supabase.com/) | **Doesn't train on your data** | No, without your prior written consent | Not needed | Its terms set no plan limit on this | 2026-12-27 |
 | [Cursor](https://getpolicypeek.com/tools/cursor.com/) | **Policy unclear** | Unclear for individual users: it may train if Privacy Mode is off, and the starting setting isn't stated | Turn Privacy Mode on in Grok Build Settings > General | Teams and Enterprise: Privacy Mode is on by default | 2026-12-15 |
-| [Replit AI](https://getpolicypeek.com/tools/replit.com/) | **Policy unclear** | Unclear | Not stated | Business plan: trains by default, with an opt-out on the settings page | 2026-09-03 |
-| [CodeRabbit](https://getpolicypeek.com/tools/coderabbit.ai/) | **Policy unclear** | Unclear: its terms and privacy policy disagree about open-source projects | None described | Not stated | 2026-12-25 |
+| [CodeRabbit](https://getpolicypeek.com/tools/coderabbit.ai/) | **Policy unclear** | Unclear: its terms and privacy policy disagree about open-source projects | None described | Business customers: its terms rule out training on their code | 2026-12-25 |
 | [Qodo](https://getpolicypeek.com/tools/qodo.ai/) | **Policy unclear** | Unclear: its general terms and pricing page disagree | Not stated | Enterprise: separate terms rule out training, apart from fine-tuning the customer asks for | 2026-12-25 |
 | [Continue](https://getpolicypeek.com/tools/continue.dev/) | **Policy unclear** | Unclear. The service has closed | Not stated | Not stated | 2026-12-25 |
 | [Amazon Q Developer](https://getpolicypeek.com/tools/amazon.com/) | **Company-wide policy** | No product verdict | No product verdict | No product verdict | 2026-11-21 |
 
-Replit AI is rated Policy unclear because its published policy doesn't clearly say whether your code is used for training. CodeRabbit and Qodo are unclear because their own pages disagree, and Continue because its remaining terms don't say (see below). Cursor is rated Policy unclear because its pages don't say whether Privacy Mode starts on or off for individual users (see below). Amazon Q Developer only has a company-wide policy that isn't specific to the product, so PolicyPeek gives it no training verdict. "Not stated" means the policy text PolicyPeek holds doesn't say.
+CodeRabbit and Qodo are unclear because their own pages disagree, and Continue because its remaining terms don't say (see below). Cursor is rated Policy unclear because its pages don't say whether Privacy Mode starts on or off for individual users (see below). Amazon Q Developer only has a company-wide policy that isn't specific to the product, so PolicyPeek gives it no training verdict. "Not stated" means the policy text PolicyPeek holds doesn't say.
 
 ## No opt-out
 
@@ -43,7 +43,7 @@ Replit AI is rated Policy unclear because its published policy doesn't clearly s
 
 **Base44**'s terms licence your Customer Data and Generated Output to, among other things, "(5) train Company software tools (e.g. artificial intelligence and machine learning models)". PolicyPeek found no training opt-out. ([Base44](https://getpolicypeek.com/tools/base44.com/))
 
-**Supabase**'s privacy policy states: "When you submit a query through our Supabase AI tool, we will collect the content of your query (i.e. your inputs or prompts), and the corresponding generated output." PolicyPeek found no training opt-out. For paid and business plans, Supabase's terms say it won't use your data, AI input or AI output to train models "without Customer's prior written consent". ([Supabase](https://getpolicypeek.com/tools/supabase.com/))
+**Replit AI** is rated on its free plan. Replit's model improvement page says: "We use content you provide, including your prompts, instructions, context, and responses generated for you, to help develop and improve our models and AI features." It has an opt-out, but says: "This control is available to Pro users." For Enterprise it says: "For Enterprise users, Replit does not use customer content to train its models." ([Replit AI](https://getpolicypeek.com/tools/replit.com/))
 
 ## Trains by default but you can opt out
 
@@ -51,9 +51,9 @@ Replit AI is rated Policy unclear because its published policy doesn't clearly s
 
 **JetBrains AI Assistant**: JetBrains says detailed code-related data "can be used for product improvement and training AI models". The opt-out PolicyPeek has recorded is for the free Non-commercial licence, in the product settings. ([JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/))
 
-**Lovable** trains on Customer Content by default, and says "You can opt out of model training at any time in your account settings, on any plan, at no cost". PolicyPeek's Lovable card says Business and Enterprise content isn't trained on; the structured business-plan field in PolicyPeek's dataset is still marked unclear. ([Lovable](https://getpolicypeek.com/tools/lovable.dev/))
+**Lovable** trains on Customer Content by default, and says "You can opt out of model training at any time in your account settings, on any plan, at no cost". It says it doesn't train on Business and Enterprise content. ([Lovable](https://getpolicypeek.com/tools/lovable.dev/))
 
-**Bolt.new** links to StackBlitz's policy, which says it may use Bolt content to train AI models unless you opt out. PolicyPeek hasn't recorded the opt-out steps. For EEA, UK and Swiss accounts, StackBlitz says: "We do not use Bolt Model Development Content ... for AI model development". The card was last checked on 28 October 2026; its structured facts were last verified on 6 September 2026. ([Bolt.new](https://getpolicypeek.com/tools/bolt.new/))
+**Bolt.new** links to StackBlitz's policy, which says it may use Bolt content to train AI models unless you opt out. You can opt out in account settings or by emailing privacy@stackblitz.com. Teams and Enterprise workspaces are excluded. For EEA, UK and Swiss accounts, StackBlitz says: "We do not use Bolt Model Development Content ... for AI model development". The card was last checked on 28 October 2026; its structured facts were last verified on 6 September 2026. ([Bolt.new](https://getpolicypeek.com/tools/bolt.new/))
 
 ## Unclear for individual users: Cursor
 
@@ -79,7 +79,11 @@ Replit AI is rated Policy unclear because its published policy doesn't clearly s
 
 **Augment Code**'s pricing page says: "No. All paid plans exclude any AI training on your data as part of our Commercial Terms of Service." Its Community terms, which are still published, do allow training. ([Augment Code](https://getpolicypeek.com/tools/augmentcode.com/))
 
+**Supabase**'s terms, which set no plan limit on this, say: "Supabase will not use, nor allow any third-party to use, Customer Data, Customer's AI Input, or any AI Output to train, fine-tune, or otherwise improve any artificial intelligence or machine learning model, without Customer's prior written consent." ([Supabase](https://getpolicypeek.com/tools/supabase.com/))
+
 ## What changed recently
+
+On 27 December 2026 PolicyPeek re-rated two tools after reading more of their published terms. Supabase moved from "Trains on your data, no opt-out" to "Doesn't train on your data", because its terms rule out model training without your prior written consent. Replit AI moved from "Policy unclear" to "Trains on your data, no opt-out" on its free plan, because its model improvement page says it uses your content and offers the opt-out to Pro users only.
 
 On 25 December 2026 PolicyPeek added Devin (Cognition), Augment Code, CodeRabbit, Qodo and Continue to the coding category.
 
@@ -95,22 +99,22 @@ On 30 November 2026 PolicyPeek re-rated Windsurf (now Devin Desktop) from "Train
 
 - **Windsurf (Devin Desktop):** paid plans only. Settings > General > Data controls & privacy > turn off Allow training. On Teams, an administrator does this. No opt-out on Free.
 - **Devin:** the same setting as Windsurf, on paid plans only. No opt-out on Free.
-- **Base44 and Supabase:** no opt-out found.
+- **Base44:** no opt-out found.
 - **Cursor:** Grok Build Settings > General > Privacy Mode on. Its starting setting for individual users isn't stated, so check it.
 - **GitHub Copilot:** your GitHub settings, under "Privacy".
 - **JetBrains AI Assistant:** in the product settings (recorded for the free Non-commercial licence).
 - **Lovable:** account settings, on any plan.
-- **Bolt.new:** an opt-out exists, but PolicyPeek hasn't recorded the steps. Check the [Bolt.new card](https://getpolicypeek.com/tools/bolt.new/) for the source.
-- **Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI and Augment Code:** nothing to opt out of; they say they don't train on your code.
+- **Bolt.new:** account settings, or email privacy@stackblitz.com.
+- **Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code and Supabase:** nothing to opt out of; they say they don't train on your code.
 - **v0:** Team Settings, on the Hobby and trial Pro plans. Paid Pro isn't used unless you opt in.
-- **Replit AI:** on the business plan, through the settings page. PolicyPeek has no training verdict for its other plans.
+- **Replit AI:** Pro only. Settings > Personalization, opt out of Model Improvement. No opt-out on the free plan.
 - **CodeRabbit, Qodo, Continue and Amazon Q Developer:** no training verdict, so no opt-out is listed.
 
 ## FAQ
 
 ### Which AI coding tools train on your code?
 
-Of the 20 AI coding tools PolicyPeek tracks, Windsurf and Devin (Free plans), Base44 and Supabase train on your code with no opt-out. GitHub Copilot, JetBrains AI Assistant, Lovable, Bolt.new and v0 train by default but let you opt out. Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI and Augment Code say they don't. Cursor, Replit AI, CodeRabbit, Qodo and Continue are unclear, and Amazon Q Developer only has a company-wide policy.
+Of the 20 AI coding tools PolicyPeek tracks, Windsurf, Devin and Replit AI (free plans) and Base44 train on your code with no opt-out. GitHub Copilot, JetBrains AI Assistant, Lovable, Bolt.new and v0 train by default but let you opt out. Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code and Supabase say they don't. Cursor, CodeRabbit, Qodo and Continue are unclear, and Amazon Q Developer only has a company-wide policy.
 
 ### Does Cursor train on my code?
 
@@ -134,7 +138,7 @@ Yes. Base44's terms licence your Customer Data and Generated Output to, among ot
 
 ### Does Lovable train on my projects?
 
-By default, yes, but Lovable says you can opt out in account settings on any plan at no cost. PolicyPeek's Lovable card says Business and Enterprise content isn't trained on.
+By default, yes, but Lovable says you can opt out in account settings on any plan at no cost. It says Business and Enterprise content isn't trained on.
 
 ### Does Bolt.new train on UK users' code?
 
@@ -142,19 +146,19 @@ No. StackBlitz's policy, which Bolt.new links to, says it doesn't use Bolt conte
 
 ### Which AI coding tools don't train on your code?
 
-Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI and Augment Code say they don't. For Sourcegraph Cody, the notice PolicyPeek recorded covers Cody Enterprise and Cody Pro teams.
+Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code and Supabase say they don't. For Sourcegraph Cody, the notice PolicyPeek recorded covers Cody Enterprise and Cody Pro teams.
 
 ### How do I stop an AI coding tool training on my code?
 
-Use the tool's own setting: Privacy Mode in Cursor, the "Privacy" section of your GitHub settings for Copilot, the product settings in JetBrains (free Non-commercial licence), account settings in Lovable, and, for Windsurf and Devin on paid plans, turn off Allow training in settings. Windsurf Free, Devin Free, Base44 and Supabase have no opt-out.
+Use the tool's own setting: Privacy Mode in Cursor, the "Privacy" section of your GitHub settings for Copilot, the product settings in JetBrains (free Non-commercial licence), account settings in Lovable, and, for Windsurf and Devin on paid plans, turn off Allow training in settings. Replit AI's opt-out is for Pro users. Windsurf Free, Devin Free, Replit Free and Base44 have no opt-out.
 
 ## How to cite
 
-The data on this page comes from PolicyPeek's [open dataset](https://getpolicypeek.com/data/), licensed CC BY 4.0 (dataset last updated 25 December 2026). Credit PolicyPeek and link to this page. Vendor quotes are the vendors' own words and aren't covered by that licence.
+The data on this page comes from PolicyPeek's [open dataset](https://getpolicypeek.com/data/), licensed CC BY 4.0 (dataset last updated 27 December 2026). Credit PolicyPeek and link to this page. Vendor quotes are the vendors' own words and aren't covered by that licence.
 
 - [Download this table (CSV)](https://getpolicypeek.com/guides/which-ai-coding-tools-train-on-your-code.csv)
 - [Open dataset](https://getpolicypeek.com/data/)
 - [Policy changes](https://getpolicypeek.com/changes/)
 - [All AI coding tools](https://getpolicypeek.com/categories/coding/)
 
-*Published 1 December 2026 · Sources checked 25 December 2026*
+*Published 1 December 2026 · Sources checked 27 December 2026*
