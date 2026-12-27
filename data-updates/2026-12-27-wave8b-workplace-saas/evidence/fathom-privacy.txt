@@ -1,0 +1,12 @@
+Source: https://www.fathom.ai/privacy
+Read: 2026-12-27T11:43:52.930Z, live page, rendered in Chromium.
+Date on the page: August 16, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Where we have an arrangement in place with an enterprise customer (“Customer”) who is encouraging you to use our Service via their Team Account, Business Account , or Enterprise Account (for example, your employer or another business or organization), we operate in the capacity of a processor or a service provider.
+
+We obtain and process your personal information only on behalf of and at the instructions of our Customers in accordance with a Data Processing Agreement available at https://fathom.ai/dpa or other data processing addendum.
+
+Based on how you configure your account settings, we may use and create de-identified data generated from Meeting Content Information to improve our Service by training, improving, and customizing our in-house artificial intelligence models. You can opt out from this use of your data in your account settings. We do not authorize third parties (e.g., OpenAI, Anthropic, Google, etc) to use your personal information or Meeting Content Information to train their artificial intelligence models;
+
+If we receive an account deletion request, we will use commercially reasonable efforts to delete your recordings and personal information within 30 days of your account deletion request, although we cannot guarantee that deletion will always occur within this timeframe.

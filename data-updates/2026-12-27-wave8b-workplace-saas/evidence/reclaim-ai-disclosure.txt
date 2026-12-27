@@ -1,0 +1,8 @@
+Source: https://help.reclaim.ai/en/articles/13178785-reclaim-ai-disclosure
+Read: 2026-12-27T11:46:21.839Z, live page, rendered in Chromium.
+Date on the page: May 29, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Reclaim.ai uses a combination of technologies to help manage calendars, optimize time, and enhance productivity. Today, these capabilities rely on both classic machine-learning models and privately hosted large language models (LLMs) operated entirely within Dropbox’s secure environment. Generative AI models will not be built using customer content without consent.
+
+AI subprocessor services are subject to Zero Data Retention contractual terms and commitments that providers will not use customer data to train or improve their models.

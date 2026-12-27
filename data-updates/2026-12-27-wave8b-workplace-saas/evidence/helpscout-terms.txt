@@ -1,0 +1,12 @@
+Source: https://www.helpscout.com/company/legal/terms-of-service/
+Read: about 2026-12-27T11:46Z, live page, rendered in Chromium.
+Date on the page: effective as of June 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+To the extent that Customer Data contains personal data (e.g., information relating to an individual), Help Scout shall safeguard the Customer Data in accordance with the Help Scout Data Processing Amendment, available at https://www.helpscout.com/company/legal/dpa/ (the "DPA"), which is incorporated by reference into this Agreement.
+
+Customer authorizes Help Scout to aggregate a de-identified version of Customer Data with similar de-identified data from other companies to create training datasets (“Training Datasets”), provided that the Training Datasets shall not identify Customer or include any personal data. As between the parties, Help Scout owns the Training Datasets it creates. Help Scout may use Training Datasets to perform its obligations under these Terms and for any other lawful business purpose, including but not limited to data analysis and to train and develop Help Scout’s artificial intelligence offerings.
+
+Customer may opt out of having Customer Data used for creating Training Datasets at any time by emailing help@helpscout.com.
+
+Customers that have executed a BAA with Help Scout are automatically opted out of Training Datasets.

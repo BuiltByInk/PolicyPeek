@@ -1,0 +1,8 @@
+Source: https://front.com/legal/supplemental-terms
+Read: 2026-12-27T11:46:28.380Z, live page, rendered in Chromium.
+Date on the page: Effective June 12, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Model Service Providers. Front uses certain Subprocessors to power its AI Features (e.g., OpenAI, Microsoft, Amazon Web Services). Front prohibits Subprocessors to use Customer Data to train foundation models.
+
+A Customer’s Inputs and Outputs constitute Customer Data, whereas the AI Features and its algorithms, models and aggregated results on which they are based constitute part of the Services.

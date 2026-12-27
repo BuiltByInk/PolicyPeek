@@ -1,0 +1,10 @@
+Source: https://amplitude.com/docs/amplitude-ai/agent-analytics/faq
+Read: 2026-12-27T11:51:23.908Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Does Amplitude train AI models on your data?
+
+No. Your conversation data is used solely to deliver Agent Analytics to you, powering your sessions, signals, and evaluations. Amplitude does not use your data to train AI models.
+
+What about GDPR / HIPAA / compliance?

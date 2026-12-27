@@ -1,0 +1,8 @@
+Source: https://help.front.com/en/articles/2729408
+Read: about 2026-12-27T11:45Z, live page, rendered in Chromium.
+Date on the page: Last updated: Jun 15, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+To make these AI Features smarter and more helpful to our customers, we may use the data you share with us (like text or other content) through AI Features to improve the services we provide to you as well. As another example, we may use Customer Data to improve the set of instructions that we provide to the AI model. Further, even though we work with trusted partners like OpenAI, Microsoft, and AWS to enable the AI Features, these partners do not use your data to improve their own AI foundation models.
+
+If you enable Front’s AI Features, you consent to your data being used for product improvement that enhances your experience. If you’d prefer not to have your data used in this way, you can turn off the AI Features in your settings at any time. This means you will no longer have access to Front’s AI Features.

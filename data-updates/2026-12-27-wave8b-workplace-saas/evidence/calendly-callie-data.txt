@@ -1,0 +1,10 @@
+Source: https://calendly.com/help/where-is-my-callie-data-stored-and-how-is-it-protected
+Read: 2026-12-27T11:45:38.021Z, live page, rendered in Chromium.
+Date on the page: Updated Dec 17, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Calendly stores all data in secure, US-based data centers through Google Cloud Services and Amazon Web Services.
+
+No. Calendly doesn't use your data to train AI models. Third-party AI companies also don't train on your data. This applies to all Calendly AI features.
+
+These companies have contracts that limit how they use your data. They can only use it to run Callie and cannot use it for training or other purposes.

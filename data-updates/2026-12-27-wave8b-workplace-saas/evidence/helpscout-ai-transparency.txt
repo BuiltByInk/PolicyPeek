@@ -1,0 +1,12 @@
+Source: https://www.helpscout.com/company/legal/ai-transparency/
+Read: about 2026-12-27T11:45Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+No global retraining on your account data: We don’t take your data and push it back to OpenAI to aid in training of the global foundation model.
+
+Is my data used to improve Help Scout’s AI?
+
+We may use limited samples of customer data to evaluate and improve feature quality (for example, when tuning a LoRA adapter for tone or clarity). This is not the same as providing information to retrain the base OpenAI model, which we do not do.
+
+Do you train a giant “Help Scout model” on my data? No. We rely on OpenAI’s foundation model to power our AI features. We may apply LoRA-style adapters for specific tasks, but those adapters do not rewrite the base model and are not broadcast across customers.

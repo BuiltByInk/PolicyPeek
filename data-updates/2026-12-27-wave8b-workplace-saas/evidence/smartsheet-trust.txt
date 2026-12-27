@@ -1,0 +1,12 @@
+Source: https://www.smartsheet.com/trust
+Read: 2026-12-27T11:51:48.625Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Smartsheet is built around international privacy standards including GDPR and CCPA, so you stay in control of how your data is handled.
+
+Where your data is hosted matters. Smartsheet Regions lets you choose — US, EU, or Australia — so you can meet regional compliance requirements with the platform your teams already use.
+
+Is your data used to train third-party foundational models?
+
+No. Your data is not used to train third-party foundational models.
