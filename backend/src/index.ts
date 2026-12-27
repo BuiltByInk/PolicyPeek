@@ -88,6 +88,8 @@ export interface Env {
   RL_V2_SIGN?: RateLimit;
   // Shared with workers/mcp-server, so its users are counted by their own IP (internalClient.ts).
   INTERNAL_MCP_SECRET?: string;
+  // Optional: the Slack app's signing secret (v2/slackCommand.ts). Without it the command answers 503.
+  SLACK_SIGNING_SECRET?: string;
 }
 
 

@@ -9,6 +9,7 @@ import { handleChangesV2 } from "./changesV2";
 import { handleJwks } from "./jwks";
 import { handleLookupV2 } from "./lookupV2";
 import { handleRegistryV2 } from "./registryV2";
+import { handleSlackCommand, SLACK_COMMAND_PATH } from "./slackCommand";
 
 interface Route {
   method: "GET" | "POST";
@@ -45,6 +46,8 @@ const tooManyRequests = () =>
 
 /** Null when the path or method isn't a v2 route, so the caller's 404 applies. */
 export async function routeV2(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
+  // Server to server, so no CORS. It does its own rate limiting, per Slack workspace.
+  if (pathname === SLACK_COMMAND_PATH) return request.method === "POST" ? handleSlackCommand(request, env) : null;
   const route = findRoute(pathname);
   if (!route) return null;
   if (request.method === "OPTIONS") return corsPreflightResponse();
