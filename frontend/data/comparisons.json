@@ -91,6 +91,79 @@
       "b": "runway.com",
       "published": "2026-12-23",
       "intro": "Midjourney and Runway are widely used by marketing and creative teams to generate concept art, product visuals and video clips. If prompts or uploaded reference images include client material, each platform's published policy determines how those inputs are handled."
+    },
+    {
+      "slug": "github-copilot-vs-windsurf",
+      "a": "github.com",
+      "b": "windsurf.com",
+      "published": "2026-12-26",
+      "intro": "GitHub Copilot and Windsurf both read open files, repository context and inline edits inside your IDE. Before engineering teams roll either coding assistant out across private repositories, checking each vendor's published training terms is the first step."
+    },
+    {
+      "slug": "github-copilot-vs-sourcegraph-cody",
+      "a": "github.com",
+      "b": "sourcegraph.com",
+      "published": "2026-12-26",
+      "names": { "sourcegraph.com": "Cody" },
+      "intro": "GitHub Copilot and Sourcegraph Cody both index repository context to answer codebase questions and suggest edits. Engineering leads evaluating them for proprietary repositories usually start by comparing what each vendor publishes on model training and retention."
+    },
+    {
+      "slug": "github-copilot-vs-jetbrains-ai",
+      "a": "github.com",
+      "b": "jetbrains.com",
+      "published": "2026-12-26",
+      "names": { "jetbrains.com": "JetBrains AI" },
+      "intro": "GitHub Copilot and JetBrains AI Assistant both run directly inside JetBrains IDEs with access to local source files and commit context. Teams standardising on one coding assistant often compare their published training defaults and opt-out controls first."
+    },
+    {
+      "slug": "windsurf-vs-tabnine",
+      "a": "windsurf.com",
+      "b": "tabnine.com",
+      "published": "2026-12-26",
+      "intro": "Windsurf and Tabnine both offer AI code completion and chat inside developer editors, but they take very different approaches to privacy positioning. Comparing their published policies side by side shows what each vendor actually commits to in writing."
+    },
+    {
+      "slug": "windsurf-vs-augment-code",
+      "a": "windsurf.com",
+      "b": "augmentcode.com",
+      "published": "2026-12-26",
+      "intro": "Windsurf and Augment Code are agentic coding environments built to read large multi-file repositories and propose changes across your codebase. Checking how each vendor's published policy treats code snippets and prompts matters before connecting private repos."
+    },
+    {
+      "slug": "v0-vs-bolt-new",
+      "a": "v0.app",
+      "b": "bolt.new",
+      "published": "2026-12-26",
+      "intro": "v0 and Bolt.new let developers and product teams generate full web interfaces and prototypes from prompts and pasted specs. When those prompts include internal designs or API schemas, each service's published training rules determine how inputs are handled."
+    },
+    {
+      "slug": "lovable-vs-bolt-new",
+      "a": "lovable.dev",
+      "b": "bolt.new",
+      "published": "2026-12-26",
+      "intro": "Lovable and Bolt.new both build full-stack web apps directly from natural-language prompts and connected repositories. Teams prototyping internal tools or client projects should check what each platform publishes about using prompts and generated code for training."
+    },
+    {
+      "slug": "lovable-vs-v0",
+      "a": "lovable.dev",
+      "b": "v0.app",
+      "published": "2026-12-26",
+      "intro": "Lovable and v0 are two of the most common AI app builders for shipping frontend prototypes and internal dashboards quickly. Comparing their published data-use policies clarifies what happens to your prompts, designs and generated code."
+    },
+    {
+      "slug": "groq-vs-together-ai",
+      "a": "groq.com",
+      "b": "together.ai",
+      "published": "2026-12-26",
+      "intro": "Groq and Together AI both provide fast inference APIs for open-weight models in production applications. Because application prompts often carry end-user data, engineering teams check each provider's published training and retention clauses before integrating an SDK."
+    },
+    {
+      "slug": "langsmith-vs-langfuse",
+      "a": "langchain.com",
+      "b": "langfuse.com",
+      "published": "2026-12-26",
+      "names": { "langchain.com": "LangSmith" },
+      "intro": "LangSmith and Langfuse trace LLM prompts, tool calls and model responses across staging and production apps. Because observability traces capture live user inputs, verifying each vendor's published training policy is essential before sending production traffic."
     }
   ]
 }

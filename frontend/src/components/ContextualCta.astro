@@ -1,0 +1,65 @@
+---
+/**
+ * Intent-matched contextual CTA box for SEO/AEO landing pages.
+ * Uses the site's existing `.pack-box.compact` visual language and avoids
+ * legal-compliance wording (never uses the word "compliant").
+ */
+export type CtaIntent = "developer" | "watchlist" | "stack";
+
+export interface Props {
+  intent: CtaIntent;
+  /** Optional subject name (e.g. tool or category name) for subtle personalisation. */
+  subject?: string;
+}
+
+const { intent, subject } = Astro.props;
+
+const COPY: Record<
+  CtaIntent,
+  { heading: string; body: string; primaryHref: string; primaryLabel: string; secondaryHref: string; secondaryLabel: string }
+> = {
+  developer: {
+    heading: "Check AI vendors in pull requests",
+    body: subject
+      ? `Using ${subject} or other AI SDKs in a repo? Run the PolicyPeek GitHub Action, CLI, or MCP server to check each vendor's published data-training policy before merging.`
+      : "Run the PolicyPeek GitHub Action, CLI, or MCP server to check the published data-training policy of every AI SDK in your repo before merging.",
+    primaryHref: "/developers/#action",
+    primaryLabel: "GitHub Action & developer docs →",
+    secondaryHref: "/stack/",
+    secondaryLabel: "Audit a package.json in your browser",
+  },
+  watchlist: {
+    heading: "Get alerted if a vendor's policy changes",
+    body: subject
+      ? `Published training and retention terms for ${subject} can change without notice. Watch your exact AI stack for verdict-change alerts via email, Slack, Teams, Discord, or webhooks.`
+      : "Published training and retention terms can change without notice. Watch your exact AI stack for verdict-change alerts via email, Slack, Teams, Discord, or webhooks.",
+    primaryHref: "/pricing/",
+    primaryLabel: "See watchlist & alert plans →",
+    secondaryHref: "/stack/",
+    secondaryLabel: "Check your AI stack free",
+  },
+  stack: {
+    heading: "Vetting more than one AI tool for your team?",
+    body: "Check your team's whole AI stack in one place, compare published training defaults by plan, or set up alerts when a vendor's verdict changes.",
+    primaryHref: "/stack/",
+    primaryLabel: "Check your AI stack →",
+    secondaryHref: "/developers/",
+    secondaryLabel: "CI, CLI & MCP for developers",
+  },
+};
+
+const c = COPY[intent];
+---
+<aside class="pack-box compact no-print" aria-label={c.heading} data-contextual-cta={intent}>
+  <p><strong>{c.heading}</strong></p>
+  <p>{c.body}</p>
+  <p class="cta-links">
+    <a href={c.primaryHref}><strong>{c.primaryLabel}</strong></a>
+    <span aria-hidden="true"> · </span>
+    <a href={c.secondaryHref}>{c.secondaryLabel}</a>
+  </p>
+</aside>
+
+<style>
+  .cta-links { margin-bottom: 0; }
+</style>

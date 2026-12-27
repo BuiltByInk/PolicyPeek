@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Badge from "../../components/Badge.astro";
+import ContextualCta from "../../components/ContextualCta.astro";
 import { CATEGORIES, toolsInCategory } from "../../categories";
 import { VERDICTS } from "../../verdicts";
 import toolsData from "../../../data/tools.json";
@@ -139,6 +140,10 @@ const jsonLd = [
       </table>
     </div>
   )}
+  <ContextualCta
+    intent={category.slug === "coding" || category.slug === "developer" ? "developer" : "stack"}
+    subject={category.name.toLowerCase()}
+  />
   <p><a href="/tools/">Browse all tools</a> · <a href="/compare/">Head-to-head comparisons</a></p>
 </Layout>
 <style>
