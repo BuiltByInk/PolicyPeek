@@ -249,19 +249,18 @@ previous one.
 
 ## 5a. Tell Bing and other IndexNow engines what changed (after the deploy is live)
 
-Added 2026-11-09; wired to run automatically on 2026-11-13. After a successful
-production Pages deploy, IndexNow is pinged fire-and-forget (a ping failure
+Added 2026-11-09; wired into the deploy script on 2026-11-13. After a successful
+production Pages deploy, IndexNow can be pinged fire-and-forget (a ping failure
 does not fail the deploy) from:
 
 - `refresh-site.mjs --deploy` (manual deploys)
-- the workflow in `scripts/indexnow-after-deploy.workflow.yml`, copied to
-  `.github/workflows/indexnow-after-deploy.yml` (GitHub's OAuth app used to
-  open this PR cannot create workflow files). Once that file is on `main`,
-  pushes that change the frontend trigger it. The Action waits until
-  the live `sitemap-index.xml` lastmod is at least the commit time, then
-  submits changed card URLs plus `https://getpolicypeek.com/sitemap-index.xml`
-  and `https://getpolicypeek.com/sitemap.xml`. It does not submit the Astro
-  chunk `sitemap-0.xml` as the sitemap.
+- `.github/workflows/indexnow-after-deploy.yml`, **manual-only since 2026-12-27**
+  (Actions tab, "Run workflow"). Pushing to `main` does not deploy the site, so
+  the old push trigger pinged about the previous build. Only needed if the site
+  was deployed without `refresh-site.mjs --deploy`; run it once the deploy is live.
+
+Both submit changed page URLs plus `https://getpolicypeek.com/sitemap-index.xml`
+and `https://getpolicypeek.com/sitemap.xml`, not the Astro chunk `sitemap-0.xml`.
 
 You can still run it by hand once the live site shows the change:
 

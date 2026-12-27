@@ -3,9 +3,9 @@
 // plus the canonical sitemap URLs (sitemap-index.xml and sitemap.xml — not
 // the Astro chunk sitemap-0.xml) to https://api.indexnow.org/indexnow.
 //
-// Called automatically, fire-and-forget, after a successful production
+// Called fire-and-forget after a successful production
 // Pages deploy: from refresh-site.mjs --deploy, and from the
-// indexnow-after-deploy GitHub Action on pushes to main. Still safe to run
+// indexnow-after-deploy GitHub Action when run by hand. Still safe to run
 // by hand. Never called from the frontend build or from tests without
 // --dry-run or an injected fetch (tests must not hit the real endpoint).
 //
