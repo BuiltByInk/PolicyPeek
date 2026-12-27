@@ -1,20 +1,17 @@
-# After a production Pages deploy from main, tell IndexNow about changed
-# card URLs plus sitemap-index.xml and sitemap.xml. Preview/PR branches never
-# run this, and it is fire-and-forget (--fail-open). It does not deploy.
+# Manual only: run this from the Actions tab AFTER a production Pages deploy.
+# Pushing to main does not deploy the site, so a push trigger would ping
+# IndexNow about the previous build. It tells IndexNow about changed URLs plus
+# sitemap-index.xml and sitemap.xml, is fail-open, and does not deploy.
 #
-# Pages builds from main typically finish shortly after the push; we wait
-# until the live sitemap-index lastmod is at least the commit time (with a
-# timeout) so IndexNow fetches the new pages, not the previous deploy.
+# Usually not needed: `node scripts/refresh-site.mjs --deploy` already pings
+# after a successful deploy. Use this when the site was deployed another way.
 name: IndexNow after production deploy
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "frontend/**"
-      - "scripts/indexnow-ping.mjs"
-      - ".github/workflows/indexnow-after-deploy.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   ping:
@@ -29,13 +26,11 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: scripts/.indexnow-state.json
-          key: indexnow-state-${{ github.sha }}
+          key: indexnow-state-${{ github.run_id }}
           restore-keys: |
             indexnow-state-
-      - name: Wait for the live sitemap, then ping IndexNow
+      - name: Ping IndexNow from the live sitemap
         run: >
           node scripts/indexnow-ping.mjs
-          --wait-live
-          --since "${{ github.event.head_commit.timestamp || github.event.repository.updated_at }}"
           --sitemap https://getpolicypeek.com/sitemap-index.xml
           --fail-open
