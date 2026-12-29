@@ -1,0 +1,6 @@
+Source: https://www.baseten.co/zdr-policy/
+Read: 2026-12-27T20:12:02.103Z, live page, rendered in Chromium.
+Date on the page: Last Updated: December 9, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Model APIs and Dedicated Inference run in ZDR configurations by default. Products that cannot run in a ZDR configuration, such as Training and Baseten Sandboxes, retain the Customer Content they require to function and are described in the Security Practices.

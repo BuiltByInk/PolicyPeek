@@ -1,0 +1,6 @@
+Source: https://www.baseten.co/terms-and-conditions/
+Read: 2026-12-27T20:12:04.056Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+6.3. No Training on Customer Content. Baseten will not use Customer Content, including Customer Models, Model Outputs, or inference logs, to train, fine-tune, or otherwise develop machine learning or artificial intelligence models.

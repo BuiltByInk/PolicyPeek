@@ -1,0 +1,7 @@
+Source: https://crewai.com/terms-of-use
+Read: 2026-12-27T20:11:55.198Z, live page, rendered in Chromium.
+Date on the page: Effective Date: November 29th, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+[…] uploaded, input or otherwise made available by or on behalf of Customer […]
+[…] improve and develop products and services, including by training and developing models and/or algorithms, and (iii) create aggregated and/or anonymized data (“Aggregated Data”). […]

@@ -1,0 +1,10 @@
+Source: https://mem0.ai/privacy-policy
+Read: 2026-12-27T20:11:59.285Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+For the purposes of the EU General Data Protection Regulation ("GDPR") and the UK GDPR, the data controller responsible for your personal information is Embedchain, Inc. (DBA Mem0).
+
+Model training. We use certain information from our Free Plan users' interactions with the Service to train our AI models and for other machine learning purposes. We do not train our AI models on data from Paid Plan users.
+
+Consent (Article 6(1)(a)): for direct marketing where required, non-essential cookies and similar technologies, precise geolocation, and (for Free Plan users) use of inputs and user-generated content to train our AI models. You may withdraw consent at any time.

@@ -1,0 +1,9 @@
+Source: https://novita.ai/legal/terms-of-service
+Read: 2026-12-27T20:12:15.420Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+[…] A Model Provider may log, retain, review, or use your Inputs and Outputs, including for model training, to the extent permitted by the applicable Model Terms. […]
+
+[…] By Default, Novita AI will not use your Content to train our own models or to improve the Services. […]
+[…] For clarity, Novita AI's Zero Data Retention commitment applies solely to Novita AI's own handling of your Content in connection with Novita-Hosted Models. […]

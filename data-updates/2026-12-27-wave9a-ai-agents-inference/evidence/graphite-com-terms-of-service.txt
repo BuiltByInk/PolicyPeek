@@ -1,0 +1,8 @@
+Source: https://graphite.com/terms-of-service
+Read: 2026-12-27T20:07:26.431Z, live page, rendered in Chromium.
+Date on the page: Last Modified: June 23, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+The Terms, together with the Orders, Data Processing Addendum available at https://graphite.com/files/DPA.pdf (“DPA”), and any exhibits or amendments thereto, are collectively the “Agreement”. In the event of a conflict between the terms of the Agreement, the following order of precedence shall apply: (a) DPA, (b) Terms, (c) Orders, (d) exhibits or amendments.
+
+[…] for the purpose of providing, protecting, and improving the Services.
