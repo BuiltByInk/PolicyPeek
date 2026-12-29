@@ -32,13 +32,15 @@ import { TIER_FILLS, TIER_ROWS } from "../data-updates/2026-12-27-dev-catalog-de
 import { ROWS as WAVE8A_VENDORS } from "../data-updates/2026-12-27-wave8a-dev-infra/generate.mjs";
 import { ROWS as WAVE8B_VENDORS } from "../data-updates/2026-12-27-wave8b-workplace-saas/generate.mjs";
 import { ROWS as WAVE8C_VENDORS } from "../data-updates/2026-12-27-wave8c-creative-voice-ai/generate.mjs";
+import { ROWS as WAVE9A_VENDORS } from "../data-updates/2026-12-27-wave9a-ai-agents-inference/generate.mjs";
+import { ROWS as WAVE9B_VENDORS } from "../data-updates/2026-12-27-wave9b-hr-legal-finance-ai/generate.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (p) => JSON.parse(readFileSync(resolve(root, p), "utf8"));
 
-/** Plan rows of the new-vendor packages, which Elliot applied to the live D1 on 25 and 27 December 2026. */
+/** Plan rows of the new-vendor packages, which Elliot applied to the live D1 between 25 and 29 December 2026. */
 const vendorRows = () =>
-  [...devVendors(), ...WAVE6_VENDORS, ...WAVE7_VENDORS, ...WAVE8A_VENDORS, ...WAVE8B_VENDORS, ...WAVE8C_VENDORS].flatMap(({ card, tiers }) =>
+  [...devVendors(), ...WAVE6_VENDORS, ...WAVE7_VENDORS, ...WAVE8A_VENDORS, ...WAVE8B_VENDORS, ...WAVE8C_VENDORS, ...WAVE9A_VENDORS, ...WAVE9B_VENDORS].flatMap(({ card, tiers }) =>
     tiers.map((t) => ({ domain: card.domain, ...t, evidence: JSON.parse(t.evidence) })),
   );
 

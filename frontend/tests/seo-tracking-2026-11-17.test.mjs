@@ -43,13 +43,13 @@ test("the nine tool pages that had no guide links now have at least one", () => 
   assert.deepEqual(missing, []);
 });
 
-test("free-checker source tokens are known catalog keys, and current counts are live (198 AI tools rated)", () => {
+test("free-checker source tokens are known catalog keys, and current counts are live (234 AI tools rated)", () => {
   const md = read("src/guides/free-ai-privacy-policy-checker.md");
   const keys = [...md.matchAll(/\{\{([A-Za-z0-9_]+)\}\}/g)].map((m) => m[1]);
   assert.ok(keys.length >= 5, "expected count tokens in the free-checker guide");
   for (const k of keys) assert.ok(k in COUNT_TOKENS, k);
-  assert.equal(COUNT_TOKENS.TOOL_COUNT, "199");
-  assert.equal(COUNT_TOKENS.RATED_COUNT, "198");
-  assert.match(applyCounts(md), /rates 198 AI tools/);
+  assert.equal(COUNT_TOKENS.TOOL_COUNT, "235");
+  assert.equal(COUNT_TOKENS.RATED_COUNT, "234");
+  assert.match(applyCounts(md), /rates 234 AI tools/);
   assert.doesNotMatch(applyCounts(md), /\{\{/);
 });

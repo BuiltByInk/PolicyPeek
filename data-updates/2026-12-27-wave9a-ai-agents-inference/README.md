@@ -1,5 +1,7 @@
 # Wave 9a: AI agent, inference and developer tool cards, 27 December 2026
 
+> **Update, 29 December 2026: this package is live.** The text below was written before it was applied.
+
 **HELD.** 18 new cards from a brief of 20 vendors. Nothing has been run on any D1, and the live site is unchanged.
 None of the 20 was in `frontend/data/tools.json` or an earlier package.
 

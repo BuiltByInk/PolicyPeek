@@ -20,6 +20,11 @@ test("matches the host and its subdomains only", () => {
   assert.equal(catalogDomainForHost("chatgpt.com.evil.example"), null);
 });
 
+test("Graphite and Lambda's old domains map to their cards", () => {
+  assert.equal(catalogDomainForHost("app.graphite.dev"), "graphite.com");
+  assert.equal(catalogDomainForHost("lambda.ai"), "lambda.com");
+});
+
 test("Railway and Neon's old domains map to their cards, but apps hosted on Railway do not", () => {
   assert.equal(catalogDomainForHost("railway.app"), "railway.com");
   assert.equal(catalogDomainForHost("console.neon.tech"), "neon.com");

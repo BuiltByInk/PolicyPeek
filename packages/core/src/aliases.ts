@@ -9,6 +9,8 @@ export const HOST_ALIASES: Readonly<Record<string, string>> = {
   "chatgpt.com": "openai.com",
   "claude.ai": "claude.com",
   "duck.ai": "duckduckgo.com",
+  "graphite.dev": "graphite.com",
+  "lambda.ai": "lambda.com",
   "neon.tech": "neon.com",
   "notion.so": "notion.com",
   "perplexity.com": "perplexity.ai",

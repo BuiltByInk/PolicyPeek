@@ -88,9 +88,9 @@ describe("fix options, for every vendor in the catalog", () => {
     assert.ok(names.length > 0 && !names.includes(denied));
     assert.ok(planOne("deepseek.com", "api_sdk").options.alternatives.every((a) => a.passes_policy));
     // strict-gdpr also wants a DPA for the plan, and only some of these vendors have one on file.
-    const strict = planOne("deepseek.com", "api_sdk", { preset: "strict-gdpr" }).options.alternatives;
+    const strict = ["deepseek.com", "arize.com"].flatMap((d) => planOne(d, "api_sdk", { preset: "strict-gdpr" }).options.alternatives);
     for (const a of strict) assert.equal(a.passes_policy, toolOf(a.domain).tier_facts.api_sdk?.dpa_available === "yes", a.domain);
-    assert.ok(strict.some((a) => !a.passes_policy));
+    assert.ok(strict.some((a) => a.passes_policy) && strict.some((a) => !a.passes_policy));
   });
 
   it("offers no exception, upgrade or opt-out for a denied vendor", () => {

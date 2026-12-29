@@ -1,5 +1,7 @@
 # Wave 9b vendor cards: HR, legal, finance and sales AI, 27 December 2026
 
+> **Update, 29 December 2026: this package is live.** The text below was written before it was applied.
+
 **HELD.** 18 new cards from a brief of 20 vendors. Nothing has been run on any D1, and the live site is unchanged.
 
 | Vendor | Verdict | Why |
