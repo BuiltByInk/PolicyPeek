@@ -65,6 +65,12 @@ export function evaluateAutoPublish(
       reason: "sourced from a Wayback Machine snapshot, not the live page -- always gets a human look",
     };
   }
+  if (facts.trains_on_user_data === null) {
+    return { eligible: false, verdict, reason: "trains_on_user_data is null -- source page didn't answer the key question" };
+  }
+  if (facts.trains_on_user_data === true && facts.opt_out_available === null) {
+    return { eligible: false, verdict, reason: "opt_out_available is null -- can't determine compliant vs. not_compliant" };
+  }
   // Any training verdict (green, teal, or red) for a domain that has never been
   // published always gets a human look first (Elliot, 2026-09-19; expanded to
   // include not_compliant on 2026-12-29 so an automated check never publishes a
@@ -77,12 +83,6 @@ export function evaluateAutoPublish(
       verdict,
       reason: `brand-new domain with a training verdict (${verdict}) -- always gets a human look before a badge goes live`,
     };
-  }
-  if (facts.trains_on_user_data === null) {
-    return { eligible: false, verdict, reason: "trains_on_user_data is null -- source page didn't answer the key question" };
-  }
-  if (facts.trains_on_user_data === true && facts.opt_out_available === null) {
-    return { eligible: false, verdict, reason: "opt_out_available is null -- can't determine compliant vs. not_compliant" };
   }
   if (opts.isRecheck && opts.existingStatus !== undefined && verdict !== opts.existingStatus) {
     return {
