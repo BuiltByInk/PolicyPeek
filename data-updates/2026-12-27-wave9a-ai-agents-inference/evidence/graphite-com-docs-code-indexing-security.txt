@@ -1,0 +1,6 @@
+Source: https://graphite.com/docs/code-indexing-security
+Read: 2026-12-27T20:07:02.028Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Neither we nor our subprocessors use your code to train any AI models.

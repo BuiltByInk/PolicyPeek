@@ -1,0 +1,7 @@
+Source: https://www.llamaindex.ai/terms-of-service
+Read: 2026-12-27T11:46:17.614Z, live page, read in a Chrome browser.
+Date on the page: Oct 25, 2026
+Where: Section 4.3
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+we do not use User Content to train or fine-tune any artificial intelligence

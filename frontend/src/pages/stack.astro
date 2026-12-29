@@ -6,6 +6,7 @@ import { VERDICTS } from "../verdicts";
 import { toolPath } from "../toolPaths.mjs";
 import { DEV_TOOLS_RELEASED } from "../devtools";
 import { SAMPLE_STACKS } from "../lib/stackSamples";
+import MonitorCta from "../components/MonitorCta.astro";
 
 const allTools = (toolsData as Tool[])
   .filter((t) => t.compliance_status !== "not_ai_tool")
@@ -100,7 +101,24 @@ const jsonLd = {
     <p>
       We find the AI vendors in your project and add them to your stack. Works with <code>package.json</code>, <code>requirements.txt</code>, <code>pyproject.toml</code>, <code>go.mod</code>, <code>Cargo.toml</code>, <code>.env.example</code>, <code>Dockerfile</code>, <code>.mcp.json</code> and <code>ai-pbom.json</code>, up to 256 KB each. Never use a real <code>.env</code>: we refuse to open it.
     </p>
-    <p>Got a signed <code>ai-pbom.json</code>? Drop it here too and we check its signature.</p>
+    <p>Got a signed <code>ai-pbom.json</code>? Drop it here too and we check its signature. Never seen one? <button type="button" class="btn-secondary" data-sample-load>Load sample signed AI-PBOM</button></p>
+    <div class="sample-pbom" data-sample-pbom aria-labelledby="sample-pbom-h" role="region" hidden>
+      <p class="sample-tag"><span class="soon">Illustrative sample</span></p>
+      <h4 id="sample-pbom-h" tabindex="-1">What a signed AI-PBOM looks like</h4>
+      <p data-sample-check role="status"></p>
+      <p>
+        The vendor facts come from our catalog. The company isn't real, and the key was made for this sample, so it isn't PolicyPeek's and the file proves nothing. Your own stack hasn't changed.
+      </p>
+      <details>
+        <summary>See the <code>ai-pbom.json</code> file</summary>
+        <pre tabindex="0"><code data-sample-json></code></pre>
+      </details>
+      <div class="import-actions">
+        <button type="button" class="btn-primary" data-sample-report hidden>Open the sample Trust Report</button>
+        <button type="button" class="btn-secondary" data-sample-close>Close sample</button>
+      </div>
+      {DEV_TOOLS_RELEASED && <p class="sample-pro">With <a href="/pricing/">Pro ($89 a month)</a>, PolicyPeek signs the AI-PBOM of your own project, and anyone can check it on this page without an account.</p>}
+    </div>
     <div class="drop" data-drop>
       <label for="stack-import-text">Drop files here, or paste the content of one</label>
       <textarea id="stack-import-text" rows="5" spellcheck="false" autocomplete="off" data-import-text></textarea>
@@ -308,6 +326,24 @@ const jsonLd = {
         </div>
       </li>
     </ul>
+    <section class="embed" id="board" aria-labelledby="board-h" data-board hidden>
+      <h3 id="board-h">Executive / CISO board summary</h3>
+      <p>
+        One printable page for a board or an enterprise buyer: how many vendors are green, amber, red or unchecked on the plan chosen above, what to do first, and when each policy was last checked.
+      </p>
+      <p class="local-badge">Made in your browser. What you type is never uploaded or saved</p>
+      <div class="aup-fields">
+        <div>
+          <label for="board-company">Company name (optional)</label>
+          <input id="board-company" type="text" maxlength="60" autocomplete="organization" data-board-company />
+        </div>
+      </div>
+      <div class="out-actions">
+        <button type="button" class="btn-primary" data-board-download>Download board summary (HTML)</button>
+      </div>
+      <p class="disc-status" role="status" data-board-status></p>
+      <p class="report-note">It covers what vendors publish about training on customer data. It isn't a security assessment, a certificate or legal advice.</p>
+    </section>
     <section class="embed" aria-labelledby="disc-h" data-disc hidden>
       <h3 id="disc-h">AI subprocessors page</h3>
       <p>
@@ -356,6 +392,7 @@ const jsonLd = {
         <p class="report-note">An operational template, not legal advice. Have legal counsel review it before you adopt it.</p>
       </div>
     </section>
+    <MonitorCta />
     <section class="embed" aria-labelledby="embed-h" data-badge-panel hidden>
       <h3 id="embed-h">Badge for your README or website</h3>
       <p>
@@ -382,17 +419,6 @@ const jsonLd = {
       </div>
       <p class="sr-only" role="status" data-badge-status></p>
     </section>
-  <div class="pack-box free upgrade-box" data-upgrade-box>
-      <p class="pack-box-title">Keep this stack monitored automatically</p>
-      <p>
-        Vendors periodically update AI training terms. Get an alert when a tool's published verdict changes, a monthly summary of recorded verdict changes, and a dated CSV export — or follow public diffs in the change log.
-      </p>
-      <p class="pack-box-go">
-        <a class="btn" href="/pricing/">Activate stack monitoring →</a>
-        <a class="btn-link" href="/watchlist/">Open watchlist</a>
-        <a class="btn-link" href="/changes/">View policy changes</a>
-      </p>
-    </div>
   </section>
   </div>
 
@@ -450,7 +476,7 @@ const jsonLd = {
     import { BADGE_FILE, badgeHtml, badgeMarkdown, buildStackBadge } from "../lib/stackBadge";
     import { SCORECARD_FILE, buildScorecard } from "../lib/scorecard";
     import { BAD_REPO, fetchRepoFiles, parseRepo, repoShareUrl } from "../lib/githubRepo";
-    import type { AiPbomDocument, DetectedVendor, UsageContext } from "../../../packages/core/src/index.ts";
+    import type { AiPbomDocument, DetectedVendor, JwksDocument, UsageContext } from "../../../packages/core/src/index.ts";
     import type { EvaluationData } from "../lib/stackImport";
 
     interface CatalogTool {
@@ -661,6 +687,31 @@ const jsonLd = {
       if (url) flashButtonLabel(scoreEl<HTMLButtonElement>("link"), (await copyText(url)) ? "Copied!" : "Copy failed", "Copy live repo link");
     });
 
+    // --- Board summary ----------------------------------------------------
+    const boardPanel = document.querySelector<HTMLElement>("[data-board]")!;
+    const boardStatus = boardPanel.querySelector<HTMLElement>("[data-board-status]")!;
+    const boardCompany = boardPanel.querySelector<HTMLInputElement>("[data-board-company]")!;
+    boardCompany.addEventListener("input", () => (boardStatus.textContent = ""));
+    boardPanel.querySelector("[data-board-download]")!.addEventListener("click", async () => {
+      try {
+        const [data, lib] = await Promise.all([loadEvaluations(), import("../lib/boardSummary"), loadScoreFont()]);
+        const input = {
+          domains: getSelectedTools().map((t) => t.domain),
+          plan: context,
+          data,
+          created: new Date().toISOString().slice(0, 10),
+          company: boardCompany.value,
+          font: scoreFont,
+        };
+        // As with the other files, this HTML is saved, never put into this page.
+        saveFile(lib.boardHtml(input), "text/html;charset=utf-8", lib.BOARD_FILE);
+        const n = lib.boardFacts(input).counts;
+        boardStatus.textContent = `${lib.BOARD_FILE} downloaded. Open it and print it to save a PDF. ${n.green} green, ${n.amber} amber, ${n.red} red, ${n.unchecked} unchecked.`;
+      } catch {
+        boardStatus.textContent = "Couldn't load the vendor data. Try again.";
+      }
+    });
+
     // --- AI subprocessors disclosure --------------------------------------
     const discPanel = document.querySelector<HTMLElement>("[data-disc]")!;
     const discStatus = discPanel.querySelector<HTMLElement>("[data-disc-status]")!;
@@ -754,6 +805,7 @@ const jsonLd = {
     function render() {
       // An old preview must not outlive a change of tools or plan.
       resetAup();
+      boardStatus.textContent = "";
       discPreview.hidden = true;
       discStatus.textContent = "";
       const domains = getStack();
@@ -794,6 +846,7 @@ const jsonLd = {
       renderBadge(selected);
       renderScorecard();
       discPanel.hidden = n === 0;
+      boardPanel.hidden = n === 0;
       aupEl("form").hidden = n === 0;
       aupEl("empty").hidden = n > 0;
       if (emptyMsg) emptyMsg.hidden = n > 0;
@@ -944,6 +997,8 @@ const jsonLd = {
     const openSignedBtn = document.querySelector<HTMLButtonElement>("[data-open-signed]")!;
     /** Set only after a document's signature was checked against PolicyPeek's own keys. */
     let signed: { doc: AiPbomDocument; detail: string } | null = null;
+    /** The illustrative sample. Kept apart from `signed`, so it can never be shown as a real one. */
+    let sampleDoc: AiPbomDocument | null = null;
     let reportLink: () => Promise<string | null> = async () => null;
 
     function setSigned(next: typeof signed) {
@@ -958,14 +1013,16 @@ const jsonLd = {
       return parsePublicKeys(await res.text()) ?? { keys: [] };
     }
 
-    async function openReport(useSigned: boolean) {
+    async function openReport(from: "catalog" | "signed" | "sample") {
       const lib = await import("../lib/trustReport");
-      const doc = useSigned ? signed?.doc : null;
+      const sample = from === "sample";
+      const doc = sample ? sampleDoc : from === "signed" ? signed?.doc : null;
       const plan = doc ? doc.payload.evaluation_context : context;
       let rows;
       if (doc) {
         rows = lib.reportRows(doc.payload.vendors, labels);
         reportLink = async () => {
+          if (sample) return null;
           const packed = await lib.packDocument(doc);
           return packed && `${window.location.origin}/stack/#report=${packed}`;
         };
@@ -996,14 +1053,18 @@ const jsonLd = {
         }),
       );
 
-      rep("title").textContent = doc ? lib.VERIFIED_TITLE : lib.REPORT_TITLE;
-      rep("status").dataset.state = doc ? "verified" : "unsigned";
-      rep("status-title").textContent = doc ? "Signature verified (Ed25519)" : "Not signed";
-      rep("status-detail").textContent = doc
+      rep("title").textContent = sample ? `Sample ${lib.VERIFIED_TITLE}` : doc ? lib.VERIFIED_TITLE : lib.REPORT_TITLE;
+      rep("status").dataset.state = sample ? "sample" : doc ? "verified" : "unsigned";
+      rep("status-title").textContent = sample ? "Illustrative sample, not a real report" : doc ? "Signature verified (Ed25519)" : "Not signed";
+      rep("status-detail").textContent = sample
+        ? "This is the layout of a Verified Trust Report. The company isn't real, and the file was signed with a key made for this sample, not PolicyPeek's. The vendor facts are from our catalog."
+        : doc
         ? `${signed!.detail} The signature covers the vendor facts below as they were on that date. To check it yourself, open the report link or import the signed file at getpolicypeek.com/stack/.`
         : "Built from PolicyPeek's public catalog. Nothing here proves it wasn't edited after it was printed or saved.";
       rep("coverage").textContent = lib.coverageText(rows);
-      rep("cta").hidden = Boolean(doc);
+      rep("cta").hidden = from === "signed";
+      // A sample has nothing to share: a reader's signature check would rightly refuse it.
+      rep("link").hidden = sample;
       rep("star").hidden = !rows.some((r) => r.verdict.endsWith("*"));
       rep("msg").textContent = "";
 
@@ -1044,9 +1105,9 @@ const jsonLd = {
     }
 
     openReportBtn?.addEventListener("click", () => {
-      openReport(false).catch(() => flashButtonLabel(openReportBtn, "Try again", "Open Trust Report"));
+      openReport("catalog").catch(() => flashButtonLabel(openReportBtn, "Try again", "Open Trust Report"));
     });
-    openSignedBtn.addEventListener("click", () => void openReport(true));
+    openSignedBtn.addEventListener("click", () => void openReport("signed"));
     rep("back").addEventListener("click", () => {
       reportEl.hidden = true;
       mainEl.hidden = false;
@@ -1133,6 +1194,40 @@ const jsonLd = {
         foundEl.hidden = false;
       }
 
+      // --- Illustrative sample ---
+      const samplePanel = el<HTMLElement>("[data-sample-pbom]");
+      const sampleBtn = el<HTMLButtonElement>("[data-sample-load]");
+      const closeSample = () => {
+        samplePanel.hidden = true;
+        sampleDoc = null;
+      };
+      sampleBtn.addEventListener("click", async () => {
+        sampleBtn.disabled = true;
+        try {
+          const [res, { verifyStackPbom }] = await Promise.all([fetch("/stack/sample-pbom.json"), import("../lib/stackImport")]);
+          if (!res.ok) throw new Error("sample");
+          const { document: doc, keys } = (await res.json()) as { document: AiPbomDocument; keys: JwksDocument };
+          // The same check a real file gets, against the sample's own key.
+          const v = await verifyStackPbom(doc, keys, true);
+          sampleDoc = v.state === "verified" ? doc : null;
+          el("[data-sample-check]").textContent =
+            v.state === "verified" ? "We just checked its Ed25519 signature in your browser, the same way as a real one. It matches the content." : `The signature couldn't be checked. ${v.detail}`;
+          el("[data-sample-json]").textContent = JSON.stringify(doc, null, 2);
+          el("[data-sample-report]").hidden = !sampleDoc;
+          samplePanel.hidden = false;
+          el("#sample-pbom-h").focus();
+        } catch {
+          msgEl.replaceChildren();
+          say("The sample couldn't be loaded. Try again.", true);
+        }
+        sampleBtn.disabled = false;
+      });
+      el("[data-sample-report]").addEventListener("click", () => void openReport("sample"));
+      el("[data-sample-close]").addEventListener("click", () => {
+        closeSample();
+        sampleBtn.focus();
+      });
+
       async function verify(pbom: AiPbomDocument) {
         const { parsePublicKeys, verifyStackPbom } = await import("../lib/stackImport");
         const pasted = keyEl.value.trim();
@@ -1182,6 +1277,7 @@ const jsonLd = {
         msgEl.replaceChildren();
         verifyEl.hidden = true;
         foundEl.hidden = true;
+        closeSample();
         setSigned(null);
         const [{ importStackFile, NOTHING_LISTED }, lib] = await Promise.all([import("../lib/stackImport"), import("../lib/manifestScan")]);
         let found: DetectedVendor[] = [];
@@ -1458,7 +1554,7 @@ const jsonLd = {
         const v = await verifyStackPbom(doc, await fetchKeys(), false);
         if (v.state !== "verified") return failed(`This shared report is not shown because its signature check failed. ${v.title}: ${v.detail}`);
         setSigned({ doc, detail: v.detail });
-        await openReport(true);
+        await openReport("signed");
       })().catch(() => failed("The shared report couldn't be checked right now. Reload the page to try again."));
     } else if (linkParams.get("view") === "report" && sharedDomains.length > 0) {
       const radio = document.querySelector<HTMLInputElement>(`input[name="stack-context"][value="${CSS.escape(linkParams.get("plan") ?? "")}"]`);
@@ -1469,7 +1565,7 @@ const jsonLd = {
             context = radio.value as UsageContext;
             render();
           }
-          return openReport(false);
+          return openReport("catalog");
         })
         .catch(() => {});
     }
@@ -1641,8 +1737,14 @@ const jsonLd = {
     border-radius: var(--r-sm);
   }
   .stack-table :global(.rm-btn:hover) { border-color: var(--fg); color: var(--fg); }
-  .upgrade-box { max-width: none; margin: 1.25rem 0 0; }
-  .btn-link { margin-right: 0.9rem; font-weight: 600; font-size: 0.9rem; display: inline-block; margin-top: 0.35rem; }
+  .sample-pbom { margin: 1rem 0; padding: 1.1rem 1.25rem; border: 1px dashed var(--field); border-radius: var(--r); background: var(--panel); }
+  .sample-pbom[hidden] { display: none; }
+  .sample-pbom p { max-width: 80ch; margin: 0 0 0.6rem; }
+  .sample-pbom h4 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+  .sample-pbom h4:focus { outline: none; }
+  .sample-pbom summary { cursor: pointer; padding: 0.15rem 0; font-size: 0.92rem; }
+  .sample-pbom pre { max-height: 22rem; overflow: auto; }
+  .sample-pbom .sample-pro { margin: 0.75rem 0 0; }
   .presets {
     display: flex;
     flex-wrap: wrap;
@@ -1698,7 +1800,6 @@ const jsonLd = {
     :global(header.site),
     :global(footer.site),
     .picker,
-    .upgrade-box,
     .sum-actions,
     .shared-banner,
     :global(.col-remove),

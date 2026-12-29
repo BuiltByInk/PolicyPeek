@@ -1,0 +1,11 @@
+Source: https://help.quillbot.com/hc/en-us/articles/360056530894-How-does-Quillbot-use-my-data
+Read: 2026-12-27T11:52:31Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+We use your inputs and usage data to provide the Quillbot service and the features you use. Your inputs and usage data are also used for both (1) training to improve the services generally and (2) personalizing the service to you.
+
+For extensions users on versions 4.37.0 or above, we offer two data controls to opt out of: (1) allowing Quillbot to store text inputs (all users) and (2) allowing Quillbot to use text inputs to train the models that power our AI tools (available to account-holders).
+
+To make or change your opt-out choices, open your Extension Settings or Popup Menu, click on View All Settings, and navigate to the Data and Privacy menu.
+
+We do not train on any text inputs from Team Plan users.

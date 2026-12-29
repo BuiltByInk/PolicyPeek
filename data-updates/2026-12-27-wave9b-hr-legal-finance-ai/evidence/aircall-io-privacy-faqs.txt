@@ -1,0 +1,12 @@
+Source: https://aircall.io/privacy-faqs/
+Read: 2026-12-27T20:24:00.813Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+2. Is Aircall a processor under the GDPR and other European privacy laws?
+
+2. Is Aircall a processor under the GDPR and other European privacy laws?
+
+Aircall, in most circumstances, processes the above-listed categories of personal information exclusively on behalf of its customers and acts as a data processor in the meaning of European data protection laws. As a result of that, Aircall concludes a Data Processing Agreement with its customers (see below for more information on how the DPA is concluded). Please consult the Data Processing Agreement for more information about how Aircall processes personal data on behalf of its customers.
+
+The AI Features do not use Customer Data submitted to the Services or the resulting AI outputs to train, retrain or improve the providers' foundational models.

@@ -1,0 +1,8 @@
+Source: https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html
+Read: 2026-12-27T11:02:36.714Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Payment Personal Data. When you use paid services in our open platform, we collect your payment order and transaction Personal Data to provide Services such as order placement, payment, customer service, and after-sales support.
+
+The Personal Data we collect from you may be stored on a server located outside of the country where you live. To provide you with our services, we directly collect, process and store your Personal Data in People's Republic of China.

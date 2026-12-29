@@ -1,0 +1,7 @@
+Source: https://www.d-id.com/privacy-policy/
+Read: 2026-12-27T11:53:44Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Storage: We store the Personal Data with the following storing companies: Salesforce, Hubspot and ZenDesk with servers located in the US (with respect to the Website); AWS with servers located in Oregon, USA (with respect to the Software and Applicative Data).
+
+While in the storage, awaiting processing or deletion, the Applicative Data is not accessed for any purpose, including not accessed for model training.

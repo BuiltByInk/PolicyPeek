@@ -1,0 +1,6 @@
+Source: https://docs.firecrawl.dev/security.md
+Read: 2026-12-27T11:01:14.200Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+* **DPA and custom contracts**: Enterprise customers can sign a Data Processing Agreement and custom MSAs, and we support vendor security reviews and questionnaires.

@@ -1,0 +1,12 @@
+Source: https://support.greenhouse.io/hc/en-us/articles/24315491395227-AI-ML-Security-Privacy
+Read: 2026-12-27T20:12:13.320Z, live page, rendered in Chromium.
+Date on the page: January 30, 2026 19:50
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+January 30, 2026 19:50
+
+Data Usage - Greenhouse does not use any personal data that we store or process on behalf of our customers to train our internal LLMs/ML or third-party models.
+
+Greenhouse’s internal ML and LLM models are trained using customer data solely in an anonymized and de-identified form that cannot reasonably be used to identify the customer or any person or entity. Examples include job location, number of candidates applied, time-to-hire metrics, and scheduling availability. Such data does not contain or constitute personal data. Greenhouse’s AI features abide by the same terms and privacy agreements as our product. No customer data, personal data or otherwise, is used to train external models.
+
+Customers may toggle AI features off/on in the “AI Features” menu within Greenhouse Recruiting (but this does not opt them out of training).

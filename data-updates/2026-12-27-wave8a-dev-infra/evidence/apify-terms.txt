@@ -1,0 +1,7 @@
+Source: https://docs.apify.com/legal/general-terms-and-conditions
+Read: 2026-12-27T11:46:48.429Z, live page, read in a Chrome browser.
+Date on the page: Effective July 9, 2026
+Where: Section 5.10
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+Your inputs and the resulting outputs are not used to train any foundation model.

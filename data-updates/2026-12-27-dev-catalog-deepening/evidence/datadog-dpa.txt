@@ -1,0 +1,6 @@
+Source: https://www.datadoghq.com/legal/data-processing-addendum/
+Read: 2026-12-27T11:01:43.638Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Data Processing Addendum with its appendices (together, this “DPA”) is incorporated into the Subscription Agreement (or other electronic or mutually executed written agreement) between Datadog and Customer that references it (the “Agreement”). This DPA is effective as of the effective date of the Agreement.

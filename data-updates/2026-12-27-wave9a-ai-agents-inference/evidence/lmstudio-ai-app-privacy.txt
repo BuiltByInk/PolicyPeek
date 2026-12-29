@@ -1,0 +1,12 @@
+Source: https://lmstudio.ai/app-privacy
+Read: 2026-12-27T20:07:25.005Z, live page, rendered in Chromium with scripts off (the page fails to load with them on here).
+Date on the page: Last updated: 10/19/2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+LM Studio can run entirely on your device. If you download and run models locally, none of your messages, chat histories, and documents are ever transmitted from your system - everything is saved locally on your device.
+
+If you purchase and use features that include cloud processing ("Cloud Services"), such as cloud models or web search, your data is processed transiently and not stored after the request completes. All parties involved in processing your data operate under Zero Data Retention or substantially equivalent terms.
+
+Why: To transiently process your request in the cloud and return the response to your device. All parties involved in processing your data operate under Zero Data Retention or substantially equivalent terms. Your request and the generated response is not retained after the request completes, and your data is not used for training or any other purpose.
+
+If you are in the EU or the UK, you have the following rights under the GDPR:

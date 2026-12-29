@@ -1,0 +1,6 @@
+Source: https://www.baseten.co/security/
+Read: 2026-12-27T20:12:03.040Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Baseten provides zero data retention for model inputs and outputs on synchronous inference, across Model APIs and Dedicated Inference. Async inference inputs are temporarily stored until processing completes, for up to 72 hours, then deleted; outputs are not stored. Operational metadata, such as latency and request size, is retained separately from inference content.

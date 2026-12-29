@@ -1,0 +1,10 @@
+Source: https://apps.make.com/ai-tools
+Read: 2026-12-27T11:45:06.620Z, live page, rendered in Chromium.
+Date on the page: Updated 11 Nov 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+AI provider choice: All plans can use Make's AI Provider. All paid plans can additionally use custom AI provider connections like OpenAI or Anthropic.
+
+Data privacy: Make does not store your data and your data is not used to train the AI.
+
+Interaction logs: Stored in scenario logs for 30 days (standard Make behavior).

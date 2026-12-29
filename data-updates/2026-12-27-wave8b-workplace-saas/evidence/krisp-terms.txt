@@ -1,0 +1,8 @@
+Source: https://krisp.ai/terms-of-use/
+Read: 2026-12-27T11:44:05.271Z, live page, rendered in Chromium.
+Date on the page: March 4, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+IF YOUR USE OF KRISP INVOLVES PROCESSING OF END USER PERSONAL DATA BY COMPANY ON YOUR BEHALF, COMPANY WILL PROCESS SUCH PERSONAL DATA SUBJECT TO ITS DATA PROCESSING ADDENDUM . (links to https://krisp.ai/Krisp-DPA-MA.pdf)
+
+Company does not control or influence the training of Third Party Models

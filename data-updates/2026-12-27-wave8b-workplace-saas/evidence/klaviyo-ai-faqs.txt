@@ -1,0 +1,16 @@
+Source: https://www.klaviyo.com/legal/ai-faqs
+Read: 2026-12-27T11:45:13.591Z, live page, rendered in Chromium.
+Date on the page: Updated: June 29, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Some features use account-only processing; some platform-level features use aggregated/de-identified data.
+
+To Provide the Services: For certain generative AI features (like Subject Line AI or Email AI), Klaviyo sends the necessary prompt or data to industry-leading Large Language Model (LLM) providers like OpenAI or Anthropic. This data is shared strictly to generate the Output you requested. These providers are contractually prohibited from using your data to train their own global models.
+
+Model Training and Service Improvement: To improve and train our proprietary models, Klaviyo uses aggregated or de-identified data. This means your specific customer details are removed or bundled with others so that no individual or brand can be identified. Klaviyo does not train AI models that allow other customers to replicate your proprietary content, brand voice, or strategy.
+
+5. Can we opt out of generative AI features?
+
+For generative and agentic AI features (like content generation or K:AI Agents), you have full control on whether to use the features. You are ultimately not required to use the AI suggestions, you can always stick to manual methods as desired.
+
+Prior to machine learning model training, intermediate datasets are reviewed to ensure that Customer Personal Data is not included in the training dataset.

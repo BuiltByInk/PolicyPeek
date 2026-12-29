@@ -77,8 +77,8 @@ describe("fix options, for every vendor in the catalog", () => {
     assert.match(planOne("openai.com", "consumer_free").options.opt_out!.method!, /Improve the model/);
     assert.equal(planOne("deepseek.com", "api_sdk").options.opt_out!.verified_for_context, false);
     assert.equal(planOne("mistral.ai", "api_sdk").options.opt_out!.verified_for_context, false);
-    assert.ok(toolOf("invideo.io").policy_facts!.opt_out_url);
-    assert.equal(planOne("invideo.io", "consumer_free").options.opt_out, null);
+    assert.ok(toolOf("replit.com").policy_facts!.opt_out_url);
+    assert.equal(planOne("replit.com", "consumer_free").options.opt_out, null);
   });
 
   it("leaves denied vendors out of the alternatives, and marks those that fail the policy", () => {
@@ -88,9 +88,9 @@ describe("fix options, for every vendor in the catalog", () => {
     assert.ok(names.length > 0 && !names.includes(denied));
     assert.ok(planOne("deepseek.com", "api_sdk").options.alternatives.every((a) => a.passes_policy));
     // strict-gdpr also wants a DPA for the plan, and only some of these vendors have one on file.
-    const strict = planOne("deepseek.com", "api_sdk", { preset: "strict-gdpr" }).options.alternatives;
+    const strict = ["deepseek.com", "arize.com"].flatMap((d) => planOne(d, "api_sdk", { preset: "strict-gdpr" }).options.alternatives);
     for (const a of strict) assert.equal(a.passes_policy, toolOf(a.domain).tier_facts.api_sdk?.dpa_available === "yes", a.domain);
-    assert.ok(strict.some((a) => !a.passes_policy));
+    assert.ok(strict.some((a) => a.passes_policy) && strict.some((a) => !a.passes_policy));
   });
 
   it("offers no exception, upgrade or opt-out for a denied vendor", () => {
@@ -151,7 +151,7 @@ describe("fix", () => {
     const dir = tempRepo(t, { "package.json": `{"dependencies":{"openai":"1"}}` });
     for (const args of [[], ["--markdown"]]) {
       const { out } = await run(dir, ["fix", "--context", "consumer_free", ...args]);
-      for (const s of ["Business / team", "By default, we don't use inputs or outputs", "https://help.openai.com/en/articles/5722486", "Improve the model for everyone", "https://getpolicypeek.com/tools/cohere.com/", '"allow_domains": [', "not legal advice"]) {
+      for (const s of ["Business / team", "By default, we don't use inputs or outputs", "https://help.openai.com/en/articles/5722486", "Improve the model for everyone", "https://getpolicypeek.com/tools/abacus.ai/", '"allow_domains": [', "not legal advice"]) {
         assert.ok(out.includes(s), `${args} lacks ${s}`);
       }
     }

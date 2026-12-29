@@ -2,7 +2,7 @@
 
 Open the app's privacy policy and terms and search for "train", "machine learning", "improve our models" and "opt out". If it says it may use your content to train models, check whether there is an opt-out setting. Or paste the tool into [PolicyPeek](https://getpolicypeek.com/), a free checker that reads the policy for you and quotes the line that matters.
 
-*Last checked: 28 October 2026. Verdicts come from each company's own published policy, read by [PolicyPeek](https://getpolicypeek.com/). Not legal advice.*
+*Last checked: 27 December 2026. Verdicts come from each company's own published policy, read by [PolicyPeek](https://getpolicypeek.com/). Not legal advice.*
 
 ## Where do companies say whether they train on your data?
 
@@ -34,7 +34,7 @@ To see how this reads on a real tool page, compare [Does DeepSeek train on your 
 A setting or process that stops your content being used for **training**. Watch for look-alikes:
 
 - Mailchimp's terms say "You may select preferences about your data by visiting your account settings." The only setting its help page describes is "Data analytics" ("If you prefer not to share your data, you can opt out of data analytics."), which doesn't mention AI training. PolicyPeek has taken Mailchimp's verdict down while it reviews whether that counts. ([Mailchimp terms](https://mailchimp.com/legal/terms/), [Mailchimp help](https://mailchimp.com/help/set-account-security-options/))
-- InVideo says you can stop training use "by deleting the relevant User Data or closing your account". PolicyPeek doesn't count that as an opt-out. ([InVideo](https://getpolicypeek.com/tools/invideo.io/))
+- VEED says free users who object "must either delete your account or upgrade to a paid-for subscription". PolicyPeek doesn't count that as an opt-out. ([VEED](https://getpolicypeek.com/tools/veed.io/))
 - HeyGen's opt-out is by emailing its privacy team rather than a setting; Kimi says "you can contact customer support ... and submit a request". ([HeyGen](https://getpolicypeek.com/tools/heygen.com/), [Kimi](https://getpolicypeek.com/tools/kimi.com/))
 
 ## Does the plan you're on change the answer?
@@ -51,6 +51,7 @@ An AI model extracts the facts from the company's own policy, then fixed rules p
 
 ## Changes
 
+- 27 December 2026: InVideo example replaced with VEED, because InVideo now has a training setting you can turn off.
 - 17 November 2026: catalog counts refreshed from tools.json ({{TOOL_COUNT}} tools, of which {{RATED_COUNT}} are AI tools).
 - 4 November 2026: tool count updated to 61.
 - 28 October 2026: Kimi quote made word for word.
@@ -68,7 +69,7 @@ Yes. Pika's terms, for example, say it may use anonymised or aggregated content 
 
 ### Is deleting my account an opt-out?
 
-PolicyPeek doesn't count it as one. InVideo says you can stop training use by deleting data or closing your account, and is rated 'Trains on your data, no opt-out'.
+PolicyPeek doesn't count it as one. VEED says free users who object must delete their account or upgrade, and its Free plan is rated 'Trains on your data, no opt-out'.
 
 ### Is there a free AI privacy policy checker?
 

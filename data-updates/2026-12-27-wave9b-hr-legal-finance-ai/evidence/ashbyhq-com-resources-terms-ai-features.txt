@@ -1,0 +1,6 @@
+Source: https://www.ashbyhq.com/resources/terms-ai-features
+Read: 2026-12-27T20:12:19.458Z, live page, rendered in Chromium.
+Date on the page: Last updated December 2, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Neither Ashby nor any of the Third-Party AI Services will use Customer Data to train machine learning models. Your use of Ashby’s AI Tools does not grant Ashby or such third parties any right or license to use Customer Data for such training purposes.

@@ -1,4 +1,4 @@
-// data-updates/2026-11-30-structured-facts/: apply on a database like live D1 (14 cards without a facts row),
+// data-updates/2026-11-30-structured-facts/: apply on a database like live D1 (9 cards without a facts row),
 // then roll back. Local SQLite only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const sql = (name) => read(`data-updates/2026-11-30-structured-facts/${name}.sql`);
-const MISSING = ["apollo.io", "asana.com", "cohere.com", "dust.tt", "harvey.ai", "raycast.com", "read.ai", "recraft.ai", "retool.com", "rev.com", "spellbook.com", "supabase.com", "tealhq.com", "wordtune.com"];
+const MISSING = ["apollo.io", "asana.com", "raycast.com", "read.ai", "recraft.ai", "retool.com", "spellbook.com", "tealhq.com", "wordtune.com"];
 const rows = (db) => db.prepare("SELECT t.domain, f.* FROM tool_policy_facts f JOIN tools t ON t.id = f.tool_id ORDER BY 1").all().map(({ updated_at: _, ...r }) => ({ ...r }));
 
 test("rollback removes only the rows apply adds, and never one edited since", () => {
@@ -33,7 +33,7 @@ test("rollback removes only the rows apply adds, and never one edited since", ()
   assert.deepEqual(strip(rows(db)), strip(live));
 
   db.exec(sql("apply"));
-  db.exec("UPDATE tool_policy_facts SET opt_out_method = 'edited later' WHERE tool_id = (SELECT id FROM tools WHERE domain = 'rev.com')");
+  db.exec("UPDATE tool_policy_facts SET opt_out_method = 'edited later' WHERE tool_id = (SELECT id FROM tools WHERE domain = 'retool.com')");
   db.exec(sql("rollback"));
-  assert.deepEqual(rows(db).filter((r) => MISSING.includes(r.domain)).map((r) => r.domain), ["rev.com"]);
+  assert.deepEqual(rows(db).filter((r) => MISSING.includes(r.domain)).map((r) => r.domain), ["retool.com"]);
 });

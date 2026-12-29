@@ -1,0 +1,8 @@
+Source: https://www.xero.com/us/legal/terms/
+Read: 2026-12-27T20:06:19.274Z, live page, rendered in Chromium.
+Date on the page: Last updated on 26 October 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Last updated on 26 October 2026. The updates include the introduction of customer identity verification, updates to our dispute resolution process for customers in the United States, updates to section 31 and to the price change notification and cancellation processes for subscribers who subscribe to Xero via a third party platform. The updates are effective immediately for new customers, and from 28 December 2026 for current customers.
+
+23. Anonymised statistical data: When you use our services, we may create anonymised statistical data from your data and usage of our services, including through aggregation. Once anonymised, we may use it for our own purposes, such as to provide and improve our services, to develop new services or product offerings, to identify business trends, and for other uses we communicate to you.

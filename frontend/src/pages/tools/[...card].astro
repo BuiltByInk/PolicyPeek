@@ -8,6 +8,7 @@ import PlanMatrix from "../../components/PlanMatrix.astro";
 import { hasPlanChecksFor, planRowsFor } from "../../planData";
 import VendorBadgeEmbed from "../../components/VendorBadgeEmbed.astro";
 import ContextualCta from "../../components/ContextualCta.astro";
+import MonitorCta from "../../components/MonitorCta.astro";
 import { isBadgeEligible } from "../../vendorBadge";
 import type { Tool } from "../../types";
 import { VERDICTS, reasonFor, safeHttpUrl } from "../../verdicts";
@@ -181,6 +182,10 @@ const siteUrl = Astro.site!.href;
 const allTools = toolsData as Tool[];
 const similar = similarTools(tool, allTools, 4);
 const category = categoryFor(tool.domain);
+const ctaIntent = isNotAi ? null
+  : category && (category.slug === "coding" || category.slug === "developer") ? "developer"
+  : pf?.business_plan_differs === "yes" || pf?.zero_data_retention_offered === "yes" ? null
+  : "stack";
 const guides = guidesForDomain(tool.domain);
 // Head-to-head pages featuring this tool (src/comparisons.ts). Not shown on
 // not-an-AI-tool pages (none can be in a comparison: the build would fail).
@@ -560,18 +565,10 @@ const markdownAlt = `${new URL(toolUrl).pathname.replace(/\/$/, "")}.md`;
 
   {isBadgeEligible(tool) && <VendorBadgeEmbed tool={tool} />}
 
-  {!isNotAi && (
-    <ContextualCta
-      intent={
-        category && (category.slug === "coding" || category.slug === "developer")
-          ? "developer"
-          : pf?.business_plan_differs === "yes" || pf?.zero_data_retention_offered === "yes"
-            ? "watchlist"
-            : "stack"
-      }
-      subject={tool.name}
-    />
-  )}
+  {!isNotAi && <MonitorCta domain={tool.domain} name={tool.name} />}
+
+  {/* The "watchlist" intent said the same as MonitorCta, so tools that had it now show only that. */}
+  {ctaIntent && <ContextualCta intent={ctaIntent} subject={tool.name} />}
 
   <section class="next no-print" aria-label="What next">
     <form class="again" action="/tools/" method="get" role="search">

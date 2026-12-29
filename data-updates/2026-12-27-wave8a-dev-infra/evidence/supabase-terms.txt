@@ -1,0 +1,7 @@
+Source: https://supabase.com/terms
+Read: 2026-12-27T11:02:11.473Z, live page, rendered in Chromium. Taken from data-updates/2026-12-27-dev-catalog-deepening/evidence/supabase-terms.txt, read the same day.
+Date on the page: none found
+Where: Customer data paragraph on AI features
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+to train, fine-tune, or otherwise improve any artificial intelligence or machine learning model

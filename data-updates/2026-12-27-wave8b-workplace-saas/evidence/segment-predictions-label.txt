@@ -1,0 +1,10 @@
+Source: https://www.twilio.com/docs/segment/unify/traits/predictions/predictions-nutrition-facts
+Read: about 2026-12-27T11:47Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Base Model Trained with Customer Data: N/A
+
+Customer Data is used to develop a model created specifically for each customer and is never reused for other customers
+
+Customer Data is used to build the model, but it is built by Twilio Segment for the customer and not by a third party vendor

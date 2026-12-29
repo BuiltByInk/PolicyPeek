@@ -1,0 +1,7 @@
+Source: https://auth0.com/legal
+Read: 2026-12-27T11:46:55.236Z, live page, read in a Chrome browser.
+Date on the page: none found
+Where: Introduction, which sends readers to okta.com
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+Current Auth0 legal resources, including Sub-Processor List, Data Processing Addendum

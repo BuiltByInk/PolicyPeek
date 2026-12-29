@@ -1,0 +1,6 @@
+Source: https://www.ashbyhq.com/resources/product-specific-terms
+Read: 2026-12-27T20:12:16.429Z, live page, rendered in Chromium.
+Date on the page: Last updated December 8, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+No Training on Customer Data. Neither Ashby nor its AI service providers will use Customer Data, including candidate audio, voice recordings, video recordings, or transcripts, to train, fine-tune or improve machine-learning, voice, or other AI models, and Customer's use of AI Interviewer grants Ashby and such providers no right or license to do so.

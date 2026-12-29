@@ -1,0 +1,9 @@
+Source: https://www.mintlify.com/legal/terms
+Read: 2026-12-27T20:11:50.847Z, live page, rendered in Chromium.
+Date on the page: Last updated on December 15, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+[…] the Data Processing Addendum located at https://security.mintlify.com/ (the "DPA") is hereby included and incorporated into this Agreement. […]
+
+[…] Mintlify will not use Customer Data to train, fine-tune, improve, or develop any large language models (LLMs), generative AI models, machine learning models, or other artificial intelligence systems, whether proprietary to Mintlify or provided by third parties. […]
+[…] For the avoidance of doubt, this restriction does not apply to Mintlify's use of Aggregated De-Identified Data as defined in this Agreement. […]

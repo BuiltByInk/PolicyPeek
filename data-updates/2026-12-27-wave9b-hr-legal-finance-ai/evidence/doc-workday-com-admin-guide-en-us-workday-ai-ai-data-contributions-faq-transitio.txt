@@ -1,0 +1,12 @@
+Source: https://doc.workday.com/admin-guide/en-us/workday-ai/ai-data-contributions/faq--transitioning-from-innovation-services-addend.html
+Read: 2026-12-27T20:12:10.473Z, live page, rendered in Chromium.
+Date on the page: Last Updated: 2026-11-06
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Do I need to opt in to Workday AI features on the UMSA, as I did on the Innovation Services Addendum (ISA)?
+
+Do I need to opt in to Workday AI features on the UMSA, as I did on the Innovation Services Addendum (ISA)?
+
+Most AI and third-party integration features are automatically available under the UMSA.
+
+To disable data contribution, you can use the Data Contribution for Workday AI report (secured to the Manage: Data for ML Features and View: Data for ML Features domains) to opt out of specific product lines or individual features.

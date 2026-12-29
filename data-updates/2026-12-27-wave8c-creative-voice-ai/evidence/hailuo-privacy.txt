@@ -1,0 +1,5 @@
+Source: https://hailuoai.video/doc/privacy-policy.html
+Read: 2026-12-27T11:54:20Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+This facial data is used only for this specific processing task, is not stored, not retained after processing, not used to identify or authenticate you, and not shared with third parties. Once the video generation process is completed, both the uploaded photos and all derived facial data are permanently deleted from our systems.

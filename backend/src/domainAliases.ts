@@ -12,13 +12,22 @@ export const DOMAIN_ALIASES: Readonly<Record<string, string>> = {
   "chatgpt.com": "openai.com",
   "claude.ai": "claude.com",
   "duck.ai": "duckduckgo.com",
+  "graphite.dev": "graphite.com",
+  "lambda.ai": "lambda.com",
+  "neon.tech": "neon.com",
   "notion.so": "notion.com",
   "perplexity.com": "perplexity.ai",
+  "railway.app": "railway.com",
 };
+
+/** Hosts under an alias that belong to that company's customers (apps deployed on Railway), so they get no verdict. */
+export const CUSTOMER_HOSTS: readonly string[] = ["up.railway.app"];
 
 /** The catalog domain an alias host, or a subdomain of one, stands for. Null for any other host. */
 export function aliasTarget(host: string): string | null {
-  const labels = host.toLowerCase().split(".");
+  const h = host.toLowerCase();
+  if (CUSTOMER_HOSTS.some((c) => h === c || h.endsWith(`.${c}`))) return null;
+  const labels = h.split(".");
   for (let i = 0; i < labels.length - 1; i++) {
     const domain = labels.slice(i).join(".");
     if (Object.hasOwn(DOMAIN_ALIASES, domain)) return DOMAIN_ALIASES[domain];

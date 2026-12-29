@@ -1,0 +1,11 @@
+Source: https://ollama.com/privacy
+Read: 2026-12-27T20:06:17.806Z, live page, rendered in Chromium.
+Date on the page: Last updated: March 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Ollama runs on your local device. We do not collect, store, transmit, or have access to your prompts, responses, model interactions, or other content you process locally. Your data stays on your machine.
+
+[…] We do not use your inputs or outputs to train any AI models or request prompt or response content in support requests. […]
+[…] When using cloud-hosted models, we process this content transiently to provide the Service and this content is not stored beyond the time required to fulfill the request. […]
+
+EU residents: Under the GDPR, you have additional rights including the right to lodge a complaint with a supervisory authority.

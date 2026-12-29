@@ -1,0 +1,7 @@
+Source: https://lambda.com/legal/terms-of-service
+Read: 2026-12-27T20:11:51.729Z, live page, rendered in Chromium.
+Date on the page: Last updated: August 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+[…] In addition, Lambda may use data concerning Customer’s or its Users’ use of the Services in an aggregated and anonymous manner […]
+[…] improving the Services […]

@@ -1,0 +1,5 @@
+Source: https://support.beautiful.ai/hc/en-us/articles/37567933064973-What-Powers-Beautiful-ai-s-Generative-AI
+Read: 2026-12-27T11:52:31Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Your data stays private. Anything you input into Beautiful.ai is never used to train the AI models.

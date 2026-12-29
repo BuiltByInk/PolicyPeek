@@ -1,0 +1,6 @@
+Source: https://docs.dust.tt/docs/user-documentation/getting-started/faq/general-questions/how-does-dust-handle-user-data.md
+Read: 2026-12-27T11:14:01.723Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Dust doesn't use your prompts or company data to train models. Your data is encrypted at rest (AES-256) and in transit (TLS 1.2 or higher), and Dust is SOC 2 Type II certified and GDPR compliant.

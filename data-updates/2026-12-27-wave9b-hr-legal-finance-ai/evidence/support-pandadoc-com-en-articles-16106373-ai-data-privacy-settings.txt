@@ -1,0 +1,8 @@
+Source: https://support.pandadoc.com/en/articles/16106373-ai-data-privacy-settings
+Read: 2026-12-27T20:12:07.334Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This is the first control on the page. It turns AI features on or off for your entire workspace. When it's off, all AI features are disabled, regardless of the On-premises AI and Third-party AI providers settings below it.
+
+All accounts: AI features are enabled by default.

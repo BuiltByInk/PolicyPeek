@@ -1,0 +1,7 @@
+Source: https://weaviate.io/dpa
+Read: 2026-12-27T11:46:50.139Z, live page, read in a Chrome browser.
+Date on the page: November 2026
+Where: Section 2, second item
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+(including processing related to model training)

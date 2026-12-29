@@ -1,0 +1,10 @@
+Source: https://mixpanel.com/legal/supplemental-terms/
+Read: 2026-12-27T11:47:32.627Z, live page, rendered in Chromium.
+Date on the page: June 2, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+1.4.1 Training Restriction. Mixpanel will not use Inputs or Outputs to train or fine-tune the AI Features, except solely for the benefit of Customer.
+
+1.4.2 Non-Training Improvement. Customer hereby grants Mixpanel the right to use Inputs and Outputs to improve the AI Features, provided that (a) such data will only be used in a de-identified form and will not reveal the identity of any End-User, Customer, or any individual data subjects, and (b) such usage does not include or involve training any large language model or generative artificial intelligence functionality.
+
+1.4.3 AI Service Providers Restriction. Mixpanel will not permit its AI Service Providers for the AI Features to use Inputs or Outputs to train or improve their large language models or generative artificial intelligence functionality.

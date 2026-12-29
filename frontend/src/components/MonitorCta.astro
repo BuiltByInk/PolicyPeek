@@ -1,0 +1,57 @@
+---
+/**
+ * "Keep this stack monitored" on /stack/ and the tool pages. /pricing/ and its
+ * checkout read the stack saved in this browser (lib/stackStore.ts), so following
+ * the link carries the visitor's tools along. On a tool page it adds that tool
+ * first, and says so.
+ *
+ * Alerts are about the verdict PolicyPeek publishes, not every edit to a policy, so
+ * the wording stays with "when a tool's published verdict changes".
+ */
+export interface Props {
+  /** The tool this page is about. Left out on /stack/. */
+  domain?: string;
+  name?: string;
+}
+const { domain, name } = Astro.props;
+---
+<aside class="pack-box free monitor-cta no-print" aria-labelledby="monitor-h" data-monitor-cta data-domain={domain} data-name={name}>
+  <p class="pack-box-title" id="monitor-h">{name ? `Keep ${name} and the rest of your stack monitored` : "Keep this stack monitored"}</p>
+  <p>Get email, Slack, Microsoft Teams, Discord or webhook alerts when a tool's published verdict changes. Alerts go out once a day, on the Starter and Pro plans.</p>
+  <p class="pack-box-small" role="status" data-monitor-note hidden></p>
+  <p class="pack-box-go">
+    <a class="btn" href="/pricing/" data-monitor-go>See monitoring plans →</a>
+    {domain ? <a href="/stack/">Check your whole stack free</a> : <><a href="/watchlist/">Open watchlist</a> <span aria-hidden="true">·</span> <a href="/changes/">View policy changes</a> <span aria-hidden="true">·</span> <a href="/slack/">Slack command (coming soon)</a></>}
+  </p>
+</aside>
+
+<script>
+  import { getStack, hasInStack, setStack, STACK_EVENT } from "../lib/stackStore";
+  import { monitorNote } from "../lib/monitorNote";
+
+  const box = document.querySelector<HTMLElement>("[data-monitor-cta]");
+  if (box) {
+    const { domain, name } = box.dataset;
+    const note = box.querySelector<HTMLElement>("[data-monitor-note]")!;
+    const go = box.querySelector<HTMLAnchorElement>("[data-monitor-go]")!;
+    const render = () => {
+      note.textContent = monitorNote(getStack().length, name, domain ? hasInStack(domain) : false);
+      note.hidden = false;
+    };
+    if (domain) {
+      const add = () => {
+        if (!hasInStack(domain)) setStack([...getStack(), domain]);
+      };
+      go.addEventListener("click", add);
+      // Middle click opens the page in a new tab, which reads the same storage.
+      go.addEventListener("auxclick", (e) => e.button === 1 && add());
+    }
+    window.addEventListener(STACK_EVENT, render);
+    render();
+  }
+</script>
+
+<style>
+  .monitor-cta { max-width: none; margin: 1.5rem 0; }
+  .monitor-cta .pack-box-go a { display: inline-block; }
+</style>

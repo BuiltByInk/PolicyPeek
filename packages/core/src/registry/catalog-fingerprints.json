@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-25T00:00:00.000Z",
+  "generated_at": "2026-12-29T00:00:00.000Z",
   "entries": [
     {
       "domain": "abacus.ai",
@@ -21,6 +21,13 @@
       "mcp_servers": ["@ahrefs/mcp"]
     },
     {
+      "domain": "aircall.io",
+      "name": "Aircall",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.aircall.io"]
+    },
+    {
       "domain": "airtable.com",
       "name": "Airtable",
       "category": "productivity-saas",
@@ -35,6 +42,36 @@
       "category": "coding-assistant",
       "default_context": "api_sdk",
       "npm": ["@aws-sdk/client-qbusiness"]
+    },
+    {
+      "domain": "amplitude.com",
+      "name": "Amplitude",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@amplitude/analytics-node", "@amplitude/analytics-browser", "@amplitude/ai", "@amplitude/node"],
+      "pypi": ["amplitude-analytics", "amplitude-ai", "amplitude-experiment"],
+      "env_keys": ["AMPLITUDE_API_KEY", "AMPLITUDE_AI_API_KEY", "AMPLITUDE_SECRET_KEY"],
+      "api_hosts": ["api2.amplitude.com", "api.eu.amplitude.com"]
+    },
+    {
+      "domain": "anyscale.com",
+      "name": "Anyscale",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "pypi": ["anyscale"],
+      "env_keys": ["ANYSCALE_CLI_TOKEN", "ANYSCALE_HOST"],
+      "api_hosts": ["api.anyscale.com", "console.anyscale.com"]
+    },
+    {
+      "domain": "apify.com",
+      "name": "Apify",
+      "category": "automation-agents",
+      "default_context": "api_sdk",
+      "npm": ["apify", "apify-client", "apify-cli"],
+      "pypi": ["apify", "apify-client"],
+      "env_keys": ["APIFY_TOKEN", "APIFY_PROXY_PASSWORD"],
+      "api_hosts": ["api.apify.com"],
+      "mcp_servers": ["@apify/actors-mcp-server"]
     },
     {
       "domain": "apollo.io",
@@ -67,6 +104,13 @@
       "mcp_servers": ["https://mcp.asana.com/sse"]
     },
     {
+      "domain": "ashbyhq.com",
+      "name": "Ashby",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.ashbyhq.com"]
+    },
+    {
       "domain": "assemblyai.com",
       "name": "AssemblyAI",
       "category": "audio-voice",
@@ -95,11 +139,43 @@
       "api_hosts": ["api.augmentcode.com"]
     },
     {
+      "domain": "auth0.com",
+      "name": "Auth0",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["auth0", "@auth0/auth0-react", "@auth0/nextjs-auth0", "@auth0/auth0-spa-js", "@auth0/ai"],
+      "pypi": ["auth0-python", "auth0-ai", "auth0-server-python", "auth0-fastapi"],
+      "env_keys": ["AUTH0_DOMAIN", "AUTH0_CLIENT_ID", "AUTH0_CLIENT_SECRET", "AUTH0_SECRET"],
+      "mcp_servers": ["@auth0/auth0-mcp-server"]
+    },
+    {
+      "domain": "bamboohr.com",
+      "name": "BambooHR",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.bamboohr.com"]
+    },
+    {
       "domain": "base44.com",
       "name": "Base44",
       "category": "coding-assistant",
       "default_context": "api_sdk",
       "npm": ["@base44/sdk", "base44"]
+    },
+    {
+      "domain": "baseten.co",
+      "name": "Baseten",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "pypi": ["baseten", "truss", "baseten-performance-client"],
+      "env_keys": ["BASETEN_API_KEY"],
+      "api_hosts": ["api.baseten.co", "inference.baseten.co"]
+    },
+    {
+      "domain": "beautiful.ai",
+      "name": "Beautiful.ai",
+      "category": "productivity-saas",
+      "default_context": "api_sdk"
     },
     {
       "domain": "bfl.ai",
@@ -136,6 +212,21 @@
       "api_hosts": ["api.braintrust.dev", "gateway.braintrust.dev"]
     },
     {
+      "domain": "braze.com",
+      "name": "Braze",
+      "category": "writing-marketing",
+      "default_context": "api_sdk",
+      "npm": ["@braze/web-sdk", "@braze/react-native-sdk"],
+      "api_hosts": ["rest.iad-01.braze.com", "rest.iad-02.braze.com", "rest.iad-03.braze.com", "rest.iad-04.braze.com", "rest.iad-05.braze.com", "rest.iad-06.braze.com", "rest.iad-07.braze.com", "rest.iad-08.braze.com", "rest.us-10.braze.com", "rest.fra-01.braze.eu", "rest.fra-02.braze.eu", "rest.au-01.braze.com", "rest.id-01.braze.com", "rest.jp-01.braze.com", "rest.kr-01.braze.com"]
+    },
+    {
+      "domain": "brex.com",
+      "name": "Brex",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.brex.com"]
+    },
+    {
       "domain": "browserbase.com",
       "name": "Browserbase",
       "category": "automation-agents",
@@ -151,6 +242,13 @@
       "name": "Buffer",
       "category": "writing-marketing",
       "default_context": "api_sdk"
+    },
+    {
+      "domain": "calendly.com",
+      "name": "Calendly",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.calendly.com", "mcp.calendly.com"]
     },
     {
       "domain": "canva.com",
@@ -183,6 +281,16 @@
       "api_hosts": ["api.cerebras.ai"]
     },
     {
+      "domain": "civitai.com",
+      "name": "Civitai",
+      "category": "design-media",
+      "default_context": "api_sdk",
+      "npm": ["@civitai/sdk", "@civitai/cli", "@civitai/orchestration-client", "civitai", "@civitai/client"],
+      "pypi": ["civitai-py"],
+      "env_keys": ["CIVITAI_API_TOKEN", "CIVITAI_TOKEN"],
+      "api_hosts": ["civitai.com", "orchestration.civitai.com"]
+    },
+    {
       "domain": "claude.com",
       "name": "Claude",
       "category": "llm-api",
@@ -203,11 +311,31 @@
       "default_context": "api_sdk"
     },
     {
+      "domain": "clerk.com",
+      "name": "Clerk",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@clerk/nextjs", "@clerk/backend", "@clerk/react", "@clerk/express", "@clerk/clerk-js"],
+      "pypi": ["clerk-backend-api"],
+      "env_keys": ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "CLERK_JWT_KEY"],
+      "api_hosts": ["api.clerk.com"]
+    },
+    {
       "domain": "clickup.com",
       "name": "ClickUp",
       "category": "productivity-saas",
       "default_context": "api_sdk",
       "api_hosts": ["api.clickup.com"]
+    },
+    {
+      "domain": "cloudflare.com",
+      "name": "Cloudflare",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["wrangler", "cf", "cloudflare", "agents", "@cloudflare/sandbox"],
+      "pypi": ["cloudflare", "workers-py"],
+      "env_keys": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL"],
+      "api_hosts": ["api.cloudflare.com"]
     },
     {
       "domain": "coda.io",
@@ -245,6 +373,16 @@
       "api_hosts": ["api.cohere.com", "api.cohere.ai"]
     },
     {
+      "domain": "composio.dev",
+      "name": "Composio",
+      "category": "automation-agents",
+      "default_context": "api_sdk",
+      "npm": ["@composio/core", "@composio/client", "@composio/openai"],
+      "pypi": ["composio", "composio-client", "composio-openai", "composio-core"],
+      "env_keys": ["COMPOSIO_API_KEY"],
+      "api_hosts": ["backend.composio.dev"]
+    },
+    {
       "domain": "continue.dev",
       "name": "Continue",
       "category": "coding-assistant",
@@ -261,6 +399,21 @@
       "api_hosts": ["api.copy.ai"]
     },
     {
+      "domain": "craft.do",
+      "name": "Craft",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["@craftdocs/craft-extension-api"]
+    },
+    {
+      "domain": "crewai.com",
+      "name": "CrewAI",
+      "category": "automation-agents",
+      "default_context": "api_sdk",
+      "env_keys": ["CREWAI_USER_PAT", "CREWAI_PERSONAL_ACCESS_TOKEN", "CREWAI_PLATFORM_INTEGRATION_TOKEN", "CREWAI_PLUS_URL", "CREWAI_TRACING_ENABLED"],
+      "api_hosts": ["app.crewai.com"]
+    },
+    {
       "domain": "cursor.com",
       "name": "Grok Build desktop app (formerly Cursor)",
       "category": "coding-assistant",
@@ -268,6 +421,15 @@
       "npm": ["@cursor/sdk"],
       "env_keys": ["CURSOR_API_KEY"],
       "api_hosts": ["api.cursor.com"]
+    },
+    {
+      "domain": "d-id.com",
+      "name": "D-ID",
+      "category": "design-media",
+      "default_context": "api_sdk",
+      "npm": ["@d-id/client-sdk", "@d-id/agent-client", "@d-id/node-sdk"],
+      "env_keys": ["DID_API_KEY"],
+      "api_hosts": ["api.d-id.com", "notifications.d-id.com"]
     },
     {
       "domain": "databricks.com",
@@ -289,6 +451,13 @@
       "api_hosts": ["api.datadoghq.com", "api.datadoghq.eu", "api.us3.datadoghq.com"]
     },
     {
+      "domain": "deel.com",
+      "name": "Deel",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.letsdeel.com", "api-staging.letsdeel.com"]
+    },
+    {
       "domain": "deepgram.com",
       "name": "Deepgram",
       "category": "audio-voice",
@@ -299,6 +468,16 @@
       "cargo": ["deepgram"],
       "env_keys": ["DEEPGRAM_API_KEY", "DEEPGRAM_ACCESS_TOKEN", "DEEPGRAM_TOKEN"],
       "api_hosts": ["api.deepgram.com", "agent.deepgram.com"]
+    },
+    {
+      "domain": "deepinfra.com",
+      "name": "DeepInfra",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["deepinfra"],
+      "pypi": ["deepinfra"],
+      "env_keys": ["DEEPINFRA_API_KEY"],
+      "api_hosts": ["api.deepinfra.com"]
     },
     {
       "domain": "deepl.com",
@@ -329,6 +508,13 @@
       "name": "Descript",
       "category": "audio-voice",
       "default_context": "api_sdk"
+    },
+    {
+      "domain": "dify.ai",
+      "name": "Dify",
+      "category": "automation-agents",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.dify.ai"]
     },
     {
       "domain": "docusign.com",
@@ -409,6 +595,16 @@
       "api_hosts": ["fal.run"]
     },
     {
+      "domain": "fathom.video",
+      "name": "Fathom",
+      "category": "meetings-notes",
+      "default_context": "api_sdk",
+      "npm": ["fathom-typescript"],
+      "pypi": ["fathom-python"],
+      "env_keys": ["FATHOM_API_KEY_AUTH", "FATHOM_BEARER_AUTH"],
+      "api_hosts": ["api.fathom.ai"]
+    },
+    {
       "domain": "figma.com",
       "name": "Figma AI",
       "category": "design-media",
@@ -448,6 +644,12 @@
       "api_hosts": ["api.fireworks.ai"]
     },
     {
+      "domain": "fly.io",
+      "name": "Fly.io",
+      "category": "developer-platform",
+      "default_context": "api_sdk"
+    },
+    {
       "domain": "framer.com",
       "name": "Framer",
       "category": "design-media",
@@ -462,6 +664,12 @@
       "default_context": "api_sdk"
     },
     {
+      "domain": "freepik.com",
+      "name": "Freepik (now Magnific)",
+      "category": "design-media",
+      "default_context": "api_sdk"
+    },
+    {
       "domain": "freshdesk.com",
       "name": "Freshdesk Freddy",
       "category": "productivity-saas",
@@ -469,6 +677,48 @@
       "npm": ["freshdesk-api"],
       "pypi": ["python-freshdesk"],
       "env_keys": ["FRESHDESK_API_KEY"]
+    },
+    {
+      "domain": "freshworks.com",
+      "name": "Freshworks",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["mcp.freshworks.dev"]
+    },
+    {
+      "domain": "front.com",
+      "name": "Front",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["@frontapp/plugin-sdk", "@frontapp/ui-kit"],
+      "api_hosts": ["api2.frontapp.com"]
+    },
+    {
+      "domain": "gamma.app",
+      "name": "Gamma",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "env_keys": ["GAMMA_API_KEY"],
+      "api_hosts": ["public-api.gamma.app", "mcp.gamma.app"]
+    },
+    {
+      "domain": "getzep.com",
+      "name": "Zep",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@getzep/zep-cloud"],
+      "pypi": ["zep-cloud"],
+      "env_keys": ["ZEP_API_KEY"],
+      "api_hosts": ["api.getzep.com"]
+    },
+    {
+      "domain": "gitbook.com",
+      "name": "GitBook",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@gitbook/api", "@gitbook/cli", "@gitbook/embed"],
+      "env_keys": ["GITBOOK_TOKEN"],
+      "api_hosts": ["api.gitbook.com"]
     },
     {
       "domain": "github.com",
@@ -527,6 +777,28 @@
       "default_context": "api_sdk"
     },
     {
+      "domain": "graphite.com",
+      "name": "Graphite",
+      "category": "coding-assistant",
+      "default_context": "api_sdk",
+      "npm": ["@withgraphite/graphite-cli"]
+    },
+    {
+      "domain": "greenhouse.io",
+      "name": "Greenhouse",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["harvest.greenhouse.io", "auth.greenhouse.io"]
+    },
+    {
+      "domain": "greptile.com",
+      "name": "Greptile",
+      "category": "coding-assistant",
+      "default_context": "api_sdk",
+      "npm": ["greptile"],
+      "env_keys": ["GREPTILE_API_KEY"]
+    },
+    {
       "domain": "groq.com",
       "name": "Groq",
       "category": "llm-api",
@@ -535,6 +807,12 @@
       "pypi": ["groq", "langchain-groq"],
       "env_keys": ["GROQ_API_KEY"],
       "api_hosts": ["api.groq.com"]
+    },
+    {
+      "domain": "hailuoai.video",
+      "name": "Hailuo AI",
+      "category": "design-media",
+      "default_context": "api_sdk"
     },
     {
       "domain": "harvey.ai",
@@ -549,6 +827,16 @@
       "default_context": "api_sdk"
     },
     {
+      "domain": "hedra.com",
+      "name": "Hedra",
+      "category": "design-media",
+      "default_context": "api_sdk",
+      "npm": ["@hedra/sdk", "@hedra/cli", "hedra-node"],
+      "pypi": ["hedra-sdk"],
+      "env_keys": ["HEDRA_API_KEY"],
+      "api_hosts": ["api.hedra.com"]
+    },
+    {
       "domain": "helicone.ai",
       "name": "Helicone",
       "category": "developer-platform",
@@ -558,6 +846,14 @@
       "env_keys": ["HELICONE_API_KEY"],
       "api_hosts": ["api.helicone.ai", "oai.hconeai.com"],
       "mcp_servers": ["@helicone/mcp"]
+    },
+    {
+      "domain": "helpscout.com",
+      "name": "Help Scout",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["@helpscout/javascript-sdk"],
+      "api_hosts": ["api.helpscout.net"]
     },
     {
       "domain": "heygen.com",
@@ -615,10 +911,26 @@
       "mcp_servers": ["https://mcp.intercom.com/mcp"]
     },
     {
+      "domain": "intuit.com",
+      "name": "Intuit",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["intuit-oauth"],
+      "pypi": ["intuit-oauth"],
+      "api_hosts": ["sandbox-quickbooks.api.intuit.com"]
+    },
+    {
       "domain": "invideo.io",
       "name": "InVideo",
       "category": "design-media",
       "default_context": "api_sdk"
+    },
+    {
+      "domain": "ironcladapp.com",
+      "name": "Ironclad",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["demo.ironcladapp.com"]
     },
     {
       "domain": "jasper.ai",
@@ -645,6 +957,13 @@
       "mcp_servers": ["kagimcp", "kagi-mcp"]
     },
     {
+      "domain": "kapwing.com",
+      "name": "Kapwing",
+      "category": "design-media",
+      "default_context": "api_sdk",
+      "npm": ["@kapwing/plugin-helpers"]
+    },
+    {
       "domain": "kimi.com",
       "name": "Kimi",
       "category": "llm-api",
@@ -652,6 +971,15 @@
       "pypi": ["kimi-cli"],
       "env_keys": ["MOONSHOT_API_KEY", "KIMI_API_KEY"],
       "api_hosts": ["api.moonshot.ai", "api.moonshot.cn"]
+    },
+    {
+      "domain": "klaviyo.com",
+      "name": "Klaviyo",
+      "category": "writing-marketing",
+      "default_context": "api_sdk",
+      "npm": ["klaviyo-api"],
+      "pypi": ["klaviyo-api", "klaviyo"],
+      "api_hosts": ["a.klaviyo.com"]
     },
     {
       "domain": "kling.ai",
@@ -666,6 +994,19 @@
       "domain": "krea.ai",
       "name": "Krea",
       "category": "design-media",
+      "default_context": "api_sdk"
+    },
+    {
+      "domain": "krisp.ai",
+      "name": "Krisp",
+      "category": "meetings-notes",
+      "default_context": "api_sdk",
+      "api_hosts": ["mcp.krisp.ai"]
+    },
+    {
+      "domain": "lambda.com",
+      "name": "Lambda",
+      "category": "developer-platform",
       "default_context": "api_sdk"
     },
     {
@@ -691,12 +1032,52 @@
       "api_hosts": ["cloud.langfuse.com"]
     },
     {
+      "domain": "languagetool.org",
+      "name": "LanguageTool",
+      "category": "writing-marketing",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.languagetoolplus.com"]
+    },
+    {
+      "domain": "lepton.ai",
+      "name": "Lepton AI (NVIDIA DGX Cloud Lepton)",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "pypi": ["leptonai"],
+      "env_keys": ["LEPTON_WORKSPACE_ID", "LEPTON_WORKSPACE_TOKEN"]
+    },
+    {
       "domain": "linear.app",
       "name": "Linear",
       "category": "productivity-saas",
       "default_context": "api_sdk",
       "npm": ["@linear/sdk"],
       "api_hosts": ["mcp.linear.app"]
+    },
+    {
+      "domain": "litellm.ai",
+      "name": "LiteLLM",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "env_keys": ["LITELLM_LICENSE"]
+    },
+    {
+      "domain": "llamaindex.ai",
+      "name": "LlamaIndex (LlamaCloud, LlamaParse)",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@llamaindex/llama-cloud", "llama-cloud-services"],
+      "pypi": ["llama-cloud", "llama-cloud-services", "llama-parse"],
+      "env_keys": ["LLAMA_CLOUD_API_KEY", "LLAMA_PARSE_API_KEY"],
+      "api_hosts": ["api.cloud.llamaindex.ai", "api.cloud.eu.llamaindex.ai"]
+    },
+    {
+      "domain": "lmstudio.ai",
+      "name": "LM Studio",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["@lmstudio/sdk", "@lmstudio/lms-isomorphic"],
+      "pypi": ["lmstudio"]
     },
     {
       "domain": "loom.com",
@@ -715,6 +1096,14 @@
       "api_hosts": ["ai.gateway.lovable.dev"]
     },
     {
+      "domain": "lucid.co",
+      "name": "Lucid (Lucidchart, Lucidspark)",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["lucid-package", "lucid-extension-sdk"],
+      "api_hosts": ["api.lucid.co", "mcp.lucid.app"]
+    },
+    {
       "domain": "lumalabs.ai",
       "name": "Luma AI (Dream Machine)",
       "category": "design-media",
@@ -723,6 +1112,13 @@
       "pypi": ["lumaai"],
       "env_keys": ["LUMAAI_API_KEY", "LUMA_API_KEY"],
       "api_hosts": ["api.lumalabs.ai"]
+    },
+    {
+      "domain": "magnific.ai",
+      "name": "Magnific",
+      "category": "design-media",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.magnific.com"]
     },
     {
       "domain": "mailchimp.com",
@@ -735,6 +1131,33 @@
       "composer": ["mailchimp/marketing"],
       "env_keys": ["MAILCHIMP_API_KEY"],
       "api_hosts": ["api.mailchimp.com"]
+    },
+    {
+      "domain": "make.com",
+      "name": "Make",
+      "category": "automation-agents",
+      "default_context": "api_sdk",
+      "npm": ["@makehq/sdk", "@makehq/cli"],
+      "env_keys": ["MAKE_API_KEY"],
+      "api_hosts": ["eu1.make.com", "eu2.make.com", "us1.make.com", "us2.make.com"],
+      "mcp_servers": ["@makehq/mcp-server"]
+    },
+    {
+      "domain": "mastra.ai",
+      "name": "Mastra",
+      "category": "automation-agents",
+      "default_context": "api_sdk",
+      "env_keys": ["MASTRA_API_TOKEN", "MASTRA_PLATFORM_ACCESS_TOKEN", "MASTRA_GATEWAY_API_KEY", "MASTRA_ORG_ID", "MASTRA_PROJECT_ID"],
+      "api_hosts": ["gateway-api.mastra.ai", "platform.mastra.ai", "observability.mastra.ai"]
+    },
+    {
+      "domain": "mem0.ai",
+      "name": "Mem0",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@mem0/vercel-ai-provider"],
+      "env_keys": ["MEM0_API_KEY"],
+      "api_hosts": ["api.mem0.ai"]
     },
     {
       "domain": "meshy.ai",
@@ -759,6 +1182,33 @@
       "default_context": "api_sdk"
     },
     {
+      "domain": "milvus.io",
+      "name": "Milvus",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.cloud.zilliz.com"]
+    },
+    {
+      "domain": "minimax.io",
+      "name": "MiniMax",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["mmx-cli", "@minimax-ai/ai-sdk-provider", "vercel-minimax-ai-provider"],
+      "pypi": ["minimax-mcp"],
+      "env_keys": ["MINIMAX_API_KEY", "MINIMAX_API_HOST", "MINIMAX_BASE_URL"],
+      "api_hosts": ["api.minimax.io", "api.minimaxi.com"],
+      "mcp_servers": ["minimax-mcp-js", "minimax-mcp"]
+    },
+    {
+      "domain": "mintlify.com",
+      "name": "Mintlify",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["mintlify", "mint", "@mintlify/cli"],
+      "env_keys": ["MINTLIFY_SESSION_TOKEN", "MINTLIFY_API_URL"],
+      "api_hosts": ["mcp.mintlify.com"]
+    },
+    {
       "domain": "miro.com",
       "name": "Miro",
       "category": "productivity-saas",
@@ -780,6 +1230,15 @@
       "rubygems": ["mistral-ai"],
       "env_keys": ["MISTRAL_API_KEY"],
       "api_hosts": ["api.mistral.ai", "codestral.mistral.ai"]
+    },
+    {
+      "domain": "mixpanel.com",
+      "name": "Mixpanel",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["mixpanel", "mixpanel-browser", "mixpanel-react-native"],
+      "pypi": ["mixpanel", "mixpanel-utils", "mixpanel-headless"],
+      "api_hosts": ["api.mixpanel.com"]
     },
     {
       "domain": "modal.com",
@@ -811,6 +1270,16 @@
       "mcp_servers": ["@mondaydotcomorg/monday-api-mcp", "https://mcp.monday.com/mcp"]
     },
     {
+      "domain": "murf.ai",
+      "name": "Murf AI",
+      "category": "audio-voice",
+      "default_context": "api_sdk",
+      "npm": ["n8n-nodes-murf"],
+      "pypi": ["murf"],
+      "env_keys": ["MURF_API_KEY", "MURFDUB_API_KEY"],
+      "api_hosts": ["api.murf.ai", "global.api.murf.ai"]
+    },
+    {
       "domain": "n8n.io",
       "name": "n8n",
       "category": "automation-agents",
@@ -818,6 +1287,26 @@
       "npm": ["n8n", "n8n-core", "n8n-workflow"],
       "env_keys": ["N8N_API_KEY", "N8N_ENCRYPTION_KEY"],
       "mcp_servers": ["n8n-mcp"]
+    },
+    {
+      "domain": "neon.com",
+      "name": "Neon",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@neondatabase/serverless", "@neondatabase/api-client", "neonctl", "neon"],
+      "pypi": ["neon-api"],
+      "env_keys": ["NEON_API_KEY"],
+      "api_hosts": ["console.neon.tech"]
+    },
+    {
+      "domain": "netlify.com",
+      "name": "Netlify",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["netlify-cli", "netlify", "@netlify/functions", "@netlify/blobs", "@netlify/ai", "@netlify/sdk", "@netlify/api"],
+      "env_keys": ["NETLIFY_AUTH_TOKEN", "NETLIFY_SITE_ID", "NETLIFY_DATABASE_URL"],
+      "api_hosts": ["api.netlify.com", "mcp.netlify.com"],
+      "mcp_servers": ["@netlify/mcp"]
     },
     {
       "domain": "notion.com",
@@ -832,6 +1321,38 @@
       "env_keys": ["NOTION_API_KEY", "NOTION_TOKEN"],
       "api_hosts": ["api.notion.com", "mcp.notion.com"],
       "mcp_servers": ["@notionhq/notion-mcp-server", "https://mcp.notion.com/mcp"]
+    },
+    {
+      "domain": "notta.ai",
+      "name": "Notta",
+      "category": "meetings-notes",
+      "default_context": "api_sdk"
+    },
+    {
+      "domain": "novita.ai",
+      "name": "Novita AI",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["novita-sdk"],
+      "pypi": ["novita-sandbox"],
+      "env_keys": ["NOVITA_API_KEY", "NOVITA_DOMAIN"],
+      "api_hosts": ["api.novita.ai"]
+    },
+    {
+      "domain": "obsidian.md",
+      "name": "Obsidian",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["obsidian"]
+    },
+    {
+      "domain": "ollama.com",
+      "name": "Ollama",
+      "category": "llm-api",
+      "default_context": "api_sdk",
+      "npm": ["ollama"],
+      "pypi": ["ollama"],
+      "env_keys": ["OLLAMA_API_KEY", "OLLAMA_HOST"]
     },
     {
       "domain": "openai.com",
@@ -860,10 +1381,34 @@
       "api_hosts": ["openrouter.ai"]
     },
     {
+      "domain": "opus.pro",
+      "name": "OpusClip",
+      "category": "design-media",
+      "default_context": "api_sdk",
+      "api_hosts": ["mcp.opus.pro", "api.opus.pro"],
+      "mcp_servers": ["@opusclip/mcp"]
+    },
+    {
       "domain": "otter.ai",
       "name": "Otter.ai",
       "category": "meetings-notes",
       "default_context": "api_sdk"
+    },
+    {
+      "domain": "outreach.io",
+      "name": "Outreach",
+      "category": "writing-marketing",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.outreach.io"]
+    },
+    {
+      "domain": "pandadoc.com",
+      "name": "PandaDoc",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["pandadoc-node-client"],
+      "pypi": ["pandadoc-python-client"],
+      "api_hosts": ["api.pandadoc.com"]
     },
     {
       "domain": "perplexity.ai",
@@ -910,6 +1455,14 @@
       "mcp_servers": ["@pinecone-database/mcp"]
     },
     {
+      "domain": "pipedrive.com",
+      "name": "Pipedrive",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["pipedrive", "@pipedrive/app-extensions-sdk"],
+      "api_hosts": ["api.pipedrive.com", "oauth.pipedrive.com"]
+    },
+    {
       "domain": "poe.com",
       "name": "Poe",
       "category": "llm-api",
@@ -940,6 +1493,12 @@
       "mcp_servers": ["@posthog/mcp"]
     },
     {
+      "domain": "qdrant.tech",
+      "name": "Qdrant",
+      "category": "developer-platform",
+      "default_context": "api_sdk"
+    },
+    {
       "domain": "qodo.ai",
       "name": "Qodo",
       "category": "coding-assistant",
@@ -947,6 +1506,28 @@
       "npm": ["@qodo/command", "@qodo/gen"],
       "env_keys": ["QODO_API_KEY"],
       "api_hosts": ["api.qodo.ai", "api.gen.qodo.ai", "api.ng.command.qodo.ai"]
+    },
+    {
+      "domain": "quillbot.com",
+      "name": "QuillBot",
+      "category": "writing-marketing",
+      "default_context": "api_sdk"
+    },
+    {
+      "domain": "railway.com",
+      "name": "Railway",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@railway/cli", "railway"],
+      "env_keys": ["RAILWAY_TOKEN", "RAILWAY_API_TOKEN"],
+      "api_hosts": ["backboard.railway.com"]
+    },
+    {
+      "domain": "ramp.com",
+      "name": "Ramp",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.ramp.com", "demo-api.ramp.com", "mcp.ramp.com"]
     },
     {
       "domain": "raycast.com",
@@ -959,6 +1540,12 @@
       "domain": "read.ai",
       "name": "Read AI",
       "category": "meetings-notes",
+      "default_context": "api_sdk"
+    },
+    {
+      "domain": "reclaim.ai",
+      "name": "Reclaim.ai",
+      "category": "productivity-saas",
       "default_context": "api_sdk"
     },
     {
@@ -977,6 +1564,16 @@
       "default_context": "api_sdk",
       "env_keys": ["REMOVE_BG_API_KEY", "REMOVEBG_API_KEY"],
       "api_hosts": ["api.remove.bg"]
+    },
+    {
+      "domain": "render.com",
+      "name": "Render",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@renderinc/sdk"],
+      "pypi": ["render-sdk", "render"],
+      "env_keys": ["RENDER_API_KEY"],
+      "api_hosts": ["api.render.com"]
     },
     {
       "domain": "replicate.com",
@@ -1025,6 +1622,24 @@
       "api_hosts": ["api.rev.ai"]
     },
     {
+      "domain": "rippling.com",
+      "name": "Rippling",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["rest.ripplingapis.com", "api.rippling.com"]
+    },
+    {
+      "domain": "runpod.io",
+      "name": "Runpod",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["runpod-sdk"],
+      "pypi": ["runpod"],
+      "env_keys": ["RUNPOD_API_KEY", "RUNPOD_ENDPOINT_ID", "RUNPOD_POD_ID"],
+      "api_hosts": ["api.runpod.ai", "api.runpod.io", "mcp.runpod.io"],
+      "mcp_servers": ["@runpod/mcp-server"]
+    },
+    {
       "domain": "runway.com",
       "name": "Runway",
       "category": "design-media",
@@ -1033,6 +1648,22 @@
       "pypi": ["runwayml"],
       "env_keys": ["RUNWAYML_API_SECRET"],
       "api_hosts": ["api.dev.runwayml.com"]
+    },
+    {
+      "domain": "salesloft.com",
+      "name": "Salesloft",
+      "category": "writing-marketing",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.salesloft.com", "mcp.salesloft.com"]
+    },
+    {
+      "domain": "segment.com",
+      "name": "Segment (Twilio)",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@segment/analytics-node", "@segment/analytics-next", "@segment/public-api-sdk-typescript", "analytics-node"],
+      "pypi": ["segment-analytics-python", "analytics-python"],
+      "api_hosts": ["api.segment.io", "events.eu1.segmentapis.com", "api.segmentapis.com", "eu1.api.segmentapis.com"]
     },
     {
       "domain": "semrush.com",
@@ -1068,6 +1699,17 @@
       "mcp_servers": ["@modelcontextprotocol/server-slack"]
     },
     {
+      "domain": "smartsheet.com",
+      "name": "Smartsheet",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["smartsheet"],
+      "pypi": ["smartsheet-python-sdk"],
+      "env_keys": ["SMARTSHEET_ACCESS_TOKEN", "SMARTSHEET_API_HOST", "SMARTSHEET_API_KEY"],
+      "api_hosts": ["api.smartsheet.com", "api.smartsheet.eu", "api.smartsheetgov.com"],
+      "mcp_servers": ["@smartsheet/smar-mcp"]
+    },
+    {
       "domain": "snowflake.com",
       "name": "Snowflake Cortex AI",
       "category": "security-data",
@@ -1083,6 +1725,16 @@
       "default_context": "api_sdk",
       "npm": ["@sourcegraph/cody", "@sourcegraph/cody-agent"],
       "env_keys": ["SRC_ACCESS_TOKEN"]
+    },
+    {
+      "domain": "speechify.com",
+      "name": "Speechify",
+      "category": "audio-voice",
+      "default_context": "api_sdk",
+      "npm": ["@speechify/api", "@speechify/api-sdk"],
+      "pypi": ["speechify-api"],
+      "env_keys": ["SPEECHIFY_API_KEY"],
+      "api_hosts": ["api.speechify.ai"]
     },
     {
       "domain": "spellbook.com",
@@ -1101,6 +1753,20 @@
       "api_hosts": ["api.stability.ai"]
     },
     {
+      "domain": "stackblitz.com",
+      "name": "StackBlitz",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@stackblitz/sdk", "@webcontainer/api"]
+    },
+    {
+      "domain": "submagic.co",
+      "name": "Submagic",
+      "category": "design-media",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.submagic.co"]
+    },
+    {
       "domain": "suno.com",
       "name": "Suno",
       "category": "audio-voice",
@@ -1117,6 +1783,12 @@
       "env_keys": ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_ACCESS_TOKEN"],
       "api_hosts": ["api.supabase.com", "mcp.supabase.com"],
       "mcp_servers": ["@supabase/mcp-server-supabase", "https://mcp.supabase.com/mcp"]
+    },
+    {
+      "domain": "superhuman.com",
+      "name": "Superhuman",
+      "category": "productivity-saas",
+      "default_context": "api_sdk"
     },
     {
       "domain": "synthesia.io",
@@ -1167,6 +1839,15 @@
       "api_hosts": ["api.together.ai"]
     },
     {
+      "domain": "turso.tech",
+      "name": "Turso",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@tursodatabase/serverless", "@tursodatabase/sync", "@tursodatabase/api"],
+      "env_keys": ["TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"],
+      "api_hosts": ["api.turso.tech"]
+    },
+    {
       "domain": "typeform.com",
       "name": "Typeform",
       "category": "productivity-saas",
@@ -1175,6 +1856,33 @@
       "pypi": ["typeform"],
       "env_keys": ["TYPEFORM_TOKEN"],
       "api_hosts": ["api.typeform.com"]
+    },
+    {
+      "domain": "unstructured.io",
+      "name": "Unstructured",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["unstructured-client"],
+      "pypi": ["unstructured-client"],
+      "api_hosts": ["api.unstructuredapp.io", "platform.unstructuredapp.io"]
+    },
+    {
+      "domain": "upstash.com",
+      "name": "Upstash",
+      "category": "developer-platform",
+      "default_context": "api_sdk",
+      "npm": ["@upstash/redis", "@upstash/vector", "@upstash/qstash", "@upstash/workflow", "@upstash/ratelimit", "@upstash/search", "@upstash/box"],
+      "pypi": ["upstash-redis", "upstash-vector", "qstash", "upstash-workflow", "upstash-ratelimit"],
+      "env_keys": ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "UPSTASH_VECTOR_REST_URL", "UPSTASH_VECTOR_REST_TOKEN", "UPSTASH_SEARCH_REST_URL", "UPSTASH_SEARCH_REST_TOKEN", "QSTASH_TOKEN", "QSTASH_URL", "UPSTASH_BOX_API_KEY", "CONTEXT7_API_KEY"],
+      "api_hosts": ["qstash.upstash.io", "us-east-1.box.upstash.com", "mcp.context7.com"],
+      "mcp_servers": ["@upstash/context7-mcp"]
+    },
+    {
+      "domain": "usemotion.com",
+      "name": "Motion",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "api_hosts": ["api.usemotion.com"]
     },
     {
       "domain": "v0.app",
@@ -1244,6 +1952,12 @@
       "api_hosts": ["api.wandb.ai"]
     },
     {
+      "domain": "weaviate.io",
+      "name": "Weaviate",
+      "category": "developer-platform",
+      "default_context": "api_sdk"
+    },
+    {
       "domain": "webflow.com",
       "name": "Webflow",
       "category": "design-media",
@@ -1268,12 +1982,28 @@
       "default_context": "api_sdk"
     },
     {
+      "domain": "workday.com",
+      "name": "Workday",
+      "category": "productivity-saas",
+      "default_context": "api_sdk"
+    },
+    {
       "domain": "writesonic.com",
       "name": "Writesonic",
       "category": "writing-marketing",
       "default_context": "api_sdk",
       "env_keys": ["WRITESONIC_API_KEY"],
       "api_hosts": ["api.writesonic.com"]
+    },
+    {
+      "domain": "xero.com",
+      "name": "Xero",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["xero-node"],
+      "pypi": ["xero-python"],
+      "env_keys": ["XERO_CLIENT_ID", "XERO_CLIENT_SECRET", "XERO_CLIENT_BEARER_TOKEN"],
+      "mcp_servers": ["@xeroapi/xero-mcp-server"]
     },
     {
       "domain": "you.com",
@@ -1307,6 +2037,13 @@
       "env_keys": ["ZENDESK_API_TOKEN", "ZENDESK_SUBDOMAIN"]
     },
     {
+      "domain": "zoho.com",
+      "name": "Zoho",
+      "category": "productivity-saas",
+      "default_context": "api_sdk",
+      "npm": ["@zohocrm/nodejs-sdk-8.0", "@zohocrm/nodejs-sdk-2.0", "zcrmsdk"]
+    },
+    {
       "domain": "zoom.com",
       "name": "Zoom AI Companion",
       "category": "productivity-saas",
@@ -1315,6 +2052,13 @@
       "pypi": ["zoomus"],
       "env_keys": ["ZOOM_CLIENT_ID", "ZOOM_CLIENT_SECRET", "ZOOM_ACCOUNT_ID"],
       "api_hosts": ["api.zoom.us"]
+    },
+    {
+      "domain": "zoominfo.com",
+      "name": "ZoomInfo",
+      "category": "writing-marketing",
+      "default_context": "api_sdk",
+      "api_hosts": ["mcp.zoominfo.com"]
     }
   ]
 }

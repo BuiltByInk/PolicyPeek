@@ -1,0 +1,11 @@
+Source: https://www.kapwing.com/help/security-and-data-privacy-faq/
+Read: 2026-12-27T11:52:32Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Data Processing Agreement: Available for Enterprise customers
+
+AI Training: Kapwing does not train models on customer data. For Kapwing for Enterprise customers, we ensure that all data subprocessors also do not use data for training.
+
+Both are stored primarily in the United States (with exceptions for some foreign users) and are encrypted at REST and in transit by default.
+
+No. Kapwing does not train AI models on customer content or customer personal data.

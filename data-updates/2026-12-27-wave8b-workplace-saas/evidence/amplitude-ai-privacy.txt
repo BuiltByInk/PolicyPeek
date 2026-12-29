@@ -1,0 +1,12 @@
+Source: https://amplitude.com/docs/amplitude-ai/privacy-and-security
+Read: 2026-12-27T11:45:31.629Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Amplitude applies privacy, isolation, and no-training controls to every AI feature, including Agents. Agents operate inside authenticated Amplitude accounts, isolate each customer’s data and agent context, and never train third‑party models on customer data. When features use an external large language model (LLM), Amplitude enforces contractual no‑training controls and the broader platform remains covered by Amplitude’s Data Processing Addendum (DPA) and independent audits.
+
+Amplitude’s contracts with these LLMs prohibit them from using your data to train or improve their models.
+
+Amplitude has implemented zero data retention protocols with the LLMs that power Agents.
+
+If Amplitude provisions your organization in Amplitude’s EU data center, your data never leaves the EU when you use Amplitude’s AI features, including Agents.

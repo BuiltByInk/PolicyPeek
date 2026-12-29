@@ -1,0 +1,8 @@
+Source: https://mastra.ai/legal/dpa
+Read: 2026-12-27T20:11:58.455Z, live page, rendered in Chromium.
+Date on the page: Last Updated: Nov 19, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+[…] This DPA forms part of the Agreement. […]
+
+(b) Applicable Data Protection Laws means the privacy, data protection and data security laws and regulations applicable to Provider's Processing of Personal Data under the Agreement, including, as and to the extent applicable, the State Privacy Laws and GDPR.

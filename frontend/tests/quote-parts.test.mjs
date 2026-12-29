@@ -35,6 +35,7 @@ test("nested quotes stay inside the outer quote", () => {
 test("short fragments inside PolicyPeek's own sentence are not shown as clauses", () => {
   assert.deepEqual(unit('The terms license inputs to "train and improve" its products.'), []);
   assert.deepEqual(unit('It is "not for consumer use". It says: "We do not train on your inputs or outputs."'), ["We do not train on your inputs or outputs."]);
+  assert.deepEqual(unit('It asks "Do you train AI models on customer data?" and answers: "No, we do not."'), ["Do you train AI models on customer data?"]);
   assert.deepEqual(unit('"Internal Development" means when we improve the Platform.'), ['"Internal Development" means when we improve the Platform.']);
 });
 

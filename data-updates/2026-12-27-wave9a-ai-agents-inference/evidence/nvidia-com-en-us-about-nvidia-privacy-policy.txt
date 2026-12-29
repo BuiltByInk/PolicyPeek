@@ -1,0 +1,6 @@
+Source: https://www.nvidia.com/en-us/about-nvidia/privacy-policy/
+Read: 2026-12-27T20:12:56.274Z, live page, rendered in Chromium.
+Date on the page: Effective date September 22, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+We collect your information when you use NVIDIA software, including GeForce Experience, GeForce NOW […]

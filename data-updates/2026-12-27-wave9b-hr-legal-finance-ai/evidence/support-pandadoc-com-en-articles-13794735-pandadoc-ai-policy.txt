@@ -1,0 +1,10 @@
+Source: https://support.pandadoc.com/en/articles/13794735-pandadoc-ai-policy
+Read: 2026-12-27T20:12:08.404Z, live page, rendered in Chromium.
+Date on the page: November 2, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+November 2, 2026
+
+No. Customer Content is not used to train any AI LLMs. Anonymized and aggregated AI outputs, metadata and analytics such as usage data from your sessions may be used to improve our models unless you opt out of AI features.
+
+Yes, you can opt out of certain AI functionality at any time. Opting out is go-forward only — it stops new AI processing but does not delete anonymized data that has already been used for training.

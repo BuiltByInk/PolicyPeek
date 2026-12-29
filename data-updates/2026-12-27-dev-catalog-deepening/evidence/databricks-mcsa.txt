@@ -1,0 +1,6 @@
+Source: https://www.databricks.com/legal/mcsa
+Read: 2026-12-27T11:01:34.264Z, live page, rendered in Chromium.
+Date on the page: Last Updated February 20, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Data Protection. The terms of the DPA are incorporated by reference and shall apply to the processing of Personal Data as described in the DPA.

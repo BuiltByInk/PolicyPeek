@@ -1,0 +1,10 @@
+Source: https://www.intuit.com/privacy/statement/
+Read: 2026-12-27T20:13:47.625Z, live page, rendered in Chromium.
+Date on the page: Last Updated: November 23, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+When we say we process your data as a “platform,” we mean that when you choose to share data with us, or bring over information from third parties (like a bank or loan provider), Intuit uses that data together to power experiences across the Intuit Platform and products, not just within the individual offering(s) you’re using. This means that, for example, we may use your bookkeeping details from QuickBooks, contact and purchase history details from Mailchimp, certain information from TurboTax (with your consent where it's required), and/or recommendations from Credit Karma. The personal information we use in this centralized way may relate to you as an end user of our Services or as a customer or vendor of an Intuit customer whose personal information has been included in the Intuit Platform.
+
+Improve and develop our products and services by analyzing how they are used and interacted with, by training our artificial intelligence models and other machine learning models, as well as by assessing the use of and interactions with our Platform and certain content our customers send or display through the Platform, including by conducting data analytics to develop insights about you, your needs, and your preferences, so we can make more informed predictions, recommendations, and products for our customers.
+
+In the EEA: Intuit Inc., Intuit Limited and Mailchimp have each appointed Intuit Ireland Software Limited as its Representative in the European Union in accordance with Regulation (EU) 2016/679 (the "GDPR") (contact details can be found in the section below).

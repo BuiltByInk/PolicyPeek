@@ -1,5 +1,6 @@
-# PolicyPeek robots.txt — AI SEO keep vs block (2026-11-01)
-# Source: keep search/answer + brand-training crawlers; block pure training scrapers
+# PolicyPeek robots.txt — AI SEO keep vs block (2026-12-27)
+# Allow: search and AI answer bots, major AI training crawlers, link preview bots.
+# Block: the low-value scrapers and ad/SEO crawlers listed below. Everyone else is allowed.
 
 # --- KEEP: search + AI answer bots (cite/link) ---
 User-agent: Googlebot

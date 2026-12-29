@@ -32,6 +32,18 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 
 ---
 
+## Open (2026-12-27): found while finishing the wave 8 catalogue
+
+- [ ] **DeepSeek's API no longer fails the `api-zero-training` check.** Its new API plan row records EU data residency only and
+      leaves training `unclear`. A plan row replaces the card's verdict, so the API plan went from "Trains by default, you can opt
+      out" (a failure) to "Policy unclear" (a warning). Mistral's API plan already behaves this way. The row is in live D1 too.
+      Options: add a sourced training answer to the row, or make an `unclear` plan row fall back to the card's verdict. The second
+      changes how plans are judged, so nothing was changed.
+- [ ] **Rechecks can't keep up with 235 tools.** Five a run, each tool every 30 days, covers 150 tools (`MAX_RECHECKS_PER_RUN`
+      and `RECHECK_AFTER_DAYS`). Raising either costs more model calls or checks less often.
+- [ ] **The 91 vendors of waves 8 and 9 aren't in the nightly policy watcher.** The held package
+      `data-updates/2026-12-29-watcher-sync-wave8-wave9` adds them. Freshworks goes in switched off, because its page refuses the watcher.
+
 ## Open (2026-12-26): found in the post-launch QA
 
 - [ ] **Cloudflare hides email addresses in the HTML.** On 19 tool pages, opt-out addresses such as support@kling.ai are sent as
@@ -43,16 +55,16 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 
 ## Open (2026-12-25): found while finishing the launch catalogue
 
-- [ ] **14 cards have no policy facts in live D1** though the repo has them: apollo.io, asana.com, cohere.com, dust.tt, harvey.ai,
-      raycast.com, read.ai, recraft.ai, retool.com, rev.com, spellbook.com, supabase.com, tealhq.com, wordtune.com. A
-      `refresh-site.mjs` pull would blank them in `tools.json`. The regenerated
+- [ ] **9 cards have no policy facts in live D1** though the repo has them: apollo.io, asana.com, raycast.com, read.ai,
+      recraft.ai, retool.com, spellbook.com, tealhq.com, wordtune.com. (It was 14. The 27 December package added the other five.)
+      A `refresh-site.mjs` pull would blank them in `tools.json`. The regenerated
       `data-updates/2026-11-30-structured-facts/apply.sql` covers them, but needs your approval to run on live D1.
-- [ ] **Package 3f (`2026-12-25-wave3-verdict-corrections`) would refuse to run on live D1.** Its guard expects single quotes
-      around "Internal Development" in Dust's summary; the live row has double quotes. Refresh its `before.json` first.
+- [x] **Package 3f (`2026-12-25-wave3-verdict-corrections`) would refuse to run on live D1.** Replaced by
+      `2026-12-27-dev-catalog-deepening`, which is live. Don't run 3f.
 - [ ] **The 22 December opt-out package is live.** All ten cards say the opt-out is on the free plan. The 24 December review
       found the evidence too weak for eight: openai, jetbrains, granola, claude, kimi, mistral, kling, photoroom. The repo
       mirrors live. Keep them, or set those eight back to `unclear`.
-- [ ] **Extension update:** the content script now matches 144 sites (was 81). Chrome may ask existing users to approve this again.
+- [ ] **Extension update:** the content script now matches 228 sites (was 193 on 27 December, 144 on 25 December, 81 before). Chrome may ask existing users to approve this again.
 
 ## Open (2026-12-24): publishing the editor extension
 

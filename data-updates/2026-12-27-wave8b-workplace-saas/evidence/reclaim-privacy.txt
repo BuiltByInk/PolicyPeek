@@ -1,0 +1,10 @@
+Source: https://reclaim.ai/privacy
+Read: 2026-12-27T11:47:37.983Z, live page, rendered in Chromium.
+Date on the page: Last updated June 25, 2025
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We may aggregate and de-identify Personal Data as well as behavioral data and use the aggregated information to analyze the effectiveness of our Service, to improve and add features to our Service, and for other similar purposes.
+
+Generative AI Technologies: We will not use and will not authorize any of our third-party service providers to use your Personal Data (including your Calendar Data or App Data) to train any large language or other generative AI models unless we have separately and explicitly obtained your prior consent or you have expressly opted into our use of your Personal Data for such purposes through the Services.
+
+Reclaim uses Standard Contractual Clauses approved by the European Commission (and the equivalent standard contractual clauses for the UK where appropriate) for transfers to, among others, Australia, Canada, India, Japan, South Korea, and the United States. A copy of our Data Processing Addendum can be found at: https://reclaim.ai/dpa ;

@@ -1,0 +1,6 @@
+Source: https://www.getzep.com/legal/terms/
+Read: 2026-12-27T20:12:00.198Z, live page, rendered in Chromium.
+Date on the page: Last updated: August 17, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+5.2 Customer Data. Customer retains all right, title and interest in and to Customer Data. Customer hereby grants to Zep a non-exclusive, worldwide, perpetual, irrevocable, royalty-free and fully paid-up license to access, use, reproduce, modify, and create derivative works from Customer Data for any lawful purpose, including to provide the Zep Service, to train and improve machine learning and artificial intelligence models, and to develop and improve Zep's products and services.

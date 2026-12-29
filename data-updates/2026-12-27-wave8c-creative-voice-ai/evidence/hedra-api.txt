@@ -1,0 +1,5 @@
+Source: https://www.hedra.com/api-terms
+Read: 2026-12-27T11:52:33Z, live page, rendered in Chromium.
+Only the lines that hold a quote used here, in page order. Not a full page capture.
+
+Hedra does not claim ownership of any Customer Content, provided that Customer agrees that Hedra is entitled to use Customer Content to provide and improve the Solution, including improving and training any algorithmic models underpinning the Solution, and to share the Customer Content with AI Services as necessary to provide the Solution.

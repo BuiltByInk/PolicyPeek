@@ -1,0 +1,7 @@
+Source: https://stackblitz.com/privacy-policy
+Read: 2026-12-27T11:32:07.335Z, live page, read in a Chrome browser.
+Date on the page: Last Updated: December 2, 2026
+Where: Section 5.C, scope paragraph
+The quoted fragment only, word for word. Open the page for the rest of the clause.
+
+is not used for the model-development or dataset-licensing purposes described in this Section 5.C

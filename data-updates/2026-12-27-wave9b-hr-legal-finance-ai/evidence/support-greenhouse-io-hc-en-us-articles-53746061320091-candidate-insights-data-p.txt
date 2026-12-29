@@ -1,0 +1,6 @@
+Source: https://support.greenhouse.io/hc/en-us/articles/53746061320091-Candidate-Insights-Data-Processing-FAQ
+Read: 2026-12-27T20:12:14.756Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Customer Action: You are responsible for maintaining your own records of how your organization uses Candidate Insights. For sub-processor documentation and Greenhouse's security and compliance certifications, refer to your Greenhouse Data Processing Addendum and the Greenhouse Trust materials.

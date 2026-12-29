@@ -1,0 +1,8 @@
+Source: https://support.ironcladapp.com/en-us/articles/18170922-ironclad-ai-assist-faqs
+Read: 2026-12-27T20:12:08.419Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Does my customer data interpreted in AI Assist get used to train the model for other Ironclad customers?
+
+Yes. We will take care to ensure that Ironclad AI does not compromise any data security. We do this by following industry standards, including things like data anonymization and large training data sets.

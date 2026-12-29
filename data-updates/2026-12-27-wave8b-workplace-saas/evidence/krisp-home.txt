@@ -1,0 +1,6 @@
+Source: https://krisp.ai/
+Read: 2026-12-27T11:47:29.634Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Core voice processing happens on-device, meeting capture is bot-free, and customer data is not used for model training.
