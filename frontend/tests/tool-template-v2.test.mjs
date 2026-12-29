@@ -118,14 +118,14 @@ test("JSON-LD: datePublished, isBasedOn and the Elliot Inkley reviewer only for 
 
 test("JSON-LD: a card that went live after its last check still shows datePublished (the go-live date)", () => {
   const after = tools.filter((t) => typeof t.last_checked_at === "string" && firstPub[t.domain] && firstPub[t.domain] > t.last_checked_at.slice(0, 10));
-  assert.ok(after.length > 0, "the data has at least one card published after its last check (e.g. Canva, Descript, Synthesia)");
+  assert.ok(after.length > 0, "the data has at least one card published after its last check (e.g. Canva, Descript)");
   for (const t of after) {
     const wp = ldBlocks(page(t)).find((b) => b["@type"] === "WebPage");
     assert.equal(wp.datePublished, firstPub[t.domain], `${t.domain}: datePublished`);
     assert.equal(wp.dateModified.slice(0, 10), t.last_checked_at.slice(0, 10), `${t.domain}: dateModified stays the check date`);
     assert.ok(wp.datePublished > wp.dateModified.slice(0, 10), `${t.domain}: published after checked`);
   }
-  for (const d of ["canva.com", "descript.com", "synthesia.io"]) {
+  for (const d of ["canva.com", "descript.com"]) {
     const t = tools.find((x) => x.domain === d);
     const wp = ldBlocks(page(t)).find((b) => b["@type"] === "WebPage");
     assert.equal(wp.datePublished, "2026-12-02", `${d}: went live 2 Dec`);

@@ -326,6 +326,35 @@ const jsonLd = {
       }
     }
 
+    /** Goes to the Stripe billing portal. Returns why it couldn't, or null when the browser is on its way there. */
+    async function openBillingPortal(): Promise<"unavailable" | "unreachable" | null> {
+      try {
+        const token = getSessionToken();
+        const res = await fetch(`${apiBase}/v1/billing/portal`, {
+          method: "POST",
+          credentials: "include",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        const data = (await res.json()) as { portal_url?: string; error?: string };
+        if (!res.ok || !isAllowedStripeUrl(data.portal_url, "billing.stripe.com")) return "unavailable";
+        window.location.href = data.portal_url;
+        return null;
+      } catch {
+        return "unreachable";
+      }
+    }
+
+    /** Checkout refused because Stripe already bills this customer. Plan changes happen in the billing portal. */
+    async function manageExistingSubscription(button?: HTMLButtonElement) {
+      if (panel) panel.hidden = true;
+      if (button) button.textContent = "Opening billing portal…";
+      showBanner("You already have a subscription. Opening the Stripe billing portal, where you can change your plan…");
+      if (await openBillingPortal()) {
+        showBanner("You already have a subscription, so nothing was charged. We couldn't open the Stripe billing portal. Try again in a moment, or email hello@getpolicypeek.com to change your plan.");
+        checkoutBanner?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
     async function startCheckout(plan: "starter" | "pro", button?: HTMLButtonElement) {
       const originalLabel = button?.textContent || "";
       if (button) {
@@ -346,6 +375,10 @@ const jsonLd = {
         const data = (await res.json()) as { checkout_url?: string; error?: string };
         if (res.ok && isAllowedStripeUrl(data.checkout_url, "checkout.stripe.com")) {
           window.location.href = data.checkout_url;
+          return;
+        }
+        if (res.status === 409 && data.error === "existing_subscription") {
+          await manageExistingSubscription(button);
           return;
         }
         openFallbackActivate(plan);
@@ -444,23 +477,13 @@ const jsonLd = {
     });
 
     portalBtn?.addEventListener("click", async () => {
-      const token = getSessionToken();
-      if (!token) return;
+      if (!getSessionToken()) return;
       if (accountMsg) accountMsg.textContent = "Opening Stripe billing portal…";
-      try {
-        const res = await fetch(`${apiBase}/v1/billing/portal`, {
-          method: "POST",
-          credentials: "include",
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = (await res.json()) as { portal_url?: string; error?: string };
-        if (res.ok && isAllowedStripeUrl(data.portal_url, "billing.stripe.com")) {
-          window.location.href = data.portal_url;
-          return;
-        }
-        if (accountMsg) accountMsg.textContent = "No active Stripe billing profile found for this account.";
-      } catch {
-        if (accountMsg) accountMsg.textContent = "Could not reach billing portal.";
+      const problem = await openBillingPortal();
+      if (problem && accountMsg) {
+        accountMsg.textContent = problem === "unavailable"
+          ? "No active Stripe billing profile found for this account."
+          : "Could not reach billing portal.";
       }
     });
 

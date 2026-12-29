@@ -12,6 +12,20 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-27: Wave 8 catalogue, 144 to 199 tools (built and tested locally, not deployed)
+
+- **Catalogue:** 55 new vendors and nine verdict changes from the 27 December packages, pulled from live D1. Structured facts,
+  categories, dataset snapshot, dataset changelog and the bundled CLI, MCP, extension and Action data are rebuilt to match.
+- **Registry:** 55 new vendors in `catalog-fingerprints.json`. Libraries that people can run against their own server (LiteLLM,
+  Qdrant, Milvus, Weaviate and similar) are left out on purpose, because finding one doesn't show that the vendor is used.
+- **Aliases:** `railway.app` and `neon.tech` show Railway's and Neon's cards. `*.up.railway.app` shows nothing, because those are
+  apps run by Railway's customers.
+- **Guides:** six guides corrected for the new verdicts of Replit, Supabase, InVideo, Synthesia and GitHub Copilot Business.
+- **Pricing:** someone who already subscribes and clicks a plan now goes to the Stripe billing portal. If the portal can't be
+  opened, the page says nothing was charged. It used to say that live checkout wasn't enabled.
+- **Policy facts rollback:** it now removes 9 rows, not 14, because five of those cards have their own rows in live D1.
+- **Tool pages:** a short reply such as "No, we do not." is no longer shown as a clause of its own.
+
 ## 2026-12-26: Remaining P1s from the live QA (built and tested locally, not deployed)
 
 - **Company-wide cards** (Amazon, Atlassian, Google, Microsoft, Vercel) show "Trains on user data: Varies by product". It was

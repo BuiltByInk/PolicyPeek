@@ -1,7 +1,129 @@
 [
   {
+    "date": "2026-12-27",
+    "commit": "f6ef8ad",
+    "added": [
+      "Amplitude",
+      "Apify",
+      "Auth0",
+      "Beautiful.ai",
+      "Braze",
+      "Calendly",
+      "Civitai",
+      "Clerk",
+      "Cloudflare",
+      "Composio",
+      "Craft",
+      "D-ID",
+      "Fathom",
+      "Fly.io",
+      "Freepik (now Magnific)",
+      "Front",
+      "Gamma",
+      "Hailuo AI",
+      "Hedra",
+      "Help Scout",
+      "Kapwing",
+      "Klaviyo",
+      "Krisp",
+      "LanguageTool",
+      "LiteLLM",
+      "LlamaIndex (LlamaCloud, LlamaParse)",
+      "Lucid (Lucidchart, Lucidspark)",
+      "Magnific",
+      "Make",
+      "Milvus",
+      "MiniMax",
+      "Mixpanel",
+      "Motion",
+      "Murf AI",
+      "Neon",
+      "Netlify",
+      "Notta",
+      "Obsidian",
+      "OpusClip",
+      "Pipedrive",
+      "Qdrant",
+      "QuillBot",
+      "Railway",
+      "Reclaim.ai",
+      "Render",
+      "Segment (Twilio)",
+      "Smartsheet",
+      "Speechify",
+      "StackBlitz",
+      "Submagic",
+      "Superhuman",
+      "Turso",
+      "Unstructured",
+      "Upstash",
+      "Weaviate"
+    ],
+    "removed": [],
+    "moved": [],
+    "verdict_changes": [
+      {
+        "tool": "Cohere",
+        "from": "compliant",
+        "to": "not_compliant"
+      },
+      {
+        "tool": "Databricks",
+        "from": "unrated",
+        "to": "not_compliant"
+      },
+      {
+        "tool": "Dust",
+        "from": "not_compliant",
+        "to": "compliant"
+      },
+      {
+        "tool": "Harvey",
+        "from": "not_compliant",
+        "to": "compliant"
+      },
+      {
+        "tool": "InVideo",
+        "from": "not_compliant",
+        "to": "compliant_with_caveats"
+      },
+      {
+        "tool": "Replit AI",
+        "from": "unrated",
+        "to": "not_compliant"
+      },
+      {
+        "tool": "Rev",
+        "from": "compliant",
+        "to": "not_compliant"
+      },
+      {
+        "tool": "Supabase",
+        "from": "not_compliant",
+        "to": "compliant"
+      },
+      {
+        "tool": "Synthesia",
+        "from": "unrated",
+        "to": "compliant"
+      }
+    ],
+    "facts_added": 0,
+    "facts_updated": 9,
+    "counts": {
+      "rated_tools": 198,
+      "by_verdict": {
+        "compliant": 60,
+        "compliant_with_caveats": 43,
+        "not_compliant": 32,
+        "shared_domain_unverified": 13,
+        "unrated": 50
+      }
+    }
+  },
+  {
     "date": "2026-12-25",
-    "commit": "dd9ac56",
+    "commit": "86a6507",
     "added": [
       "Airtable",
       "Arize AI",

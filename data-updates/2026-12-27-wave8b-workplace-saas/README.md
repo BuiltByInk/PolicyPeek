@@ -1,5 +1,7 @@
 # Wave 8b vendor cards: workplace SaaS, 27 December 2026
 
+> **Update, 27 December 2026: this package is live.** The text below was written before it was applied.
+
 **HELD.** 20 new cards from a brief of 20 vendors. Nothing has been run on any D1, and the live site is unchanged.
 
 | Vendor | Verdict | Why |

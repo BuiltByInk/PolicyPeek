@@ -73,7 +73,8 @@ test("shared_domain is 1 on exactly the shared cards, and those state no structu
 
 test("no vendor here is in an earlier package that adds cards", () => {
   const dir = new URL("../../data-updates/", import.meta.url);
-  const earlier = readdirSync(dir).filter((d) => d < "2026-12-27-wave8c" && readdirSync(new URL(`${d}/`, dir)).includes("apply.sql")).map((d) => read(`data-updates/${d}/apply.sql`)).join("\n");
+  const earlier = readdirSync(dir).filter((d) => d < "2026-12-27-wave8c" && d !== "2026-11-30-structured-facts" && // covers every card, new ones included
+     readdirSync(new URL(`${d}/`, dir)).includes("apply.sql")).map((d) => read(`data-updates/${d}/apply.sql`)).join("\n");
   assert.ok(earlier.includes("'docusign.com'"));
   for (const d of [...domains, ...NOT_READ]) assert.ok(!earlier.includes(`'${d}'`), d);
 });

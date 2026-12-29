@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, it } from "node:test";
-import { DOMAIN_ALIASES as BACKEND_ALIASES } from "../../backend/src/domainAliases.ts";
-import { aliasTarget, DOMAIN_ALIASES } from "../aliases.js";
+import { aliasTarget as backendAliasTarget, CUSTOMER_HOSTS as BACKEND_CUSTOMER_HOSTS, DOMAIN_ALIASES as BACKEND_ALIASES } from "../../backend/src/domainAliases.ts";
+import { aliasTarget, CUSTOMER_HOSTS, DOMAIN_ALIASES } from "../aliases.js";
 import { matchesFor } from "../scripts/sync-manifest-matches.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -145,6 +145,17 @@ describe("domain aliases", () => {
     }
     assert.deepEqual(requests, []);
     assert.deepEqual(store, {}, "no visit is recorded");
+  });
+  it("shows nothing on an app that one of Railway's customers runs", async () => {
+    assert.deepEqual(CUSTOMER_HOSTS, BACKEND_CUSTOMER_HOSTS);
+    assert.deepEqual(manifest.content_scripts[0].exclude_matches, CUSTOMER_HOSTS.map((h) => `https://*.${h}/*`));
+    for (const host of ["up.railway.app", "shop.up.railway.app"]) {
+      assert.equal(aliasTarget(host), null, host);
+      assert.equal(backendAliasTarget(host), null, host);
+      assert.ok(!(await page(`https://${host}/`)), host);
+    }
+    assert.equal(aliasTarget("railway.app"), "railway.com");
+    assert.equal(aliasTarget("console.neon.tech"), "neon.com");
   });
   it("covers only the alias and its subdomains", () => {
     for (const host of ["notchatgpt.com", "chatgpt.com.evil.example", "claude.ai.example", "ai", "constructor", "character.ai"]) assert.equal(aliasTarget(host), null, host);

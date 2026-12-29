@@ -1,5 +1,7 @@
 # Developer tools and verdict corrections, 27 December 2026
 
+> **Update, 27 December 2026: this package is live.** The text below was written before it was applied.
+
 **HELD. Nine verdict changes and 30 plan rows, for Elliot to approve.** Nothing here has been run on any D1, and the
 live site is unchanged. Every vendor page was read live on 27 December 2026 (UTC).
 
