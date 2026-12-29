@@ -186,7 +186,7 @@ describe.skipIf(!DatabaseSync)("submit flow, end to end", () => {
     vi.unstubAllGlobals();
   });
 
-  it("valid new domain, unfavourable result: accepted, auto-published, visible in lookup", async () => {
+  it("valid new domain, unfavourable result: accepted, queued for human review, visible after admin approve", async () => {
     const w = makeWorld();
     sitePolicy("acme-ai.com", "https://acme-ai.com/privacy", NOT_COMPLIANT);
 
@@ -195,6 +195,13 @@ describe.skipIf(!DatabaseSync)("submit flow, end to end", () => {
     expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
     expect(res.body).toMatchObject({ domain: "acme-ai.com", status: "pending", is_recheck: false });
 
+    expect((await w.lookup("acme-ai.com")).status).toBe(404);
+    const row = (await w.pending()).body.pending_checks[0];
+    expect(row).toMatchObject({ domain: "acme-ai.com", status: "extracted" });
+    expect(row.queue_reason).toContain("brand-new domain with a training verdict (not_compliant)");
+
+    const approved = await w.approve(row.id);
+    expect(approved.status).toBe(200);
     const look = await w.lookup("acme-ai.com");
     expect(look.status).toBe(200);
     // The website's poll only accepts a hit whose matched_domain equals what it submitted.
@@ -226,7 +233,7 @@ describe.skipIf(!DatabaseSync)("submit flow, end to end", () => {
     expect(queue.body.pending_checks).toHaveLength(1);
     const row = queue.body.pending_checks[0];
     expect(row).toMatchObject({ domain: "goodtool.io", status: "extracted" });
-    expect(row.queue_reason).toContain("brand-new domain with a favourable verdict");
+    expect(row.queue_reason).toContain("brand-new domain with a training verdict");
 
     const approved = await w.approve(row.id);
     expect(approved.status).toBe(200);
@@ -249,11 +256,18 @@ describe.skipIf(!DatabaseSync)("submit flow, end to end", () => {
     expect((await w.lookup("midjourney.com")).body.compliance_status).toBe("not_compliant");
   });
 
-  it("www. policy link for a bare domain still auto-publishes", async () => {
+  it("www. policy link for a bare domain is accepted without an odd-host hold (recheck auto-publishes after approval)", async () => {
     const w = makeWorld();
     sitePolicy("wwwtool.com", "https://www.wwwtool.com/privacy", NOT_COMPLIANT);
-    expect((await w.submit({ domain: "wwwtool.com", source_url: "https://www.wwwtool.com/privacy" })).status).toBe(202);
+    expect((await w.submit({ domain: "wwwtool.com", source_url: "https://www.wwwtool.com/privacy" }, "203.0.113.1")).status).toBe(202);
+    const row = (await w.pending()).body.pending_checks[0];
+    expect(row.queue_reason).toContain("brand-new domain with a training verdict");
+    expect(row.queue_reason).not.toContain("www.wwwtool.com");
+    await w.approve(row.id);
     expect((await w.lookup("wwwtool.com")).body.compliance_status).toBe("not_compliant");
+    // Recheck from the same www. policy link auto-publishes.
+    expect((await w.submit({ domain: "wwwtool.com", source_url: "https://www.wwwtool.com/privacy" }, "203.0.113.2")).status).toBe(202);
+    expect(w.pendingRows()[1].status).toBe("approved");
   });
 
   it("invalid domain or mismatched link: 400 with a specific error, nothing queued, daily check not used", async () => {
@@ -353,6 +367,7 @@ describe.skipIf(!DatabaseSync)("submit flow, end to end", () => {
     const w = makeWorld();
     sitePolicy("acme-ai.com", "https://acme-ai.com/privacy", NOT_COMPLIANT);
     await w.submit({ domain: "acme-ai.com", source_url: "https://acme-ai.com/privacy" }, "203.0.113.1");
+    await w.approve(1);
     const changelogBefore = (w.db.prepare("SELECT COUNT(*) AS n FROM compliance_changelog").get() as { n: number }).n;
 
     const again = await w.submit({ domain: "acme-ai.com", source_url: "https://acme-ai.com/privacy" }, "203.0.113.2");
@@ -395,6 +410,9 @@ describe.skipIf(!DatabaseSync)("submit flow, end to end", () => {
     const fresh = await w.submit({ domain: "broken.ai", source_url: "https://broken.ai/p" }, "203.0.113.9");
     expect(fresh.status).toBe(202);
     expect(fresh.body.already_queued).toBeUndefined();
+    const extracted = w.pendingRows().find((r) => r.domain === "broken.ai" && r.status === "extracted");
+    expect(extracted).toBeDefined();
+    await w.approve(extracted!.id);
     expect((await w.lookup("broken.ai")).body.compliance_status).toBe("not_compliant");
   });
 
@@ -587,8 +605,8 @@ describe.skipIf(!DatabaseSync)("submit flow, end to end", () => {
     expect(heldBody.text).toContain("Proposed verdict: Doesn't train on your data");
     expect(heldBody.text).not.toContain("203.0.113.20");
 
-    sitePolicy("auto-tool.com", "https://auto-tool.com/privacy", NOT_COMPLIANT);
-    expect((await w.submit({ domain: "auto-tool.com", source_url: "https://auto-tool.com/privacy" }, "203.0.113.21")).status).toBe(202);
+    await w.approve(1);
+    expect((await w.submit({ domain: "held-tool.com", source_url: "https://held-tool.com/privacy" }, "203.0.113.21")).status).toBe(202);
     expect(w.pendingRows()[1].status).toBe("approved");
     expect(email.send).toHaveBeenCalledTimes(1); // still only the held alert
 

@@ -41,8 +41,7 @@ describe("batch submissions hold first-time domains for review", () => {
     const { env, statements } = makeEnv();
     await runExtraction(env, 1, "acme.com", null, "https://acme.com/privacy", false, false, false, POLICY, null);
     expect(published(statements)).toBe(false);
-    const note = statements.find((s) => s.sql.startsWith("UPDATE pending_checks SET extraction_error"));
-    expect(String(note!.args[0])).toContain("brand-new domain with a training verdict");
+    expect(statements.some((s) => s.sql.includes("status = 'extracted'"))).toBe(true);
   });
 
   it("control: without the flag, a first-time shared-domain result still auto-publishes", async () => {
