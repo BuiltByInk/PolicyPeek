@@ -65,18 +65,17 @@ export function evaluateAutoPublish(
       reason: "sourced from a Wayback Machine snapshot, not the live page -- always gets a human look",
     };
   }
-  // A favourable badge (green or teal) for a domain that has never been
-  // published always gets a human look first (Elliot, 2026-09-19). Anyone can
-  // submit a domain they control, and a scam site with a clean-looking page
-  // must not be able to show a green badge in the extension without a person
-  // reading it. An unfavourable or unrated first result can still publish by
-  // itself, and a recheck of an existing entry is governed by the flip rule
+  // Any training verdict (green, teal, or red) for a domain that has never been
+  // published always gets a human look first (Elliot, 2026-09-19; expanded to
+  // include not_compliant on 2026-12-29 so an automated check never publishes a
+  // red "trains on your data" badge on a new tool without a person verifying
+  // the source). A recheck of an existing entry is governed by the flip rule
   // below.
-  if (!opts.isRecheck && (verdict === "compliant" || verdict === "compliant_with_caveats")) {
+  if (!opts.isRecheck && (verdict === "compliant" || verdict === "compliant_with_caveats" || verdict === "not_compliant")) {
     return {
       eligible: false,
       verdict,
-      reason: `brand-new domain with a favourable verdict (${verdict}) -- always gets a human look before a green or teal badge goes live`,
+      reason: `brand-new domain with a training verdict (${verdict}) -- always gets a human look before a badge goes live`,
     };
   }
   if (facts.trains_on_user_data === null) {
