@@ -1,5 +1,62 @@
 [
   {
+    "date": "2026-12-29",
+    "commit": "3b4bbd6",
+    "added": [
+      "Aircall",
+      "Anyscale",
+      "Ashby",
+      "BambooHR",
+      "Baseten",
+      "Brex",
+      "CrewAI",
+      "Deel",
+      "DeepInfra",
+      "Dify",
+      "Freshworks",
+      "GitBook",
+      "Graphite",
+      "Greenhouse",
+      "Greptile",
+      "Intuit",
+      "Ironclad",
+      "LM Studio",
+      "Lambda",
+      "Lepton AI (NVIDIA DGX Cloud Lepton)",
+      "Mastra",
+      "Mem0",
+      "Mintlify",
+      "Novita AI",
+      "Ollama",
+      "Outreach",
+      "PandaDoc",
+      "Ramp",
+      "Rippling",
+      "Runpod",
+      "Salesloft",
+      "Workday",
+      "Xero",
+      "Zep",
+      "Zoho",
+      "ZoomInfo"
+    ],
+    "removed": [],
+    "moved": [],
+    "verdict_changes": [],
+    "facts_added": 0,
+    "facts_updated": 0,
+    "counts": {
+      "rated_tools": 234,
+      "by_verdict": {
+        "compliant": 77,
+        "compliant_with_caveats": 48,
+        "not_compliant": 36,
+        "shared_domain_unverified": 16,
+        "unrated": 57
+      }
+    }
+  },
+  {
     "date": "2026-12-27",
     "commit": "f6ef8ad",
     "added": [
