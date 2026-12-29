@@ -1,0 +1,6 @@
+Source: https://sentry.io/legal/dpa/
+Read: 2026-12-29T22:43:51.903Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Data Processing Addendum (this “DPA”) is entered into by and between Functional Software, Inc. d/b/a Sentry (“Sentry”, “we”, or “us”) and the party that electronically accepts or otherwise agrees or opts-in to this DPA (“Customer”, or “you”). This DPA is effective as of the date electronically agreed and accepted by you.

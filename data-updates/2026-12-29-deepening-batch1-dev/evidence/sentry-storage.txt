@@ -1,0 +1,8 @@
+Source: https://docs.sentry.io/organization/data-storage-location/
+Read: 2026-12-29T22:43:54.335Z, live page, rendered in Chromium.
+Date on the page: Last updated: October 22, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+You can choose where to store your data when you’re setting up your Sentry account by selecting from the dropdown menu under "Data Storage Location" in the "Create a New Organization" section.
+
+European Union (EU)	EU	Frankfurt, Germany

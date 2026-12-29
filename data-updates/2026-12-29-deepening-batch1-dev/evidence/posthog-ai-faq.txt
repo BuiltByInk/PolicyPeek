@@ -1,0 +1,8 @@
+Source: https://posthog.com/docs/posthog-ai/faq
+Read: 2026-12-29T22:44:00.547Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Third-party providers, no. DPA §2.1.3 prohibits subprocessors from using your data to fine-tune, train, or develop their models, and that covers chat content as well as event data. PostHog does train its own models on anonymized data. That's a separate setting, "Enable AI training on anonymized data", and you can disable it.
+
+We can't yet promise zero data retention (ZDR) on our AI features, because the underlying model providers don't consistently offer it. Retention windows are those providers' defaults.

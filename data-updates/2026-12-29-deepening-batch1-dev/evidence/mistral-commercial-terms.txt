@@ -1,0 +1,6 @@
+Source: https://legal.mistral.ai/terms/commercial-terms-of-service/
+Read: 2026-12-29T22:46:10.397Z, live page, rendered in Chromium.
+Date on the page: Effective: September 25, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+12.3. Mistral AI as Data Processor. If Customer uses the Mistral AI Products on Mistral Infrastructure, Mistral AI may Process Personal Data on behalf of Customer as a Data Processor. In such case, the Data Processing Agreement available at https://legal.mistral.ai/terms/data-processing-addendum (or such other URL as Mistral AI may provide from time to time) will apply between the Parties.

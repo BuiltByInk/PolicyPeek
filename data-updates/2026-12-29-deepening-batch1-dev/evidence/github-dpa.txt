@@ -1,0 +1,6 @@
+Source: https://github.com/customer-terms/github-data-protection-agreement
+Read: 2026-12-29T22:43:06.244Z, live page, rendered in Chromium.
+Date on the page: Version: October 2025
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+A. This DPA applies to all Online Services except:

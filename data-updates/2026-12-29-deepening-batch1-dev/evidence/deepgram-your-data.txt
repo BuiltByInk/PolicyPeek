@@ -1,0 +1,6 @@
+Source: https://developers.deepgram.com/trust-security/your-data
+Read: 2026-12-29T22:45:18.183Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Opting out gives you zero data retention: Deepgram does not store your audio, text, transcripts, or synthesized audio after the response is returned. Request metadata and usage logs are still recorded, as described above.

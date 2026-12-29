@@ -1,0 +1,6 @@
+Source: https://posthog.com/docs/privacy/data-storage
+Read: 2026-12-29T22:46:04.996Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+AI events	The large properties of $ai_ events, like prompts and outputs, are deleted after 30 days. See AI event data retention.

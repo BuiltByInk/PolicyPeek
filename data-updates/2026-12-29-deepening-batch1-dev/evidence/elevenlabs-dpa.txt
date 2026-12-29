@@ -1,0 +1,6 @@
+Source: https://elevenlabs.io/dpa
+Read: 2026-12-29T22:43:43.146Z, live page, rendered in Chromium.
+Date on the page: Last Updated: 8 December 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This ElevenLabs Data Processing Addendum (“DPA”) forms part of the agreement between the Customer and ElevenLabs that references or otherwise incorporates this DPA. This DPA may be updated by ElevenLabs from time to time to the extent permitted by applicable law. For entities using Self-Serve Services (defined below), references to “Agreement” herein refer to the Terms, and references to “Customer” herein refer to “you” as provided in the Terms.

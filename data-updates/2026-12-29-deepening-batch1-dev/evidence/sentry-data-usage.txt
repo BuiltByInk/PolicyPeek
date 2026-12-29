@@ -1,0 +1,8 @@
+Source: https://docs.sentry.io/security-legal-pii/security/service-data-usage/
+Read: 2026-12-29T22:43:53.595Z, live page, rendered in Chromium.
+Date on the page: Last updated: September 23, 2025
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Access Type	Is the underlying data identifiable?	Who will this data (or any output) be shared with?	Will this data be used for training Sentry models?	Will this data be used to train 3rd party models?
+
+Non-identifying data	No	Other Sentry customers*	Yes	No

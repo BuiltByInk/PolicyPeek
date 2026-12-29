@@ -1,0 +1,6 @@
+Source: https://platform.claude.com/docs/en/manage-claude/data-residency
+Read: 2026-12-29T22:43:06.760Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Workspace geo is set when you create a workspace and can’t be changed afterward. Currently, "us" is the only available workspace geo.
