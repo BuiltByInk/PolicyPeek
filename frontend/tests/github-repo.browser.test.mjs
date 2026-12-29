@@ -38,7 +38,7 @@ after(async () => {
 const REPO = {
   "package.json": '{"dependencies":{"openai":"4"}}',
   "requirements.txt": "anthropic==1\n",
-  Dockerfile: "FROM ollama/ollama\n",
+  Dockerfile: "FROM vllm/vllm-openai\n",
   ".env": "OPENAI_API_KEY=s3cret",
   "README.md": "hi",
 };
@@ -96,7 +96,7 @@ test("a repo address fills the stack, and Undo brings the old one back", { skip 
   assert.equal(github.length, 0, "nothing is asked before the visitor does");
   await scan(page, "https://github.com/acme/app");
   const msg = await text(page, MSG, /Only the top folder/);
-  assert.match(msg, /package\.json: Added [^.]+\.requirements\.txt: Added [^.]+\.Dockerfile: No AI vendors we know were found\. Not rated yet: Ollama\./);
+  assert.match(msg, /package\.json: Added [^.]+\.requirements\.txt: Added [^.]+\.Dockerfile: No AI vendors we know were found\. Not rated yet: vLLM\./);
   assert.deepEqual(await stack(page), ["claude.com", "openai.com"]);
   assert.equal(await page.isChecked('input[value="api_sdk"]'), true);
   assert.match(await alt(page), /^AI Privacy Scorecard for acme\/app: 2 vendors on API \/ SDK terms\..*1 more found, not rated yet/);

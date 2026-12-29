@@ -26,15 +26,15 @@ export const CATEGORIES: Category[] = [
     name: "AI coding tools",
     title: "AI coding tools: which train on your data?",
     description: "PolicyPeek badges for AI coding tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["github.com", "cursor.com", "sourcegraph.com", "amazon.com", "tabnine.com", "windsurf.com", "replit.com", "jetbrains.com", "bolt.new", "lovable.dev", "v0.app", "base44.com", "abacus.ai", "supabase.com", "retool.com", "augmentcode.com", "coderabbit.ai", "cognition.ai", "continue.dev", "qodo.ai"],
+    domains: ["github.com", "cursor.com", "sourcegraph.com", "amazon.com", "tabnine.com", "windsurf.com", "replit.com", "jetbrains.com", "bolt.new", "lovable.dev", "v0.app", "base44.com", "abacus.ai", "supabase.com", "retool.com", "augmentcode.com", "coderabbit.ai", "cognition.ai", "continue.dev", "qodo.ai", "graphite.com", "greptile.com"],
   },
   {
     slug: "developer",
     name: "AI developer platforms",
     title: "AI developer platforms: which train on your data?",
     pageTitle: "Developer platforms: which train on data?",
-    description: "PolicyPeek badges for AI model APIs, hosting, data, sign-in and monitoring platforms in the catalog, sourced from each vendor's own published policy.",
-    domains: ["arize.com", "braintrust.dev", "browserbase.com", "cerebras.ai", "databricks.com", "datadoghq.com", "e2b.dev", "exa.ai", "fal.ai", "firecrawl.dev", "fireworks.ai", "groq.com", "helicone.ai", "huggingface.co", "langchain.com", "langfuse.com", "modal.com", "openrouter.ai", "pinecone.io", "portkey.ai", "posthog.com", "replicate.com", "sentry.io", "snowflake.com", "tavily.com", "together.ai", "vercel.com", "voyageai.com", "wandb.ai", "apify.com", "auth0.com", "clerk.com", "cloudflare.com", "composio.dev", "fly.io", "litellm.ai", "llamaindex.ai", "milvus.io", "neon.com", "netlify.com", "qdrant.tech", "railway.com", "render.com", "stackblitz.com", "turso.tech", "unstructured.io", "upstash.com", "weaviate.io"],
+    description: "PolicyPeek badges for AI model, agent, hosting, data, docs and monitoring platforms in the catalog, sourced from each vendor's own policy.",
+    domains: ["arize.com", "braintrust.dev", "browserbase.com", "cerebras.ai", "databricks.com", "datadoghq.com", "e2b.dev", "exa.ai", "fal.ai", "firecrawl.dev", "fireworks.ai", "groq.com", "helicone.ai", "huggingface.co", "langchain.com", "langfuse.com", "modal.com", "openrouter.ai", "pinecone.io", "portkey.ai", "posthog.com", "replicate.com", "sentry.io", "snowflake.com", "tavily.com", "together.ai", "vercel.com", "voyageai.com", "wandb.ai", "apify.com", "auth0.com", "clerk.com", "cloudflare.com", "composio.dev", "fly.io", "litellm.ai", "llamaindex.ai", "milvus.io", "neon.com", "netlify.com", "qdrant.tech", "railway.com", "render.com", "stackblitz.com", "turso.tech", "unstructured.io", "upstash.com", "weaviate.io", "anyscale.com", "baseten.co", "crewai.com", "deepinfra.com", "dify.ai", "getzep.com", "gitbook.com", "lambda.com", "lepton.ai", "lmstudio.ai", "mastra.ai", "mem0.ai", "mintlify.com", "novita.ai", "ollama.com", "runpod.io"],
   },
   {
     slug: "writing",
@@ -92,8 +92,8 @@ export const CATEGORIES: Category[] = [
     name: "AI business tools",
     title: "AI business and support tools: which train on your data?",
     pageTitle: "Business tools: which train on your data?",
-    description: "PolicyPeek badges for workplace, scheduling, CRM and support tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["hubspot.com", "intercom.com", "zendesk.com", "freshdesk.com", "monday.com", "slack.com", "miro.com", "apollo.io", "harvey.ai", "asana.com", "spellbook.com", "airtable.com", "atlassian.com", "box.com", "clay.com", "clickup.com", "docusign.com", "dropbox.com", "glean.com", "gong.io", "hebbia.com", "linear.app", "beautiful.ai", "calendly.com", "front.com", "gamma.app", "helpscout.com", "lucid.co", "pipedrive.com", "reclaim.ai", "smartsheet.com", "superhuman.com", "usemotion.com"],
+    description: "PolicyPeek badges for workplace, HR, finance, legal and sales tools in the catalog, sourced from each tool's own published policy.",
+    domains: ["hubspot.com", "intercom.com", "zendesk.com", "freshdesk.com", "monday.com", "slack.com", "miro.com", "apollo.io", "harvey.ai", "asana.com", "spellbook.com", "airtable.com", "atlassian.com", "box.com", "clay.com", "clickup.com", "docusign.com", "dropbox.com", "glean.com", "gong.io", "hebbia.com", "linear.app", "beautiful.ai", "calendly.com", "front.com", "gamma.app", "helpscout.com", "lucid.co", "pipedrive.com", "reclaim.ai", "smartsheet.com", "superhuman.com", "usemotion.com", "aircall.io", "ashbyhq.com", "bamboohr.com", "brex.com", "deel.com", "freshworks.com", "greenhouse.io", "intuit.com", "ironcladapp.com", "outreach.io", "pandadoc.com", "ramp.com", "rippling.com", "salesloft.com", "workday.com", "xero.com", "zoho.com", "zoominfo.com"],
   },
 ];
 

@@ -39,9 +39,10 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
       out" (a failure) to "Policy unclear" (a warning). Mistral's API plan already behaves this way. The row is in live D1 too.
       Options: add a sourced training answer to the row, or make an `unclear` plan row fall back to the card's verdict. The second
       changes how plans are judged, so nothing was changed.
-- [ ] **Rechecks can't keep up with 199 tools.** Five a run, each tool every 30 days, covers 150 tools (`MAX_RECHECKS_PER_RUN`
+- [ ] **Rechecks can't keep up with 235 tools.** Five a run, each tool every 30 days, covers 150 tools (`MAX_RECHECKS_PER_RUN`
       and `RECHECK_AFTER_DAYS`). Raising either costs more model calls or checks less often.
-- [ ] **The 55 new vendors aren't in the nightly policy watcher.**
+- [ ] **The 91 vendors of waves 8 and 9 aren't in the nightly policy watcher.** The held package
+      `data-updates/2026-12-29-watcher-sync-wave8-wave9` adds them. Freshworks goes in switched off, because its page refuses the watcher.
 
 ## Open (2026-12-26): found in the post-launch QA
 
@@ -63,7 +64,7 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 - [ ] **The 22 December opt-out package is live.** All ten cards say the opt-out is on the free plan. The 24 December review
       found the evidence too weak for eight: openai, jetbrains, granola, claude, kimi, mistral, kling, photoroom. The repo
       mirrors live. Keep them, or set those eight back to `unclear`.
-- [ ] **Extension update:** the content script now matches 193 sites (was 144 on 25 December, 81 before). Chrome may ask existing users to approve this again.
+- [ ] **Extension update:** the content script now matches 228 sites (was 193 on 27 December, 144 on 25 December, 81 before). Chrome may ask existing users to approve this again.
 
 ## Open (2026-12-24): publishing the editor extension
 

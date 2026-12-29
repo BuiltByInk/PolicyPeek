@@ -2,13 +2,13 @@
 
 *Published 1 December 2026 · Sources checked 27 December 2026*
 
-Of the 20 AI coding tools PolicyPeek tracks, four train on your code with no opt-out on the rated plan (Windsurf Free, Devin Free, Base44 and Replit Free), five train by default with an opt-out, and six (Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code and Supabase) say they don't. Four are unclear, including Cursor; Amazon Q Developer has a company-wide policy.
+Of the 22 AI coding tools PolicyPeek tracks, four train on your code with no opt-out on the rated plan (Windsurf Free, Devin Free, Base44 and Replit Free), six train by default with an opt-out, and seven (Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code, Supabase and Graphite) say they don't. Four are unclear, including Cursor; Amazon Q Developer has a company-wide policy.
 
 ## How we checked
 
 Every verdict comes from the vendor's own published privacy policy and terms, not from reviews or press coverage. A fixed set of rules turns what the policy says into one of PolicyPeek's verdicts; the [methodology](https://getpolicypeek.com/methodology/) explains each one. Each row below shows the date PolicyPeek last checked that tool's sources, and a policy watcher re-reads the sources every night to flag changes. This is not legal advice.
 
-## The 20 AI coding tools at a glance
+## The 22 AI coding tools at a glance
 
 | Tool | Verdict | Trains by default? | Opt-out (and where) | Plans that differ | Last checked |
 |---|---|---|---|---|---|
@@ -21,12 +21,14 @@ Every verdict comes from the vendor's own published privacy policy and terms, no
 | [Lovable](https://getpolicypeek.com/tools/lovable.dev/) | **Trains by default, you can opt out** | Yes | In account settings, on any plan, at no cost | Business and Enterprise content isn't trained on | 2026-10-24 |
 | [Bolt.new](https://getpolicypeek.com/tools/bolt.new/) | **Trains by default, you can opt out** | Yes, unless you opt out | In account settings, or by emailing privacy@stackblitz.com | EEA, UK and Swiss accounts aren't used for AI model development. Teams and Enterprise workspaces are excluded too | 2026-10-28 (dataset 2026-09-06) |
 | [v0](https://getpolicypeek.com/tools/v0.app/) | **Trains by default, you can opt out** | Yes (rated on the Hobby plan) | Team Settings, on Hobby and trial Pro | Paid Pro: not used unless you opt in. Enterprise: never used | 2026-12-02 |
+| [Greptile](https://getpolicypeek.com/tools/greptile.com/) | **Trains by default, you can opt out** | Yes, on anonymized customer data | An organization admin turns off "Help us improve Greptile" in Organization Settings > Data & Privacy | Self-hosted: no customer data is used for machine learning unless the customer configures it | 2026-12-27 |
 | [Tabnine](https://getpolicypeek.com/tools/tabnine.com/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-10-24 |
 | [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) | **Doesn't train on your data** | No, unless you give permission | Not needed | The recorded notice names Cody Enterprise and Cody Pro teams only | 2026-11-30 |
 | [Abacus.AI](https://getpolicypeek.com/tools/abacus.ai/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-11-04 |
 | [Retool AI](https://getpolicypeek.com/tools/retool.com/) | **Doesn't train on your data** | No | Not needed | Not stated | 2026-12-23 |
 | [Augment Code](https://getpolicypeek.com/tools/augmentcode.com/) | **Doesn't train on your data** | No, on all the paid plans it sells | Not needed | Older Community terms, still published, do allow training. The pricing page lists no free or Community plan | 2026-12-25 |
 | [Supabase](https://getpolicypeek.com/tools/supabase.com/) | **Doesn't train on your data** | No, without your prior written consent | Not needed | Its terms set no plan limit on this | 2026-12-27 |
+| [Graphite](https://getpolicypeek.com/tools/graphite.com/) | **Doesn't train on your data** | No, for its AI features | Not needed | Not stated | 2026-12-27 |
 | [Cursor](https://getpolicypeek.com/tools/cursor.com/) | **Policy unclear** | Unclear for individual users: it may train if Privacy Mode is off, and the starting setting isn't stated | Turn Privacy Mode on in Grok Build Settings > General | Teams and Enterprise: Privacy Mode is on by default | 2026-12-15 |
 | [CodeRabbit](https://getpolicypeek.com/tools/coderabbit.ai/) | **Policy unclear** | Unclear: its terms and privacy policy disagree about open-source projects | None described | Business customers: its terms rule out training on their code | 2026-12-25 |
 | [Qodo](https://getpolicypeek.com/tools/qodo.ai/) | **Policy unclear** | Unclear: its general terms and pricing page disagree | Not stated | Enterprise: separate terms rule out training, apart from fine-tuning the customer asks for | 2026-12-25 |
@@ -55,6 +57,8 @@ CodeRabbit and Qodo are unclear because their own pages disagree, and Continue b
 
 **Bolt.new** links to StackBlitz's policy, which says it may use Bolt content to train AI models unless you opt out. You can opt out in account settings or by emailing privacy@stackblitz.com. Teams and Enterprise workspaces are excluded. For EEA, UK and Swiss accounts, StackBlitz says: "We do not use Bolt Model Development Content ... for AI model development". The card was last checked on 28 October 2026; its structured facts were last verified on 6 September 2026. ([Bolt.new](https://getpolicypeek.com/tools/bolt.new/))
 
+**Greptile**'s security page says it can anonymize customer data and "may use such data to train and improve artificial intelligence algorithms and models". To opt out, "an organization admin can open Organization Settings, go to Data & Privacy, and turn off Help us improve Greptile." ([Greptile](https://getpolicypeek.com/tools/greptile.com/))
+
 ## Unclear for individual users: Cursor
 
 **Cursor** (now the Grok Build desktop app) says Privacy Mode keeps your code out of training: "Privacy Mode ensures your code is never used for training by Grok Build or other AI model providers." If Privacy Mode is off, it says it may use your code data "to improve our AI features and train our models". Privacy Mode is on by default for teams and Enterprise, and admins can enforce it. Neither of Cursor's current pages says whether it starts on or off for individual Free and Pro users, so PolicyPeek rates Cursor Policy unclear. If you use Cursor on your own account, check the setting: Grok Build Settings (Cmd+Shift+J / Ctrl+Shift+J) > General > Privacy Mode on. Sources: the [Grok Build privacy page](https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy) and Cursor's [data-use page](https://cursor.com/data-use). ([Cursor](https://getpolicypeek.com/tools/cursor.com/))
@@ -81,7 +85,11 @@ CodeRabbit and Qodo are unclear because their own pages disagree, and Continue b
 
 **Supabase**'s terms, which set no plan limit on this, say: "Supabase will not use, nor allow any third-party to use, Customer Data, Customer's AI Input, or any AI Output to train, fine-tune, or otherwise improve any artificial intelligence or machine learning model, without Customer's prior written consent." ([Supabase](https://getpolicypeek.com/tools/supabase.com/))
 
+**Graphite**'s code indexing page says: "Neither we nor our subprocessors use your code to train any AI models." Its terms also let it use content to improve its services, without mentioning training. ([Graphite](https://getpolicypeek.com/tools/graphite.com/))
+
 ## What changed recently
+
+On 29 December 2026 PolicyPeek added Greptile and Graphite to the coding category.
 
 On 27 December 2026 PolicyPeek re-rated two tools after reading more of their published terms. Supabase moved from "Trains on your data, no opt-out" to "Doesn't train on your data", because its terms rule out model training without your prior written consent. Replit AI moved from "Policy unclear" to "Trains on your data, no opt-out" on its free plan, because its model improvement page says it uses your content and offers the opt-out to Pro users only.
 
@@ -105,7 +113,8 @@ On 30 November 2026 PolicyPeek re-rated Windsurf (now Devin Desktop) from "Train
 - **JetBrains AI Assistant:** in the product settings (recorded for the free Non-commercial licence).
 - **Lovable:** account settings, on any plan.
 - **Bolt.new:** account settings, or email privacy@stackblitz.com.
-- **Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code and Supabase:** nothing to opt out of; they say they don't train on your code.
+- **Greptile:** an organization admin turns off "Help us improve Greptile" in Organization Settings > Data & Privacy.
+- **Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code, Supabase and Graphite:** nothing to opt out of; they say they don't train on your code.
 - **v0:** Team Settings, on the Hobby and trial Pro plans. Paid Pro isn't used unless you opt in.
 - **Replit AI:** Pro only. Settings > Personalization, opt out of Model Improvement. No opt-out on the free plan.
 - **CodeRabbit, Qodo, Continue and Amazon Q Developer:** no training verdict, so no opt-out is listed.
@@ -114,7 +123,7 @@ On 30 November 2026 PolicyPeek re-rated Windsurf (now Devin Desktop) from "Train
 
 ### Which AI coding tools train on your code?
 
-Of the 20 AI coding tools PolicyPeek tracks, Windsurf, Devin and Replit AI (free plans) and Base44 train on your code with no opt-out. GitHub Copilot, JetBrains AI Assistant, Lovable, Bolt.new and v0 train by default but let you opt out. Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code and Supabase say they don't. Cursor, CodeRabbit, Qodo and Continue are unclear, and Amazon Q Developer only has a company-wide policy.
+Of the 22 AI coding tools PolicyPeek tracks, Windsurf, Devin and Replit AI (free plans) and Base44 train on your code with no opt-out. GitHub Copilot, JetBrains AI Assistant, Lovable, Bolt.new, v0 and Greptile train by default but let you opt out. Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code, Supabase and Graphite say they don't. Cursor, CodeRabbit, Qodo and Continue are unclear, and Amazon Q Developer only has a company-wide policy.
 
 ### Does Cursor train on my code?
 
@@ -146,15 +155,15 @@ No. StackBlitz's policy, which Bolt.new links to, says it doesn't use Bolt conte
 
 ### Which AI coding tools don't train on your code?
 
-Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code and Supabase say they don't. For Sourcegraph Cody, the notice PolicyPeek recorded covers Cody Enterprise and Cody Pro teams.
+Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code, Supabase and Graphite say they don't. For Sourcegraph Cody, the notice PolicyPeek recorded covers Cody Enterprise and Cody Pro teams.
 
 ### How do I stop an AI coding tool training on my code?
 
-Use the tool's own setting: Privacy Mode in Cursor, the "Privacy" section of your GitHub settings for Copilot, the product settings in JetBrains (free Non-commercial licence), account settings in Lovable, and, for Windsurf and Devin on paid plans, turn off Allow training in settings. Replit AI's opt-out is for Pro users. Windsurf Free, Devin Free, Replit Free and Base44 have no opt-out.
+Use the tool's own setting: Privacy Mode in Cursor, the "Privacy" section of your GitHub settings for Copilot, the product settings in JetBrains (free Non-commercial licence), account settings in Lovable, the Data & Privacy settings in Greptile (organization admins), and, for Windsurf and Devin on paid plans, turn off Allow training in settings. Replit AI's opt-out is for Pro users. Windsurf Free, Devin Free, Replit Free and Base44 have no opt-out.
 
 ## How to cite
 
-The data on this page comes from PolicyPeek's [open dataset](https://getpolicypeek.com/data/), licensed CC BY 4.0 (dataset last updated 27 December 2026). Credit PolicyPeek and link to this page. Vendor quotes are the vendors' own words and aren't covered by that licence.
+The data on this page comes from PolicyPeek's [open dataset](https://getpolicypeek.com/data/), licensed CC BY 4.0 (dataset last updated 29 December 2026). Credit PolicyPeek and link to this page. Vendor quotes are the vendors' own words and aren't covered by that licence.
 
 - [Download this table (CSV)](https://getpolicypeek.com/guides/which-ai-coding-tools-train-on-your-code.csv)
 - [Open dataset](https://getpolicypeek.com/data/)

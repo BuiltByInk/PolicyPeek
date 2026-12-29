@@ -90,9 +90,9 @@ test("dropped files fill the stack, verdicts, badge and Trust Report, and nothin
   const { page, errors, requests } = await open();
   assert.equal(await page.textContent(".local-badge"), "Parsed locally in your browser — nothing is uploaded");
   // On the heading, not the box: the whole page takes the drop.
-  await drop(page, [["package.json", '{"dependencies":{"openai":"4","private-s3cret-pkg":"1"}}'], ["requirements.txt", "anthropic==1\n"], ["Dockerfile", "FROM ollama/ollama\n"]], "h1");
+  await drop(page, [["package.json", '{"dependencies":{"openai":"4","private-s3cret-pkg":"1"}}'], ["requirements.txt", "anthropic==1\n"], ["Dockerfile", "FROM vllm/vllm-openai\n"]], "h1");
   const msg = await message(page, /API \/ SDK terms/);
-  assert.match(msg, /package\.json: Added [^.]+\.requirements\.txt: Added [^.]+\.Dockerfile: No AI vendors we know were found\. Not rated yet: Ollama\./);
+  assert.match(msg, /package\.json: Added [^.]+\.requirements\.txt: Added [^.]+\.Dockerfile: No AI vendors we know were found\. Not rated yet: vLLM\./);
   assert.deepEqual(await stack(page), ["claude.com", "openai.com"]);
   assert.equal(await page.textContent("[data-total]"), "2");
 
