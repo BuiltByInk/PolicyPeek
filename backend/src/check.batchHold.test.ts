@@ -37,9 +37,17 @@ function makeEnv(existingTool: { id: number; compliance_status: string; source_u
 const published = (s: { sql: string }[]) => s.some((x) => x.sql.includes("INSERT INTO tools") || x.sql.startsWith("UPDATE tools SET compliance_status"));
 
 describe("batch submissions hold first-time domains for review", () => {
-  it("control: without the flag, an unfavourable first result auto-publishes", async () => {
+  it("without the flag, a brand-new not_compliant domain still holds for human review", async () => {
     const { env, statements } = makeEnv();
     await runExtraction(env, 1, "acme.com", null, "https://acme.com/privacy", false, false, false, POLICY, null);
+    expect(published(statements)).toBe(false);
+    const note = statements.find((s) => s.sql.startsWith("UPDATE pending_checks SET extraction_error"));
+    expect(String(note!.args[0])).toContain("brand-new domain with a training verdict");
+  });
+
+  it("control: without the flag, a first-time shared-domain result still auto-publishes", async () => {
+    const { env, statements } = makeEnv();
+    await runExtraction(env, 1, "acme.com", null, "https://acme.com/privacy", false, true, false, POLICY, null);
     expect(published(statements)).toBe(true);
   });
 
