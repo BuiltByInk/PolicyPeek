@@ -164,6 +164,235 @@
       "published": "2026-12-26",
       "names": { "langchain.com": "LangSmith" },
       "intro": "LangSmith and Langfuse trace LLM prompts, tool calls and model responses across staging and production apps. Because observability traces capture live user inputs, verifying each vendor's published training policy is essential before sending production traffic."
+    },
+    {
+      "slug": "cursor-vs-github-copilot",
+      "a": "cursor.com",
+      "b": "github.com",
+      "published": "2026-12-29",
+      "names": { "cursor.com": "Cursor" },
+      "intro": "Cursor is now called the Grok Build desktop app, though many developers still know it by its old name. Like GitHub Copilot, it reads the code you have open, so check each vendor's training terms before connecting private repositories."
+    },
+    {
+      "slug": "cursor-vs-windsurf",
+      "a": "cursor.com",
+      "b": "windsurf.com",
+      "published": "2026-12-29",
+      "names": { "cursor.com": "Cursor" },
+      "intro": "Cursor (now called the Grok Build desktop app) and Windsurf are both AI-first code editors that work across whole repositories. With that much source code in view, the training setting on each developer's account matters as much as the features."
+    },
+    {
+      "slug": "cursor-vs-claude",
+      "a": "cursor.com",
+      "b": "claude.com",
+      "published": "2026-12-29",
+      "names": { "cursor.com": "Cursor" },
+      "intro": "Cursor (now called the Grok Build desktop app) is a code editor, while Claude is a general assistant that many developers also use for coding. If your team uses both, it helps to see what each company publishes about prompts and code."
+    },
+    {
+      "slug": "openai-vs-deepseek",
+      "a": "openai.com",
+      "b": "deepseek.com",
+      "published": "2026-12-29",
+      "intro": "This page compares ChatGPT, from OpenAI, with DeepSeek's chat service. Both handle everyday drafting, coding and research prompts, and both publish their own terms on how those prompts may be used, so the comparison here sticks to that wording."
+    },
+    {
+      "slug": "claude-vs-gemini",
+      "a": "claude.com",
+      "b": "google.com",
+      "published": "2026-12-29",
+      "intro": "Claude and Gemini are both general-purpose assistants used for writing, analysis and code. Gemini is one of many Google products, so check whether a policy you are reading covers the assistant itself or the whole company."
+    },
+    {
+      "slug": "groq-vs-fireworks-ai",
+      "a": "groq.com",
+      "b": "fireworks.ai",
+      "published": "2026-12-29",
+      "intro": "Groq and Fireworks AI both host open models behind an API for production apps. The prompts you send can contain your own users' data, so the provider's training terms affect what you can promise your customers."
+    },
+    {
+      "slug": "deepgram-vs-assemblyai",
+      "a": "deepgram.com",
+      "b": "assemblyai.com",
+      "published": "2026-12-29",
+      "intro": "Deepgram and AssemblyAI both turn recorded or live speech into text through an API. Call audio can include names, account details and health information, so check how each vendor treats submitted recordings before you send production traffic."
+    },
+    {
+      "slug": "elevenlabs-vs-cartesia",
+      "a": "elevenlabs.io",
+      "b": "cartesia.ai",
+      "published": "2026-12-29",
+      "intro": "ElevenLabs and Cartesia both generate speech and offer voice cloning. Scripts and voice samples can identify real people, so anyone building voice features should read how each company may use what is uploaded."
+    },
+    {
+      "slug": "fathom-vs-otter",
+      "a": "fathom.video",
+      "b": "otter.ai",
+      "published": "2026-12-29",
+      "intro": "Fathom and Otter.ai both record and summarise meetings. Everyone on the call ends up in the transcript, including clients who never signed up for either product, so read the training terms before you start recording."
+    },
+    {
+      "slug": "fathom-vs-fireflies",
+      "a": "fathom.video",
+      "b": "fireflies.ai",
+      "published": "2026-12-29",
+      "intro": "Fathom and Fireflies.ai both produce call recordings, transcripts and summaries. Those recordings hold customer conversations, so it is worth comparing what each vendor says it does with them."
+    },
+    {
+      "slug": "granola-vs-otter",
+      "a": "granola.ai",
+      "b": "otter.ai",
+      "published": "2026-12-29",
+      "intro": "Granola and Otter.ai both turn meetings into notes you can search and share. Notes from hiring, client and board meetings can be highly sensitive, so check the training terms on the plan your team actually uses."
+    },
+    {
+      "slug": "krisp-vs-otter",
+      "a": "krisp.ai",
+      "b": "otter.ai",
+      "published": "2026-12-29",
+      "intro": "Krisp is known for noise cancellation and also takes meeting notes, which puts it alongside Otter.ai. Both process what people say on calls, so the question is what each company's own policy allows it to do with that content."
+    },
+    {
+      "slug": "linear-vs-asana",
+      "a": "linear.app",
+      "b": "asana.com",
+      "published": "2026-12-29",
+      "intro": "Linear and Asana both track projects and tasks, and both include AI features. Roadmaps, bug reports and customer requests can all live in these tools, so it is worth knowing how each vendor describes its use of workspace content."
+    },
+    {
+      "slug": "notion-vs-coda",
+      "a": "notion.com",
+      "b": "coda.io",
+      "published": "2026-12-29",
+      "names": { "coda.io": "Coda" },
+      "intro": "Notion and Coda both combine documents, tables and AI in one workspace. Coda is now called Superhuman Docs and comes under Superhuman's privacy policy, so older articles about its terms may be out of date."
+    },
+    {
+      "slug": "figma-vs-framer",
+      "a": "figma.com",
+      "b": "framer.com",
+      "published": "2026-12-29",
+      "intro": "Figma and Framer are both used to design websites and interfaces, with AI features built in. Unreleased product designs and client work sit in these files, so designers should check how each company may use uploaded content."
+    },
+    {
+      "slug": "canva-vs-figma",
+      "a": "canva.com",
+      "b": "figma.com",
+      "published": "2026-12-29",
+      "names": { "canva.com": "Canva" },
+      "intro": "Canva and Figma are both design tools with AI features. Brand assets, campaign drafts and client files pass through them, so check the account settings as well as the policy wording."
+    },
+    {
+      "slug": "supabase-vs-neon",
+      "a": "supabase.com",
+      "b": "neon.com",
+      "published": "2026-12-29",
+      "intro": "Supabase and Neon both offer hosted Postgres databases, so they can hold your application's live customer records. That makes the vendor's terms on data use a basic part of choosing between them, alongside price and features."
+    },
+    {
+      "slug": "pinecone-vs-weaviate",
+      "a": "pinecone.io",
+      "b": "weaviate.io",
+      "published": "2026-12-29",
+      "intro": "Pinecone and Weaviate are both vector databases used behind search and AI assistants. The text and embeddings stored in them can come from internal documents, so look at what each vendor's terms say about customer data."
+    },
+    {
+      "slug": "qdrant-vs-pinecone",
+      "a": "qdrant.tech",
+      "b": "pinecone.io",
+      "published": "2026-12-29",
+      "intro": "Qdrant and Pinecone both store and search vectors for AI applications. With a hosted service, your documents, embeddings and queries reach the vendor, so its published terms are the place to start."
+    },
+    {
+      "slug": "vercel-vs-netlify",
+      "a": "vercel.com",
+      "b": "netlify.com",
+      "published": "2026-12-29",
+      "intro": "Vercel and Netlify both build and host web applications. Source code, build logs and environment details go through these platforms, so it is worth reading what each one publishes about using customer content."
+    },
+    {
+      "slug": "render-vs-fly-io",
+      "a": "render.com",
+      "b": "fly.io",
+      "published": "2026-12-29",
+      "intro": "Render and Fly.io both run applications and databases for development teams. Hosting providers sit close to production data, so check what each company's published terms say about using customer content for AI."
+    },
+    {
+      "slug": "sentry-vs-datadog",
+      "a": "sentry.io",
+      "b": "datadoghq.com",
+      "published": "2026-12-29",
+      "intro": "Sentry and Datadog both collect errors, traces and logs from running software. That telemetry can include user details and request data by accident, so engineering teams should check how each vendor may use it."
+    },
+    {
+      "slug": "posthog-vs-amplitude",
+      "a": "posthog.com",
+      "b": "amplitude.com",
+      "published": "2026-12-29",
+      "intro": "PostHog and Amplitude both record how people use your product. Event data describes your users' behaviour, so the vendor's position on AI training matters for your own privacy notice as well as your security review."
+    },
+    {
+      "slug": "mixpanel-vs-amplitude",
+      "a": "mixpanel.com",
+      "b": "amplitude.com",
+      "published": "2026-12-29",
+      "intro": "Mixpanel and Amplitude are both product analytics platforms with AI features. Both can hold detailed records of what your users do, so compare the published terms before you send personal data to either one."
+    },
+    {
+      "slug": "intercom-vs-zendesk",
+      "a": "intercom.com",
+      "b": "zendesk.com",
+      "published": "2026-12-29",
+      "intro": "Intercom and Zendesk both run customer support and offer AI agents that answer questions. Support conversations contain whatever customers choose to type, so check who can change the training settings and how."
+    },
+    {
+      "slug": "hubspot-vs-pipedrive",
+      "a": "hubspot.com",
+      "b": "pipedrive.com",
+      "published": "2026-12-29",
+      "intro": "HubSpot and Pipedrive both store contacts, deals and sales emails. That is personal data about people who may never have heard of either vendor, so compare the published AI terms before importing a contact list."
+    },
+    {
+      "slug": "klaviyo-vs-mailchimp",
+      "a": "klaviyo.com",
+      "b": "mailchimp.com",
+      "published": "2026-12-29",
+      "intro": "Klaviyo and Mailchimp both send marketing email and hold subscriber lists and engagement data. Both have AI features, so store owners should check what each vendor may do with their customers' information."
+    },
+    {
+      "slug": "docusign-vs-pandadoc",
+      "a": "docusign.com",
+      "b": "pandadoc.com",
+      "published": "2026-12-29",
+      "intro": "Docusign and PandaDoc both handle contracts and signatures. Agreements carry names, prices and confidential terms, so legal and sales teams should know how each vendor may use document content before turning on AI features."
+    },
+    {
+      "slug": "deel-vs-rippling",
+      "a": "deel.com",
+      "b": "rippling.com",
+      "published": "2026-12-29",
+      "intro": "Deel and Rippling both manage payroll and HR records, some of the most sensitive data a company holds. Employees rarely choose which system is used, so the employer should check each vendor's published AI terms."
+    },
+    {
+      "slug": "languagetool-vs-grammarly",
+      "a": "languagetool.org",
+      "b": "grammarly.com",
+      "published": "2026-12-29",
+      "intro": "LanguageTool and Grammarly both check writing as you type, including through browser extensions. They can see emails, documents and form entries, so it is worth checking what each company says about using that text."
+    },
+    {
+      "slug": "gamma-vs-beautiful-ai",
+      "a": "gamma.app",
+      "b": "beautiful.ai",
+      "published": "2026-12-29",
+      "intro": "Gamma and Beautiful.ai both create presentations with AI. Pitch decks and client proposals can include figures that are not public yet, so check what each company says about the content you type in or upload."
+    },
+    {
+      "slug": "dify-vs-n8n",
+      "a": "dify.ai",
+      "b": "n8n.io",
+      "published": "2026-12-29",
+      "intro": "Dify and n8n are both used to build AI workflows, and both can be self-hosted or used as a cloud service. The vendor's policy is only part of the picture, because the model providers you connect have their own terms."
     }
   ]
 }

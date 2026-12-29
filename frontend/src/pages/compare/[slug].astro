@@ -8,7 +8,7 @@ import Badge from "../../components/Badge.astro";
 import PlanVerdictCell from "../../components/PlanVerdictCell.astro";
 import ContextualCta from "../../components/ContextualCta.astro";
 import { categoryFor } from "../../categories";
-import { COMPARISONS, SITE, compareUrl, hasPlanTable, type Comparison, type Side } from "../../comparisons";
+import { COMPARISONS, SITE, compareUrl, hasPlanTable, relatedComparisons, type Comparison, type Side } from "../../comparisons";
 
 export function getStaticPaths() {
   return COMPARISONS.map((c) => ({ params: { slug: c.slug }, props: { c } }));
@@ -48,7 +48,7 @@ const jsonLd = [
   },
 ];
 const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const others = COMPARISONS.filter((x) => x.slug !== c.slug);
+const others = relatedComparisons(c);
 const sides: Side[] = [a, b];
 ---
 <Layout title={c.seoTitle} description={c.description} jsonLd={jsonLd} markdownAlt={`/compare/${c.slug}.md`}>
@@ -98,7 +98,13 @@ const sides: Side[] = [a, b];
       {sides.map((s) => (
         <section class="q" aria-label={`${s.name} policy wording`}>
           <h3>{s.name}</h3>
-          {s.trainingQuotes.length === 0 && s.optOutQuotes.length === 0 && (
+          {s.finding && (
+            <>
+              <p class="none">{s.finding.text}</p>
+              <p class="none">Read the sources: {s.finding.sources.map((x, i) => <>{i > 0 && ", "}<a href={x.href} rel="nofollow noopener noreferrer">{x.host}</a></>)}.</p>
+            </>
+          )}
+          {!s.finding && s.trainingQuotes.length === 0 && s.optOutQuotes.length === 0 && (
             <p class="none">
               {s.status === "shared_domain_unverified"
                 ? "No product-specific clause to quote: the only policy we found covers the whole company."
@@ -140,7 +146,7 @@ const sides: Side[] = [a, b];
     <ul>
       {others.map((x) => <li><a href={`/compare/${x.slug}/`}>{x.a.name} vs {x.b.name}</a></li>)}
     </ul>
-    <p><a href="/">Check any AI tool for free</a> · <a href="/tools/">Browse all tools</a> · <a href="/guides/">Guides</a></p>
+    <p><a href="/compare/">All comparisons</a> · <a href={`/compare/?a=${encodeURIComponent(a.domain)}&b=${encodeURIComponent(b.domain)}&plan=api_sdk`}>Compare {a.name} and {b.name} on API plans</a> · <a href="/">Check any AI tool for free</a> · <a href="/tools/">Browse all tools</a> · <a href="/guides/">Guides</a></p>
   </section>
 </Layout>
 
@@ -168,7 +174,7 @@ const sides: Side[] = [a, b];
   .q blockquote { margin: 0.5rem 0; padding: 0.4rem 1rem; border-left: 2px solid var(--id); background: var(--panel); overflow-wrap: anywhere; }
   .q blockquote p { margin: 0.3rem 0; }
   .q blockquote footer { font-size: 0.85rem; color: var(--muted); }
-  .none, .card-link { font-size: 0.95rem; }
+  .none, .card-link { font-size: 0.95rem; overflow-wrap: anywhere; }
   .bottom li { margin: 0.4rem 0; }
   .updated { color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line-soft); padding-top: 0.75rem; margin-top: 2rem; }
   .more ul { list-style: none; padding: 0; margin: 0.5rem 0; }

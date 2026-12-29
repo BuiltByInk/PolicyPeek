@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Badge from "../../components/Badge.astro";
+import Picker from "./_Picker.astro";
 import PlanVerdictCell from "../../components/PlanVerdictCell.astro";
 import { COMPARISONS, SITE } from "../../comparisons";
 import { PLANS } from "../../planMatrix";
@@ -27,6 +28,8 @@ const jsonLd = {
   <a class="back" href="/tools/">← All tools</a>
   <h1>AI tool comparisons</h1>
   <p>Two tools side by side: the PolicyPeek badge for each, the exact clause from each company's own policy, and the date we last checked. Everything comes from the same data as the tool pages.</p>
+  <Picker />
+  <h2>Published comparisons</h2>
   <div class="tablewrap">
     <table class="cmp-index-table" data-comparison-index-table>
       <caption class="sr-only">AI tool head-to-head comparisons table</caption>
