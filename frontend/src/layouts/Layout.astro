@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import { organizationLd, websiteLd } from "../siteEntity";
+import { VERTICALS } from "../data/verticals";
 export interface Props {
   title: string;
   description: string;
@@ -155,7 +156,8 @@ const jsonLdString = jsonLd
             </ul>
           </div>
         </nav>
-        <p>PolicyPeek checks whether tools train on your data, from their own published policies. See <a href="/about/">how it works</a>. Not legal advice.</p>
+        <p>PolicyPeek for {VERTICALS.map((v, i) => <>{i > 0 && " · "}<a href={`/for/${v.slug}/`}>{v.short}</a></>)}<br />
+          PolicyPeek checks whether tools train on your data, from their own published policies. See <a href="/about/">how it works</a>. Not legal advice.</p>
       </div>
     </footer>
   </body>

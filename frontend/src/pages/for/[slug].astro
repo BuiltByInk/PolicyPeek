@@ -1,0 +1,238 @@
+---
+// Landing page for one kind of team. Copy: src/data/verticals.ts. Vendor facts:
+// ./_vertical.ts, from the catalog at build time. The visible FAQ and the FAQPage
+// JSON-LD use the same strings, so they can't drift.
+import Layout from "../../layouts/Layout.astro";
+import Badge from "../../components/Badge.astro";
+import PlanVerdictCell from "../../components/PlanVerdictCell.astro";
+import { AUP, VERTICALS, type Vertical } from "../../data/verticals";
+import { fmtDay } from "../../policyFacts";
+import { SITE, WEBSITE_ID, orgRef } from "../../siteEntity";
+import { toolUrl } from "../../toolPaths.mjs";
+import { NOT_ON_FILE, TABLE_NOTE, baaNotes, commandFor, stackLink, toolRows, verdictCounts, verticalUrl, zeroRetentionNotes } from "./_vertical";
+
+export function getStaticPaths() {
+  return VERTICALS.map((v) => ({ params: { slug: v.slug }, props: { v } }));
+}
+
+const { v } = Astro.props as { v: Vertical };
+const rows = toolRows(v);
+const counts = verdictCounts(rows);
+const zdr = zeroRetentionNotes(rows);
+const notes = v.baa ? baaNotes(rows) : [];
+const others = VERTICALS.filter((x) => x.slug !== v.slug);
+const url = verticalUrl(v);
+const lastChecked = rows.map((r) => r.checked).filter((d): d is string => Boolean(d)).sort().at(-1);
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${url}#webpage`,
+    name: v.h1,
+    description: v.description,
+    url,
+    inLanguage: "en-GB",
+    isPartOf: { "@id": WEBSITE_ID },
+    publisher: orgRef,
+    ...(lastChecked ? { dateModified: lastChecked } : {}),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: v.toolsTitle,
+    numberOfItems: rows.length,
+    itemListElement: rows.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.tool.name, url: toolUrl(r.tool.domain) })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: v.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "PolicyPeek", item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: v.h1, item: url },
+    ],
+  },
+];
+---
+<Layout title={v.h1} titleSuffix={v.h1.length + " · PolicyPeek".length <= 60} description={v.description} jsonLd={jsonLd} markdownAlt={`/for/${v.slug}.md`}>
+  <section class="hero">
+    <p class="eyebrow">{v.eyebrow}</p>
+    <h1>{v.h1}</h1>
+    <p class="lead">{v.lead}</p>
+    <p class="ctas">
+      <a class="btn-primary" href="/stack/">Check your AI stack free</a>
+      <a class="btn-secondary" href={AUP.href}>{AUP.label}</a>
+      <a class="btn-secondary" href="/pricing/">Plans and pricing</a>
+    </p>
+  </section>
+
+  <section class="problem" aria-labelledby="problem-h">
+    <h2 id="problem-h">{v.problem.title}</h2>
+    <p>{v.problem.text}</p>
+  </section>
+
+  <section aria-labelledby="steps-h">
+    <h2 id="steps-h">How it works</h2>
+    <ol class="steps">
+      {v.steps.map((s) => {
+        const command = commandFor(s);
+        return (
+          <li>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            {command && <pre tabindex="0"><code>{command}</code></pre>}
+            <p class="go">{s.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+
+  <section aria-labelledby="tools-h">
+    <h2 id="tools-h">{v.toolsTitle}</h2>
+    <p>{v.toolsIntro}</p>
+    <ul class="counts" aria-label={`Verdicts on these ${rows.length} tools`}>
+      {counts.map((c) => <li><strong>{c.n}</strong> {c.verdict.short}</li>)}
+    </ul>
+    <div class="tablewrap">
+      <table class="stack-rows" role="table" aria-labelledby="tools-h" data-vertical-tools>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Tool</th>
+            <th role="columnheader" scope="col">Verdict</th>
+            <th role="columnheader" scope="col">Business &amp; Team</th>
+            <th role="columnheader" scope="col">API &amp; SDK</th>
+            <th role="columnheader" scope="col">DPA</th>
+            <th role="columnheader" scope="col">Zero retention</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {rows.map((r) => (
+            <tr role="row" data-domain={r.tool.domain}>
+              <th role="rowheader" scope="row">
+                <a href={r.path}>{r.tool.name}</a>
+                <span class="sub">{r.checked ? <>Checked <time datetime={r.checked}>{fmtDay(r.checked)}</time></> : "Check date not recorded"}</span>
+              </th>
+              <td role="cell" data-label="Verdict">
+                <Badge status={r.tool.compliance_status} />
+                {r.tool.compliance_status !== "compliant" && <span class="sub">{r.verdict.meaning}</span>}
+              </td>
+              <td role="cell" data-label="Business & Team"><PlanVerdictCell row={r.business} tool={r.tool.name} /></td>
+              <td role="cell" data-label="API & SDK"><PlanVerdictCell row={r.api} tool={r.tool.name} /></td>
+              <td role="cell" data-label="DPA">
+                {r.dpa.length === 0 && <span class="none">{NOT_ON_FILE}</span>}
+                {r.dpa.map((f) => <span class="fact">{f.text}{f.source && <a class="sub" href={f.source.href} rel="nofollow noopener noreferrer">{f.source.host}<span class="sr-only"> (DPA source for {r.tool.name})</span></a>}</span>)}
+              </td>
+              <td role="cell" data-label="Zero retention">
+                {r.zeroRetention.length === 0 && <span class="none">{NOT_ON_FILE}</span>}
+                {r.zeroRetention.map((f) => <span class="fact">{f.text}{f.source && <a class="sub" href={f.source.href} rel="nofollow noopener noreferrer">{f.source.host}<span class="sr-only"> (zero retention source for {r.tool.name})</span></a>}</span>)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">{TABLE_NOTE}</p>
+    <p><a href={stackLink(v)}>Open these {rows.length} tools in the stack checker</a> · <a href="/tools/">Browse all tools</a></p>
+  </section>
+
+  {zdr.length > 0 && (
+    <section aria-labelledby="zdr-h" data-zdr>
+      <h2 id="zdr-h">What the vendors say about zero retention</h2>
+      <ul class="plain">
+        {zdr.map((n) => <li><a href={n.path}>{n.name}</a>: <q cite={n.source.href}>{n.quote}</q> <span class="src">Source: <a href={n.source.href} rel="nofollow noopener noreferrer">{n.source.host}</a></span></li>)}
+      </ul>
+    </section>
+  )}
+
+  {v.baa && (
+    <section aria-labelledby="baa-h" data-baa>
+      <h2 id="baa-h">What our cards say about BAAs</h2>
+      <p>We don't track BAAs as a separate field. {notes.length > 0 ? "These cards mention one:" : "None of these cards mention one."}</p>
+      {notes.length > 0 && <ul class="plain">{notes.map((n) => <li><a href={n.path}>{n.name}</a>: {n.text}</li>)}</ul>}
+    </section>
+  )}
+
+  <section aria-labelledby="limits-h">
+    <h2 id="limits-h">What this doesn't tell you</h2>
+    <ul class="plain">{v.limits.map((l) => <li>{l}</li>)}</ul>
+  </section>
+
+  <section class="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions</h2>
+    <dl>{v.faqs.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>
+  </section>
+
+  <section class="end no-print" aria-labelledby="end-h">
+    <h2 id="end-h">Start with the tools you already use</h2>
+    <p>The stack checker and the policy generator are free and need no account. Upgrade when you want alerts or signed records.</p>
+    <p class="ctas">
+      <a class="btn-primary" href="/stack/">Check your AI stack free</a>
+      <a class="btn-secondary" href={AUP.href}>{AUP.label}</a>
+      <a class="btn-secondary" href="/pricing/">Plans and pricing</a>
+    </p>
+  </section>
+
+  <p class="fine">Also for: {others.map((x, i) => <>{i > 0 && " · "}<a href={`/for/${x.slug}/`}>{x.short}</a></>)}. How verdicts are made: <a href="/methodology/">methodology</a>. Plain-text version for AI tools: <a href={`/for/${v.slug}.md`} type="text/markdown">{v.slug}.md</a>.</p>
+</Layout>
+
+<style>
+  section { margin: 0 0 4rem; }
+  h1 { max-width: 16em; font-size: clamp(2.1rem, 6vw, 3.6rem); line-height: 1.04; letter-spacing: -0.046em; }
+  h2 { margin: 0 0 0.75rem; }
+  .hero { padding-top: 1rem; }
+  .hero .lead { max-width: 40em; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.6rem 0 0; }
+  .ctas a { padding: 0.68rem 1.1rem; font-size: 0.95rem; }
+
+  .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin: 0; padding: 0; }
+  .steps li { counter-increment: step; display: flex; flex-direction: column; min-width: 0; padding: 1.4rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow-sm); }
+  .steps li::before { content: counter(step); display: grid; place-items: center; width: 1.75rem; height: 1.75rem; margin-bottom: 0.9rem; border: 1px solid var(--field); border-radius: 50%; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600; }
+  .steps h3 { margin: 0; }
+  .steps p { margin: 0.6rem 0 0; font-size: 0.95rem; color: var(--muted); }
+  .steps pre { margin: 1rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .steps .go { margin-top: auto; padding-top: 0.9rem; font-weight: 550; }
+
+  .counts { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0 0 1rem; padding: 0; font-size: 0.95rem; color: var(--muted); }
+  .counts strong { color: var(--fg); font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { padding: 0.8rem 0.9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+  @media (min-width: 641px) {
+    table { min-width: 860px; table-layout: fixed; }
+    th:nth-child(1) { width: 15%; }
+    th:nth-child(2) { width: 20%; }
+    th:nth-child(3), th:nth-child(4) { width: 17%; }
+  }
+  td :global(.badge) { font-size: 0.78rem; }
+  .sub { display: block; margin-top: 0.3rem; font-size: 0.82rem; font-weight: 400; line-height: 1.45; color: var(--muted); }
+  a.sub { color: var(--id); overflow-wrap: anywhere; }
+  .fact { display: block; }
+  .fact + .fact { margin-top: 0.5rem; }
+  .none { color: var(--muted); }
+  .src { font-size: 0.9rem; color: var(--muted); }
+  .fine { font-size: 0.9rem; color: var(--muted); }
+
+  .plain { max-width: 72ch; margin: 0; padding-left: 1.2rem; }
+  .plain li { margin: 0.5rem 0; overflow-wrap: anywhere; }
+  .faq dl { margin: 0; border-top: 1px solid var(--edge); }
+  .faq dl > div { padding: 1.35rem 0; border-bottom: 1px solid var(--edge); }
+  .faq dt { font-weight: 600; letter-spacing: -0.01em; }
+  .faq dd { margin: 0.4rem 0 0; max-width: 72ch; color: var(--muted); }
+  .end { padding: 1.6rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow); }
+  .end p { margin-bottom: 0; }
+
+  @media (min-width: 860px) {
+    .faq dl > div { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 3rem; }
+    .faq dd { margin: 0; }
+  }
+  @media (max-width: 720px) {
+    section { margin-bottom: 3rem; }
+    .steps { grid-template-columns: minmax(0, 1fr); }
+    .end { padding: 1.25rem; }
+  }
+</style>
