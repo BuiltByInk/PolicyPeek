@@ -1,0 +1,8 @@
+Source: https://www.zoho.com/privacy.html
+Read: 2026-12-27T20:12:07.370Z, live page, rendered in Chromium.
+Date on the page: Last updated on: 22nd Dec 2025.
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+You can always contact us to: ask questions about our privacy practices, request a GDPR-compliant Data Processing Addendum, alert us if you believe we have collected personal data from a minor, or ask to have your personal information removed from our blogs or forums. You can also check our Security Policy and Privacy Policy
+
+In order to provide enhanced productivity and predictive capabilities to our users, we employ a variety of technologies such as regex parsing, template matching, artificial intelligence and machine learning. In keeping with Zoho's promise not to exploit your data in a way that is not respectful of your privacy and confidentiality expectations, we make only the following limited use of service data for these technologies: (i) using anonymized crops of service data to improve accuracy of the algorithms; and (ii) using your organization's data for developing models specific for your organization. Our automation and artificial intelligence technologies are mostly powered by our own organization's data such as internal communications, communications with customers and internal documents as well as free and paid external sources.

@@ -1,0 +1,8 @@
+Source: https://www.pandadoc.com/legal/ai-addendum/
+Read: 2026-12-27T20:13:48.326Z, live page, rendered in Chromium.
+Date on the page: Updated: February 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+3.1 AI Training. Subject to Section 3.2 of this AI Addendum, Customer hereby grants PandaDoc a perpetual, irrevocable, non-exclusive, sublicensable, worldwide, fully paid right and license, to use, host, reproduce, display, perform, and modify AI Output to create AI Improvement Data for PandaDoc’s AI Training. PandaDoc exclusively owns and retains all rights, title, and interest, in and to AI Improvement Data, and has no obligation to delete it upon expiration or termination of the Agreement. This Section shall survive expiration or termination of the Agreement.
+
+3.2 Opt-Out Rights. Customers may, at any time, and on a go-forward basis, elect to opt-out of using PandaDoc AI Services.

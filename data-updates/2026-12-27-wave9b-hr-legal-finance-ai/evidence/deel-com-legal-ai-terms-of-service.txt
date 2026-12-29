@@ -1,0 +1,12 @@
+Source: https://www.deel.com/legal/ai-terms-of-service/
+Read: 2026-12-27T20:23:36.689Z, live page, rendered in Chromium.
+Date on the page: July 01, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+July 01, 2026
+
+Your privacy matters. We follow applicable data protection laws and, where applicable, data processing is governed by our DPA. Deel does not use your personal data to train our AI models, though we may use anonymous, aggregated data to improve our systems.
+
+4.1. You acknowledge and agree that Deel may collect and process your personal data in connection with your use of our AI Services. Deel undertakes to ensure compliance with all applicable data protection laws and regulations, including, but not limited to, the General Data Protection Regulation, the California Consumer Privacy Act, and any other relevant legislation or regulations governing the processing of personal data. All rights and obligations of Authorized Users with respect to the processing of personal data pursuant to these AI Terms shall be governed by the Data Processing Addendum (DPA). For information about how Deel handles your personal data, see our Privacy Policy. For information about Deel’s AI governance measures, see the AI documentation on our Trust Centre.
+
+4.2. Deel does not use Clients' or Authorized Users personal data to train AI models. However, Deel may use anonymised and aggregated platform usage data (data that does not directly or indirectly identify Deel’s Clients or Authorized Users) to improve our AI systems. All AI-driven data processing is conducted in strict compliance with applicable data protection laws and Deel’s privacy policy and DPA. Deel maintains a strong commitment to the fairness, accuracy, bias mitigation, non-discrimination, and security of its AI systems. Deel maintains Human-in-the-loop protocols under which AI systems are regularly monitored and tested, and are subject to human oversight.

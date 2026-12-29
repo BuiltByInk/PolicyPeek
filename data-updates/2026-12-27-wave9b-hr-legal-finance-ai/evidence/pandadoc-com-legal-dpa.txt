@@ -1,0 +1,14 @@
+Source: https://www.pandadoc.com/legal/dpa/
+Read: 2026-12-27T20:06:16.023Z, live page, rendered in Chromium.
+Date on the page: Updated: May 2025
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Data Processing Agreement (“DPA”) is incorporated into the agreement between PandaDoc, Inc. (“PandaDoc”) and Customer (each a “Party” and jointly the “Parties”) that governs Customer’s use of PandaDoc’s Services (the “Agreement”). All capitalized terms not defined herein shall have the meaning set forth in the Agreement. This DPA is effective as of the effective date of the Agreement (the “Effective Date”).
+
+This Exhibit 1 includes certain details of the Processing of Personal Data as required by Article 28(3) of the GDPR and details about the description of transfer as required by Annex II, Part B of the Standard Contractual Clauses approved by the European Commission in decision 2021/914 (as relevant).
+
+2.2.1.  require any appointed Subprocessor to protect Customer Personal Data to the standard required by applicable Data Protection Laws, such as including the same data protection obligations referred to in Article 28(3) of the GDPR, in particular providing sufficient guarantees to implement appropriate technical and organizational measures in such a manner that the processing will meet the requirements of the GDPR; and
+
+3.2.1.  require any appointed Subprocessor to protect Customer Personal Data to the standard required by applicable Data Protection Laws, such as including the same data protection obligations referred to in Article 28(3) of the GDPR, in particular providing sufficient guarantees to implement appropriate technical and organizational measures in such a manner that the processing will meet the requirements of the GDPR; and
+
+4.2.1.  require any appointed Subprocessor to protect Customer Personal Data to the standard required by applicable Data Protection Laws, such as including the same data protection obligations referred to in Article 28(3) of the GDPR, in particular providing sufficient guarantees to implement appropriate technical and organizational measures in such a manner that the processing will meet the requirements of the GDPR; and

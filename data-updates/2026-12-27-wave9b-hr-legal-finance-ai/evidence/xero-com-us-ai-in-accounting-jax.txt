@@ -1,0 +1,6 @@
+Source: https://www.xero.com/us/ai-in-accounting/jax/
+Read: 2026-12-27T20:13:51.269Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+No, JAX chat doesn’t use your data to train the LLMs it uses. We use third-party providers like AWS, Microsoft Azure, and GCP, for large language models (LLMs). They process the data you enter, which may include personal data, but this data is not retained and isn't used to train the LLMs.

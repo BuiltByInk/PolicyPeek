@@ -1,0 +1,6 @@
+Source: https://www.bamboohr.com/legal/bamboohr-artificial-intelligence-addendum
+Read: 2026-12-27T20:12:09.128Z, live page, rendered in Chromium.
+Date on the page: Last updated: September 11, 2026
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+8. Improving Bamboo AI. BambooHR may use Performance Data and Feedback collected from customer’s use of the Bamboo AI to further develop and improve the Bamboo AI or as otherwise permitted under the BambooHR Terms of Service. To the extent that BambooHR uses customer Data, Input and Output to fine-tune and train the machine learning methods and data models used to provide the Bamboo AI features, it will do so just to provide the Bamboo AI features to you (“Customer Trained Model”). BambooHR will not otherwise use the Customer Trained Model to provide services to other customers.

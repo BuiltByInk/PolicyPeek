@@ -1,0 +1,10 @@
+Source: https://doc.workday.com/admin-guide/en-us/workday-ai/ai-data-contributions/concept--machine-learning-for-umsa-subscribers.html
+Read: 2026-12-27T20:12:10.475Z, live page, rendered in Chromium.
+Date on the page: Last Updated: 2026-11-20
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Workday often relies on data contributions to deliver artificial intelligence (AI) features. For customers who are subject to the UMSA, Workday automatically enables data contributions for AI features in your purchased SKUs. Workday may use this data to train or enhance the associated AI feature.
+
+UMSA customers and MSA customers in the process of converting to the UMSA can manage their data contributions using the Data Contribution for Workday AI report, secured to the Manage: Data for ML Features and View: Data for ML Features domains in the Innovation Services functional area. Workday populates data contribution options in the report within 24 hours of the UMSA effective date. See Manage Workday AI Data Contributions for Universal Main Subscription Agreement Customers.
+
+When you disable data contributions for an AI feature or a product line, you no longer contribute data and Workday deletes your past data contributions within 30 days.

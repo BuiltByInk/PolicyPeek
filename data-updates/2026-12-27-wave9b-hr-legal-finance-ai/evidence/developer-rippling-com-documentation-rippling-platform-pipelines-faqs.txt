@@ -1,0 +1,6 @@
+Source: https://developer.rippling.com/documentation/rippling-platform/pipelines/faqs
+Read: 2026-12-27T20:12:21.033Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Rippling AI acts as an orchestration layer under strict contractual controls. Rippling never permits third-party model providers to train LLMs on your company data or inputs. Approved sub-processors like ChatGPT or Claude are used for real-time inference only. System improvements use aggregate, explicit product feedback.

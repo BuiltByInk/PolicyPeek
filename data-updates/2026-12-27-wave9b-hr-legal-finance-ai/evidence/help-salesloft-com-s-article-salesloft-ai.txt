@@ -1,0 +1,6 @@
+Source: https://help.salesloft.com/s/article/Salesloft-AI
+Read: 2026-12-27T20:12:18.449Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Our policy standards commit that when any private customer data is transmitted to a third party, we will follow our vendor policy, which requires us to thoroughly vet the security and privacy policies of that third party, and notify Salesloft customers before any new sub-processor (as defined by our data processing addendum) handles any customer personal data. The Sub-processors we utilize to provide our generative AI-powered services do not use customer data (as defined by the Salesloft Master Subscription Agreement) to train their AI models, except where a customer has given us permission or instructions to do so, including customer-specific models (where the model is trained for, and available only to, a specific customer)

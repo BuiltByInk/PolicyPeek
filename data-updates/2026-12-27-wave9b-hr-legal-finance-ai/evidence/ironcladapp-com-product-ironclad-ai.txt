@@ -1,0 +1,8 @@
+Source: https://ironcladapp.com/product/ironclad-ai
+Read: 2026-12-27T20:06:13.511Z, live page, rendered in Chromium.
+Date on the page: none found on one line
+Only the passages that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Your data stays yours. Ironclad’s AI NEVER exposes sensitive or identifiable information from your contracts—our AI is informed by anonymized, aggregated patterns, meaning what you get is the intelligence that comes from scale, without any privacy tradeoff. If you choose to opt in to data sharing, it helps improve the global model for everyone and ensures your use cases are better reflected—but it’s entirely optional, and your protections don’t change either way.
+
+– Ironclad’s existing security and compliance posture (SOC 1 and 2 type II, ISO 27001/27701/27017/27018, GDPR program, CSA Trusted Cloud Provider, etc.) remains in force.
