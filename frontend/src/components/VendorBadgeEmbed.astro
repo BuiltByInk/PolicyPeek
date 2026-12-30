@@ -25,7 +25,7 @@ const mdSnippet = buildMarkdownEmbedSnippet(tool);
     <summary id="vendor-badge-h">Embed this PolicyPeek badge on your site or README</summary>
     <div class="badge-body">
       <p class="badge-note">
-        Shows PolicyPeek's current verdict for {tool.name} ("{BADGE_VERDICT_LABEL}") based on its published policy, and links back to this page.
+        The code below embeds a <strong>live badge</strong>. It shows PolicyPeek's current verdict for {tool.name} (today: "{BADGE_VERDICT_LABEL}") and links back to this page. If our verdict changes, the badge changes too, usually within a few hours.
       </p>
 
       <p class="badge-preview">
@@ -38,6 +38,7 @@ const mdSnippet = buildMarkdownEmbedSnippet(tool);
           decoding="async"
         />
       </p>
+      <p class="badge-note">This preview is a static copy. The live badge looks slightly different and also names {tool.name}.</p>
 
       <div class="embed-block">
         <label class="embed-label" for="badge-html-snippet">HTML</label>

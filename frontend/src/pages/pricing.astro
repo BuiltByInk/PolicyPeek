@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import PlanPreview from "../components/PlanPreview.astro";
 import { DEV_TOOLS_RELEASED } from "../devtools";
 import { MAX_PER_RUN } from "../methodology";
 
@@ -119,6 +120,8 @@ const jsonLd = {
       <p class="launch-note" role="note"><strong>"At launch" means not available yet.</strong> Items with that tag need our command-line tool and signing service, which are not released. Everything else in Pro does not depend on them.</p>
     )}
 
+    <PlanPreview />
+
     <section class="compare" aria-labelledby="compare-h">
       <h2 id="compare-h">Compare plans</h2>
       <div class="tablewrap" tabindex="0" role="region" aria-labelledby="compare-h">
@@ -161,17 +164,16 @@ const jsonLd = {
     </section>
 
     <section class="checkout-panel" id="activate" data-checkout-panel hidden aria-live="polite">
-      <h2 data-cp-title>Activate your watchlist</h2>
-      <p data-cp-desc>
-        Live Stripe Checkout is not yet enabled on this environment. Reserve your plan now at founding pricing and we'll activate monitoring on your selected stack directly:
-      </p>
+      <h2>Checkout didn't open</h2>
+      <p>Nothing was charged. Try again, or email <a href="mailto:hello@getpolicypeek.com">hello@getpolicypeek.com</a> and we'll set up your plan with you.</p>
       <div class="cp-summary">
         <p><strong>Selected plan:</strong> <span data-cp-plan></span></p>
         <p><strong>Tools in your stack:</strong> <span data-cp-tools></span></p>
       </div>
       <p class="cp-actions">
-        <a class="tier-btn primary" href="#" data-cp-mailto>Email to activate now →</a>
-        <button type="button" class="tier-btn secondary" data-cp-copy>Copy onboarding summary</button>
+        <button type="button" class="tier-btn primary" data-cp-retry>Try again</button>
+        <a class="tier-btn secondary" href="mailto:hello@getpolicypeek.com" data-cp-mailto>Email us your plan and tools</a>
+        <button type="button" class="tier-btn secondary" data-cp-copy>Copy plan and tools</button>
         <span class="cp-msg" role="status" data-cp-msg></span>
       </p>
     </section>
@@ -294,19 +296,23 @@ const jsonLd = {
     const cpMailto = document.querySelector<HTMLAnchorElement>("[data-cp-mailto]");
     const cpCopy = document.querySelector<HTMLButtonElement>("[data-cp-copy]");
     const cpMsg = document.querySelector<HTMLElement>("[data-cp-msg]");
+    const cpRetry = document.querySelector<HTMLButtonElement>("[data-cp-retry]");
     let currentSummary = "";
+    let failedPlan: "starter" | "pro" = "starter";
 
-    function openFallbackActivate(plan: "starter" | "pro") {
+    /** Checkout failed for any reason but an existing subscription. No payment page opened, so nothing was charged. */
+    function showCheckoutError(plan: "starter" | "pro") {
+      failedPlan = plan;
       const label = plan === "pro"
         ? `Pro / Agency (${interval === "annual" ? "$71/mo billed annually" : "$89/mo"})`
         : `Starter (${interval === "annual" ? "$23/mo billed annually" : "$29/mo"})`;
-      const toolsText = stack.length > 0 ? stack.join(", ") : "None selected yet (will add after onboarding)";
+      const toolsText = stack.length > 0 ? stack.join(", ") : "None selected yet";
       currentSummary = `PolicyPeek Monitoring Request\nPlan: ${label}\nStack (${stack.length}): ${toolsText}`;
 
       if (cpPlan) cpPlan.textContent = label;
       if (cpTools) cpTools.textContent = toolsText;
       if (cpMailto) {
-        const subject = encodeURIComponent(`Activate PolicyPeek ${plan === "pro" ? "Pro" : "Starter"} monitoring`);
+        const subject = encodeURIComponent(`Start PolicyPeek ${plan === "pro" ? "Pro" : "Starter"} monitoring`);
         const body = encodeURIComponent(currentSummary);
         cpMailto.href = `mailto:hello@getpolicypeek.com?subject=${subject}&body=${body}`;
       }
@@ -327,7 +333,7 @@ const jsonLd = {
     }
 
     /** Goes to the Stripe billing portal. Returns why it couldn't, or null when the browser is on its way there. */
-    async function openBillingPortal(): Promise<"unavailable" | "unreachable" | null> {
+    async function openBillingPortal(): Promise<"no_profile" | "failed" | null> {
       try {
         const token = getSessionToken();
         const res = await fetch(`${apiBase}/v1/billing/portal`, {
@@ -336,11 +342,12 @@ const jsonLd = {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         const data = (await res.json()) as { portal_url?: string; error?: string };
-        if (!res.ok || !isAllowedStripeUrl(data.portal_url, "billing.stripe.com")) return "unavailable";
+        if (data.error === "no_billing_profile") return "no_profile";
+        if (!res.ok || !isAllowedStripeUrl(data.portal_url, "billing.stripe.com")) return "failed";
         window.location.href = data.portal_url;
         return null;
       } catch {
-        return "unreachable";
+        return "failed";
       }
     }
 
@@ -355,7 +362,8 @@ const jsonLd = {
       }
     }
 
-    async function startCheckout(plan: "starter" | "pro", button?: HTMLButtonElement) {
+    /** False when the error panel is showing. */
+    async function startCheckout(plan: "starter" | "pro", button?: HTMLButtonElement): Promise<boolean> {
       const originalLabel = button?.textContent || "";
       if (button) {
         button.disabled = true;
@@ -372,18 +380,21 @@ const jsonLd = {
           headers,
           body: JSON.stringify({ plan, interval, domains: stack }),
         });
-        const data = (await res.json()) as { checkout_url?: string; error?: string };
+        // The only conflict checkout reports is an existing subscription.
+        if (res.status === 409) {
+          await manageExistingSubscription(button);
+          return true;
+        }
+        const data = (await res.json()) as { checkout_url?: string };
         if (res.ok && isAllowedStripeUrl(data.checkout_url, "checkout.stripe.com")) {
           window.location.href = data.checkout_url;
-          return;
+          return true;
         }
-        if (res.status === 409 && data.error === "existing_subscription") {
-          await manageExistingSubscription(button);
-          return;
-        }
-        openFallbackActivate(plan);
+        showCheckoutError(plan);
+        return false;
       } catch {
-        openFallbackActivate(plan);
+        showCheckoutError(plan);
+        return false;
       } finally {
         if (button) {
           button.disabled = false;
@@ -397,6 +408,12 @@ const jsonLd = {
         startCheckout(btn.dataset.selectPlan === "pro" ? "pro" : "starter", btn);
       });
     }
+
+    cpRetry?.addEventListener("click", async () => {
+      if (cpMsg) cpMsg.textContent = "";
+      const ok = await startCheckout(failedPlan, cpRetry);
+      if (!ok && cpMsg) cpMsg.textContent = "That didn't work either. Please email us.";
+    });
 
     cpCopy?.addEventListener("click", async () => {
       try {
@@ -481,9 +498,9 @@ const jsonLd = {
       if (accountMsg) accountMsg.textContent = "Opening Stripe billing portal…";
       const problem = await openBillingPortal();
       if (problem && accountMsg) {
-        accountMsg.textContent = problem === "unavailable"
-          ? "No active Stripe billing profile found for this account."
-          : "Could not reach billing portal.";
+        accountMsg.textContent = problem === "no_profile"
+          ? "No Stripe billing profile found for this account."
+          : "We couldn't open the billing portal. Try again in a moment, or email hello@getpolicypeek.com.";
       }
     });
 

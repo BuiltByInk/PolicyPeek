@@ -1,0 +1,193 @@
+---
+// "See what you get" on /pricing/. Tab 1 is a sample alert (lib/alertSample.ts), tab 2 a
+// board summary and a signed AI-PBOM, both made at build time by the code behind /stack/.
+// Without JavaScript the tabs are hidden and both panels are simply listed.
+import { evaluateContext } from "../../../packages/core/src/index.ts";
+import { PLAN_RECORDS } from "../planData";
+import { DEV_TOOLS_RELEASED } from "../devtools";
+import { alertEmail, alertSlack, COPILOT_CHANGE, SAMPLE_DOMAIN, sampleChange } from "../lib/alertSample";
+import { boardFacts, CARDS, headline, NAME, shownActions } from "../lib/boardSummary";
+import { exportPbom, type EvaluationData } from "../lib/stackImport";
+import { SAMPLE_ISSUER, SAMPLE_KID, SAMPLE_PLAN, SAMPLE_PROJECT } from "../lib/samplePbom";
+import { SAMPLE_STACKS } from "../lib/stackSamples";
+import { PLAN_NAMES } from "../lib/trustReport";
+
+const tool = PLAN_RECORDS.find((t) => t.domain === SAMPLE_DOMAIN)!;
+const change = sampleChange(tool);
+const email = alertEmail(change);
+const slack = alertSlack(change);
+const { before, after, optOutUrl } = COPILOT_CHANGE;
+
+const BOARD_PLAN = "consumer_free";
+const date = PLAN_RECORDS.map((r) => (r.last_checked_at ?? "").slice(0, 10)).sort().at(-1)!;
+const data: EvaluationData = {
+  snapshot_date: date,
+  contexts: Object.fromEntries(([BOARD_PLAN, SAMPLE_PLAN] as const).map((p) => [p, PLAN_RECORDS.map((r) => evaluateContext(r, p))])),
+};
+const { domains } = SAMPLE_STACKS[0];
+const facts = boardFacts({ domains, plan: BOARD_PLAN, data });
+const actions = shownActions(facts.actions).slice(0, 3);
+
+// An excerpt. The hash and signature are left out: they would be different on every build.
+const { payload } = exportPbom(domains, SAMPLE_PLAN, data, [], `${date}T00:00:00.000Z`);
+const vendor = payload.vendors.find((v) => v.domain === SAMPLE_DOMAIN)!;
+const pbom = JSON.stringify(
+  {
+    payload: {
+      spec_version: payload.spec_version,
+      project: { name: SAMPLE_PROJECT },
+      evaluation_context: payload.evaluation_context,
+      vendors: [
+        {
+          domain: vendor.domain,
+          name: vendor.name,
+          trains_by_default: vendor.trains_by_default,
+          dpa_available: vendor.dpa_available,
+          last_verified_at: vendor.last_verified_at,
+        },
+        `… ${payload.vendors.length - 1} more`,
+      ],
+    },
+    attestation: { alg: "EdDSA", kid: SAMPLE_KID, issuer: SAMPLE_ISSUER, payload_sha256: "…", signature: "…" },
+  },
+  null,
+  2,
+);
+---
+<section class="preview" id="preview" aria-labelledby="preview-h" data-preview-tabs>
+  <h2 id="preview-h">See what you get</h2>
+  <div class="pt-tabs" aria-label="Samples" data-pt-list hidden>
+    <button type="button" id="pt-tab-alert" aria-controls="pt-alert" data-pt-tab>Verdict-change alert</button>
+    <button type="button" id="pt-tab-proof" aria-controls="pt-proof" data-pt-tab>Board summary &amp; AI-PBOM</button>
+  </div>
+
+  <div id="pt-alert" class="pt-panel" aria-labelledby="pt-tab-alert" data-pt-panel>
+    <p class="pt-note"><span class="soon now">Sample</span> GitHub Copilot really did make this change on 24 April 2026. We weren't sending alerts then, so this shows how ours would have looked. On <strong>Starter and Pro</strong>.</p>
+    <div class="pt-grid">
+      <figure class="pt-card">
+        <figcaption>Email</figcaption>
+        <p class="pt-subject">{email.subject}</p>
+        <p class="pt-mail">{email.body}</p>
+      </figure>
+      <div class="pt-stack">
+        <figure class="pt-card">
+          <figcaption>Slack</figcaption>
+          <p class="pt-subject">{slack.title}</p>
+          {slack.lines.map((l) => <p class="pt-line">{l}</p>)}
+        </figure>
+        <div class="pt-card" data-pt-quotes>
+          <h3>What changed in the policy</h3>
+          <p class="pt-k">Before</p>
+          <p class="pt-q pt-old"><del>{before.quote}</del></p>
+          <p class="pt-src"><a href={before.source} rel="nofollow noopener noreferrer">{before.label}</a></p>
+          <p class="pt-k">After</p>
+          <p class="pt-q pt-new"><ins>{after.quote}</ins></p>
+          <p class="pt-src"><a href={after.source} rel="nofollow noopener noreferrer">{after.label}</a></p>
+          <p class="pt-out"><a href={optOutUrl} rel="nofollow noopener noreferrer">Opt out in Copilot settings →</a></p>
+          <p class="pt-small">This comparison isn't part of the message. Alerts give the old and new verdict, a short summary and a link to the tool's page.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pt-proof" class="pt-panel" aria-labelledby="pt-tab-proof" data-pt-panel>
+    <p class="pt-note"><span class="soon now">Sample</span> The company isn't real. The vendor facts are from our catalog.</p>
+    <div class="pt-grid">
+      <figure class="pt-card" data-pt-board>
+        <figcaption>One-page board summary · <strong>Free</strong></figcaption>
+        <h3>AI Privacy Board Summary</h3>
+        <p class="pt-small">Sample company · {facts.vendors.length} AI vendors · Judged on {PLAN_NAMES[BOARD_PLAN]} terms · {date}</p>
+        <p class="pt-head">{headline(facts, PLAN_NAMES[BOARD_PLAN]!)}</p>
+        <ul class="pt-counts">
+          {CARDS.map((c) => <li class={`pt-${c.id}`}><b>{facts.counts[c.id]}</b> <strong>{c.name}</strong> <span>{c.text}</span></li>)}
+        </ul>
+        <h4>Top action items</h4>
+        <ul class="pt-actions">
+          {actions.map((a) => <li><strong>{a.vendor}</strong> ({NAME[a.posture].toLowerCase()}): {a.text}</li>)}
+        </ul>
+        <p class="pt-small">Not a certificate and not legal advice.</p>
+      </figure>
+      <figure class="pt-card" data-pt-pbom>
+        <figcaption>Signed AI-PBOM · <strong>Pro</strong> {!DEV_TOOLS_RELEASED && <span class="soon">At launch</span>}</figcaption>
+        <h3>A signed list of your AI vendors</h3>
+        <pre tabindex="0" aria-label="AI-PBOM excerpt"><code>{pbom}</code></pre>
+        <p class="pt-small">Excerpt. A real one is signed with PolicyPeek's key, and anyone can check it on <a href="/stack/">/stack/</a> without an account.</p>
+      </figure>
+    </div>
+    <p class="pt-try"><a href="/stack/">Make a board summary from your own stack, free →</a></p>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-preview-tabs]");
+  const list = root?.querySelector<HTMLElement>("[data-pt-list]");
+  if (root && list) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>("[data-pt-tab]")];
+    const show = (i: number, focus = false) => {
+      tabs.forEach((tab, n) => {
+        tab.setAttribute("aria-selected", String(n === i));
+        tab.tabIndex = n === i ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")!)!.hidden = n !== i;
+      });
+      if (focus) tabs[i]!.focus();
+    };
+    list.hidden = false;
+    list.setAttribute("role", "tablist");
+    tabs.forEach((tab, i) => {
+      tab.setAttribute("role", "tab");
+      document.getElementById(tab.getAttribute("aria-controls")!)!.setAttribute("role", "tabpanel");
+      tab.addEventListener("click", () => show(i));
+      tab.addEventListener("keydown", (e) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        show((to + tabs.length) % tabs.length, true);
+      });
+    });
+    show(0);
+  }
+</script>
+
+<style>
+  .preview { margin-bottom: 4rem; }
+  .preview > h2 { margin: 0 0 1rem; }
+  .pt-tabs { display: flex; flex-wrap: wrap; gap: 0.15rem 1.35rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--edge); }
+  .pt-tabs[hidden], .pt-panel[hidden] { display: none; }
+  .pt-tabs button { appearance: none; cursor: pointer; margin-bottom: -1px; padding: 0.6rem 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: 0.95rem; font-weight: 550; }
+  .pt-tabs button:hover { color: var(--fg); }
+  .pt-tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); }
+  .pt-panel + .pt-panel { margin-top: 2rem; }
+  .pt-note { max-width: 72ch; margin: 0 0 1.1rem; font-size: 0.95rem; }
+  .pt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+  .pt-stack { display: grid; gap: 1.25rem; }
+  .pt-card { min-width: 0; margin: 0; padding: 1.25rem 1.4rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow-sm); overflow-wrap: anywhere; }
+  .pt-card figcaption { margin-bottom: 0.9rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--line-soft); font-size: 0.88rem; color: var(--muted); }
+  .pt-card h3 { margin: 0 0 0.4rem; font-size: 1.1rem; }
+  .pt-card h4 { margin: 1.1rem 0 0.4rem; font-size: 0.95rem; }
+  .pt-card p { margin: 0 0 0.6rem; }
+  .pt-card > :last-child { margin-bottom: 0; }
+  .pt-subject { font-weight: 600; font-size: 0.95rem; }
+  .pt-mail { white-space: pre-line; font-size: 0.88rem; line-height: 1.6; }
+  .pt-line { font-size: 0.9rem; }
+  .pt-card .pt-k { margin: 0.9rem 0 0.3rem; font-size: 0.85rem; font-weight: 600; }
+  .pt-card .pt-q { margin-bottom: 0.3rem; padding: 0.65rem 0.85rem; border-radius: var(--r-sm); font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6; }
+  .pt-old { background: var(--red-bg); color: var(--red-fg); }
+  .pt-new { background: var(--id-soft); color: var(--id); }
+  .pt-new ins { text-decoration: none; }
+  .pt-src, .pt-small { font-size: 0.85rem; color: var(--muted); }
+  .pt-out { font-weight: 550; }
+  .pt-head { font-weight: 550; }
+  .pt-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }
+  .pt-counts li { padding: 0.6rem 0.75rem; border: 1px solid; border-radius: var(--r-sm); font-size: 0.9rem; }
+  .pt-counts b { font-size: 1.4rem; line-height: 1.1; }
+  .pt-counts span { display: block; color: var(--fg); font-size: 0.82rem; line-height: 1.4; }
+  .pt-green { background: var(--green-bg); color: var(--green-fg); }
+  .pt-amber { background: var(--amber-bg); color: var(--amber-fg); }
+  .pt-red { background: var(--red-bg); color: var(--red-fg); }
+  .pt-unchecked { background: var(--gray-bg); color: var(--gray-fg); }
+  .pt-actions { margin: 0 0 0.9rem; padding-left: 1.1rem; font-size: 0.9rem; line-height: 1.5; }
+  .pt-actions li { margin-bottom: 0.4rem; }
+  .pt-card pre { margin: 0.6rem 0 0.9rem; max-width: 100%; overflow-x: auto; overflow-wrap: normal; font-size: 0.78rem; line-height: 1.55; }
+  .pt-try { margin: 1.1rem 0 0; font-weight: 550; }
+  @media (max-width: 860px) { .pt-grid { grid-template-columns: minmax(0, 1fr); } .pt-card { padding: 1.1rem; } }
+</style>

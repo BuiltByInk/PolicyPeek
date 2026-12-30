@@ -30,9 +30,17 @@ export function badgePath(domain: string): string {
   return `/badges/${domain}.svg`;
 }
 
-export function badgeUrl(domain: string): string {
-  return `${SITE}${badgePath(domain)}`;
+/**
+ * The badge people embed: drawn by backend/src/v2/badgeV2.ts from the current verdict, so
+ * it changes when the verdict does. The /badges/ files are rebuilt with the site and
+ * stay up for older embeds.
+ */
+export function liveBadgeUrl(domain: string): string {
+  return `https://api.getpolicypeek.com/v2/badge/${domain}.svg`;
 }
+
+/** No verdict in the text: the live picture can change after the snippet is pasted. */
+const liveAltText = (toolName: string) => `PolicyPeek verdict for ${toolName}`;
 
 export function badgeDimensions(
   leftText: string = LEFT_LABEL,
@@ -79,16 +87,15 @@ export function buildVendorBadgeSvg(tool: Pick<Tool, "name" | "domain">): string
 }
 
 export function buildHtmlEmbedSnippet(tool: Pick<Tool, "name" | "domain">): string {
-  const { width, height } = badgeDimensions();
   const href = escapeXml(toolUrl(tool.domain));
-  const src = escapeXml(badgeUrl(tool.domain));
-  const alt = escapeXml(badgeAltText(tool.name));
-  return `<a href="${href}"><img src="${src}" alt="${alt}" width="${width}" height="${height}" /></a>`;
+  const src = escapeXml(liveBadgeUrl(tool.domain));
+  const alt = escapeXml(liveAltText(tool.name));
+  return `<a href="${href}"><img src="${src}" alt="${alt}" height="20" /></a>`;
 }
 
 export function buildMarkdownEmbedSnippet(tool: Pick<Tool, "name" | "domain">): string {
-  const alt = badgeAltText(tool.name).replace(/[\[\]]/g, "");
-  return `[![${alt}](${badgeUrl(tool.domain)})](${toolUrl(tool.domain)})`;
+  const alt = liveAltText(tool.name).replace(/[\[\]]/g, "");
+  return `[![${alt}](${liveBadgeUrl(tool.domain)})](${toolUrl(tool.domain)})`;
 }
 
 export const BADGE_VERDICT_LABEL = RIGHT_LABEL;
