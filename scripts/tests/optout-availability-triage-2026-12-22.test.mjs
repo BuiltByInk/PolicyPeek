@@ -161,8 +161,8 @@ test("all 10 Group-1 quotes resolve word-for-word in stored vendor text", () => 
     "figma.com": {
       quote: "By default, content training is turned on for Starter teams. Admins of a Starter team can toggle off content training at any time in the team's settings.",
       pin: 0,
-      checked: "2026-11-04",
-      origin: "catalog-summary-quote",
+      checked: "2026-12-30",
+      origin: "flagship-freshness-refresh-2026-12-30:live-page-2026-12-30", // re-read 30 Dec 2026, same words
     },
     "granola.ai": {
       quote: "By default on Basic and Business plans, Granola may use anonymized data to improve our services.",
@@ -179,14 +179,14 @@ test("all 10 Group-1 quotes resolve word-for-word in stored vendor text", () => 
     "jetbrains.com": {
       quote: "We may collect analytics as specified above by default based on our legitimate interest. You may opt out in the product settings.",
       pin: 1,
-      checked: "2026-10-28",
-      origin: "catalog-summary-quote",
+      checked: "2026-12-30",
+      origin: "flagship-freshness-refresh-2026-12-30:live-page-2026-12-30", // re-read 30 Dec 2026, same words
     },
     "claude.com": {
       quote: "This Privacy Policy explains how we collect, use, disclose, and process your personal data when you use our website, Claude.ai, or other Anthropic products and services (the “Services”). This Privacy Policy does not apply to content that we process on behalf of customers of our business offerings, such as our Enterprise accounts.",
       pin: undefined,
-      checked: "2026-12-23",
-      origin: "web-fetch-2026-12-23",
+      checked: "2026-12-30",
+      origin: "flagship-freshness-refresh-2026-12-30:live-page-2026-12-30", // re-read 30 Dec 2026, same words
     },
     "kimi.com": {
       quote: "A core commitment of Kimi Business (the enterprise plan) is that enterprise data does not enter the model training pipeline, and personal and enterprise workspaces are fully isolated.",
@@ -197,8 +197,8 @@ test("all 10 Group-1 quotes resolve word-for-word in stored vendor text", () => 
     "mistral.ai": {
       quote: "Vibe: users are not opted out by default and can opt out at any time in their settings.",
       pin: undefined,
-      checked: "2026-10-28",
-      origin: "catalog-summary-quote",
+      checked: "2026-12-30",
+      origin: "flagship-freshness-refresh-2026-12-30:live-page-2026-12-30", // re-read 30 Dec 2026, same words
     },
     "kling.ai": {
       quote: "7.1 The Services we provide to you could be free or paid services. Specific details shall be subject to the information displayed on Kling AI.",
