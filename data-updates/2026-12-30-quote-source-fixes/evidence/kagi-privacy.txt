@@ -1,0 +1,19 @@
+Source: https://kagi.com/privacy
+Read: 2026-12-30T11:23:03.405Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: 2026-09-22 (latest changelog entry)
+SHA-256 of the full rendered text: 6ed8f4f3900baec1c408283cc29581e5fdf54b248025694dcba7d57ef17a627a
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Load Balancer Logs	7 days	Identifies and protects against Denial of Service Attacks (DDoS prevention). Only a subset of traffic is sampled.
+
+Virtual Machine Logs	7 days	Contains debug information used to ensure system reliability and availability.
+
+Sentry	90 days	Contains information about server-side errors that occur within our production applications. Only a subset of traffic is sampled.
+
+When using third party AI model providers, we are using privacy-respecting services that do not save the data or use it for training, whenever possible. Please refer to Kagi LLM Privacy for details.
+
+By default and unless otherwise stated, Kagi Assistant automatically deletes conversation threads after one day. After this period, they are permanently removed. Users can also choose to delete a thread immediately via the Assistant UI.
+
+Reported threads are an exception to the deletion period above. If you choose to report an Assistant thread—for example, because it contains inaccurate or missing information, a technical problem, or potentially prohibited content—the reported thread is made available to the Kagi team for review. Reported threads are retained for 30 days and then automatically deleted.
+
+Summaries of public web pages may be cached for a short period of time, not more than a day. No customer data is cached.

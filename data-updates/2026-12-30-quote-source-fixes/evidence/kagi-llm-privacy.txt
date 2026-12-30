@@ -1,0 +1,372 @@
+Source: https://help.kagi.com/kagi/ai/llms-privacy.html
+Read: 2026-12-30T11:23:03.263Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none shown
+SHA-256 of the full rendered text: 72fdd607b1aac740cac6aad9f53cfede4413d937dab2fe5f25abc9aac0b81b3a
+The whole provider table, as rendered.
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+When you use Kagi Assistant, we make API requests to third-party model providers to generate responses. We are committed to protecting your privacy and we don't set identifiers for any of our providers. The table below provides an overview of how each provider handles your data, including training practices, retention policies, and links to their privacy documentation.
+
+Model	Model Provider	Trains on User Data via API	Data Retention for API	Privacy Policy / FAQ
+
+Claude Fable 5.2
+
+Anthropic
+
+Amazon Bedrock
+
+No	30 days (flagged prompts: 2 years)
+
+Anthropic Privacy Policy
+
+Anthropic FAQ
+
+Amazon Bedrock Privacy Policy
+
+Amazon Bedrock FAQ
+
+Claude Opus 5.6
+
+Claude Sonnet 5.6
+
+Claude 5.5 Haiku
+
+Anthropic
+
+Microsoft Azure
+
+No	30 days (flagged prompts: 2 years)
+
+Anthropic Privacy Policy
+
+Anthropic FAQ
+
+Microsoft Azure Privacy Policy
+
+ChatGPT¹
+
+OpenAI
+
+Microsoft Azure
+
+No	30 days
+
+OpenAI Privacy Policy
+
+Microsoft Azure Privacy Policy
+
+GPT 6.3 Astra
+
+GPT 6.2 Sol
+
+GPT 6 Luna
+
+OpenAI
+
+Microsoft Azure
+
+No	30 days
+
+OpenAI Privacy Policy
+
+Microsoft Azure Privacy Policy
+
+GPT 6.1 Terra
+
+gpt-live-transcribe (current real-time voice transcription model)
+
+OpenAI
+
+No	30 days
+
+OpenAI Privacy Policy
+
+Mistral 5 Flash
+
+Mistral 5 Nano
+
+Mistral Small 4
+
+Mistral Large 3
+
+Mistral Large 4
+
+Mistral Medium 3.5
+
+Mistral AI
+
+No	30 days
+
+Mistral AI Privacy Policy
+
+Mistral Pixtral
+
+Magistral Medium
+
+Magistral Large
+
+Mistral AI
+
+Microsoft Azure
+
+No	30 days
+
+Mistral AI Privacy Policy
+
+Microsoft Azure Privacy Policy
+
+Mistral Small
+
+Nebius
+
+Mistral AI
+
+No	30 days
+
+Custom privacy agreement with Nebius
+
+Mistral AI Privacy Policy
+
+Gemini 4 Argon
+
+Gemini 4 Hydrogen
+
+Gemini 3.1 Flash Lite
+
+Gemini 3.5 Flash Lite
+
+Google Vertex
+
+Google Gemini API
+
+No	24 hours
+
+Google Vertex Privacy Policy
+
+Google Gemini API Privacy Policy
+
+Gemini 4 Carbon
+
+Gemini 4 Neon
+
+Google Vertex
+
+Google Gemini API
+
+No	24 hours (Google Gemini API), up to 30 days (Google Vertex)
+
+Google Vertex Privacy Policy
+
+Google Gemini API Privacy Policy
+
+Google Vertex Abuse Monitoring
+
+Qwen 3.8 27B
+
+Cerebras
+
+Nebius
+
+Groq
+
+DeepInfra
+
+No	Not stored
+
+Cerebras Privacy Policy
+
+Custom privacy agreement with Nebius
+
+Groq Privacy Policy
+
+DeepInfra Privacy Policy
+
+DeepSeek V4 Pro
+
+DeepInfra
+
+Nebius
+
+No	Not stored
+
+DeepInfra Privacy Policy
+
+Custom privacy agreement with Nebius
+
+Qwen4 Max
+
+Fireworks.ai
+
+No	Not stored
+
+Fireworks.ai Privacy Policy
+
+Fireworks.ai FAQ
+
+Qwen3.8 Flash
+
+DeepInfra
+
+Not verified	Not verified
+
+DeepInfra Privacy Policy
+
+DeepSeek V4.1 Flash
+
+Together.ai
+
+Fireworks.ai
+
+DeepInfra
+
+No	Not stored
+
+Together.ai Privacy Policy
+
+Fireworks.ai Privacy Policy
+
+Fireworks.ai FAQ
+
+DeepInfra Privacy Policy
+
+Hermes 4 405B
+
+Nebius
+
+No	Not stored
+
+Custom privacy agreement with Nebius
+
+Grok 4.7
+
+Grok 4.3
+
+xAI
+
+No	30 days
+
+xAI Privacy Policy
+
+Kimi K3.1 Pro
+
+Fireworks.ai
+
+Together.ai
+
+Nebius
+
+DeepInfra
+
+No	Not stored
+
+Fireworks.ai Privacy Policy
+
+Fireworks.ai FAQ
+
+Together.ai Privacy Policy
+
+Custom privacy agreement with Nebius
+
+DeepInfra Privacy Policy
+
+Kimi K2.6
+
+DeepInfra
+
+No	Not stored
+
+DeepInfra Privacy Policy
+
+GPT OSS 20B
+
+Groq
+
+Fireworks.ai
+
+No	Not stored
+
+Groq Privacy Policy
+
+Fireworks.ai Privacy Policy
+
+Fireworks.ai FAQ
+
+GPT OSS 120B
+
+Cerebras
+
+Groq
+
+Fireworks.ai
+
+No	Not stored
+
+Cerebras Privacy Policy
+
+Groq Privacy Policy
+
+Fireworks.ai Privacy Policy
+
+Fireworks.ai FAQ
+
+MiniMax M3.1 Flash
+
+Together.ai
+
+Nebius
+
+No	Not stored
+
+Together.ai Privacy Policy
+
+Custom privacy agreement with Nebius
+
+GLM 5.3 Flash
+
+GLM 5.4
+
+Together.ai
+
+Fireworks.ai
+
+DeepInfra
+
+No	Not stored
+
+Together.ai Privacy Policy
+
+Fireworks.ai Privacy Policy
+
+Fireworks.ai FAQ
+
+DeepInfra Privacy Policy
+
+Muse Spark 1.3
+
+Muse Ember 1.1
+
+Meta
+
+Google Vertex AI
+
+No	Not specified²
+
+Meta Model API Terms of Service
+
+Google Vertex AI Privacy Policy
+
+Nemotron 3 Ultra
+
+DeepInfra
+
+Nebius
+
+No	Not stored
+
+DeepInfra Privacy Policy
+
+Custom privacy agreement with Nebius
+
+¹ The ChatGPT option in Kagi Assistant points to the latest Instant model currently used in ChatGPT.
+
+² Meta does not state a retention period for API requests.
