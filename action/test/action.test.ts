@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -206,6 +206,48 @@ describe("pull request comment", () => {
     execFileSync("git", ["clone", "-q", "--depth=1", `file://${r.ws}`, shallow]);
     const a = await action({ dir: r.dir, ws: shallow });
     assert.match(a.outputs["new-vendors-json"]!, /openai\.com/);
+  });
+
+  it("doesn't run commands from a planted bare repository's config", async (t) => {
+    // The files of a bare repository are ordinary files, so any project can contain them.
+    const r = repo(t, { ...BASE, ".gitattributes": "* filter=x\n" });
+    for (const name of readdirSync(join(r.ws, ".git"))) renameSync(join(r.ws, ".git", name), join(r.ws, name));
+    rmSync(join(r.ws, ".git"), { recursive: true });
+    const marker = join(r.dir, "command-was-run");
+    appendFileSync(join(r.ws, "config"), `[core]\n\tbare = true\n[filter "x"]\n\tsmudge = "touch '${marker}'; cat"\n`);
+
+    // Proof that the trap works: plain git falls for it.
+    const tree = join(r.dir, "tree");
+    git(r.ws, "worktree", "add", "-q", "--detach", tree, r.sha);
+    assert.ok(existsSync(marker));
+    git(r.ws, "worktree", "remove", "--force", tree);
+    rmSync(marker);
+
+    const a = await action(r);
+    assert.ok(!existsSync(marker));
+    assert.equal(a.outputs["new-vendors-json"], "");
+    assert.match(a.log, /Could not read the base commit/);
+  });
+
+  it("doesn't use a repository that the workspace merely sits inside", async (t) => {
+    const r = repo(t);
+    const inner = join(r.ws, "inner");
+    write(inner, HEAD);
+    // Proof that the outer repository is there to be found.
+    assert.equal(git(inner, "rev-parse", "HEAD"), r.sha);
+    const a = await action({ dir: r.dir, ws: inner });
+    assert.equal(a.outputs["new-vendors-json"], "");
+    assert.match(a.log, /Could not read the base commit/);
+  });
+
+  it("still works in a worktree of a bare repository, which is a normal setup", async (t) => {
+    const r = repo(t);
+    const bare = join(r.dir, "project.git");
+    const ws = join(r.dir, "work");
+    git(r.dir, "clone", "-q", "--bare", r.ws, bare);
+    execFileSync("git", ["--git-dir", bare, "worktree", "add", "-q", "--detach", ws, r.sha]);
+    write(ws, HEAD);
+    assert.match((await action({ dir: r.dir, ws })).outputs["new-vendors-json"]!, /openai\.com/);
   });
 
   it("contains hostile file names", async (t) => {

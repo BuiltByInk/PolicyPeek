@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { evaluateContext } from "../../../../packages/core/src/index.ts";
-import { COMMAND_PATH, COMMAND_PR, COMMANDS, SLACK_APP_RELEASED } from "../../lib/slackCommand";
+import { COMMAND_PATH, COMMAND_SOURCE, COMMANDS, SLACK_APP_RELEASED } from "../../lib/slackCommand";
 import { training } from "../../lib/stackCsv";
 import { PLAN_RECORDS } from "../../planData";
 import { orgRef, SITE } from "../../siteEntity";
@@ -36,7 +36,7 @@ const example = [
   <p class="lead">Type <code>/policypeek</code> and a tool's website. You get what its published policy says about training on your data, with the source and the date we checked it.</p>
 
   {!SLACK_APP_RELEASED && (
-    <p class="notice" role="note" data-slack-status><strong>Coming soon.</strong> There is no PolicyPeek Slack app to install yet. The command's code is <a href={COMMAND_PR}>open on GitHub</a> and still in review. Developers can already <a href="#self-host">run it themselves</a>.</p>
+    <p class="notice" role="note" data-slack-status><strong>Coming soon.</strong> There is no PolicyPeek Slack app to install yet. The command's code is <a href={COMMAND_SOURCE}>on GitHub</a>, but our hosted endpoint isn't switched on: it answers 503 until its <code>SLACK_SIGNING_SECRET</code> is set. Developers can already <a href="#self-host">run it themselves</a>.</p>
   )}
 
   <h2 id="what">What it does</h2>
@@ -76,7 +76,7 @@ const example = [
   <h2 id="self-host">Run it yourself</h2>
   <p>For developers. The code is MIT licensed, and it runs as part of the whole PolicyPeek backend on your own Cloudflare account. A new copy starts with an empty catalog, so you load your own tool records. Our <a href="/data/">open dataset</a> is a starting point.</p>
   <ol class="steps">
-    <li>Check out the branch in <a href={COMMAND_PR}>pull request #203</a>, then deploy the <code>backend/</code> Worker with its D1 database.</li>
+    <li>Check out the <code>main</code> branch (the command is in <a href={COMMAND_SOURCE}><code>backend/src/v2/slackCommand.ts</code></a>), then deploy the <code>backend/</code> Worker with its D1 database.</li>
     <li>In Slack's app settings (<code>api.slack.com/apps</code>), create an app and add a slash command named <code>/policypeek</code>.</li>
     <li>Set its Request URL to <code>https://YOUR-WORKER-ADDRESS{COMMAND_PATH}</code>.</li>
     <li>
