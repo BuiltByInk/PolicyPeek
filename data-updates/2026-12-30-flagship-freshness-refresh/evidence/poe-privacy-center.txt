@@ -1,0 +1,22 @@
+Source: https://poe.com/pages/privacy-center
+Read: 2026-12-30T10:43:11.024Z, live page, rendered in headless Chromium, HTTP 200.
+Redirected from: https://poe.com/privacy_center
+Date on the page: none shown
+SHA-256 of the full rendered text: 27e03a949c5052d6950362323e975faa61938eb09fb63a198fb16ee43fd22d7a
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Your interactions with the bot or app will not be used by AI model providers for training purposes.
+
+Your interactions with the bot or app may be used for training purposes.
+
+Are my chats used to train the AI models?
+
+In most cases, no. Only third-party developer bots and apps are permitted to use your chats to train their models. You can check the bot’s or app’s privacy shield icon to find out what type of bot or app it is.
+
+Official Poe bots and user-created prompt bots using Open AI, Anthropic, Google, and Meta’s AI models do not train on your chats and cannot access your chats for anything other than to produce the requested LLM response
+
+Third-party developer bots and apps can use your chats to train their AI models – even then, they don’t have access to the personal data associated with your Poe account unless you interact with other users in a group chat.
+
+Opt-out search: every line with "opt out" or "opt in" on this page (0).
+
+None.

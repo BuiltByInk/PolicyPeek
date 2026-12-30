@@ -1,0 +1,7 @@
+Source: https://www.figma.com/legal/privacy/
+Read: 2026-12-30T10:40:41.256Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Effective Date October 30, 2026
+SHA-256 of the full rendered text: 2b9e7546464021686be88ba5611ad3cc3d3a56718a5a8b39471b61829c3b5ce7
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This includes: if “Content Training” is toggled on within your administrative user settings, Customer Content and where we act as a controller (e.g. when processing Usage Data). We take steps to de-identify and aggregate data to protect your privacy for data we use to train AI models. Click here for more information about the steps we take to protect your privacy.

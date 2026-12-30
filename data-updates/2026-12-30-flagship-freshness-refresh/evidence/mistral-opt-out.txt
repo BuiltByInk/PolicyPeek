@@ -1,0 +1,11 @@
+Source: https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training
+Read: 2026-12-30T10:41:11.823Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Updated over 3 weeks ago
+SHA-256 of the full rendered text: e7307f13fbf3d1bf8d349a5d272584077765c733df27a33d2294b959f5cb5535
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+In certain cases, your input and output data (such as conversations, documents, and other user-provided content) may be included in Mistral’s model training programs.
+
+🔑 Vibe: users are not opted out by default and can opt out at any time in their settings. Vibe (Enterprise): customers are opted out of training by default — the opt-in toggle is managed at the admin level.
+
+🔑 Vibe and API opt-out toggles are separate. Opting out of one does not opt you out of the other — you must configure each toggle individually.

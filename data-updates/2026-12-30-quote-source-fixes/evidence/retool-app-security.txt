@@ -1,0 +1,11 @@
+Source: https://docs.retool.com/build/apps/concepts/security
+Read: 2026-12-30T11:24:11.283Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none shown
+SHA-256 of the full rendered text: df6df907116d2f8ead747115c652cd0c9100359f119421672efdf8856a016565
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+API KEY	INTERNAL DATABASE STORAGE	OBSERVABILITY	API CALL ROUTING	TRAINING LLM MODELS
+
+Retool-managed key	Retool encrypts your chat history at rest in an internal database, which is required for the feature to function.	Retool stores your chat history with a third-party observability provider for QA and debugging.	API calls are routed through Retool’s managed infrastructure.	Retool does not use chat history to train or fine-tune internal models and does not permit external LLM providers to do so. More information.
+
+Bring your own key (Enterprise only)	Retool encrypts your chat history at rest in an internal database, which is required for the feature to function.	Retool does not store chat history from Enterprise organizations with an observability provider.	API calls are routed through Retool’s managed infrastructure, but are sent to the LLM provider with your own key.	Usage of your data depends on your negotiated agreement with the LLM provider.

@@ -1,0 +1,7 @@
+Source: https://zapier.com/legal/terms-of-service
+Read: 2026-12-30T10:41:03.372Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Effective Date: April 9, 2026
+SHA-256 of the full rendered text: bebc114f09466751a6274523fc06003b2123bbe5328be8f5599395430d58b2b8
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+(b) Improvements: Zapier welcomes Feedback. If you provide Feedback, we may use it without restriction or compensation to you. Notwithstanding anything to the contrary set forth herein or otherwise, (i) Zapier may collect, analyze, and use Usage Information, to operate, enhance, improve, and develop Zapier products or services, and otherwise in connection with our business; (ii) Zapier may derive de-identified data sets from your Customer Content ("Derived Data") and may use such Derived Data to operate, enhance, improve, and develop Zapier products or services, including through model training. You may opt out of providing Zapier with such permission for Derived Data by submitting this opt-out form; and (iii) if you are a subscriber to the Company Plan or the Enterprise Plan, your Zapier Account and all users on your Zapier Account are automatically opted out from Derived Data sets.

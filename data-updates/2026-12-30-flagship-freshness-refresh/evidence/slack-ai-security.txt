@@ -1,0 +1,7 @@
+Source: https://slack.com/intl/en-gb/help/articles/28310650165907-Security-for-AI-features-in-Slack
+Read: 2026-12-30T10:40:50.021Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none shown
+SHA-256 of the full rendered text: 18dbf6761d7018681daec02adbdb649622f1f0090b93ac24577ef6b04de7b402
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Customer data never leaves Slack-controlled infrastructure and is never used to train large language models (LLMs). For more information, read our AI Principles.

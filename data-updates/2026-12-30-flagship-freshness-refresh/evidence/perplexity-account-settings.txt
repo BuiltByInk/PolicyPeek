@@ -1,0 +1,7 @@
+Source: https://www.perplexity.ai/help-center/en/articles/10352990-account-settings
+Read: 2026-12-30T10:40:46.895Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last modified on November 9, 2026
+SHA-256 of the full rendered text: 4ddc957cfae8c846fa8ea1ef52cb4cea6130bb0387d0f771473c4f5f9679ab7a
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+You can opt out of having future data used for AI training. Opting out does not stop processing needed to operate the service or meet legal requirements. For the setting and its limits, see Data Collection at Perplexity.

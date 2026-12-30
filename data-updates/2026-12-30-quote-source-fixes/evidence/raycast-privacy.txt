@@ -1,0 +1,13 @@
+Source: https://www.raycast.com/privacy
+Read: 2026-12-30T11:23:00.423Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last Updated: December 21, 2026
+SHA-256 of the full rendered text: b819a8e9b7434bd5581c6a1be3f6c508129d8a63f778906244c6a2b36c2ed7ef
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention. Where zero data retention (or equivalent no-retention) settings are not available, we use the minimum retention settings made available by the relevant provider.
+
+When you connect your own AI subscription or account (such as Claude, Codex or GitHub Copilot) to Raycast Agents, your chats are sent directly from your device to that provider and are governed by your agreement with that provider, not this privacy policy. Except as described below and in "Shared Files and Projects" above, Raycast does not receive or store these chats, and your chats and agent memory are stored locally on your device.
+
+We will not retain your Personal Data for longer than necessary for the purposes set out in this privacy policy. Different retention periods apply for different types of Personal Data. Generally, we store Personal Data until it is no longer necessary to provide the Service or until your account is deleted – whichever comes first.
+
+When it is no longer necessary to retain your Personal Data, we will delete or anonymise it.

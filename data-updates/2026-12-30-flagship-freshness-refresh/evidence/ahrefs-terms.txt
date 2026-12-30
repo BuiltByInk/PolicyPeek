@@ -1,0 +1,17 @@
+Source: https://ahrefs.com/legal/terms
+Read: 2026-12-30T10:41:45.048Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last modified: December 8, 2026
+SHA-256 of the full rendered text: 4b346f18140815caf6685d3d955630427a842fe7cd7944b23176f6814f18825b
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+13.3. You agree that we may use User Content, including any content you provide to us in connection with your use of AI Tools, to train our machine learning models and support and develop AI Tools.
+
+Opt-out search: every line with "opt out" or "opt in" on this page (4).
+
+1.7. Arbitration Notice. Unless you opt out of arbitration within 30 days of the date you first agree to the current version of the Terms using the procedure stated in clause 18.6, you agree to section 18 of the Terms which requires that you submit any claims against us to binding and final arbitration on an individual basis and not as part of a class, representative or consolidated action.
+
+18.5. Parties agree to resolve any and all disputes in connection with and/or arising out of the Terms on an individual basis and not as part of a class, representative or consolidated action. For the avoidance of doubt, this clause applies whether or not you opt out of arbitration.
+
+18.6. To opt out of arbitration, please notify us within 30 days of the date you first agree to the current version of the Terms via email in writing to support@ahrefs.com.
+
+18.7. Where there is a valid opt-out of arbitration in accordance with clause 18.6, Parties submit to the exclusive jurisdiction of the courts of the Republic of Singapore.

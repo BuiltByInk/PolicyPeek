@@ -1,0 +1,11 @@
+Source: https://www.jetbrains.com/legal/docs/terms/product_data_collection/
+Read: 2026-12-30T10:41:11.854Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Version 1.6, last updated: July 7, 2026
+SHA-256 of the full rendered text: 86a1343d018e85bff31ebd8eac28a874f342227f20db6e3f05d286f9c0def3e1
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+f) Detailed code-related data: This data collection includes general IDE usage, such as terminal usage (command runs) or edit history, and utilizes analytics from your AI features usage. This includes complete data about interactions with large language models. This means the full text of inputs sent by the IDE to the large language model and its responses, including source code snippets. The data collected may contain personal, business, or project-specific information. Detailed code-related data can be used for product improvement and training AI models. We do not collect Detailed code-related data from our commercial users unless explicit, informed consent has been obtained in advance. We have a safeguard in place that disallows data sharing for organizations unless there's an explicit permission on a company level. We apply a 1-year data retention period for this data.
+
+Individual developer	Non-commercial license	We may collect analytics as specified above by default based on our legitimate interest. You may opt out in the product settings.
+
+Individual (commercial), Trial, or Early Access Program (EAP)	We start collecting analytics only with your explicit consent. You can check and change your preferences anytime in the settings.

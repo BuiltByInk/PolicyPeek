@@ -1,0 +1,11 @@
+Source: https://n8n.io/legal/privacy/
+Read: 2026-12-30T11:22:57.310Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last updated: 21 December 2026
+SHA-256 of the full rendered text: b4ac4a5e418ef0356394d7a4dab7c50a809236a37669b35131619db14ae1e964
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We do not use personal data processed in connection with the Website or Services, including data from third-party services or integrations, to train n8n or third party machine learning (ML) models.
+
+If you sign up for a paid plan, we process your name, email address, company address, and the name and email address of others in your company (e.g. a billing contact). We process these details to put a contract in place between us. If you use our credit card billing feature, our Merchant of Record, Paddle, processes information including your address and credit card information, in order to process your payment. In addition, we process selected, anonymous information about how n8n is used. We use this information to improve your experience with our services and to protect from potential security attacks and abuse. On n8n Cloud we also record sessions in the n8n interface, meaning what happens on screen while you use the product. Credential values are never recorded. We do not use any personal data, including data received through any third-party services, for developing, improving, or training AI and/or ML models. We do not transfer or disclose your information to third parties for purposes other than the ones provided. Telemetry cannot be switched off on n8n Cloud. You can learn more about the data we process, and how to disable this information processing in our Docs at https://docs.n8n.io/privacy-and-security#data-collection.
+
+We may use AI-supported or automated tools to assist with internal processes or to support our Services. However, these tools do not replace human decision-making where a decision could have legal or similarly significant effects on you. We further do not use personal data for the development, training or improvement of any artificial intelligence or machine-learning models.

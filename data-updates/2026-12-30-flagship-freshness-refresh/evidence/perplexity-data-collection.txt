@@ -1,0 +1,23 @@
+Source: https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity
+Read: 2026-12-30T10:40:44.142Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last modified on November 20, 2026
+SHA-256 of the full rendered text: 9da55f4ae237e1a726bcb92462de6cef85300ebfe3f253dbde10363cf8a8404c
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+For Free, Perplexity Pro and Perplexity Max users, AI Data Retention is enabled by default. However, these users can control whether their data is used for AI model training. To do so:
+
+Go to the Preferences page
+
+Under Artificial Intelligence, locate the AI data retention toggle
+
+Toggle off to opt out of AI training data collection
+
+Opt-outs only apply to data collected after the opt-out date
+
+Previously collected training data cannot be deleted or removed
+
+Enterprise customers’ data is never used or retained for training AI models
+
+Data may still be processed for service operation, legal compliance, and product improvement
+
+As a Perplexity Enterprise user, your data is never used for AI training purposes.

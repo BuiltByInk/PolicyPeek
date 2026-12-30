@@ -1,0 +1,14 @@
+Source: https://docs.retool.com/agents/concepts/faq
+Read: 2026-12-30T11:24:36.692Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none shown
+SHA-256 of the full rendered text: 93ad148af8081029edc84924c0485cffae2941cb49ecc595780b297f4aabc132
+The answers are collapsed on the page. Each was opened before reading.
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Is my data ever used to train or fine-tune models?
+
+No, Retool uses foundation models. Neither Retool nor the providers of the third-party models will use agent inputs or outputs to train or fine-tune models. Prior to making a third-party model available for use with Agents, Retool ensures contractual safeguards are in place that restrict such providers from using inputs and outputs for their own purposes.
+
+What about Retool's other AI vendors?
+
+Retool engages other vendors to help provide agents. Vendors that process agent inputs and outputs on Retool's behalf are Retool's sub-processors and are also contractually restricted from using inputs and outputs for their own purposes.

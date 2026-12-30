@@ -53,6 +53,8 @@ test("/privacy/ covers blocker 1: who, purpose, lawful basis, retention, recipie
     "If you scan a GitHub repo on our stack page, or open a link that does, your browser fetches its project files directly from GitHub, which sees your IP address and the repo name. The files aren't sent to us.",
     // Slack command: backend/src/v2/slackCommand.ts.
     "each time someone uses it, Slack will send us what they typed", "We won't store or log any of it",
+    // Badge and listing emails to vendors.
+    "to tell a company about its PolicyPeek page and the free badge it can use, with the same limits, records and right to object as below",
     "Information Commissioner's Office", "ico.org.uk/make-a-complaint",
     "Reply \"stop\"", "object",
     "The use of information received from Chrome APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.",

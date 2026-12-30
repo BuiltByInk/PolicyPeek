@@ -1,0 +1,8 @@
+Source: https://help.figma.com/hc/en-us/articles/17725942479127-Manage-AI-settings-and-content-training-for-your-team-or-organization
+Read: 2026-12-30T10:40:41.750Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none shown
+SHA-256 of the full rendered text: 2753871736e6c5cad4af87b545e1f5a3a31335060b5485aec9eb91bfa48b9cae
+This passage is in the three plan tabs (Starter, Professional, Organization or Enterprise). It was read from the page text, because only one tab opens at a time.
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+By default, content training is turned on for Starter teams. Admins of a Starter team can toggle off content training at any time in the team's settings. From the file browser, open your team and click All Folders in the left sidebar. Select next to your team name and choose View settings Go to the Settings tab and scroll to AI section. Select Manage AI settings. Toggle Content training on or off. By default, content training is turned on for Professional teams. Admins of a Professional team can toggle off content training at any time in the team's settings. From the file browser, open your team and click Admin in the left sidebar. Open the Settings tab and scroll to AI section. Toggle Content training on or off. By default, content training is turned off on Organization and Enterprise plans. Content training does not affect access to AI features. Note: Content training is currently disabled for Organization and Enterprise plans and can't be toggled on right now. We'll let you know if this changes in the future.

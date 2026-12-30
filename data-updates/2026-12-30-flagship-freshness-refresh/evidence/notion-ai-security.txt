@@ -1,0 +1,11 @@
+Source: https://www.notion.com/help/notion-ai-security-practices
+Read: 2026-12-30T10:40:38.374Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none shown
+SHA-256 of the full rendered text: f341e2c653932cdadc81cf71f86d0a780c1a7aa8f0ab411f57213a634549d8bd
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Always true, for every model: By default, neither Notion nor our AI providers use your Customer Data to train any models. Our contracts with AI providers prohibit them from using your data to train their models, and your use of Notion AI grants Notion no right or license to use your data to train ours. This prohibition on training applies to every provider in the chain: it flows through to both the provider or inference provider that hosts or serves the model, and is enforced through written data-processing agreements with each.
+
+Enterprise customers - Varies by model: Most models we use offer zero data retention (ZDR), meaning they process your data only to generate a response and keep nothing afterward. A small number of models don't offer zero data retention. When you use one of those models, your data may be retained by the provider for a limited period solely to deliver the response. These models are off by default and the workspace owner must opt in to use these models.
+
+Free, Plus, and Business: AI provider retains your data for 30 days or fewer, then deletes it.

@@ -1,0 +1,7 @@
+Source: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+Read: 2026-12-30T10:41:38.006Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Effective date: April 27, 2026
+SHA-256 of the full rendered text: 4018defaa93bd48269cb60cdc90e9c1aae521d4eaf13902141554f721a9f4901
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Product Development and Improvement: We use Personal Data to develop and improve our products, services, and technologies, including artificial intelligence and machine learning technologies. This includes improving features, developing new offerings, enhancing safety and security capabilities, and training models. We apply appropriate technical safeguards, including aggregation and de-identification techniques where feasible, to protect your privacy while enabling these improvements.

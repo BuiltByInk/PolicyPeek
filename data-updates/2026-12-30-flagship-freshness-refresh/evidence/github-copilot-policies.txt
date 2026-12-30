@@ -1,0 +1,13 @@
+Source: https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies
+Read: 2026-12-30T10:41:38.142Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none shown
+SHA-256 of the full rendered text: c7edc2ff22f00f5bb1122c745f769c060d22443ba10e9d7bef404e40683be075
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Copilot Pro, Copilot Pro+, Copilot Max, and Copilot Free
+
+GitHub does not use Copilot Business or Copilot Enterprise customer data to train AI models. Copilot Business and Copilot Enterprise customers' data is protected under GitHub's Data Protection Agreement, which prohibits such use without customer authorization.
+
+Starting on April 24, 2026, if you have a Copilot Free, Copilot Pro, Copilot Pro+, or Copilot Max plan, GitHub may use your interactions with GitHub features and services—including inputs, outputs, code snippets, and associated context—to train and improve AI models. This change allows us to build more intelligent, context-aware coding assistance based on real-world development patterns. Students and teachers who receive Copilot Pro for free through GitHub Education aren’t affected by this change and don’t need to opt out. You can opt-out from allowing your data to be used for training in your personal settings for GitHub Copilot. For information about how we use and share data, see our Privacy Statement.
+
+Select the "Allow GitHub to use my data for AI model training" dropdown menu and click Disabled.

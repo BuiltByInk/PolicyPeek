@@ -1,0 +1,15 @@
+Source: https://ideogram.ai/legal/privacy/
+Read: 2026-12-30T10:41:38.330Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last revised: January 15, 2025
+SHA-256 of the full rendered text: 05c78c7f716cde38d318739909cd1afacf18c26a7eb871295b5f2ff51a9e7c68
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Any information received from outside sources will be treated in accordance with this Privacy Policy. We are not responsible for the accuracy of the information provided to us by third parties and are not responsible for any third party’s policies or practices. In addition to the specific uses described above, we may use any of the information described in this section to provide and improve the Services and our products offerings and to maintain our business relationship, as a matter of our legitimate interests, including by enhancing the safety and security of our Services (e.g., troubleshooting, data analysis, testing, system maintenance, reporting), training the models that power our Services, providing customer support, sending service and other communications, monitoring and analyzing trends, conducting internal research and development, complying with applicable legal obligations, enforcing any applicable terms of service, and protecting the Services, our rights, and the rights of our employees, users or other individuals.
+
+We retain your information for as long as is reasonably necessary for the purposes specified in this Privacy Policy. When determining the length of time to retain information, we consider various criteria, including whether we need the information to continue to administer your account, provide the Services, resolve a dispute, enforce our contractual agreements, prevent harm, promote safety, security and integrity, or protect ourselves, including our rights, property or products.
+
+Opt-out search: every line with "opt out" or "opt in" on this page (2).
+
+Your browser settings may also allow you to transmit a “Do Not Track”, “opt-out preference” signal or other mechanism for exercising your choices regarding the collection of your information when you visit various websites. Like many websites, our website is not designed to respond to such signals and we do not use or disclose your information in any way that would legally require us to recognize opt-out preference signals. To learn more about “Do Not Track” signals, you can visit http://www.allaboutdnt.com/. To opt out of tracking by Google Analytics, you can download and install a plug-in available here.
+
+Opt-Out of Marketing. You may opt out of marketing emails using the opt-out or “unsubscribe” instructions provided in the email. However, after opting out you may still receive transactional emails from us such as emails about your account.

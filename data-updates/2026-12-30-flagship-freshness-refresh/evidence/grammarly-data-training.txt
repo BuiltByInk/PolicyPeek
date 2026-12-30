@@ -1,0 +1,34 @@
+Source: https://support.grammarly.com/hc/en-us/articles/25555503115277-Data-Training-Control
+Read: 2026-12-30T10:40:42.746Z, live page, rendered in headless Chromium, HTTP 200.
+Redirected from: https://support.grammarly.com/hc/en-us/articles/25555503115277-Product-Improvement-and-Training-Control
+Date on the page: none shown
+SHA-256 of the full rendered text: 8eab458d14858de62fb7132f27f886f2725d3f84ed45c0b1029aa62891eda720
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+The Data Training control allows users of Grammarly Free, Premium, and Pro accounts to opt out of allowing us to use their content to train our AI models. Data Training is on for individual users by default. The Grammarly Training control governs training for both Grammarly and Go.
+
+Validation of AI models
+
+With data training turned off, Grammarly and the Superhuman family of companies will not process user content for the above purposes.
+
+When this control is turned off, content a user inputs into an application or website where our product is active will not be used for data training. We may still collect non-content data, such as writing statistics (total words written, types of suggestions accepted, mistakes made, etc.), and may use that data for training.
+
+For Grammarly Free and Premium Accounts:
+
+Go to your account’s privacy settings at account.grammarly.com/security/privacy.
+
+Click the “Data Training” toggle to change its setting.
+
+For Grammarly Pro accounts with one user:
+
+Go to your account’s data settings at account.grammarly.com/admin/data_settings.
+
+For all Grammarly for Education, Grammarly Business, Pro, and Grammarly Enterprise accounts purchased through our Sales team, Data Training is automatically off, meaning we will not use content from any users within that organization to train our AI models by default.
+
+For multi-user team accounts purchased directly through our website, Data Training will initially be on, and an admin can opt out for their entire organization.
+
+Go to your account’s data settings at https://account.grammarly.com/admin/data_settings.
+
+Only admins can change the Data Training setting for multi-user accounts.
+
+For all Enterprise-tier accounts, Grammarly Pro and Grammarly Business purchased through our Sales team, and all Grammarly for Education accounts, Data Training is off by default, meaning we are not using these organizations’ content to train our AI models.

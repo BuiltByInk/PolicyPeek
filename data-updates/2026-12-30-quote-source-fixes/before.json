@@ -1,0 +1,162 @@
+{
+  "n8n.io": {
+    "card": {
+      "compliance_status": "compliant",
+      "trains_on_user_data": false,
+      "opt_out_available": true,
+      "source_urls": [
+        "https://n8n.io/legal/privacy/"
+      ],
+      "last_checked_at": "2026-10-24T06:39:16.453Z",
+      "summary": "\"We do not use any personal data, including data received through any third-party services, for developing, improving, or training AI and/or ML models.\"",
+      "data_retention": null
+    },
+    "facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://n8n.io/legal/privacy/",
+      "last_verified_at": "2026-10-24"
+    },
+    "evidence": {
+      "trains_by_default": {
+        "quote": "We do not use any personal data, including data received through any third-party services, for developing, improving, or training AI and/or ML models.",
+        "url": [
+          "https://n8n.io/legal/privacy/"
+        ],
+        "checked": "2026-10-24",
+        "origin": "catalog-summary-quote"
+      }
+    }
+  },
+  "raycast.com": {
+    "card": {
+      "compliance_status": "compliant",
+      "trains_on_user_data": false,
+      "opt_out_available": false,
+      "source_urls": [
+        "https://www.raycast.com/privacy"
+      ],
+      "last_checked_at": "2026-12-23T16:10:45.581Z",
+      "summary": "Policy states: \"Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.\"",
+      "data_retention": "Generally, we store Personal Data until it is no longer necessary to provide the Service or until your account is deleted – whichever comes first. When it is no longer necessary to retain your Personal Data, we will delete or anonymise it."
+    },
+    "facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "yes",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://www.raycast.com/privacy",
+      "last_verified_at": "2026-12-23"
+    },
+    "evidence": {
+      "trains_by_default": {
+        "quote": "Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.",
+        "url": [
+          "https://www.raycast.com/privacy"
+        ],
+        "checked": "2026-12-23",
+        "origin": "catalog-summary-quote"
+      },
+      "zero_data_retention_offered": {
+        "quote": "Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.",
+        "url": [
+          "https://www.raycast.com/privacy"
+        ],
+        "checked": "2026-12-23",
+        "origin": "catalog-summary-quote"
+      }
+    }
+  },
+  "kagi.com": {
+    "card": {
+      "compliance_status": "compliant",
+      "trains_on_user_data": false,
+      "opt_out_available": false,
+      "source_urls": [
+        "https://kagi.com/privacy"
+      ],
+      "last_checked_at": "2026-11-18T04:01:12.184Z",
+      "summary": "When using third party AI model providers, we are using privacy-respecting services that do not save the data or use it for training, whenever possible.",
+      "data_retention": "Load Balancer Logs: 7 days; Virtual Machine Logs: 7 days; Sentry: 90 days; Assistant threads: 1 day (default, auto-delete); Reported threads: 30 days; Web page summaries: max 1 day"
+    },
+    "facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": "Kagi Assistant threads are deleted after one day by default",
+      "retention_days": 1,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://kagi.com/privacy",
+      "last_verified_at": "2026-11-18"
+    },
+    "evidence": {
+      "trains_by_default": {
+        "quote": "When using third party AI model providers, we are using privacy-respecting services that do not save the data or use it for training, whenever possible.",
+        "url": [
+          "https://kagi.com/privacy"
+        ],
+        "checked": "2026-11-18",
+        "origin": "d1-raw:pending_checks#162"
+      },
+      "retention_period": {
+        "quote": "By default and unless otherwise stated, Kagi Assistant automatically deletes conversation threads after one day.",
+        "url": [
+          "https://kagi.com/privacy"
+        ],
+        "checked": "2026-11-18",
+        "origin": "d1-raw:pending_checks#162"
+      }
+    }
+  },
+  "retool.com": {
+    "card": {
+      "compliance_status": "compliant",
+      "trains_on_user_data": false,
+      "opt_out_available": false,
+      "source_urls": [
+        "https://docs.retool.com/legal/privacy-policy"
+      ],
+      "last_checked_at": "2026-12-23T16:10:45.581Z",
+      "summary": "Policy states: \"With respect to Google Workspace APIs, Retool does not retain user data obtained through Google Workspace APIs to develop, improve, or train generalized AI and/or ML models.\"",
+      "data_retention": null
+    },
+    "facts": {
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
+      "opt_out_url": null,
+      "opt_out_available_on": "not_applicable",
+      "retention_period": null,
+      "retention_days": null,
+      "zero_data_retention_offered": "unclear",
+      "business_plan_differs": "unclear",
+      "business_plan_note": null,
+      "source_url": "https://docs.retool.com/legal/privacy-policy",
+      "last_verified_at": "2026-12-23"
+    },
+    "evidence": {
+      "trains_by_default": {
+        "quote": "With respect to Google Workspace APIs, Retool does not retain user data obtained through Google Workspace APIs to develop, improve, or train generalized AI and/or ML models.",
+        "url": [
+          "https://docs.retool.com/legal/privacy-policy"
+        ],
+        "checked": "2026-12-23",
+        "origin": "catalog-summary-quote"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+Source: https://docs.granola.ai/help-center/policies/privacy-policy
+Read: 2026-12-30T10:41:43.529Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Effective from 8th September 2026
+SHA-256 of the full rendered text: 58dac3d32c3a016ad43cfe526e915da95fba8381196e9ab577aef47416bc78df
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We only use de-identified data to train AI models, which you can opt-out of within your Granola account settings. Enterprise Workspace Products have admin-enforced settings and are opted-out by default.
+
+We do not allow third parties (like OpenAI or Anthropic) to use your data to train their AI models. Granola may use aggregated and de-identified data to evaluate and improve our AI systems. You can opt-out within your Granola account settings. Enterprise users have model training turned off by default, but may opt-in through the Services.

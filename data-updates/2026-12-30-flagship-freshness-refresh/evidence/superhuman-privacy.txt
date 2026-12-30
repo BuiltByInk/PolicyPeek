@@ -1,0 +1,16 @@
+Source: https://superhuman.com/legal/privacy-policy
+Read: 2026-12-30T10:42:45.227Z, live page, rendered in headless Chromium, HTTP 200.
+Redirected from: https://www.grammarly.com/privacy-policy
+Date on the page: Effective as of November 16, 2026
+SHA-256 of the full rendered text: 9e4f3d70e0c2cd3749d134c48678ad9e994abddc5db0fced1cf165ce578c55dc
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Privacy Policy describes how Superhuman Platform Inc. (formerly Grammarly) and our subsidiaries (such as Grammarly Inc., Coda Project LLC, Superhuman Labs LLC, and GPTZero, LLC) and affiliated companies (collectively, “Superhuman”, “we,” or “us”), collect, use, and disclose information about you, as well as privacy choices available to you. We offer lots of tools to different people and organizations, so we need to explain when this Privacy Policy applies:
+
+Unless we tell you a different policy applies, this Privacy Policy covers our products, including those offered as “Grammarly”, “Docs” (formerly known as “Coda”), “Superhuman Go”, “Superhuman Mail”, and “GPTZero”. It also covers your interactions with and on our online marketplace (if you build, access, use, purchase, or integrate third-party products in our marketplace, additional terms will apply).
+
+Develop and improve AI. We also use information we collect to train our AI models. You can decide whether Superhuman can use your user content to train our AI models by adjusting the available training control(s) in your account settings.
+
+We retain personal data for as long as necessary to provide our products to you, to complete the transactions you have requested, to comply with our legal obligations, to resolve disputes, and for other legitimate business purposes. We retain the data we collect for different periods of time depending on what it is, how it’s used, and how you configure your settings.
+
+Grammarly
