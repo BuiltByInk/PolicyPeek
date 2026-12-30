@@ -259,19 +259,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T15:57:56.054Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "yes",
-      "opt_out_method": "None found",
-      "opt_out_url": null,
-      "opt_out_available_on": "none",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://www.apollo.io/privacy-policy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Arize AI",
@@ -320,19 +308,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T16:10:45.581Z",
     "opt_out_available": true,
-    "policy_facts": {
-      "trains_by_default": "yes",
-      "opt_out_method": "Change settings in the Admin Console",
-      "opt_out_url": "https://asana.com/terms/privacy-statement",
-      "opt_out_available_on": "unclear",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://asana.com/terms/privacy-statement",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Ashby",
@@ -5410,19 +5386,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T16:02:23.697Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "yes",
-      "opt_out_method": "None found",
-      "opt_out_url": null,
-      "opt_out_available_on": "none",
-      "retention_period": "Audio and video stored no longer than 2 years",
-      "retention_days": 730,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://www.read.ai/privacy-policy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Reclaim.ai",
@@ -5473,19 +5437,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T16:10:45.581Z",
     "opt_out_available": true,
-    "policy_facts": {
-      "trains_by_default": "yes",
-      "opt_out_method": "Opt out in account profile settings",
-      "opt_out_url": "https://www.recraft.ai/legal/privacy",
-      "opt_out_available_on": "unclear",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://www.recraft.ai/legal/privacy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Remove.bg",
@@ -5689,7 +5641,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://www.rev.com/legal/terms",
-      "last_verified_at": "2026-12-23"
+      "last_verified_at": "2026-12-27"
     }
   },
   {
@@ -6078,19 +6030,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T16:10:45.581Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "no",
-      "opt_out_method": "Not applicable (does not train by default)",
-      "opt_out_url": null,
-      "opt_out_available_on": "not_applicable",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://spellbook.com/legal/privacy-policy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Stability AI (DreamStudio)",
@@ -6383,19 +6323,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T16:10:45.581Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "no",
-      "opt_out_method": "Not applicable (does not train by default)",
-      "opt_out_url": null,
-      "opt_out_available_on": "not_applicable",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://www.tealhq.com/privacy-policy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "tl;dv",
@@ -6912,19 +6840,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T15:56:37.552Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "yes",
-      "opt_out_method": "None found",
-      "opt_out_url": null,
-      "opt_out_available_on": "none",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://www.wordtune.com/privacy-policy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Workday",
