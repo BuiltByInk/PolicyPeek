@@ -43,7 +43,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": false,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -56,7 +56,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://ahrefs.com/legal/terms",
-      "last_verified_at": "2026-10-24"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -259,19 +259,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T15:57:56.054Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "yes",
-      "opt_out_method": "None found",
-      "opt_out_url": null,
-      "opt_out_available_on": "none",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://www.apollo.io/privacy-policy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Arize AI",
@@ -320,19 +308,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T16:10:45.581Z",
     "opt_out_available": true,
-    "policy_facts": {
-      "trains_by_default": "yes",
-      "opt_out_method": "Change settings in the Admin Console",
-      "opt_out_url": "https://asana.com/terms/privacy-statement",
-      "opt_out_available_on": "unclear",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://asana.com/terms/privacy-statement",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Ashby",
@@ -1064,7 +1040,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-18T11:20:00.000Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -1077,7 +1053,7 @@
       "business_plan_differs": "yes",
       "business_plan_note": "Commercial Terms: no training on Customer Content",
       "source_url": "https://www.anthropic.com/legal/privacy",
-      "last_verified_at": "2026-10-28"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -1402,7 +1378,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-09-03T10:43:26.255Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": null,
     "policy_facts": {
       "trains_by_default": "unclear",
@@ -1415,7 +1391,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://www.copy.ai/privacy-notice",
-      "last_verified_at": "2026-09-03"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -1713,7 +1689,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -1726,7 +1702,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
-      "last_verified_at": "2026-10-24"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -1950,30 +1926,31 @@
     "name": "ElevenLabs",
     "domain": "elevenlabs.io",
     "compliance_status": "compliant_with_caveats",
-    "summary": "\"We use your personal information to research, build, train and improve our AI models.\" \"You can opt out ... by navigating to the 'Data use' menu in the 'Terms and Privacy' section of your ElevenLabs account.\"",
+    "summary": "ElevenLabs' privacy policy (updated 19 December 2026) says: \"We use your personal information to research, build, train, test and improve our AI models.\" You can switch this off: \"you can opt out of our use of your personal information for training at any time by navigating to the 'Data use' menu in the 'Terms and Privacy' section of your ElevenLabs account.\" Its terms give the same opt-out to free and paid users. It covers training after you opt out, not before.",
     "data_retention": null,
     "trains_on_user_data": true,
     "gdpr_mentioned": false,
     "source_urls": [
-      "https://elevenlabs.io/privacy-policy"
+      "https://elevenlabs.io/privacy-policy",
+      "https://elevenlabs.io/terms-of-use"
     ],
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-15T16:02:55.792Z",
+    "last_checked_at": "2026-12-30T10:00:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
       "opt_out_method": "'Data use' menu in the 'Terms and Privacy' section of your account",
       "opt_out_url": "https://elevenlabs.io/privacy-policy",
-      "opt_out_available_on": "unclear",
+      "opt_out_available_on": "free",
       "retention_period": null,
       "retention_days": null,
       "zero_data_retention_offered": "unclear",
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://elevenlabs.io/privacy-policy",
-      "last_verified_at": "2026-10-15"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -2073,7 +2050,7 @@
     "name": "Figma AI",
     "domain": "figma.com",
     "compliance_status": "compliant_with_caveats",
-    "summary": "Rated on the free Starter plan: \"By default, content training is turned on for Starter teams. Admins of a Starter team can toggle off content training at any time in the team's settings.\" Paid plans: \"By default, content training is turned off on Organization and Enterprise plans.\"",
+    "summary": "Rated on the free Starter plan: \"By default, content training is turned on for Starter teams. Admins of a Starter team can toggle off content training at any time in the team's settings.\" The paid Professional plan starts the same way: \"By default, content training is turned on for Professional teams. Admins of a Professional team can toggle off content training at any time in the team's settings.\" Higher plans: \"By default, content training is turned off on Organization and Enterprise plans.\"",
     "data_retention": null,
     "trains_on_user_data": true,
     "gdpr_mentioned": null,
@@ -2084,7 +2061,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-04T10:30:44.125Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -2097,7 +2074,7 @@
       "business_plan_differs": "yes",
       "business_plan_note": "Content training is off by default on Organization and Enterprise plans",
       "source_url": "https://help.figma.com/hc/en-us/articles/17725942479127-Manage-AI-settings-and-content-training-for-your-team-or-organization",
-      "last_verified_at": "2026-11-04"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -2317,7 +2294,7 @@
     "name": "Freshdesk Freddy",
     "domain": "freshdesk.com",
     "compliance_status": "compliant_with_caveats",
-    "summary": "\"By using the AI Services, unless Customer opts-out as further set forth below and in the Documentation Customer grants Freshworks a royalty-free license to use its Customer Data and AI Output for AI Training and expressly consents to such AI Training.\" \"Customers who wish to opt out of their Customer Data being used to train both Collaborative Models and Custom Models may do so by contacting support@freshworks.com and indicating they wish to opt out of all AI Training.\" Training is on by default once a business uses Freshworks' AI Services (Freddy AI in Freshdesk). Section 4(d) of the Supplemental Terms gives two opt-out levels, both by emailing support@freshworks.com: \u201cOpt Out of Training Collaborative Models\u201d, which keeps the AI Services working, possibly with reduced performance, or \u201cOpt Out of All AI Training\u201d, which covers both Collaborative and Custom Models. Freshworks says training stops within seven business days of the opt-out notice, and its training licence expires 180 days after the business terminates the AI Services or opts out. Only the business that holds the Freshworks account can opt out; end users and people who contact a company's Freshdesk helpdesk can't opt out themselves. The Supplemental Terms also say Freshworks will not use or permit customer data to train third-party hosted generative AI models. Where Freshworks' Freddy AI FAQ describes the opt-out differently, the Supplemental Terms take precedence. Source: Freshworks Supplemental Terms (Effective Date March 6, 2026), checked 17 November 2026; Freshworks' legal pages cover Freshdesk.",
+    "summary": "Freshworks' Supplemental Terms (effective 14 December 2026) cover Freshdesk and its Freddy AI. They say: \"Unless the Customer opts out, as further set forth below, Customer expressly consents to its Customer Data being used and processed by or on behalf of Freshworks for purposes of: (i) providing the Services and performing obligations under the Agreement; (ii) de-identification in order to train Custom Models; (iii) de-identification and aggregation in order to train Collaborative Models and/or create Synthetic Data.\" Customers can opt out of training for shared (Collaborative) models only, or of everything: they \"may do so by emailing support@freshworks.com and indicating they wish to opt out of all AI Training.\" Freshworks says training stops within seven business days, and de-identified data left in its models is deleted within 90 days after that. \"Synthetic Data will not be deleted\", and has its own opt-out by email. Opting out may make the AI features work less well, or not at all. The Freshworks customer has to opt out, not the people who contact its helpdesk. Outside generative AI is ruled out: \"Freshworks will not use or permit Customer Data to train third-party hosted generative AI models\".",
     "data_retention": null,
     "trains_on_user_data": true,
     "gdpr_mentioned": null,
@@ -2327,20 +2304,20 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-17T09:42:00.000Z",
+    "last_checked_at": "2026-12-30T10:00:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
-      "opt_out_method": "Account holder emails support@freshworks.com asking to opt out",
+      "opt_out_method": "Email support@freshworks.com asking to opt out of all AI Training",
       "opt_out_url": "https://www.freshworks.com/terms/supplemental-terms/",
-      "opt_out_available_on": "unclear",
+      "opt_out_available_on": "business",
       "retention_period": null,
       "retention_days": null,
       "zero_data_retention_offered": "unclear",
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://www.freshworks.com/terms/supplemental-terms/",
-      "last_verified_at": "2026-11-17"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -2499,32 +2476,31 @@
     "name": "GitHub Copilot",
     "domain": "github.com",
     "compliance_status": "compliant_with_caveats",
-    "summary": "Rated on Copilot Free, Pro and Pro+: \"from April 24 onward we will begin using interaction data\u2014specifically inputs, outputs, code snippets, and associated context\u2014from Copilot Free, Pro, and Pro+ users to train and improve our AI models unless you opt out.\" Opt out in settings under \"Privacy\". GitHub says \"Copilot Business and Copilot Enterprise users are not affected by this update.\"",
+    "summary": "Rated on Copilot's individual plans. GitHub's Copilot settings page says: \"Starting on April 24, 2026, if you have a Copilot Free, Copilot Pro, Copilot Pro+, or Copilot Max plan, GitHub may use your interactions with GitHub features and services\u2014including inputs, outputs, code snippets, and associated context\u2014to train and improve AI models.\" To opt out, open Copilot settings and set \"Allow GitHub to use my data for AI model training\" to Disabled. Students and teachers who get Copilot Pro free through GitHub Education \"aren\u2019t affected by this change and don\u2019t need to opt out.\" Business plans: \"GitHub does not use Copilot Business or Copilot Enterprise customer data to train AI models.\"",
     "data_retention": null,
     "trains_on_user_data": true,
     "gdpr_mentioned": true,
     "source_urls": [
-      "https://github.blog/changelog/2026-03-25-updates-to-our-privacy-statement-and-terms-of-service-how-we-use-your-data/",
-      "https://github.blog/news-insights/company-news/updates-to-github-copilot-interaction-data-usage-policy/",
-      "https://github.com/trust-center/privacy"
+      "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies",
+      "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
     ],
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T16:00:00.000Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
-      "opt_out_method": null,
-      "opt_out_url": null,
+      "opt_out_method": "Copilot settings: set \"Allow GitHub to use my data for AI model training\" to Disabled",
+      "opt_out_url": "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies",
       "opt_out_available_on": "free",
       "retention_period": null,
       "retention_days": null,
       "zero_data_retention_offered": "unclear",
       "business_plan_differs": "yes",
-      "business_plan_note": "Copilot Business and Copilot Enterprise are not affected by the training change",
-      "source_url": "https://github.blog/changelog/2026-03-25-updates-to-our-privacy-statement-and-terms-of-service-how-we-use-your-data/",
-      "last_verified_at": "2026-10-24"
+      "business_plan_note": "Copilot Business and Copilot Enterprise customer data is not used to train AI models",
+      "source_url": "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies",
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -2593,30 +2569,31 @@
     "name": "Grammarly",
     "domain": "grammarly.com",
     "compliance_status": "compliant_with_caveats",
-    "summary": "\"Product improvements include (1) training and validating our AI and machine learning models.\" \"Product Improvement and Training is on for individual users by default.\" \"For Grammarly Free and Premium Accounts: go to account.grammarly.com/security/privacy and click the Product Improvement and Training toggle to turn it off.\" \"For Grammarly Pro accounts with one user: go to account.grammarly.com/admin/data_settings and click the Product Improvement and Training toggle to turn it off.\" \"Only admins can change the Product Improvement and Training setting for multi-user accounts at account.grammarly.com/admin/data_settings.\" \"When this control is turned off, none of the content a user inputs into an application or website where our product is active will be used for training or product improvement for other users. We may still collect non-content data, such as writing statistics, and may use that data for product improvement and training.\" Sales/Enterprise/Education (and Sales-purchased Pro/Business): Product Improvement and Training is off by default. Source: Grammarly help article Product Improvement and Training Control; fetched 9 November 2026.",
-    "data_retention": "Personal data retained as long as necessary to provide products, complete transactions, comply with legal obligations, and resolve disputes. User content for troubleshooting and product improvement typically retained no longer than one year, then deleted or de-identified unless user retains it or legal obligations require longer retention.",
+    "summary": "Grammarly has renamed this setting \"Data Training\". Its help page says: \"Data Training is on for individual users by default.\" To switch it off on Free and Premium, use the Data Training toggle at account.grammarly.com/security/privacy. On Pro with one user, it is at account.grammarly.com/admin/data_settings. \"Only admins can change the Data Training setting for multi-user accounts.\" With it off, your content \"will not be used for data training\", but \"We may still collect non-content data, such as writing statistics (total words written, types of suggestions accepted, mistakes made, etc.), and may use that data for training.\" On accounts bought through Grammarly's sales team and Grammarly for Education accounts, \"Data Training is off by default\".",
+    "data_retention": "We retain personal data for as long as necessary to provide our products to you, to complete the transactions you have requested, to comply with our legal obligations, to resolve disputes, and for other legitimate business purposes. We retain the data we collect for different periods of time depending on what it is, how it\u2019s used, and how you configure your settings.",
     "trains_on_user_data": true,
     "gdpr_mentioned": true,
     "source_urls": [
-      "https://support.grammarly.com/hc/en-us/articles/25555503115277-Product-Improvement-and-Training-Control"
+      "https://support.grammarly.com/hc/en-us/articles/25555503115277-Data-Training-Control",
+      "https://superhuman.com/legal/privacy-policy"
     ],
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T11:53:00.000Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
-      "opt_out_method": "Switch off the Product Improvement and Training toggle at account.grammarly.com/security/privacy",
-      "opt_out_url": "https://support.grammarly.com/hc/en-us/articles/25555503115277-Product-Improvement-and-Training-Control",
+      "opt_out_method": "Switch off the Data Training toggle at account.grammarly.com/security/privacy",
+      "opt_out_url": "https://support.grammarly.com/hc/en-us/articles/25555503115277-Data-Training-Control",
       "opt_out_available_on": "free",
       "retention_period": null,
       "retention_days": null,
       "zero_data_retention_offered": "unclear",
       "business_plan_differs": "unclear",
       "business_plan_note": null,
-      "source_url": "https://support.grammarly.com/hc/en-us/articles/25555503115277-Product-Improvement-and-Training-Control",
-      "last_verified_at": "2026-11-09"
+      "source_url": "https://support.grammarly.com/hc/en-us/articles/25555503115277-Data-Training-Control",
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -2634,7 +2611,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-15T16:02:55.792Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -2647,7 +2624,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://docs.granola.ai/help-center/policies/privacy-policy",
-      "last_verified_at": "2026-12-02"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -2748,32 +2725,34 @@
   {
     "name": "Grok Build desktop app (formerly Cursor)",
     "domain": "cursor.com",
-    "compliance_status": "unrated",
-    "summary": "Cursor is now the Grok Build desktop app. Its privacy help page says: \"Privacy Mode ensures your code is never used for training by Grok Build or other AI model providers.\" Cursor's data use page says: \"If you choose to turn off \u201cPrivacy Mode\u201d: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models.\" On defaults, the help page says: \"For teams, Privacy Mode is enabled by default for all team members.\" and \"Privacy Mode is on by default for Enterprise teams.\" Neither page says whether Privacy Mode starts on or off for individual Free or Pro users, so it is unclear whether an individual account is trained on by default. To turn Privacy Mode on, open Grok Build Settings (Cmd+Shift+J / Ctrl+Shift+J), click General in the sidebar, then toggle Privacy Mode on. With Privacy Mode on, the data use page adds: \"Cursor maintains zero data retention (ZDR) agreements with all providers, and AI model providers will not store or train on your data.\" Sources: docs.grok.com/build/agents-window/help/security-and-privacy/privacy (last updated 9 December 2026) and cursor.com/data-use (last updated 3 September 2026), re-read 13 December 2026 and again 15 December 2026.",
+    "compliance_status": "compliant",
+    "summary": "Cursor is now the Grok Build desktop app. Its terms (updated 3 September 2026) say: \"ANYSPHERE WILL NOT USE CONTENT TO TRAIN, OR ALLOW ANY THIRD PARTY TO TRAIN, ANY AI MODELS, UNLESS YOU\u2019VE EXPLICITLY AGREED TO THE USE OF CONTENT FOR TRAINING.\" Its privacy policy (updated 6 November 2026) says inputs and suggestions are not used for training unless \"(1) they are flagged for security review\", \"(2) you explicitly report them to us\", or \"(3) you\u2019ve explicitly agreed to their use for such training purposes.\" Check your own setting: the data use page says that with Privacy Mode turned off, Cursor may use code and prompts to \"improve our AI features and train our models.\" No page we read says whether Privacy Mode starts on for individual accounts. For teams, \"Privacy Mode is enabled by default for all team members.\" To turn it on, open Grok Build Settings (Cmd+Shift+J / Ctrl+Shift+J), click General, then toggle Privacy Mode on.",
     "data_retention": "Anysphere retains your personal data only for as long as necessary to operate the Service effectively and to support legitimate business needs such as legal compliance, safety, dispute resolution, and enforcement of our agreements. The appropriate retention period varies depending on the purpose for which the personal data was collected, its sensitivity, potential risks associated with its use or exposure, and any applicable legal requirements.",
-    "trains_on_user_data": null,
+    "trains_on_user_data": false,
     "gdpr_mentioned": null,
     "source_urls": [
-      "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
-      "https://cursor.com/data-use"
+      "https://cursor.com/terms-of-service",
+      "https://cursor.com/privacy",
+      "https://cursor.com/data-use",
+      "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy"
     ],
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-12-15T12:00:00.000Z",
-    "opt_out_available": true,
+    "last_checked_at": "2026-12-30T10:00:00.000Z",
+    "opt_out_available": false,
     "policy_facts": {
-      "trains_by_default": "unclear",
-      "opt_out_method": null,
+      "trains_by_default": "no",
+      "opt_out_method": "Not applicable (does not train by default)",
       "opt_out_url": null,
-      "opt_out_available_on": "unclear",
+      "opt_out_available_on": "not_applicable",
       "retention_period": null,
       "retention_days": null,
       "zero_data_retention_offered": "unclear",
       "business_plan_differs": "unclear",
       "business_plan_note": null,
-      "source_url": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
-      "last_verified_at": "2026-12-15"
+      "source_url": "https://cursor.com/terms-of-service",
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -3030,30 +3009,31 @@
     "name": "HeyGen",
     "domain": "heygen.com",
     "compliance_status": "compliant_with_caveats",
-    "summary": "HeyGen says it \"may use the input that you provide us to improve our services, for example, to train and enhance the models\". \"You may request to opt-out of this training and enhancement by contacting us\". The opt-out is by email, not an account setting.",
+    "summary": "Rated on paid plans. HeyGen's terms (updated 22 December 2026) let it use paid-plan content to \"develop, train, fine-tune, evaluate, test, improve or otherwise modify HeyGen\u2019s artificial intelligence and machine learning models\". You can opt out by email: \"You may opt out of the use for Training Purposes of Your Content uploaded or generated under a Paid Plan by emailing privacy@heygen.com\". On the Free Plan the terms name no opt-out. They let HeyGen train on eligible free content, pass it to third parties to train their own models, and keep that right even if you later upgrade or close your account. HeyGen's privacy policy, updated the same day, offers a training opt-out by email without naming a plan, so the two pages do not agree about free accounts.",
     "data_retention": null,
     "trains_on_user_data": true,
     "gdpr_mentioned": true,
     "source_urls": [
+      "https://www.heygen.com/terms",
       "https://www.heygen.com/privacy"
     ],
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-28T12:00:00.000Z",
+    "last_checked_at": "2026-12-30T10:00:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
-      "opt_out_method": "Request by contacting HeyGen (no account setting)",
+      "opt_out_method": "Email privacy@heygen.com (the terms name paid plans only)",
       "opt_out_url": "https://www.heygen.com/privacy",
-      "opt_out_available_on": "unclear",
+      "opt_out_available_on": "paid",
       "retention_period": null,
       "retention_days": null,
       "zero_data_retention_offered": "unclear",
       "business_plan_differs": "unclear",
       "business_plan_note": null,
-      "source_url": "https://www.heygen.com/privacy",
-      "last_verified_at": "2026-10-28"
+      "source_url": "https://www.heygen.com/terms",
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -3065,25 +3045,26 @@
     "trains_on_user_data": true,
     "gdpr_mentioned": false,
     "source_urls": [
-      "https://knowledge.hubspot.com/account-management/hubspot-ai-mode-training"
+      "https://knowledge.hubspot.com/account-management/hubspot-ai-mode-training",
+      "https://knowledge.hubspot.com/account-management/manage-your-ai-settings"
     ],
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:11.684Z",
+    "last_checked_at": "2026-12-30T10:00:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
       "opt_out_method": "Super Admins switch off AI model training in AI settings",
       "opt_out_url": "https://knowledge.hubspot.com/account-management/hubspot-ai-mode-training",
-      "opt_out_available_on": "unclear",
+      "opt_out_available_on": "free",
       "retention_period": null,
       "retention_days": null,
       "zero_data_retention_offered": "unclear",
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://knowledge.hubspot.com/account-management/hubspot-ai-mode-training",
-      "last_verified_at": "2026-10-24"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -3133,7 +3114,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-15T16:02:55.792Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": false,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -3146,7 +3127,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://ideogram.ai/legal/privacy",
-      "last_verified_at": "2026-10-15"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -3163,20 +3144,20 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T09:09:24.000Z",
+    "last_checked_at": "2026-12-30T10:00:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
       "opt_out_method": "Settings > Workspace > Security > AI model training and fine-tuning",
       "opt_out_url": "https://www.intercom.com/help/en/articles/11993352-ai-model-training-and-fine-tuning",
-      "opt_out_available_on": "unclear",
+      "opt_out_available_on": "business",
       "retention_period": null,
       "retention_days": null,
       "zero_data_retention_offered": "unclear",
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://www.intercom.com/help/en/articles/11993352-ai-model-training-and-fine-tuning",
-      "last_verified_at": "2026-11-09"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -3306,18 +3287,18 @@
     "name": "JetBrains AI Assistant",
     "domain": "jetbrains.com",
     "compliance_status": "compliant_with_caveats",
-    "summary": "\"Detailed code-related data can be used for product improvement and training AI models.\" For the free Non-commercial licence: \"We may collect analytics as specified above by default based on our legitimate interest. You may opt out in the product settings.\"",
+    "summary": "Rated on the free Non-commercial licence. JetBrains' data collection notice (version 1.6, updated 7 July 2026) says: \"Detailed code-related data can be used for product improvement and training AI models.\" For that licence: \"We may collect analytics as specified above by default based on our legitimate interest. You may opt out in the product settings.\" Individual commercial licences are asked first: \"We start collecting analytics only with your explicit consent.\" JetBrains' AI terms (effective 15 December 2026) separately say it will not use inputs or outputs to train language models that could reveal them, \"unless You expressly agree to it.\"",
     "data_retention": null,
     "trains_on_user_data": true,
     "gdpr_mentioned": true,
     "source_urls": [
-      "https://www.jetbrains.com/legal/docs/terms/jetbrains-ai-service/",
-      "https://www.jetbrains.com/legal/docs/terms/product_data_collection/"
+      "https://www.jetbrains.com/legal/docs/terms/product_data_collection/",
+      "https://www.jetbrains.com/legal/docs/terms/jetbrains-ai-platform/"
     ],
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-28T12:00:00.000Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -3329,25 +3310,27 @@
       "zero_data_retention_offered": "unclear",
       "business_plan_differs": "unclear",
       "business_plan_note": null,
-      "source_url": "https://www.jetbrains.com/legal/docs/terms/jetbrains-ai-service/",
-      "last_verified_at": "2026-10-28"
+      "source_url": "https://www.jetbrains.com/legal/docs/terms/product_data_collection/",
+      "last_verified_at": "2026-12-30"
     }
   },
   {
     "name": "Kagi",
     "domain": "kagi.com",
     "compliance_status": "compliant",
-    "summary": "When using third party AI model providers, we are using privacy-respecting services that do not save the data or use it for training, whenever possible.",
+    "summary": "Kagi's Assistant page says: \"When you use the Assistant by Kagi, your data is never used to train AI models (not by us or by the LLM providers), and no account information is shared with the LLM providers.\" Its list of AI providers says \"No\" to training for every model except Qwen3.8 Flash, which is marked \"Not verified\". For its AI tools in general, its privacy policy says it uses services \"that do not save the data or use it for training, whenever possible.\"",
     "data_retention": "Load Balancer Logs: 7 days; Virtual Machine Logs: 7 days; Sentry: 90 days; Assistant threads: 1 day (default, auto-delete); Reported threads: 30 days; Web page summaries: max 1 day",
     "trains_on_user_data": false,
     "gdpr_mentioned": true,
     "source_urls": [
+      "https://help.kagi.com/kagi/ai/assistant.html",
+      "https://help.kagi.com/kagi/ai/llms-privacy.html",
       "https://kagi.com/privacy"
     ],
     "verified": true,
     "auto_published": true,
     "shared_domain": false,
-    "last_checked_at": "2026-11-18T04:01:12.184Z",
+    "last_checked_at": "2026-12-30T11:25:00.000Z",
     "opt_out_available": false,
     "policy_facts": {
       "trains_by_default": "no",
@@ -3359,8 +3342,8 @@
       "zero_data_retention_offered": "unclear",
       "business_plan_differs": "unclear",
       "business_plan_note": null,
-      "source_url": "https://kagi.com/privacy",
-      "last_verified_at": "2026-11-18"
+      "source_url": "https://help.kagi.com/kagi/ai/assistant.html",
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -3876,7 +3859,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:03.657Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -3889,7 +3872,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://lovable.dev/privacy",
-      "last_verified_at": "2026-10-24"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -4338,7 +4321,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-28T12:00:00.000Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -4351,7 +4334,7 @@
       "business_plan_differs": "yes",
       "business_plan_note": "Vibe Enterprise is opted out of training by default",
       "source_url": "https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training",
-      "last_verified_at": "2026-10-24"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -4543,7 +4526,7 @@
     "name": "n8n",
     "domain": "n8n.io",
     "compliance_status": "compliant",
-    "summary": "\"We do not use any personal data, including data received through any third-party services, for developing, improving, or training AI and/or ML models.\"",
+    "summary": "n8n's privacy policy (updated 21 December 2026) says: \"We do not use personal data processed in connection with the Website or Services, including data from third-party services or integrations, to train n8n or third party machine learning (ML) models.\"",
     "data_retention": null,
     "trains_on_user_data": false,
     "gdpr_mentioned": true,
@@ -4553,7 +4536,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:16.453Z",
+    "last_checked_at": "2026-12-30T11:25:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "no",
@@ -4566,7 +4549,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://n8n.io/legal/privacy/",
-      "last_verified_at": "2026-10-24"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -4644,7 +4627,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-28T12:00:00.000Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": null,
     "policy_facts": {
       "trains_by_default": "no",
@@ -4657,7 +4640,7 @@
       "business_plan_differs": "yes",
       "business_plan_note": "Training is the same on every plan; AI-provider retention differs (Enterprise: mostly zero data retention)",
       "source_url": "https://www.notion.com/help/notion-ai-security-practices",
-      "last_verified_at": "2026-10-28"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -4942,7 +4925,7 @@
     "name": "Perplexity AI",
     "domain": "perplexity.ai",
     "compliance_status": "compliant_with_caveats",
-    "summary": "\"For Free, Perplexity Pro and Perplexity Max users, AI Data Retention is enabled by default. However, these users can control whether their data is used for AI model training.\" \"To opt out of AI training: navigate to Account settings, go to the Preferences page, locate the AI data retention toggle (also called AI Data Usage), and toggle it off.\" \"Opt-outs only apply to data collected after the opt-out date. Previously collected training data cannot be deleted or removed.\" \"Enterprise customers' data is never used or retained for training AI models.\" \"Data may still be processed for service operation, legal compliance, and product improvement.\" Sources: perplexity.ai/help-center Data Collection at Perplexity (last modified 31 August 2026) and Account Settings; fetched 9 November 2026.",
+    "summary": "\"For Free, Perplexity Pro and Perplexity Max users, AI Data Retention is enabled by default. However, these users can control whether their data is used for AI model training.\" To opt out, open your settings, then: \"Go to the Preferences page\", \"Under Artificial Intelligence, locate the AI data retention toggle\", \"Toggle off to opt out of AI training data collection\". \"Opt-outs only apply to data collected after the opt-out date\". \"Previously collected training data cannot be deleted or removed\". \"Enterprise customers\u2019 data is never used or retained for training AI models\". After opting out, \"Data may still be processed for service operation, legal compliance, and product improvement\". Source: Data Collection at Perplexity (last modified 20 November 2026).",
     "data_retention": null,
     "trains_on_user_data": true,
     "gdpr_mentioned": false,
@@ -4953,7 +4936,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T11:53:00.000Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -4966,7 +4949,7 @@
       "business_plan_differs": "yes",
       "business_plan_note": "Enterprise data is never used for AI training",
       "source_url": "https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity",
-      "last_verified_at": "2026-10-28"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -5135,7 +5118,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": false,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -5148,7 +5131,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://poe.com/pages/privacy",
-      "last_verified_at": "2026-10-24"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -5198,20 +5181,20 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-12-25T08:00:00.000Z",
+    "last_checked_at": "2026-12-30T10:00:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
       "opt_out_method": "Organization settings: turn off 'Enable AI training on anonymized data' (admin access required)",
       "opt_out_url": null,
-      "opt_out_available_on": "unclear",
+      "opt_out_available_on": "free",
       "retention_period": null,
       "retention_days": null,
       "zero_data_retention_offered": "no",
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://posthog.com/docs/posthog-ai/allow-access",
-      "last_verified_at": "2026-12-25"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -5372,31 +5355,20 @@
     "name": "Raycast AI",
     "domain": "raycast.com",
     "compliance_status": "compliant",
-    "summary": "Policy states: \"Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.\"",
+    "summary": "Raycast's terms (updated 21 December 2026) say: \"Raycast does not use Inputs to train, tune or customise its models.\" On the outside AI providers it uses, its privacy policy says: \"Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.\" If you connect your own AI account to Raycast Agents, those chats \"are governed by your agreement with that provider\".",
     "data_retention": "Generally, we store Personal Data until it is no longer necessary to provide the Service or until your account is deleted \u2013 whichever comes first. When it is no longer necessary to retain your Personal Data, we will delete or anonymise it.",
     "trains_on_user_data": false,
     "gdpr_mentioned": false,
     "source_urls": [
+      "https://www.raycast.com/terms-of-service",
       "https://www.raycast.com/privacy"
     ],
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-12-23T16:10:45.581Z",
+    "last_checked_at": "2026-12-30T11:25:00.000Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "no",
-      "opt_out_method": "Not applicable (does not train by default)",
-      "opt_out_url": null,
-      "opt_out_available_on": "not_applicable",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "yes",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://www.raycast.com/privacy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Read AI",
@@ -5414,19 +5386,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T16:02:23.697Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "yes",
-      "opt_out_method": "None found",
-      "opt_out_url": null,
-      "opt_out_available_on": "none",
-      "retention_period": "Audio and video stored no longer than 2 years",
-      "retention_days": 730,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://www.read.ai/privacy-policy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Reclaim.ai",
@@ -5477,19 +5437,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T16:10:45.581Z",
     "opt_out_available": true,
-    "policy_facts": {
-      "trains_by_default": "yes",
-      "opt_out_method": "Opt out in account profile settings",
-      "opt_out_url": "https://www.recraft.ai/legal/privacy",
-      "opt_out_available_on": "unclear",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://www.recraft.ai/legal/privacy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Remove.bg",
@@ -5648,31 +5596,22 @@
     "name": "Retool AI",
     "domain": "retool.com",
     "compliance_status": "compliant",
-    "summary": "Policy states: \"With respect to Google Workspace APIs, Retool does not retain user data obtained through Google Workspace APIs to develop, improve, or train generalized AI and/or ML models.\"",
+    "summary": "Retool's Agents FAQ says: \"Neither Retool nor the providers of the third-party models will use agent inputs or outputs to train or fine-tune models.\" For its AI app builder with Retool's own AI key: \"Retool does not use chat history to train or fine-tune internal models and does not permit external LLM providers to do so.\" If an Enterprise customer brings its own key: \"Usage of your data depends on your negotiated agreement with the LLM provider.\"",
     "data_retention": null,
     "trains_on_user_data": false,
     "gdpr_mentioned": true,
     "source_urls": [
+      "https://docs.retool.com/agents/concepts/faq",
+      "https://docs.retool.com/build/apps/concepts/security",
+      "https://docs.retool.com/legal/customer-terms-of-service",
       "https://docs.retool.com/legal/privacy-policy"
     ],
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-12-23T16:10:45.581Z",
+    "last_checked_at": "2026-12-30T11:25:00.000Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "no",
-      "opt_out_method": "Not applicable (does not train by default)",
-      "opt_out_url": null,
-      "opt_out_available_on": "not_applicable",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://docs.retool.com/legal/privacy-policy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Rev",
@@ -5702,7 +5641,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://www.rev.com/legal/terms",
-      "last_verified_at": "2026-12-23"
+      "last_verified_at": "2026-12-27"
     }
   },
   {
@@ -5781,7 +5720,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-04T00:00:00.000Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": false,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -5794,7 +5733,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://runway.com/terms-of-use",
-      "last_verified_at": "2026-11-04"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -5874,7 +5813,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T06:39:08.099Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": null,
     "policy_facts": {
       "trains_by_default": "no",
@@ -5887,7 +5826,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://www.semrush.com/company/legal/semrush-artificial-intelligence-services-terms/",
-      "last_verified_at": "2026-10-24"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -5925,7 +5864,7 @@
     "name": "Slack AI",
     "domain": "slack.com",
     "compliance_status": "compliant_with_caveats",
-    "summary": "\"We do not develop generative AI models using Customer Data. To develop predictive models for features such as emoji and channel recommendations, our systems analyse Customer Data (e.g. messages, content and files) submitted to Slack as well as Other Information (including usage information)\" \"If you want to exclude your Customer Data from helping to train Slack global models, you can opt out.\" \"To opt out, please have your org, workspace owners or primary owner contact our Customer Experience team at feedback@slack.com with your workspace/org URL and the subject line 'Slack global model opt-out request'.\" \"Slack will not use Customer Data to train generative AI models unless Customer provides affirmative opt-in consent.\" \"Slack aggregates and disassociates Customer Data such that Slack's use of Customer Data to update the Services will never identify any of our customers or individuals as the source of any of these improvements to any third party, other than to Slack's affiliates or sub-processors.\" Security for AI features in Slack: \"Customer data never leaves Slack-controlled infrastructure and is never used to train large language models (LLMs).\" Global predictive-model training is on by default; the workspace-level opt-out must be requested by an owner. Slack does not distinguish free vs paid here. Sources have no page date; privacy principles fetched 8 November 2026 and re-checked 9 November 2026; Security for AI features fetched 9 November 2026.",
+    "summary": "\"We do not develop generative AI models using Customer Data. To develop predictive models for features such as emoji and channel recommendations, our systems analyse Customer Data (e.g. messages, content and files) submitted to Slack as well as Other Information (including usage information)\" \"If you want to exclude your Customer Data from helping to train Slack global models, you can opt out.\" \"To opt out, please have your org, workspace owners or primary owner contact our Customer Experience team at feedback@slack.com with your workspace/org URL and the subject line 'Slack global model opt-out request'.\" \"Slack will not use Customer Data to train generative AI models unless Customer provides affirmative opt-in consent.\" \"Slack aggregates and disassociates Customer Data such that Slack's use of Customer Data to update the Services will never identify any of our customers or individuals as the source of any of these improvements to any third party, other than to Slack's affiliates or sub-processors.\" Security for AI features in Slack: \"Customer data never leaves Slack-controlled infrastructure and is never used to train large language models (LLMs).\" Global predictive-model training is on by default; the workspace-level opt-out must be requested by an owner. Slack does not distinguish free vs paid here. The two pages have no page date; both were read on 30 December 2026.",
     "data_retention": null,
     "trains_on_user_data": true,
     "gdpr_mentioned": null,
@@ -5936,7 +5875,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-11-09T08:53:00.000Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -5949,7 +5888,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://slack.com/intl/en-gb/trust/data-management/privacy-principles",
-      "last_verified_at": "2026-11-09"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -6091,19 +6030,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T16:10:45.581Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "no",
-      "opt_out_method": "Not applicable (does not train by default)",
-      "opt_out_url": null,
-      "opt_out_available_on": "not_applicable",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://spellbook.com/legal/privacy-policy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Stability AI (DreamStudio)",
@@ -6210,7 +6137,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T09:49:33.351Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": false,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -6223,7 +6150,7 @@
       "business_plan_differs": "unclear",
       "business_plan_note": null,
       "source_url": "https://suno.com/privacy",
-      "last_verified_at": "2026-10-24"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
@@ -6396,19 +6323,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T16:10:45.581Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "no",
-      "opt_out_method": "Not applicable (does not train by default)",
-      "opt_out_url": null,
-      "opt_out_available_on": "not_applicable",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://www.tealhq.com/privacy-policy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "tl;dv",
@@ -6925,19 +6840,7 @@
     "shared_domain": false,
     "last_checked_at": "2026-12-23T15:56:37.552Z",
     "opt_out_available": false,
-    "policy_facts": {
-      "trains_by_default": "yes",
-      "opt_out_method": "None found",
-      "opt_out_url": null,
-      "opt_out_available_on": "none",
-      "retention_period": null,
-      "retention_days": null,
-      "zero_data_retention_offered": "unclear",
-      "business_plan_differs": "unclear",
-      "business_plan_note": null,
-      "source_url": "https://www.wordtune.com/privacy-policy",
-      "last_verified_at": "2026-12-23"
-    }
+    "policy_facts": null
   },
   {
     "name": "Workday",
@@ -7077,7 +6980,7 @@
     "verified": true,
     "auto_published": false,
     "shared_domain": false,
-    "last_checked_at": "2026-10-24T07:25:50.915Z",
+    "last_checked_at": "2026-12-30T10:45:00.000Z",
     "opt_out_available": true,
     "policy_facts": {
       "trains_by_default": "yes",
@@ -7090,7 +6993,7 @@
       "business_plan_differs": "yes",
       "business_plan_note": "Enterprise customers are opted out automatically",
       "source_url": "https://zapier.com/legal/automation-platform-information",
-      "last_verified_at": "2026-10-24"
+      "last_verified_at": "2026-12-30"
     }
   },
   {
