@@ -72,7 +72,7 @@ test("route, title, dateline and exact first paragraph", () => {
   assert.equal(lines[1], `*${DATELINE}*`);
   assert.equal(lines[2], ANSWER);
   assert.equal(lines.at(-1), `*${DATELINE}*`);
-  assert.equal(ANSWER.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length, 63);
+  assert.equal(ANSWER.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length, 62);
   // HTML: first body paragraph after the dateline is the answer (smart quotes normalised).
   const article = h.slice(h.indexOf('<article class="guide"'));
   const paras = [...article.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => decode(m[1]).trim()).filter((p) => !p.startsWith("By PolicyPeek"));

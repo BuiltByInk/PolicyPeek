@@ -238,7 +238,14 @@ test("meta descriptions are 160 characters or fewer and end as a whole sentence"
 });
 
 test("an unclear default isn't called an unclear opt-out", () => {
-  assert.match(text(read("compare/cursor-vs-claude/index.html")), /Yes, but the policy doesn't clearly say what the default is/);
+  // Applies to an unrated card with a recorded opt-out. Cursor was one until 30 Dec 2026.
+  const unclearDefault = (d) => { const t = tools.find((x) => x.domain === d); return t.compliance_status === "unrated" && t.opt_out_available === true; };
+  for (const c of comparisons.filter((x) => unclearDefault(x.a) || unclearDefault(x.b))) {
+    assert.match(text(read(`compare/${c.slug}/index.html`)), /Yes, but the policy doesn't clearly say what the default is/, c.slug);
+  }
+  const cursor = text(read("compare/cursor-vs-claude/index.html"));
+  assert.doesNotMatch(cursor, /doesn't clearly say what the default is/);
+  assert.match(cursor, /Not needed: doesn't train by default/);
 });
 
 test("each page links to at most 12 other comparisons, those sharing a tool first", () => {

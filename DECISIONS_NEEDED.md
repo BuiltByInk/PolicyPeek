@@ -39,7 +39,7 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
       out" (a failure) to "Policy unclear" (a warning). Mistral's API plan already behaves this way. The row is in live D1 too.
       Options: add a sourced training answer to the row, or make an `unclear` plan row fall back to the card's verdict. The second
       changes how plans are judged, so nothing was changed.
-- [ ] **Rechecks can't keep up with 235 tools.** Five a run, each tool every 30 days, covers 150 tools (`MAX_RECHECKS_PER_RUN`
+- [ ] **Rechecks can't keep up with 283 tools.** Five a run, each tool every 30 days, covers 150 tools (`MAX_RECHECKS_PER_RUN`
       and `RECHECK_AFTER_DAYS`). Raising either costs more model calls or checks less often.
 - [ ] **The 91 vendors of waves 8 and 9 aren't in the nightly policy watcher.** The held package
       `data-updates/2026-12-29-watcher-sync-wave8-wave9` adds them. Freshworks goes in switched off, because its page refuses the watcher.
@@ -56,10 +56,11 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 
 ## Open (2026-12-25): found while finishing the launch catalogue
 
-- [ ] **9 cards have no policy facts in live D1** though the repo has them: apollo.io, asana.com, raycast.com, read.ai,
-      recraft.ai, retool.com, spellbook.com, tealhq.com, wordtune.com. (It was 14. The 27 December package added the other five.)
-      A `refresh-site.mjs` pull would blank them in `tools.json`. The regenerated
-      `data-updates/2026-11-30-structured-facts/apply.sql` covers them, but needs your approval to run on live D1.
+- [ ] **Raycast and Retool have no policy facts in the 30 December live D1 export**, though the repo has them. The held package
+      `data-updates/2026-12-30-backfill-8-wave1-policy-facts` restores apollo.io, asana.com, read.ai, recraft.ai, spellbook.com,
+      tealhq.com and wordtune.com, but not these two. A `refresh-site.mjs` pull would blank them in `tools.json` and fail CI again.
+- [ ] **Stability AI and 23 other cards:** `data-updates/2026-12-30-remaining-freshness-refresh` isn't in the 30 December export, so
+      Stability AI is still "Policy unclear" on the site. Check whether the package ran on live D1, then pull `tools.json` again.
 - [x] **Package 3f (`2026-12-25-wave3-verdict-corrections`) would refuse to run on live D1.** Replaced by
       `2026-12-27-dev-catalog-deepening`, which is live. Don't run 3f.
 - [ ] **The 22 December opt-out package is live.** All ten cards say the opt-out is on the free plan. The 24 December review
