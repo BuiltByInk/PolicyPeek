@@ -52,34 +52,29 @@ export const SPEC = {
   },
   "copy.ai": {},
   "cursor.com": {
-    // 13 Dec 2026: sources moved to docs.grok.com (the old cursor.com help page 302s there) + cursor.com/data-use,
-    // both re-read live (web-evidence.json, web-fetch-2026-12-13; again 15 Dec, web-fetch-2026-12-15, same wording).
-    // 13 Dec 2026, Elliot's decision: badge -> Policy unclear (unrated). Unrated cards carry no facts beyond a note
-    // (all four "unclear"); the opt-out stays on the card (tools.opt_out_available = 1) and in its summary.
-    // The quotes the old spec used are still in web-evidence.json if the default for individuals is ever published:
-    //   t: "If you choose to turn off “Privacy Mode”: we may use and store codebase data, ... and train our models."
-    //   m: Grok Build Settings > General > "Toggle Privacy Mode on"; z: the ZDR sentence on cursor.com/data-use.
-    n: "Policy unclear: neither live page states Privacy Mode's default for individual Free/Pro users (teams and Enterprise: on by default). Privacy Mode is the training opt-out (Grok Build Settings > General).",
+    t: "ANYSPHERE WILL NOT USE CONTENT TO TRAIN, OR ALLOW ANY THIRD PARTY TO TRAIN, ANY AI MODELS, UNLESS YOU’VE EXPLICITLY AGREED TO THE USE OF CONTENT FOR TRAINING. […] We do not use Inputs or Suggestions to train our models, or permit third parties to use them for training, unless: (1) they are flagged for security review (in which case we may analyze them to improve our ability to detect and enforce our Terms of Service), (2) you explicitly report them to us (for example, as Feedback), or (3) you’ve explicitly agreed to their use for such training purposes.",
+    n: "30 Dec 2026, Elliot: Policy unclear -> compliant. The terms and privacy policy say no training unless the user explicitly agrees (data-updates/2026-12-30-consistency-and-unrated-audit).",
   },
   "deepl.com": {
     t: "We process the content you upload and their translations or improvements for a limited period of time to train and improve our neural networks and algorithms.",
     b: ["yes", "DeepL Pro, API Pro and Write Pro: texts not used to improve services", "your texts will not be used to improve the quality of our services."],
   },
   "deepseek.com": {
+    t: "we may, to a minimal extent, use Inputs and Outputs to provide, maintain, operate, develop or improve the Services or the underlying technologies supporting the Services.",
     m: ["Turn off \"Improve the model for everyone\"", "you can opt out by turning off \"Improve the model for everyone\"."],
   },
   "descript.com": { n: "Added 2 Dec 2026 (PR #93). Unclear: opt-out says improve the service, not training; default not stated." },
   "duckduckgo.com": { t: "your conversations are not used to train chat models by DuckDuckGo or the underlying model providers (for example, Open AI and Anthropic)." },
   "elevenlabs.io": {
-    t: "We use your personal information to research, build, train and improve our AI models.",
-    m: ["'Data use' menu in the 'Terms and Privacy' section of your account", "You can opt out ... by navigating to the 'Data use' menu in the 'Terms and Privacy' section of your ElevenLabs account."],
+    t: "We use your personal information to research, build, train, test and improve our AI models.",
+    m: ["'Data use' menu in the 'Terms and Privacy' section of your account", "you can opt out of our use of your personal information for training at any time by navigating to the 'Data use' menu in the 'Terms and Privacy' section of your ElevenLabs account."],
+    a: ["free", "if you access or use our Services free of charge (such a user, a “Free User”) […] you may opt out of our use of your Content for training at any time by navigating to the 'Data use' menu in the 'Terms and Privacy' section of your ElevenLabs account."],
   },
   "figma.com": {
     t: "By default, content training is turned on for Starter teams. Admins of a Starter team can toggle off content training at any time in the team's settings.",
     m: ["Starter team admins switch off content training in team settings", "Admins of a Starter team can toggle off content training at any time in the team's settings."],
     a: ["free", "By default, content training is turned on for Starter teams. Admins of a Starter team can toggle off content training at any time in the team's settings."],
     b: ["yes", "Content training is off by default on Organization and Enterprise plans", "By default, content training is turned off on Organization and Enterprise plans."],
-    u: 0,
   },
   "fireflies.ai": {
     // 10 Dec 2026: training quote moved from the Zero Data Retention clause (which,
@@ -91,39 +86,46 @@ export const SPEC = {
   },
   "frase.io": { t: "Frase does not use Customer Data to develop or train generalized artificial intelligence or machine learning models" },
   "freshdesk.com": {
-    t: "By using the AI Services, unless Customer opts-out as further set forth below and in the Documentation Customer grants Freshworks a royalty-free license to use its Customer Data and AI Output for AI Training and expressly consents to such AI Training.",
-    m: ["Account holder emails support@freshworks.com asking to opt out", "Customers who wish to opt out of their Customer Data being used to train both Collaborative Models and Custom Models may do so by contacting support@freshworks.com and indicating they wish to opt out of all AI Training."],
+    t: "Unless the Customer opts out, as further set forth below, Customer expressly consents to its Customer Data being used and processed by or on behalf of Freshworks for purposes of: (i) providing the Services and performing obligations under the Agreement; (ii) de-identification in order to train Custom Models; (iii) de-identification and aggregation in order to train Collaborative Models and/or create Synthetic Data.",
+    m: ["Email support@freshworks.com asking to opt out of all AI Training", "may do so by emailing support@freshworks.com and indicating they wish to opt out of all AI Training."],
+    a: ["business", "Customers who wish to opt out of their Customer Data being used to train both Collaborative Models and Custom Models may do so by emailing support@freshworks.com"],
+    n: "30 Dec 2026: live D1 also quotes the pricing page (https://www.freshworks.com/freshdesk/pricing/) for the plan scope. The card does not cite that page, so the quote here stops before it.",
   },
   "github.com": {
-    t: "from April 24 onward we will begin using interaction data—specifically inputs, outputs, code snippets, and associated context—from Copilot Free, Pro, and Pro+ users to train and improve our AI models unless you opt out.",
-    a: ["free", "from April 24 onward we will begin using interaction data—specifically inputs, outputs, code snippets, and associated context—from Copilot Free, Pro, and Pro+ users to train and improve our AI models unless you opt out."],
-    b: ["yes", "Copilot Business and Copilot Enterprise are not affected by the training change", "Copilot Business and Copilot Enterprise users are not affected by this update."],
+    t: "Starting on April 24, 2026, if you have a Copilot Free, Copilot Pro, Copilot Pro+, or Copilot Max plan, GitHub may use your interactions with GitHub features and services—including inputs, outputs, code snippets, and associated context—to train and improve AI models.",
+    m: ["Copilot settings: set \"Allow GitHub to use my data for AI model training\" to Disabled", "Select the \"Allow GitHub to use my data for AI model training\" dropdown menu and click Disabled."],
+    a: ["free", "Starting on April 24, 2026, if you have a Copilot Free, Copilot Pro, Copilot Pro+, or Copilot Max plan, GitHub may use your interactions with GitHub features and services—including inputs, outputs, code snippets, and associated context—to train and improve AI models."],
+    b: ["yes", "Copilot Business and Copilot Enterprise customer data is not used to train AI models", "GitHub does not use Copilot Business or Copilot Enterprise customer data to train AI models."],
   },
   "google.com": {},
   "grammarly.com": {
-    t: "Product Improvement and Training is on for individual users by default.",
-    m: ["Switch off the Product Improvement and Training toggle at account.grammarly.com/security/privacy", "For Grammarly Free and Premium Accounts: go to account.grammarly.com/security/privacy and click the Product Improvement and Training toggle to turn it off."],
-    a: ["free", "For Grammarly Free and Premium Accounts: go to account.grammarly.com/security/privacy and click the Product Improvement and Training toggle to turn it off."],
+    t: "Data Training is on for individual users by default.",
+    m: ["Switch off the Data Training toggle at account.grammarly.com/security/privacy", "Go to your account’s privacy settings at account.grammarly.com/security/privacy. […] Click the “Data Training” toggle to change its setting."],
+    a: ["free", "The Data Training control allows users of Grammarly Free, Premium, and Pro accounts to opt out of allowing us to use their content to train our AI models."],
   },
   "granola.ai": {
     t: "We only use de-identified data to train AI models, which you can opt-out of within your Granola account settings",
-    m: ["Opt out in Granola account settings", "You can opt out at any time.", { url: "https://docs.granola.ai/help-center/consent-security-privacy/model-training" }],
-    a: ["free", "By default on Basic and Business plans, Granola may use anonymized data to improve our services."],
-    n: "2 Dec 2026: card cites docs.granola.ai; evidence re-read there. Opt-out link points at Granola's model-training help page, which names the setting.",
+    m: ["Opt out in Granola account settings", "On Basic and Business plans, you can opt out at any time:"],
+    a: ["free", "Granola may use anonymized data to improve our services on Basic and Business plans, unless you opt out."],
+    n: "Opt-out link points at Granola's model-training help page, which names the setting.",
   },
   "hancocyber.com": {},
   "heygen.com": {
-    t: "may use the input that you provide us to improve our services, for example, to train and enhance the models",
-    m: ["Request by contacting HeyGen (no account setting)", "You may request to opt-out of this training and enhancement by contacting us"],
+    t: "by uploading or generating Your Content under a Paid Plan, you grant us a license to access, use, host, cache, store, reproduce, transmit, display, publish, distribute, and modify that content to operate, improve, promote and provide the Services and to develop new services and products, including to develop, train, fine-tune, evaluate, test, improve or otherwise modify HeyGen’s artificial intelligence and machine learning models",
+    m: ["Email privacy@heygen.com (the terms name paid plans only)", "You may opt out of the use for Training Purposes of Your Content uploaded or generated under a Paid Plan by emailing privacy@heygen.com", { url: "https://www.heygen.com/privacy" }],
+    a: ["paid", "You may opt out of the use for Training Purposes of Your Content uploaded or generated under a Paid Plan by emailing privacy@heygen.com"],
   },
   "hubspot.com": {
-    t: "HubSpot may use customer data, as defined in the HubSpot Customer Terms of Service, to train and improve HubSpot’s own AI models.",
+    t: "HubSpot may use customer data, as defined in the HubSpot Customer Terms of Service, to train and improve HubSpot’s own AI models. […] Toggle the AI Model Training switch on or off. By default, this setting will be toggled on.",
     m: ["Super Admins switch off AI model training in AI settings", "Super Admins can opt out of AI model training at any time by configuring the AI model training option in your AI settings."],
+    a: ["free", "All products and plans […] Toggle the AI Model Training switch on or off. By default, this setting will be toggled on."],
   },
   "ideogram.ai": { t: "as a matter of our legitimate interests, including ... training the models that power our Services" },
   "intercom.com": {
     t: "The Fin CX Models are trained using de-identified customer data (as described below) from production Fin conversation logs.",
     m: ["Settings > Workspace > Security > AI model training and fine-tuning", "If you want to opt out of AI model training and fine-tuning, you can request an opt-out through Settings > Workspace > Security > AI model training and fine-tuning."],
+    a: ["business", "we offer an opt-out which Customers can request at any time"],
+    n: "30 Dec 2026: live D1 also quotes the pricing page (https://www.intercom.com/pricing) for the plan scope. The card does not cite that page, so the quote here stops before it.",
   },
   "invideo.io": {
     t: "We and our Affiliates may use your User Data (as defined in our Terms of Service) to research, train, fine-tune, evaluate and otherwise develop and improve artificial intelligence and machine-learning models",
@@ -140,11 +142,11 @@ export const SPEC = {
   },
   "jetbrains.com": {
     t: "Detailed code-related data can be used for product improvement and training AI models.",
-    m: ["Opt out in the product settings", "You may opt out in the product settings."],
-    a: ["free", "We may collect analytics as specified above by default based on our legitimate interest. You may opt out in the product settings.", { u: 1 }],
+    m: ["Opt out in the product settings", "You may opt out in the product settings.", { url: null }],
+    a: ["free", "We may collect analytics as specified above by default based on our legitimate interest. You may opt out in the product settings."],
   },
   "kagi.com": {
-    t: "When using third party AI model providers, we are using privacy-respecting services that do not save the data or use it for training, whenever possible.",
+    t: "When you use the Assistant by Kagi, your data is never used to train AI models (not by us or by the LLM providers), and no account information is shared with the LLM providers.",
     r: ["Kagi Assistant threads are deleted after one day by default", 1, "By default and unless otherwise stated, Kagi Assistant automatically deletes conversation threads after one day."],
   },
   "kimi.com": {
@@ -190,7 +192,7 @@ export const SPEC = {
   },
   "moises.ai": { t: "MOISES DOES NOT HAVE THE RIGHT TO AND WILL NOT USE YOUR USER CONTENT OR OUTPUT TO TRAIN OR FINE-TUNE ARTIFICIAL INTELLIGENCE OR MACHINE LEARNING MODELS UNLESS YOU HAVE EXPRESSLY AUTHORIZED SUCH USE IN WRITING OR VIA AN ELECTRONIC OPT-IN MECHANISM.", u: 0 },
   "monday.com": { t: "monday.com does not use Customer Data and/or Content to train artificial intelligence models and does not allow others to do so." },
-  "n8n.io": { t: "We do not use any personal data, including data received through any third-party services, for developing, improving, or training AI and/or ML models." },
+  "n8n.io": { t: "We do not use personal data processed in connection with the Website or Services, including data from third-party services or integrations, to train n8n or third party machine learning (ML) models." },
   "notion.com": {
     t: "By default, neither Notion nor our AI providers use your Customer Data to train any models.",
     r: ["Free, Plus and Business: the AI provider keeps data for 30 days or fewer, then deletes it", 30, "Free, Plus, and Business: AI provider retains your data for 30 days or fewer, then deletes it."],
@@ -211,7 +213,7 @@ export const SPEC = {
   },
   "perplexity.ai": {
     t: "For Free, Perplexity Pro and Perplexity Max users, AI Data Retention is enabled by default. However, these users can control whether their data is used for AI model training.",
-    m: ["Account settings > Preferences: switch off the AI data retention toggle", "To opt out of AI training: navigate to Account settings, go to the Preferences page, locate the AI data retention toggle (also called AI Data Usage), and toggle it off."],
+    m: ["Account settings > Preferences: switch off the AI data retention toggle", "Go to the Preferences page […] Under Artificial Intelligence, locate the AI data retention toggle […] Toggle off to opt out of AI training data collection", { url: null }],
     a: ["free", "For Free, Perplexity Pro and Perplexity Max users, AI Data Retention is enabled by default. However, these users can control whether their data is used for AI model training."],
     b: ["yes", "Enterprise data is never used for AI training", "As a Perplexity Enterprise user, your data is never used for AI training purposes."],
   },
@@ -235,7 +237,6 @@ export const SPEC = {
   "slack.com": {
     t: "If you want to exclude your Customer Data from helping to train Slack global models, you can opt out.",
     m: ["Workspace or org owner emails feedback@slack.com with the subject 'Slack global model opt-out request'", "To opt out, please have your org, workspace owners or primary owner contact our Customer Experience team at feedback@slack.com with your workspace/org URL and the subject line 'Slack global model opt-out request'."],
-    u: 0,
   },
   "sourcegraph.com": {
     t: "No, Cody does not train on your code unless you provide permission.",
@@ -305,7 +306,7 @@ export const SPEC = {
   "dust.tt": { t: "Your data is never used to train models. […] Dust doesn't use your prompts or company data to train models." },
   "harvey.ai": { t: "Harvey will not train any AI models using Your Content or Customer Data." },
   "raycast.com": {
-    t: "Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.",
+    t: "Raycast does not use Inputs to train, tune or customise its models.",
     z: ["yes", "Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention."],
   },
   "read.ai": {
@@ -316,7 +317,7 @@ export const SPEC = {
     t: "We may use such information, including content you submit through our MCP server, to train Recraft's own proprietary AI models, but you may disallow such use of your information by opting out in your account profile settings.",
     m: ["Opt out in account profile settings", "you may disallow such use of your information by opting out in your account profile settings."],
   },
-  "retool.com": { t: "With respect to Google Workspace APIs, Retool does not retain user data obtained through Google Workspace APIs to develop, improve, or train generalized AI and/or ML models." },
+  "retool.com": { t: "Neither Retool nor the providers of the third-party models will use agent inputs or outputs to train or fine-tune models. […] Retool does not use chat history to train or fine-tune internal models and does not permit external LLM providers to do so." },
   "rev.com": {
     t: "If you subscribe to any of Rev’s speech-to-text services, your Customer Content will be analyzed by our ASR models and other Rev artificial intelligence models and may be used for continuous training of those models.",
     r: ["Call recordings and transcripts kept for 12 months", 365, "We keep call recordings and transcripts for 12 months unless needed longer to resolve a dispute or comply with law."],
@@ -402,7 +403,9 @@ export const SPEC = {
   "snowflake.com": {},
   "posthog.com": {
     t: "Internal AI training is on by default for new organizations on US Cloud and off by default on EU Cloud.",
-    m: ["Organization settings: turn off 'Enable AI training on anonymized data' (admin access required)", "You can opt out at any time via your org settings in PostHog (admin access required).", { url: null }],
+    m: ["Organization settings: turn off 'Enable AI training on anonymized data' (admin access required)", "You can opt out at any time via your org settings in PostHog (admin access required)", { url: null }],
+    a: ["free", "All other users on our US cloud instance are opted in by default […] You can opt out at any time via your org settings in PostHog (admin access required)"],
+    n: "30 Dec 2026: live D1 also quotes the pricing page (https://posthog.com/pricing) for the plan scope. The card does not cite that page, so the quote here stops before it.",
     z: ["no", "We can't yet promise zero data retention (ZDR) on our AI features"],
   },
   "sentry.io": { t: "Non-identifying data […] Will this data be used for training Sentry models? […] Yes" },
@@ -630,4 +633,80 @@ export const SPEC = {
   },
   "zoho.com": {},
   "aircall.io": { t: "Your call data, including recordings and transcripts, are protected and not provided to any third parties outside of Aircall or used to train any internal or third-party AI models." },
+  // data-updates/2026-12-30-wave10-devsecops-observability (in the live D1 export of 30 Dec 2026)
+  "snyk.io": { t: "Snyk will not use (or permit any of its Affiliates, sub-processors, or other third parties to use) any Inputs to train, enhance or improve any AI Models incorporated within the Services […] Snyk does not use customer proprietary software code to train, optimize, fine-tune, or improve any AI models" },
+  "wiz.io": {},
+  "vanta.com": { t: "Vanta will not, and will not permit any third party to, use any Customer Information to train any artificial intelligence or machine learning models. […] Vanta does not train models on customer data today. Should this change, we will provide our customers with advanced notice" },
+  "secureframe.com": { t: "Secureframe does not use any customer data to train AI or machine learning models. […] OpenAI is not permitted to use any Secureframe or Secureframe customer data for machine learning or to train its algorithms." },
+  "patronus.ai": { t: "We do not train models on your data. […] this does not include training models on your data." },
+  "launchdarkly.com": { t: "LaunchDarkly does not use information you provide to fine-tune or train models. […] Our third-party providers are prohibited from using Customer Data for their own model training." },
+  "circleci.com": {},
+  "gitlab.com": { t: "GitLab does not train generative AI models. […] All GitLab AI model sub-processors are restricted from using model input and output to train models." },
+  "newrelic.com": {},
+  "grafana.com": { t: "Grafana Labs will not use Customer Data to train models or permit its subcontractors, including third-party AI providers, to use Customer Data to train their models." },
+  "pagerduty.com": { t: "we will not use that customer’s data to train an AI model that may benefit other parties unless that customer gives explicit permission for that type of training." },
+  "honeycomb.io": {},
+  "linearb.io": { t: "No, LinearB does not use customer data to train our AI models." },
+  "coder.com": {},
+  // data-updates/2026-12-30-wave11-data-bi-enterprise (in the live D1 export of 30 Dec 2026)
+  "okta.com": { t: "The model does not train on Customer Data. […] The model does not train on Customer Data. […] The models do not train on Customer Data." },
+  "crowdstrike.com": {},
+  "palantir.com": { t: "Is customer data being used to retrain models? […] When AIP accesses third-party-hosted model services, no customer data is used to retrain such models." },
+  "alteryx.com": { t: "We do not train our AI models on customer data or personal data collected from users of our software. […] We do not use your personal information to train artificial intelligence models" },
+  "tableau.com": { t: "no customer data is ever used to train the model. […] your customer data isn’t used to train any global model." },
+  "qlik.com": { t: "Qlik does not use the customer’s data to train any AI model external to the customer’s tenant. […] is exclusively to the benefit of that customer and is not shared with others." },
+  "thoughtspot.com": { t: "No training on customer data: We do not allow training of third-party LLM models on customer data. […] We ensure that third-party LLMs do not use customer data for training purposes." },
+  "hex.tech": {
+    t: "Unless Customer opts out, Hex may use the Inputs and Outputs generated through Customer's use of the AI Services to develop, improve, and evaluate the Services (including the AI Services). […] AI training opt-out",
+    m: ["Settings > AI & agents: turn on the AI training opt-out", "You can opt out of this at any time in Settings > AI & agents without disabling AI features. […] AI training opt-out"],
+    a: ["free", "These Terms of Service apply to Community, Professional, and Team plans not under an Order Form. For Enterprise plans, refer to the Hex Service Agreement. […] You can opt out of this at any time in Settings > AI & agents without disabling AI features."],
+    b: ["yes", "Enterprise: customer data is not used to train AI models, except models built only for that customer", "Neither Hex nor its AI Services providers will use Customer Data to train, improve, or develop any AI models or services. […] These Terms of Service apply to Community, Professional, and Team plans not under an Order Form. For Enterprise plans, refer to the Hex Service Agreement."],
+  },
+  "getdbt.com": { t: "dbt does not use customer content processed by dbt Wizard — including warehouse query results, prompts, or conversation history — for AI model training. […] We do not currently use Client Data for any internal model training" },
+  "airbyte.com": { t: "Airbyte does not collect or use customer data to develop, improve, or train generalized artificial intelligence and/or machine learning models. […] these providers are contractually prohibited from using customer data for model training." },
+  "elastic.co": { t: "Elastic does not use the data you store in Elastic, or your AI inputs and outputs, to train, fine-tune, or develop any Elastic or third-party generative AI models, unless you affirmatively enable a customer-specific feature […] Customer data is never used to train, validate, or fine-tune these models." },
+  "mongodb.com": {
+    t: "MongoDB can collect the data that you send to the Atlas Embedding and Reranking API and use it to improve Voyage AI models. […] we will not use that data to train any model if you opt out. You may opt out through your account settings if you have a payment method on file. […] For requests that you send directly to the self-serve Atlas Embedding and Reranking API, you can opt out from your prompts and generations being used to train Voyage models",
+    m: ["Atlas > Organization Settings > turn off 'Help Improve Voyage AI Models' (payment method on file required)", "Toggle the button next to Help Improve Voyage AI Models. […] You must have a valid payment method on file in your self-serve account to manage this setting."],
+    a: ["paid", "we will not use that data to train any model if you opt out. You may opt out through your account settings if you have a payment method on file. […] You must have a valid payment method on file in your self-serve account to manage this setting."],
+    b: ["yes", "Embedding and Reranking API bought through sales: data is not used to train Voyage models", "For sales-sold Atlas Embedding and Reranking API customers, and for all requests that you send to MongoDB database features such as Automated embeddings and Native reranking, we do not use your data to train Voyage models."],
+  },
+  "planetscale.com": { t: "This data isn’t used to train models. […] Anthropic and OpenAI do not train on customer data." },
+  "cockroachlabs.com": { t: "Cockroach Labs will not use any data inputted by Company into the AI Features, including for the avoidance of doubt Company Data, or the resulting outputs […] to train or fine-tune any AI Models without Company’s prior written consent. […] your data is never used to train or fine-tune any model." },
+  "temporal.io": {},
+  // data-updates/2026-12-30-wave12-revops-hr-finance (in the live D1 export of 30 Dec 2026)
+  "highspot.com": { t: "Never uses your customer data to train AI models […] a commitment to never using customer data to train models" },
+  "pendo.io": {
+    t: "Pendo does not train on your customer data. Full stop. […] We train subscription-specific machine-learning models (non-generative) using your behavioral data in isolation of other customers' data. […] is never shared with other customers or with third parties and such customer model is deleted upon deletion of customer's account.",
+    s: "https://www.pendo.io/contract-center/customers/",
+  },
+  "qualified.com": {},
+  // data-updates/2026-12-30-wave13-product-docs-security (in the live D1 export of 30 Dec 2026)
+  "dovetail.com": { t: "Customer Data is never used to train large language models or third party models. […] No customer data is used to train or improve models — for Dovetail or for anyone else." },
+  "productboard.com": { t: "Productboard will not use Customer Property to train or fine-tune any proprietary AI models. […] Productboard has prohibited such third parties from using your Customer Property to train or fine-tune their AI models or for other commercial purposes." },
+  "fullstory.com": {},
+  "contentsquare.com": { t: "use Customer Data in an anonymous or aggregated form where no such information could directly identify or will reasonably be used to identify Customer […] for benchmarking or machine learning purposes […] machine learning (development, training, fine-tuning, evaluation and improvement)" },
+  "optimizely.com": { t: "your data is never used to train any general models […] Your data is never used to train the model or shared across customers." },
+  "statsig.com": { t: "Statsig doesn't use your data to build or develop any AI models unless you provide explicit written consent." },
+  "sonarsource.com": {
+    t: "SonarSource may use Customer Data and Usage Data provided to Free and Team Plans to develop, train, tune, and improve SonarSource’s products, services, and machine learning models",
+    b: ["yes", "SonarQube Cloud Enterprise and SonarQube Server: trains only for that customer's own benefit", "SonarSource will Train on the Input Data of Customers of SonarQube Cloud Enterprise or SonarQube Server only if such Training is solely for the benefit of Customer."],
+  },
+  "veracode.com": { t: "Veracode does not use open-source code, code in the wild, or customer data to train the model." },
+  "1password.com": {},
+  "tailscale.com": { t: "Tailscale will not use, and will not allow third parties to use, Customer Data, Customer AI Content, or PAM Data to train generative artificial intelligence models, large language models, or other foundation models […] except where such processing is performed solely for Customer's benefit in connection with the Services and with Customer's prior consent" },
+  "postman.com": {
+    t: "All non-Enterprise Plan customers hereby grant Postman a worldwide, limited, irrevocable, non-exclusive right and license to use and reproduce Customer's Inputs and Outputs in a deidentified manner for the purposes of training Postman's artificial intelligence models.",
+    b: ["yes", "Enterprise plan: AI inputs and outputs are not used for training", "For Enterprise Plan customers, Customer's Inputs and Outputs will not be used for training Postman or Postman's Sub-processors artificial intelligence models."],
+  },
+  "readme.com": { t: "Your data generates answers. It never trains a model. […] No AI provider uses your data for model training." },
+  "algolia.com": {
+    t: "if Subscriber is on a plan that includes access to NeuralSearch, Subscriber hereby grants Algolia and its Affiliates a worldwide, nonexclusive, revocable, transferable, sublicensable, royalty-free and limited license to use, store, copy, modify, transmit, display, reproduce, and create derivative works of Subscriber Data to train Algolia’s NeuralSearch models. […] By default, all applications in your organization are automatically included in model training.",
+    m: ["Application owner turns it off in the dashboard: General section, Model Training", "Subscriber can opt-out of training Algolia’s NeuralSearch models at any time via the Algolia user interface dashboard. […] In the General section, click Model Training.", { url: "https://www.algolia.com/doc/guides/ai-relevance/neuralsearch/model-training" }],
+    a: ["paid", "Subscriber can opt-out of training Algolia’s NeuralSearch models at any time via the Algolia user interface dashboard. […] At this stage, model training includes anonymized data from customers on the Elevate pricing plan."],
+    b: ["yes", "Customers with a separate written agreement are left out unless they opt in", "Customers operating under separate written agreements are automatically excluded from model training by default but can choose to opt in."],
+  },
+  "sanity.io": {},
+  "twilio.com": {},
+  "sendgrid.com": {},
 };

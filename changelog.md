@@ -12,6 +12,20 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-30: 283-tool catalogue, waves 10 to 13 (built and tested locally, not deployed)
+
+- **Catalogue:** 48 new vendors from live D1. Cursor moved from "Policy unclear" to "Doesn't train on your data". Structured facts,
+  evidence, categories, fingerprints, dataset snapshot and dataset changelog are rebuilt to match.
+- **Policy facts restored:** apollo, asana, read.ai, recraft, spellbook, teal and wordtune, with the values in
+  `data-updates/2026-12-30-backfill-8-wave1-policy-facts`. Raycast and Retool were missing too, and are rebuilt from their reviewed quotes.
+- **Dates that differ from live D1:** rev.com (repo 23 December, live 27 December) and posthog.com (repo 25 December, live 30 December).
+  The repo uses the oldest quote behind the facts.
+- **`build-policy-facts.mjs`:** when a quote is stored more than once, the most recently read copy is used.
+- **Guides:** the coding, JetBrains, HeyGen and creative tools guides follow the 30 December cards. HeyGen is now rated on paid plans.
+- **`/pricing/` sample alert:** the "after" quote and opt-out link now come from GitHub's current Copilot settings page.
+- **Not in this data:** `2026-12-30-remaining-freshness-refresh` (24 cards, including Stability AI). Stability AI is still "Policy unclear".
+- **Not regenerated:** the bundled CLI, MCP and extension catalogue. Do it before the next release.
+
 ## 2026-12-30: Opt-out link in alert emails (built and tested locally, not deployed)
 
 - **Alert emails:** when the new verdict is "Trains by default, you can opt out", the email has a "How to opt out" link if we hold

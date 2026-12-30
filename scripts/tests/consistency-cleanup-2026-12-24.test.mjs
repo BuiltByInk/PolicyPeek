@@ -14,8 +14,13 @@ const evidence = JSON.parse(read("frontend/data/policy-facts-evidence.json"));
 
 // The catalogue moves on after this package is applied, so the rows start from the state it was written for.
 // The 22 December package, live since then, set the same field on ten cards.
-const PRE_22_DEC = ["openai.com", "figma.com", "granola.ai", "meshy.ai", "jetbrains.com", "claude.com", "kimi.com", "mistral.ai", "kling.ai", "photoroom.com"];
-const facts = (t) => (PRE_22_DEC.includes(t.domain) ? { ...t.policy_facts, opt_out_available_on: "unclear" } : t.policy_facts);
+const PRE_22_DEC = ["openai.com", "figma.com", "granola.ai", "meshy.ai", "jetbrains.com", "claude.com", "kimi.com", "mistral.ai", "kling.ai", "photoroom.com", "elevenlabs.io", "freshdesk.com", "heygen.com", "hubspot.com", "intercom.com"];
+const facts = (t) => {
+  if (!t.policy_facts) return t.policy_facts;
+  const f = PRE_22_DEC.includes(t.domain) ? { ...t.policy_facts, opt_out_available_on: "unclear" } : { ...t.policy_facts };
+  if (t.domain === "figma.com") f.last_verified_at = "2026-11-04";
+  return f;
+};
 const bit = (v) => (v === true ? 1 : v === false ? 0 : null);
 
 function seed() {

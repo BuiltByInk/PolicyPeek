@@ -51,7 +51,7 @@ test("DeepSeek, Meshy and GitHub render whole quotes", () => {
   const plan = meshy.faq.find((f) => f.q === "Do free AI tools use my data for training?");
   assert.ok(plan && plan.a.includes('mentions plans: "Meshy may use Customer Inputs'), "Meshy's plan answer starts at the start of the quote");
   assert.ok(!all["github.com"].parts.some((p) => p.startsWith(".")));
-  assert.ok(all["github.com"].parts.includes("Copilot Business and Copilot Enterprise users are not affected by this update."));
+  assert.ok(all["github.com"].parts.includes("GitHub does not use Copilot Business or Copilot Enterprise customer data to train AI models."));
 });
 
 // Function words a real clause doesn't end on, unless the stored summary itself ends there.

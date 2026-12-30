@@ -48,26 +48,24 @@ function qaQuotes(qa, domain) {
   return all.map((q) => { const s = e.sources.find((x) => x.id === q.src); return { text: q.text, url: s.url, checked: s.fetched }; });
 }
 
-/** Find a quote in stored vendor text. Order: /questions/ snapshot, D1 raw text, recorded web fetch, catalog summary quote.
+/** Find a quote in stored vendor text: /questions/ snapshot, D1 raw text or recorded web fetch, whichever was read most
+ *  recently (that order on a tie), else the catalog summary quote.
  *  D1 and web rows only count for URLs the card still cites (a re-check can move a card to new pages). */
 export function locate(quote, tool, ctx, pin) {
   const n = fold(quote);
-  for (const q of qaQuotes(ctx.qa, tool.domain)) {
-    const i = fold(q.text).indexOf(n);
-    if (i >= 0) return { quote: q.text.slice(i, i + quote.length), url: [q.url], checked: q.checked, origin: "qa-snapshot" };
-  }
+  const hits = [];
+  const add = (text, hit) => {
+    const i = fold(text).indexOf(n);
+    if (i >= 0) hits.push({ quote: text.slice(i, i + quote.length), ...hit });
+  };
+  for (const q of qaQuotes(ctx.qa, tool.domain)) add(q.text, { url: [q.url], checked: q.checked, origin: "qa-snapshot" });
   for (const r of ctx.d1.filter((x) => x.domain === tool.domain && tool.source_urls.includes(x.url))) {
-    for (const s of r.sentences) {
-      const i = fold(s).indexOf(n);
-      if (i >= 0) return { quote: s.slice(i, i + quote.length), url: [r.url], checked: r.fetched, origin: `d1-raw:pending_checks#${r.id}` };
-    }
+    for (const s of r.sentences) add(s, { url: [r.url], checked: r.fetched, origin: `d1-raw:pending_checks#${r.id}` });
   }
   for (const r of (ctx.web ?? []).filter((x) => x.domain === tool.domain && x.url.every((u) => tool.source_urls.includes(u)))) {
-    for (const s of r.sentences) {
-      const i = fold(s).indexOf(n);
-      if (i >= 0) return { quote: s.slice(i, i + quote.length), url: [...r.url], checked: r.checked, origin: r.origin };
-    }
+    for (const s of r.sentences) add(s, { url: [...r.url], checked: r.checked, origin: r.origin });
   }
+  if (hits.length) return hits.reduce((best, h) => (h.checked > best.checked ? h : best));
   const i = findInQuotedSpan(tool.summary, quote);
   if (i >= 0) {
     const url = pin != null ? [tool.source_urls[pin]] : tool.source_urls.filter((u) => /^https:\/\//.test(u));

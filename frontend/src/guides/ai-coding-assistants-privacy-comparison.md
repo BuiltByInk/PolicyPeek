@@ -1,8 +1,8 @@
 # AI Coding Assistants Privacy Comparison (2026)
 
-*Published 25 December 2026 · Based on PolicyPeek's catalog as of 27 December 2026*
+*Published 25 December 2026 · Based on PolicyPeek's catalog as of 30 December 2026*
 
-Of the eight AI coding assistants compared here, Tabnine and Sourcegraph Cody say they don't train on your code. GitHub Copilot and JetBrains AI Assistant train by default on their individual or free plans, with an opt-out. Windsurf and Replit AI train on their free plans with no opt-out. Cursor is rated unclear, and Amazon Q Developer only has a company-wide policy.
+Of the eight AI coding assistants compared here, Cursor, Tabnine and Sourcegraph Cody say they don't train on your code. GitHub Copilot and JetBrains AI Assistant train by default on their individual or free plans, with an opt-out. Windsurf and Replit AI train on their free plans with no opt-out. Amazon Q Developer only has a company-wide policy.
 
 For teams the picture changes, so this page compares plan by plan. For how to opt out of each tool, and for app builders such as Lovable and Bolt.new, see [Which AI coding tools train on your code?](https://getpolicypeek.com/guides/which-ai-coding-tools-train-on-your-code/) This is not legal advice.
 
@@ -14,10 +14,10 @@ For teams the picture changes, so this page compares plan by plan. For how to op
 |---|---|---|---|---|
 | [Tabnine](https://getpolicypeek.com/tools/tabnine.com/) | **Doesn't train on your data** | Not checked separately | Doesn't train on your data | 2026-10-24 |
 | [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) | **Doesn't train on your data** | Not checked separately | Doesn't train on your data | 2026-11-30 |
-| [JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/) | **Trains by default, you can opt out** | Doesn't train on your data | Doesn't train on your data | 2026-10-28 |
-| [GitHub Copilot](https://getpolicypeek.com/tools/github.com/) | **Trains by default, you can opt out** | Trains by default, you can opt out | Doesn't train on your data | 2026-10-24 |
+| [JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/) | **Trains by default, you can opt out** | Doesn't train on your data | Doesn't train on your data | 2026-12-30 |
+| [GitHub Copilot](https://getpolicypeek.com/tools/github.com/) | **Trains by default, you can opt out** | Trains by default, you can opt out | Doesn't train on your data | 2026-12-30 |
 | [Windsurf (now Devin Desktop)](https://getpolicypeek.com/tools/windsurf.com/) | **Trains on your data, no opt-out** | Trains by default, you can opt out | Trains by default, you can opt out | 2026-12-12 |
-| [Cursor (now the Grok Build desktop app)](https://getpolicypeek.com/tools/cursor.com/) | **Policy unclear** | Not checked separately | Doesn't train on your data | 2026-12-15 |
+| [Cursor (now the Grok Build desktop app)](https://getpolicypeek.com/tools/cursor.com/) | **Doesn't train on your data** | Not checked separately | Doesn't train on your data | 2026-12-30 |
 | [Replit AI](https://getpolicypeek.com/tools/replit.com/) | **Trains on your data, no opt-out** | Trains on your data, no opt-out | Trains by default, you can opt out | 2026-12-27 |
 | [Amazon Q Developer](https://getpolicypeek.com/tools/amazon.com/) | **Company-wide policy** | Not checked separately | Not checked separately | 2026-11-21 |
 
@@ -29,11 +29,11 @@ For teams the picture changes, so this page compares plan by plan. For how to op
 
 ## Assistants where the plan decides
 
-**Cursor.** For business teams, "Privacy Mode is enabled by default for all team members", and Privacy Mode "ensures your code is never used for training by Grok Build or other AI model providers." With Privacy Mode off, Cursor says it may use code data to train its models. Its pages don't say whether Privacy Mode starts on or off for individual Free and Pro users, so the badge is Policy unclear. ([Cursor](https://getpolicypeek.com/tools/cursor.com/))
+**Cursor.** Its terms cover every plan: "ANYSPHERE WILL NOT USE CONTENT TO TRAIN, OR ALLOW ANY THIRD PARTY TO TRAIN, ANY AI MODELS, UNLESS YOU’VE EXPLICITLY AGREED TO THE USE OF CONTENT FOR TRAINING." Check the setting as well. For business teams, "Privacy Mode is enabled by default for all team members." With Privacy Mode off, Cursor's data-use page says it may use code to train its models, and no page we read says whether it starts on for individual accounts. ([Cursor](https://getpolicypeek.com/tools/cursor.com/))
 
 **JetBrains AI Assistant.** The training default PolicyPeek recorded is for the free Non-commercial licence, which has an opt-out in the product settings. For companies, JetBrains says collecting detailed code-related data "is disallowed by default and can only be enabled by a company admin." ([JetBrains AI Assistant](https://getpolicypeek.com/tools/jetbrains.com/))
 
-**GitHub Copilot.** The badge covers Copilot Free, Pro and Pro+, which GitHub uses for training unless you opt out in your settings under "Privacy". GitHub also says: "Copilot Business and Copilot Enterprise users are not affected by this update." GitHub's Copilot terms say prompts on the business plans are deleted once suggestions are generated "and are not used for any other purpose", so PolicyPeek rates those plans Doesn't train on your data. ([GitHub Copilot](https://getpolicypeek.com/tools/github.com/))
+**GitHub Copilot.** The badge covers Copilot Free, Pro, Pro+ and Max, which GitHub can use for training unless you turn that off in Copilot settings. GitHub also says: "GitHub does not use Copilot Business or Copilot Enterprise customer data to train AI models." GitHub's Copilot terms say prompts on the business plans are deleted once suggestions are generated "and are not used for any other purpose", so PolicyPeek rates those plans Doesn't train on your data. ([GitHub Copilot](https://getpolicypeek.com/tools/github.com/))
 
 **Windsurf.** The Free plan has no opt-out. Paid plans also start with training on, but can turn it off, and on Teams only an administrator can. For Enterprise, the vendor says: "we will never train on your data without your express prior written consent." ([Windsurf](https://getpolicypeek.com/tools/windsurf.com/))
 
@@ -56,15 +56,15 @@ You can compare your own set of tools on business or API terms with the free [st
 
 ### Which AI coding assistants don't train on your code?
 
-Tabnine and Sourcegraph Cody say they don't. For Cody, the notice PolicyPeek recorded covers Cody Enterprise and Cody Pro teams.
+Cursor, Tabnine and Sourcegraph Cody say they don't. For Cursor, that is unless you explicitly agree. For Cody, the notice PolicyPeek recorded covers Cody Enterprise and Cody Pro teams.
 
 ### Is Cursor safe for company code?
 
-PolicyPeek doesn't rate safety. On training, Cursor says Privacy Mode is on by default for teams and keeps code out of training. For individual accounts the starting setting isn't stated, so check it yourself.
+PolicyPeek doesn't rate safety. On training, Cursor says Privacy Mode is on by default for teams and keeps code out of training. Its terms rule out training on any account unless you explicitly agree. For individual accounts Privacy Mode's starting setting isn't stated, so check it yourself.
 
 ### Does GitHub Copilot Business train on our code?
 
-GitHub says Copilot Business and Copilot Enterprise users are not affected by the April 2026 change that lets it train on Free, Pro and Pro+ data. Its Copilot terms say prompts are used only to generate suggestions, so PolicyPeek rates the business plans Doesn't train on your data.
+GitHub says it doesn't use Copilot Business or Copilot Enterprise customer data to train AI models. Its Copilot terms say prompts are used only to generate suggestions, so PolicyPeek rates the business plans Doesn't train on your data.
 
 ### Does Windsurf train on code on paid plans?
 

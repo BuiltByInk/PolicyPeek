@@ -55,7 +55,7 @@ const LAUNCH = [
   migration("2026-12-24-add-unknown-tool-demand"),
 ];
 /** Cards the 22 December opt-out package set to "free". The launch was reviewed against them as "unclear". */
-const OPT_OUT_22_DEC = ["openai.com", "figma.com", "granola.ai", "meshy.ai", "jetbrains.com", "claude.com", "kimi.com", "mistral.ai", "kling.ai", "photoroom.com"];
+const OPT_OUT_22_DEC = ["openai.com", "figma.com", "granola.ai", "meshy.ai", "jetbrains.com", "claude.com", "kimi.com", "mistral.ai", "kling.ai", "photoroom.com", "elevenlabs.io", "freshdesk.com", "heygen.com", "hubspot.com", "intercom.com"];
 const NEW_CARDS = [...buildTools(), ...ENTERPRISE, ...WAVE6, ...WAVE7].map((r) => r.card);
 
 const TABLES = ["tools", "tool_policy_facts", "tool_tier_facts", "compliance_changelog", "api_keys", "users", "watchlists", "alert_deliveries", "webhook_deliveries", "unknown_tool_demand"];
@@ -142,6 +142,7 @@ function preLaunchDb() {
       row.opt_out_available_on = "unclear";
       delete evidence.opt_out_available_on;
     }
+    if (t.domain === "figma.com") row.last_verified_at = "2026-11-04";
     insert(db, "tool_policy_facts", { tool_id, ...row, evidence: JSON.stringify(evidence) });
   }
   insert(db, "api_keys", { key_hash: "a".repeat(64), tier: "paid", label: "added by hand" });

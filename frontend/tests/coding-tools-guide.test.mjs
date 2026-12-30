@@ -17,9 +17,9 @@ const SLUG = "which-ai-coding-tools-train-on-your-code";
 const URL_ = `https://getpolicypeek.com/guides/${SLUG}/`;
 const SRC = readFileSync(join(FRONTEND, `src/guides/${SLUG}.md`), "utf8").replace(/\r\n/g, "\n");
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
-const DATELINE = "Published 1 December 2026 · Sources checked 27 December 2026";
+const DATELINE = "Published 1 December 2026 · Sources checked 30 December 2026";
 const ANSWER =
-  "Of the 22 AI coding tools PolicyPeek tracks, four train on your code with no opt-out on the rated plan (Windsurf Free, Devin Free, Base44 and Replit Free), six train by default with an opt-out, and seven (Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code, Supabase and Graphite) say they don't. Four are unclear, including Cursor; Amazon Q Developer has a company-wide policy.";
+  "Of the 22 AI coding tools PolicyPeek tracks, four train on your code with no opt-out on the rated plan (Windsurf Free, Devin Free, Base44 and Replit Free), six train by default with an opt-out, and eight (Cursor, Tabnine, Sourcegraph Cody, Abacus.AI, Retool AI, Augment Code, Supabase and Graphite) say they don't. Three are unclear; Amazon Q Developer has a company-wide policy.";
 
 // The coding category's domain list, read from src/categories.ts.
 const catSrc = readFileSync(join(FRONTEND, "src/categories.ts"), "utf8");
@@ -28,8 +28,8 @@ const CODING = [...catSrc.split('slug: "coding"')[1].split("domains: [")[1].spli
 const EXPECTED = {
   not_compliant: ["windsurf.com", "cognition.ai", "base44.com", "replit.com"],
   compliant_with_caveats: ["github.com", "jetbrains.com", "lovable.dev", "bolt.new", "v0.app", "greptile.com"],
-  compliant: ["tabnine.com", "sourcegraph.com", "abacus.ai", "retool.com", "augmentcode.com", "supabase.com", "graphite.com"],
-  unrated: ["cursor.com", "coderabbit.ai", "qodo.ai", "continue.dev"], // Cursor: Policy unclear from 15 Dec 2026
+  compliant: ["cursor.com", "tabnine.com", "sourcegraph.com", "abacus.ai", "retool.com", "augmentcode.com", "supabase.com", "graphite.com"],
+  unrated: ["coderabbit.ai", "qodo.ai", "continue.dev"], // Cursor: compliant from 30 Dec 2026
   shared_domain_unverified: ["amazon.com"],
 };
 
@@ -72,7 +72,7 @@ test("route, title, dateline and exact first paragraph", () => {
   assert.equal(lines[1], `*${DATELINE}*`);
   assert.equal(lines[2], ANSWER);
   assert.equal(lines.at(-1), `*${DATELINE}*`);
-  assert.equal(ANSWER.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length, 63);
+  assert.equal(ANSWER.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length, 62);
   // HTML: first body paragraph after the dateline is the answer (smart quotes normalised).
   const article = h.slice(h.indexOf('<article class="guide"'));
   const paras = [...article.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => decode(m[1]).trim()).filter((p) => !p.startsWith("By PolicyPeek"));
@@ -139,7 +139,7 @@ test("JSON-LD: Article (1 Dec 2026) and FAQPage matching the visible FAQ", () =>
   const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1])].flat());
   const article = ld.find((x) => x["@type"] === "Article");
   assert.equal(article.datePublished, "2026-12-01");
-  assert.equal(article.dateModified, "2026-12-29"); // Greptile and Graphite added, 29 Dec 2026
+  assert.equal(article.dateModified, "2026-12-30"); // Cursor re-rated, 30 Dec 2026
   assert.equal(article.mainEntityOfPage, URL_);
   const faq = ld.find((x) => x["@type"] === "FAQPage");
   assert.deepEqual(faq.mainEntity.map((q) => q.name), [
@@ -158,7 +158,7 @@ test("JSON-LD: Article (1 Dec 2026) and FAQPage matching the visible FAQ", () =>
 
 test("guides index, sitemap, llms.txt and the dataset's JSON-LD", () => {
   assert.ok(read("guides/index.html").includes(`href="/guides/${SLUG}/"`));
-  assert.ok(read("sitemap-0.xml").includes(`<loc>${URL_}</loc><lastmod>2026-12-29T00:00:00.000Z</lastmod>`));
+  assert.ok(read("sitemap-0.xml").includes(`<loc>${URL_}</loc><lastmod>2026-12-30T00:00:00.000Z</lastmod>`));
   assert.match(read("llms.txt"), new RegExp(`- \\[Which AI coding tools train on your code\\?\\]\\(https://getpolicypeek\\.com/guides/${SLUG}\\.md\\): `));
   const data = read("data/index.html");
   assert.match(data, /"@type":"Dataset"/);

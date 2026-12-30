@@ -1,6 +1,6 @@
 # Does JetBrains AI Assistant Train on Your Code? Terms, Opt-Out and Coding Alternatives
 
-PolicyPeek rates JetBrains AI Assistant **Trains by default, you can opt out**. JetBrains' published AI Service Terms state that detailed code-related data can be used for product improvement and training AI models, and on the free Non-commercial licence analytics are collected by default with an opt-out in product settings. If you want an AI coding assistant whose published policy says it does not train on your code by default, [Tabnine](https://getpolicypeek.com/tools/tabnine.com/) and [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) carry PolicyPeek's green badge. ([JetBrains AI Assistant on PolicyPeek](https://getpolicypeek.com/tools/jetbrains.com/))
+PolicyPeek rates JetBrains AI Assistant **Trains by default, you can opt out**. JetBrains' published AI Service Terms state that detailed code-related data can be used for product improvement and training AI models, and on the free Non-commercial licence analytics are collected by default with an opt-out in product settings. If you want an AI coding assistant whose published policy says it does not train on your code by default, [Tabnine](https://getpolicypeek.com/tools/tabnine.com/), [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) and [Cursor](https://getpolicypeek.com/tools/cursor.com/) carry PolicyPeek's green badge. ([JetBrains AI Assistant on PolicyPeek](https://getpolicypeek.com/tools/jetbrains.com/))
 
 *Last checked: 23 December 2026 (tool verdicts below show each card's own check date). Verdicts come from each company's own published policy, read by [PolicyPeek](https://getpolicypeek.com/). Not legal advice.*
 
@@ -28,7 +28,7 @@ JetBrains' published terms mention GDPR and reference legitimate interest for de
 | [Tabnine](https://getpolicypeek.com/tools/tabnine.com/) | **Doesn't train on your data** | "Tabnine has a *no-train-no-retain* policy." and "Tabnine does not train on your code." | [policy](https://docs.tabnine.com/main/welcome/readme/privacy.md) | 2026-10-24 |
 | [Sourcegraph Cody](https://getpolicypeek.com/tools/sourcegraph.com/) | **Doesn't train on your data** | Sourcegraph and Sourcegraph Partner LLMs do not use code from Cody Enterprise or Cody Pro teams to train models. | [policy](https://sourcegraph.com/terms/cody-notice) | 2026-11-30 |
 | [GitHub Copilot](https://getpolicypeek.com/tools/github.com/) | **Trains by default, you can opt out** | Free, Pro and Pro+ interaction data is used to train models unless opted out in Privacy settings; Copilot Business and Enterprise are excluded. | [policy](https://github.blog/changelog/2026-03-25-updates-to-our-privacy-statement-and-terms-of-service-how-we-use-your-data/) | 2026-10-24 |
-| [Grok Build desktop app (formerly Cursor)](https://getpolicypeek.com/tools/cursor.com/) | **Policy unclear** | Privacy Mode prevents training and is on by default for Teams/Enterprise, but published pages do not state whether it starts on or off for individual users. | [policy](https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy) | 2026-12-15 |
+| [Grok Build desktop app (formerly Cursor)](https://getpolicypeek.com/tools/cursor.com/) | **Doesn't train on your data** | Its terms rule out training unless you explicitly agree. Its data-use page says it may train with Privacy Mode off, so check that setting. | [terms](https://cursor.com/terms-of-service) | 2026-12-30 |
 | [Windsurf](https://getpolicypeek.com/tools/windsurf.com/) | **Trains on your data, no opt-out** | Rated on the Free plan: Cognition may use Customer Data for training with no Free-plan opt-out; paid plans can turn off Allow training in Settings and Enterprise is excluded. | [terms](https://cognition.com/legal/platform-terms-of-service) | 2026-11-30 |
 
 For our full comparison, see [Which AI coding tools train on your code?](https://getpolicypeek.com/guides/which-ai-coding-tools-train-on-your-code/).
@@ -39,6 +39,7 @@ An AI model extracts structured facts from each company's own published privacy 
 
 ## Changes
 
+- 30 December 2026: Cursor moved from **Policy unclear** to **Doesn't train on your data**, because its terms rule out training unless you explicitly agree.
 - 23 December 2026: Guide published from PolicyPeek's verified catalog entries for JetBrains AI Assistant and five competing AI coding tools.
 
 ## FAQ
@@ -53,7 +54,7 @@ JetBrains' terms state that you may opt out in the product settings.
 
 ### Which AI coding assistants don't train on your code by default?
 
-Among the AI coding tools PolicyPeek has checked, Tabnine and Sourcegraph Cody (Pro and Enterprise teams) carry the "Doesn't train on your data" badge based on their published policies.
+Among the AI coding tools PolicyPeek has checked, Tabnine, Sourcegraph Cody (Pro and Enterprise teams) and Cursor carry the "Doesn't train on your data" badge based on their published policies.
 
 ### Is JetBrains AI Assistant safe for UK GDPR?
 

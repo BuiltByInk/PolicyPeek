@@ -87,7 +87,7 @@ function seedMemoryDb() {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   for (const t of tools) {
-    insertTool.run(
+    const id = insertTool.run(
       t.id ?? null, t.name ?? null, t.domain ?? null, t.compliance_status ?? null, t.data_retention ?? null,
       t.trains_on_user_data === true ? 1 : t.trains_on_user_data === false ? 0 : null,
       t.gdpr_mentioned === true ? 1 : t.gdpr_mentioned === false ? 0 : null,
@@ -95,11 +95,11 @@ function seedMemoryDb() {
       JSON.stringify(t.source_urls ?? []), t.verified ? 1 : 0, t.shared_domain ? 1 : 0,
       t.auto_published ? 1 : 0, t.sourced_from_archive ? 1 : 0, t.summary ?? null,
       t.last_checked_at ?? null, t.manual_override ? 1 : 0
-    );
+    ).lastInsertRowid;
     const f = t.policy_facts;
     if (f) {
       insertFacts.run(
-        t.id ?? null, f.trains_by_default ?? null, f.opt_out_method ?? null, f.opt_out_url ?? null,
+        id, f.trains_by_default ?? null, f.opt_out_method ?? null, f.opt_out_url ?? null,
         f.opt_out_available_on ?? null, f.retention_period ?? null, f.retention_days ?? null,
         f.zero_data_retention_offered ?? null, f.business_plan_differs ?? null, f.business_plan_note ?? null,
         f.source_url ?? null, f.last_verified_at ?? null, JSON.stringify(evidence[t.domain] ?? {})

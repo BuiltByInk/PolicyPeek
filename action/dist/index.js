@@ -489,8 +489,17 @@ function buildAiPbomV1(input) {
 // ../packages/core/src/registry/catalog-fingerprints.json
 var catalog_fingerprints_default = {
   schema_version: "1.0.0",
-  generated_at: "2026-12-29T00:00:00.000Z",
+  generated_at: "2026-12-30T00:00:00.000Z",
   entries: [
+    {
+      domain: "1password.com",
+      name: "1Password",
+      category: "security-data",
+      default_context: "api_sdk",
+      npm: ["@1password/sdk", "@1password/connect"],
+      pypi: ["onepassword-sdk", "onepasswordconnectsdk"],
+      env_keys: ["OP_SERVICE_ACCOUNT_TOKEN", "OP_CONNECT_TOKEN", "OP_CONNECT_HOST"]
+    },
     {
       domain: "abacus.ai",
       name: "Abacus.AI",
@@ -510,6 +519,14 @@ var catalog_fingerprints_default = {
       mcp_servers: ["@ahrefs/mcp"]
     },
     {
+      domain: "airbyte.com",
+      name: "Airbyte",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      pypi: ["airbyte-api"],
+      api_hosts: ["api.airbyte.com"]
+    },
+    {
       domain: "aircall.io",
       name: "Aircall",
       category: "productivity-saas",
@@ -524,6 +541,21 @@ var catalog_fingerprints_default = {
       npm: ["airtable", "@airtable/blocks"],
       env_keys: ["AIRTABLE_API_KEY"],
       api_hosts: ["api.airtable.com"]
+    },
+    {
+      domain: "algolia.com",
+      name: "Algolia",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["algoliasearch"],
+      pypi: ["algoliasearch"],
+      env_keys: ["ALGOLIA_API_KEY", "ALGOLIA_APP_ID"]
+    },
+    {
+      domain: "alteryx.com",
+      name: "Alteryx",
+      category: "developer-platform",
+      default_context: "api_sdk"
     },
     {
       domain: "amazon.com",
@@ -770,6 +802,13 @@ var catalog_fingerprints_default = {
       api_hosts: ["api.cerebras.ai"]
     },
     {
+      domain: "circleci.com",
+      name: "CircleCI",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      mcp_servers: ["@circleci/mcp-server-circleci"]
+    },
+    {
       domain: "civitai.com",
       name: "Civitai",
       category: "design-media",
@@ -827,12 +866,25 @@ var catalog_fingerprints_default = {
       api_hosts: ["api.cloudflare.com"]
     },
     {
+      domain: "cockroachlabs.com",
+      name: "CockroachDB",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      api_hosts: ["cockroachlabs.cloud"]
+    },
+    {
       domain: "coda.io",
       name: "Coda (Superhuman Docs)",
       category: "productivity-saas",
       default_context: "api_sdk",
       npm: ["@codahq/packs-sdk"],
       env_keys: ["CODA_PACKS_API_KEY"]
+    },
+    {
+      domain: "coder.com",
+      name: "Coder",
+      category: "developer-platform",
+      default_context: "api_sdk"
     },
     {
       domain: "coderabbit.ai",
@@ -872,6 +924,13 @@ var catalog_fingerprints_default = {
       api_hosts: ["backend.composio.dev"]
     },
     {
+      domain: "contentsquare.com",
+      name: "Contentsquare",
+      category: "writing-marketing",
+      default_context: "api_sdk",
+      npm: ["@contentsquare/tag-sdk"]
+    },
+    {
       domain: "continue.dev",
       name: "Continue",
       category: "coding-assistant",
@@ -901,6 +960,15 @@ var catalog_fingerprints_default = {
       default_context: "api_sdk",
       env_keys: ["CREWAI_USER_PAT", "CREWAI_PERSONAL_ACCESS_TOKEN", "CREWAI_PLATFORM_INTEGRATION_TOKEN", "CREWAI_PLUS_URL", "CREWAI_TRACING_ENABLED"],
       api_hosts: ["app.crewai.com"]
+    },
+    {
+      domain: "crowdstrike.com",
+      name: "CrowdStrike",
+      category: "security-data",
+      default_context: "api_sdk",
+      pypi: ["crowdstrike-falconpy"],
+      env_keys: ["FALCON_CLIENT_ID", "FALCON_CLIENT_SECRET"],
+      api_hosts: ["api.crowdstrike.com"]
     },
     {
       domain: "cursor.com",
@@ -1016,6 +1084,12 @@ var catalog_fingerprints_default = {
       api_hosts: ["api.docusign.com", "account.docusign.com", "www.docusign.net"]
     },
     {
+      domain: "dovetail.com",
+      name: "Dovetail",
+      category: "productivity-saas",
+      default_context: "api_sdk"
+    },
+    {
       domain: "dropbox.com",
       name: "Dropbox",
       category: "productivity-saas",
@@ -1047,6 +1121,12 @@ var catalog_fingerprints_default = {
       pypi: ["e2b", "e2b-code-interpreter", "e2b-desktop"],
       env_keys: ["E2B_API_KEY", "E2B_ACCESS_TOKEN", "E2B_DOMAIN", "E2B_API_URL"],
       api_hosts: ["api.e2b.app", "workspace-api.e2b.dev"]
+    },
+    {
+      domain: "elastic.co",
+      name: "Elastic",
+      category: "developer-platform",
+      default_context: "api_sdk"
     },
     {
       domain: "elevenlabs.io",
@@ -1183,12 +1263,27 @@ var catalog_fingerprints_default = {
       api_hosts: ["api2.frontapp.com"]
     },
     {
+      domain: "fullstory.com",
+      name: "Fullstory",
+      category: "writing-marketing",
+      default_context: "api_sdk",
+      npm: ["@fullstory/browser", "@fullstory/react-native"],
+      api_hosts: ["api.fullstory.com"]
+    },
+    {
       domain: "gamma.app",
       name: "Gamma",
       category: "productivity-saas",
       default_context: "api_sdk",
       env_keys: ["GAMMA_API_KEY"],
       api_hosts: ["public-api.gamma.app", "mcp.gamma.app"]
+    },
+    {
+      domain: "getdbt.com",
+      name: "dbt",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      api_hosts: ["cloud.getdbt.com"]
     },
     {
       domain: "getzep.com",
@@ -1221,6 +1316,12 @@ var catalog_fingerprints_default = {
       api_hosts: ["api.githubcopilot.com"]
     },
     {
+      domain: "gitlab.com",
+      name: "GitLab",
+      category: "developer-platform",
+      default_context: "api_sdk"
+    },
+    {
       domain: "glean.com",
       name: "Glean",
       category: "search-research",
@@ -1249,6 +1350,12 @@ var catalog_fingerprints_default = {
       composer: ["google-gemini-php/client"],
       env_keys: ["GEMINI_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY"],
       api_hosts: ["generativelanguage.googleapis.com"]
+    },
+    {
+      domain: "grafana.com",
+      name: "Grafana",
+      category: "developer-platform",
+      default_context: "api_sdk"
     },
     {
       domain: "grammarly.com",
@@ -1345,6 +1452,13 @@ var catalog_fingerprints_default = {
       api_hosts: ["api.helpscout.net"]
     },
     {
+      domain: "hex.tech",
+      name: "Hex",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      api_hosts: ["app.hex.tech"]
+    },
+    {
       domain: "heygen.com",
       name: "HeyGen",
       category: "design-media",
@@ -1352,6 +1466,22 @@ var catalog_fingerprints_default = {
       npm: ["@heygen/streaming-avatar", "@heygen/liveavatar-web-sdk"],
       env_keys: ["HEYGEN_API_KEY"],
       api_hosts: ["api.heygen.com", "mcp.heygen.com"]
+    },
+    {
+      domain: "highspot.com",
+      name: "Highspot",
+      category: "productivity-saas",
+      default_context: "api_sdk"
+    },
+    {
+      domain: "honeycomb.io",
+      name: "Honeycomb",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["@honeycombio/opentelemetry-node", "@honeycombio/opentelemetry-web", "libhoney"],
+      pypi: ["honeycomb-opentelemetry", "libhoney"],
+      env_keys: ["HONEYCOMB_API_KEY"],
+      api_hosts: ["api.honeycomb.io"]
     },
     {
       domain: "hubspot.com",
@@ -1528,6 +1658,16 @@ var catalog_fingerprints_default = {
       api_hosts: ["api.languagetoolplus.com"]
     },
     {
+      domain: "launchdarkly.com",
+      name: "LaunchDarkly",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["@launchdarkly/node-server-sdk", "launchdarkly-node-server-sdk", "launchdarkly-js-client-sdk", "launchdarkly-react-client-sdk"],
+      pypi: ["launchdarkly-server-sdk"],
+      env_keys: ["LAUNCHDARKLY_SDK_KEY"],
+      api_hosts: ["app.launchdarkly.com"]
+    },
+    {
       domain: "lepton.ai",
       name: "Lepton AI (NVIDIA DGX Cloud Lepton)",
       category: "developer-platform",
@@ -1542,6 +1682,12 @@ var catalog_fingerprints_default = {
       default_context: "api_sdk",
       npm: ["@linear/sdk"],
       api_hosts: ["mcp.linear.app"]
+    },
+    {
+      domain: "linearb.io",
+      name: "LinearB",
+      category: "developer-platform",
+      default_context: "api_sdk"
     },
     {
       domain: "litellm.ai",
@@ -1759,6 +1905,13 @@ var catalog_fingerprints_default = {
       mcp_servers: ["@mondaydotcomorg/monday-api-mcp", "https://mcp.monday.com/mcp"]
     },
     {
+      domain: "mongodb.com",
+      name: "MongoDB",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      api_hosts: ["cloud.mongodb.com"]
+    },
+    {
       domain: "murf.ai",
       name: "Murf AI",
       category: "audio-voice",
@@ -1798,6 +1951,16 @@ var catalog_fingerprints_default = {
       mcp_servers: ["@netlify/mcp"]
     },
     {
+      domain: "newrelic.com",
+      name: "New Relic",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["newrelic"],
+      pypi: ["newrelic"],
+      env_keys: ["NEW_RELIC_LICENSE_KEY", "NEW_RELIC_API_KEY"],
+      api_hosts: ["api.newrelic.com"]
+    },
+    {
       domain: "notion.com",
       name: "Notion AI",
       category: "productivity-saas",
@@ -1835,6 +1998,14 @@ var catalog_fingerprints_default = {
       npm: ["obsidian"]
     },
     {
+      domain: "okta.com",
+      name: "Okta",
+      category: "security-data",
+      default_context: "api_sdk",
+      npm: ["@okta/okta-sdk-nodejs", "@okta/okta-auth-js", "@okta/okta-react"],
+      pypi: ["okta"]
+    },
+    {
       domain: "ollama.com",
       name: "Ollama",
       category: "llm-api",
@@ -1870,6 +2041,15 @@ var catalog_fingerprints_default = {
       api_hosts: ["openrouter.ai"]
     },
     {
+      domain: "optimizely.com",
+      name: "Optimizely",
+      category: "writing-marketing",
+      default_context: "api_sdk",
+      npm: ["@optimizely/optimizely-sdk", "@optimizely/react-sdk"],
+      pypi: ["optimizely-sdk"],
+      api_hosts: ["api.optimizely.com"]
+    },
+    {
       domain: "opus.pro",
       name: "OpusClip",
       category: "design-media",
@@ -1891,6 +2071,23 @@ var catalog_fingerprints_default = {
       api_hosts: ["api.outreach.io"]
     },
     {
+      domain: "pagerduty.com",
+      name: "PagerDuty",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["@pagerduty/pdjs"],
+      pypi: ["pagerduty", "pdpyras"],
+      api_hosts: ["api.pagerduty.com", "events.pagerduty.com"]
+    },
+    {
+      domain: "palantir.com",
+      name: "Palantir",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["@osdk/client"],
+      pypi: ["foundry-platform-sdk"]
+    },
+    {
       domain: "pandadoc.com",
       name: "PandaDoc",
       category: "productivity-saas",
@@ -1898,6 +2095,22 @@ var catalog_fingerprints_default = {
       npm: ["pandadoc-node-client"],
       pypi: ["pandadoc-python-client"],
       api_hosts: ["api.pandadoc.com"]
+    },
+    {
+      domain: "patronus.ai",
+      name: "Patronus AI",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      pypi: ["patronus"],
+      env_keys: ["PATRONUS_API_KEY"],
+      api_hosts: ["api.patronus.ai"]
+    },
+    {
+      domain: "pendo.io",
+      name: "Pendo",
+      category: "writing-marketing",
+      default_context: "api_sdk",
+      api_hosts: ["app.pendo.io"]
     },
     {
       domain: "perplexity.ai",
@@ -1952,6 +2165,14 @@ var catalog_fingerprints_default = {
       api_hosts: ["api.pipedrive.com", "oauth.pipedrive.com"]
     },
     {
+      domain: "planetscale.com",
+      name: "PlanetScale",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["@planetscale/database"],
+      api_hosts: ["api.planetscale.com"]
+    },
+    {
       domain: "poe.com",
       name: "Poe",
       category: "llm-api",
@@ -1982,10 +2203,32 @@ var catalog_fingerprints_default = {
       mcp_servers: ["@posthog/mcp"]
     },
     {
+      domain: "postman.com",
+      name: "Postman",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      env_keys: ["POSTMAN_API_KEY"],
+      api_hosts: ["api.getpostman.com"]
+    },
+    {
+      domain: "productboard.com",
+      name: "Productboard",
+      category: "productivity-saas",
+      default_context: "api_sdk",
+      api_hosts: ["api.productboard.com"]
+    },
+    {
       domain: "qdrant.tech",
       name: "Qdrant",
       category: "developer-platform",
       default_context: "api_sdk"
+    },
+    {
+      domain: "qlik.com",
+      name: "Qlik",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["@qlik/api"]
     },
     {
       domain: "qodo.ai",
@@ -1995,6 +2238,12 @@ var catalog_fingerprints_default = {
       npm: ["@qodo/command", "@qodo/gen"],
       env_keys: ["QODO_API_KEY"],
       api_hosts: ["api.qodo.ai", "api.gen.qodo.ai", "api.ng.command.qodo.ai"]
+    },
+    {
+      domain: "qualified.com",
+      name: "Qualified",
+      category: "writing-marketing",
+      default_context: "api_sdk"
     },
     {
       domain: "quillbot.com",
@@ -2030,6 +2279,14 @@ var catalog_fingerprints_default = {
       name: "Read AI",
       category: "meetings-notes",
       default_context: "api_sdk"
+    },
+    {
+      domain: "readme.com",
+      name: "ReadMe",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["readmeio", "rdme"],
+      api_hosts: ["dash.readme.com"]
     },
     {
       domain: "reclaim.ai",
@@ -2146,6 +2403,20 @@ var catalog_fingerprints_default = {
       api_hosts: ["api.salesloft.com", "mcp.salesloft.com"]
     },
     {
+      domain: "sanity.io",
+      name: "Sanity",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["@sanity/client", "next-sanity"]
+    },
+    {
+      domain: "secureframe.com",
+      name: "Secureframe",
+      category: "security-data",
+      default_context: "api_sdk",
+      api_hosts: ["api.secureframe.com"]
+    },
+    {
       domain: "segment.com",
       name: "Segment (Twilio)",
       category: "developer-platform",
@@ -2161,6 +2432,16 @@ var catalog_fingerprints_default = {
       default_context: "api_sdk",
       env_keys: ["SEMRUSH_API_KEY"],
       api_hosts: ["api.semrush.com", "mcp.semrush.com"]
+    },
+    {
+      domain: "sendgrid.com",
+      name: "Twilio SendGrid",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["@sendgrid/mail", "@sendgrid/client"],
+      pypi: ["sendgrid"],
+      env_keys: ["SENDGRID_API_KEY"],
+      api_hosts: ["api.sendgrid.com"]
     },
     {
       domain: "sentry.io",
@@ -2208,6 +2489,22 @@ var catalog_fingerprints_default = {
       env_keys: ["SNOWFLAKE_ACCOUNT", "SNOWFLAKE_HOST", "SNOWFLAKE_TOKEN", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD"]
     },
     {
+      domain: "snyk.io",
+      name: "Snyk",
+      category: "security-data",
+      default_context: "api_sdk",
+      npm: ["snyk"],
+      env_keys: ["SNYK_TOKEN"],
+      api_hosts: ["api.snyk.io"]
+    },
+    {
+      domain: "sonarsource.com",
+      name: "Sonar",
+      category: "security-data",
+      default_context: "api_sdk",
+      api_hosts: ["sonarcloud.io"]
+    },
+    {
       domain: "sourcegraph.com",
       name: "Sourcegraph Cody",
       category: "coding-assistant",
@@ -2249,6 +2546,15 @@ var catalog_fingerprints_default = {
       npm: ["@stackblitz/sdk", "@webcontainer/api"]
     },
     {
+      domain: "statsig.com",
+      name: "Statsig",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["@statsig/js-client", "@statsig/react-bindings", "statsig-js", "statsig-node", "statsig-react"],
+      pypi: ["statsig"],
+      api_hosts: ["api.statsig.com"]
+    },
+    {
       domain: "submagic.co",
       name: "Submagic",
       category: "design-media",
@@ -2288,10 +2594,23 @@ var catalog_fingerprints_default = {
       api_hosts: ["api.synthesia.io"]
     },
     {
+      domain: "tableau.com",
+      name: "Tableau",
+      category: "developer-platform",
+      default_context: "api_sdk"
+    },
+    {
       domain: "tabnine.com",
       name: "Tabnine",
       category: "coding-assistant",
       default_context: "api_sdk"
+    },
+    {
+      domain: "tailscale.com",
+      name: "Tailscale",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      api_hosts: ["api.tailscale.com"]
     },
     {
       domain: "tavily.com",
@@ -2309,6 +2628,19 @@ var catalog_fingerprints_default = {
       name: "Teal",
       category: "productivity-saas",
       default_context: "api_sdk"
+    },
+    {
+      domain: "temporal.io",
+      name: "Temporal",
+      category: "developer-platform",
+      default_context: "api_sdk"
+    },
+    {
+      domain: "thoughtspot.com",
+      name: "ThoughtSpot",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["@thoughtspot/visual-embed-sdk"]
     },
     {
       domain: "tldv.io",
@@ -2335,6 +2667,16 @@ var catalog_fingerprints_default = {
       npm: ["@tursodatabase/serverless", "@tursodatabase/sync", "@tursodatabase/api"],
       env_keys: ["TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"],
       api_hosts: ["api.turso.tech"]
+    },
+    {
+      domain: "twilio.com",
+      name: "Twilio",
+      category: "developer-platform",
+      default_context: "api_sdk",
+      npm: ["twilio"],
+      pypi: ["twilio"],
+      env_keys: ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN"],
+      api_hosts: ["api.twilio.com"]
     },
     {
       domain: "typeform.com",
@@ -2383,6 +2725,13 @@ var catalog_fingerprints_default = {
       api_hosts: ["api.v0.dev"]
     },
     {
+      domain: "vanta.com",
+      name: "Vanta",
+      category: "security-data",
+      default_context: "api_sdk",
+      api_hosts: ["api.vanta.com"]
+    },
+    {
       domain: "vapi.ai",
       name: "Vapi",
       category: "audio-voice",
@@ -2407,6 +2756,14 @@ var catalog_fingerprints_default = {
       npm: ["venice-ai-sdk-provider"],
       env_keys: ["VENICE_API_KEY"],
       api_hosts: ["api.venice.ai"]
+    },
+    {
+      domain: "veracode.com",
+      name: "Veracode",
+      category: "security-data",
+      default_context: "api_sdk",
+      pypi: ["veracode-api-signing"],
+      api_hosts: ["api.veracode.com"]
     },
     {
       domain: "vercel.com",
@@ -2463,6 +2820,12 @@ var catalog_fingerprints_default = {
       category: "coding-assistant",
       default_context: "api_sdk",
       env_keys: ["WINDSURF_API_KEY"]
+    },
+    {
+      domain: "wiz.io",
+      name: "Wiz",
+      category: "security-data",
+      default_context: "api_sdk"
     },
     {
       domain: "wordtune.com",
