@@ -1,0 +1,6 @@
+Source: https://www.intercom.com/help/en/articles/1385437-how-we-comply-with-gdpr
+Read: 2026-12-30T09:32:53.100Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+We will automatically expire data on visitors that have not been seen in 9 months, to ensure we comply with GDPR retention requirements.

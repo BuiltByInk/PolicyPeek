@@ -1,0 +1,8 @@
+Source: https://fireflies.ai/privacy-policy
+Read: 2026-12-30T09:32:56.593Z, live page, rendered in Chromium.
+Date on the page: Last Updated: September 28, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+We store personal information associated with your account for as long as your account remains active. If you close your account, we will delete personal information related to your account within 30 days. We store other personal information for as long as necessary to carry out the purposes for which we originally collected it and for other business purposes explained in this Privacy Policy.
+
+We also impose a Zero Data Retention policy for meeting content, which includes audio, video, transcripts, and summaries of the meeting, and Fireflies Talk data. This means that your meeting content and Fireflies Talk data is not: (1) stored by any third-party vendor after processing; (2) accessed by any third-party vendor once the service is completed; or (3) used for training internal or external AI models.

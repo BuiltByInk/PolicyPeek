@@ -1,0 +1,6 @@
+Source: https://www.jasper.ai/security
+Read: 2026-12-30T09:33:12.945Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+The Jasper application is hosted across multiple availability zones in the US-East1 & US-East4 regions for increased redundancy.

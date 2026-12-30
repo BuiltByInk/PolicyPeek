@@ -1,0 +1,6 @@
+Source: https://www.brex.com/legal/dpa
+Read: 2026-12-30T09:33:47.015Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum ("DPA") is subject to and forms part of the Platform Agreement or other written or electronic terms of services or agreement for the provision of the Services (the "Agreement") between Brex, LLC, a wholly owned subsidiary of Capital One, N.A., (“Brex”) and the company that has entered into the Agreement as the Brex Account holder and customer ("you"). This DPA applies to you when you use the Services and governs Brex's Processing of Personal Data.

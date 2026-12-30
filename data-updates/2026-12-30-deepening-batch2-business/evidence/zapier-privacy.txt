@@ -1,0 +1,9 @@
+Source: https://zapier.com/legal/data-privacy
+Read: 2026-12-30T09:49:27.823Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Zapier hosts data in AWS servers located in the United States, including customers’ personal data and the data that is processed on behalf of customers.
+
+Is there an option to have my data stored only within the EU?
+Zapier does not support this option.

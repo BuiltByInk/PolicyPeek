@@ -1,0 +1,6 @@
+Source: https://ramp.com/legal/customer-terms/platform-agreement/platform-agreement
+Read: 2026-12-30T09:43:48.526Z, live page, rendered in Chromium.
+Date on the page: Last Updated: December 8, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+[…] Within ninety (90) days following closure of Company’s Ramp Account, Ramp will delete or de-identify Company Data in accordance with its retention practices, the DPA, any applicable Product Schedule, and applicable law, except as provided below. […]

@@ -1,0 +1,6 @@
+Source: https://asana.com/inside-asana/eu-data-center
+Read: 2026-12-30T09:43:46.753Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Yes, all Enterprise customers can move data to the EU data center, but the entire organization’s data must be hosted in one geographic region.

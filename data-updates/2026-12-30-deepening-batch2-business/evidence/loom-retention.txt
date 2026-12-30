@@ -1,0 +1,8 @@
+Source: https://support.atlassian.com/loom/docs/configure-data-retention-rules-for-your-team/
+Read: 2026-12-30T09:47:59.122Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Admins on an Enterprise or Premium (Business+AI) plan have access to data retention features.
+
+A preset (30, 90, or 365 days)

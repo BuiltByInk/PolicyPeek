@@ -1,0 +1,8 @@
+Source: https://knowledge.hubspot.com/account-security/hubspot-cloud-infrastructure-and-data-hosting-frequently-asked-questions
+Read: 2026-12-30T09:43:42.901Z, live page, rendered in Chromium.
+Date on the page: Last updated: July 24, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+HubSpot’s product infrastructure is hosted on Amazon Web Services (AWS) in the United States (East and West regions), Canada, Australia, and European Union (Germany). HubSpot accounts are hosted in one of these data centers, and customer data is processed and stored in that location.
+
+If your account has a Starter, Professional, or Enterprise subscription, you can change your data center. If your account has free tools, you can upgrade to change your data center.

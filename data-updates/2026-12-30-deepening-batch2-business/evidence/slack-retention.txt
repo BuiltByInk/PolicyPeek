@@ -1,0 +1,6 @@
+Source: https://slack.com/intl/en-gb/help/articles/203457187-Customise-data-retention-in-Slack
+Read: 2026-12-30T09:42:32.489Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+On paid subscriptions, data is kept for the lifetime of your workspace by default. You can adjust your retention settings to automatically delete data after a set amount of time.
