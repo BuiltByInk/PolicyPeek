@@ -1,0 +1,236 @@
+---
+// "Compare any 2 tools" on /compare/. Runs entirely in the browser on the static
+// /compare/tools.json: nothing typed here is sent anywhere. Catalog text is
+// untrusted, so the results are built from text nodes only, never from markup.
+import toolsData from "../../../data/tools.json";
+import { COMPARE_PLANS, optionText } from "../../comparePicker";
+---
+<section class="picker" aria-labelledby="picker-h">
+  <h2 id="picker-h">Compare any 2 tools</h2>
+  <p>Pick two of the {toolsData.length} tools in our catalogue and the plan you use. If we haven't checked that plan, we say so and give no verdict.</p>
+  <form data-picker action="/compare/" method="get">
+    <div class="field">
+      <label for="cmp-a">First tool</label>
+      <input id="cmp-a" name="a" type="search" list="cmp-tools" autocomplete="off" spellcheck="false" maxlength="100" placeholder="e.g. ChatGPT" />
+    </div>
+    <div class="field">
+      <label for="cmp-b">Second tool</label>
+      <input id="cmp-b" name="b" type="search" list="cmp-tools" autocomplete="off" spellcheck="false" maxlength="100" placeholder="e.g. claude.com" />
+    </div>
+    <div class="field">
+      <label for="cmp-plan">Plan</label>
+      <select id="cmp-plan" name="plan">
+        {COMPARE_PLANS.map((p) => <option value={p.context}>{p.label}</option>)}
+      </select>
+    </div>
+    <button type="submit" class="btn-primary">Compare</button>
+    <datalist id="cmp-tools">
+      {toolsData.map((t) => <option value={optionText(t)}></option>)}
+    </datalist>
+  </form>
+  <noscript><p>The picker needs JavaScript. The comparisons below work without it.</p></noscript>
+  <p class="status" role="status" data-picker-status></p>
+  <div data-picker-result hidden></div>
+</section>
+
+<script>
+  import { COMPARE_PLANS, comparePickerPath, exactTool, findTool, isPlan, optionText, pageFor, parseCompareQuery, type PickerData, type PickerTool, type PlanCell } from "../../comparePicker";
+  import { NOT_CHECKED } from "../../planMatrix";
+  import { fmtDay } from "../../policyFacts";
+  import { safeHttpUrl } from "../../verdicts";
+
+  const form = document.querySelector<HTMLFormElement>("[data-picker]")!;
+  const inputs = [form.querySelector<HTMLInputElement>("#cmp-a")!, form.querySelector<HTMLInputElement>("#cmp-b")!];
+  const planSelect = form.querySelector<HTMLSelectElement>("#cmp-plan")!;
+  const status = document.querySelector<HTMLElement>("[data-picker-status]")!;
+  const result = document.querySelector<HTMLElement>("[data-picker-result]")!;
+
+  let loading: Promise<PickerData> | null = null;
+  const load = () =>
+    (loading ??= fetch("/compare/tools.json")
+      .then((r) => {
+        if (!r.ok) throw new Error("tools.json");
+        return r.json() as Promise<PickerData>;
+      })
+      .catch((e) => {
+        loading = null; // so the next try fetches again
+        throw e;
+      }));
+
+  /** Children that are strings become text nodes. */
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(...children);
+    return node;
+  }
+  function sourceLink(raw: string, text?: string): Node | null {
+    const href = safeHttpUrl(raw);
+    if (!href) return null;
+    const a = el("a", "", text ?? new URL(href).hostname.replace(/^www\./, ""));
+    a.href = href;
+    a.rel = "nofollow noopener noreferrer";
+    return a;
+  }
+  /** Only our own paths. */
+  function siteLink(path: string, text: string): Node {
+    if (!/^\/(tools|compare)\/[a-z0-9./-]*$/.test(path)) return document.createTextNode(text);
+    const a = el("a", "", text);
+    a.href = path;
+    return a;
+  }
+
+  function verdict(cell: PlanCell, labels: Record<string, string>): (Node | string)[] {
+    const known = Object.hasOwn(labels, cell.status);
+    return [el("span", known ? `tc-pill tc-${cell.status}` : "", known ? labels[cell.status] : "Policy unclear")];
+  }
+  const ROWS: [string, (c: PlanCell, labels: Record<string, string>) => (Node | string)[]][] = [
+    ["Verdict", verdict],
+    ["Trains by default?", (c) => [c.trains]],
+    ["Opt-out?", (c) => [c.optOut, ...(c.optOutHow ? [el("span", "sub", c.optOutHow)] : [])]],
+    ["DPA offered?", (c) => [(c.dpaUrl && sourceLink(c.dpaUrl, c.dpa)) || c.dpa]],
+    ["Data retention", (c) => [c.retention]],
+    ["Source links", (c) => {
+      // Two pages on one site are told apart by their path.
+      const site = (s: string) => new URL(s).hostname;
+      const valid = c.sources.filter((s) => safeHttpUrl(s));
+      const items = valid.map((s) => sourceLink(s, valid.filter((x) => site(x) === site(s)).length > 1 ? `${site(s).replace(/^www\./, "")}${new URL(s).pathname.replace(/\/$/, "")}` : undefined)).filter((n): n is Node => n !== null).map((n) => el("li", "", n));
+      return items.length ? [el("ul", "", ...items)] : ["Not recorded"];
+    }],
+    ["Last verified", (c) => {
+      if (!c.verified || !/^\d{4}-\d{2}-\d{2}$/.test(c.verified)) return ["Not recorded"];
+      const time = el("time", "", fmtDay(c.verified));
+      time.dateTime = c.verified;
+      return [time];
+    }],
+  ];
+
+  function render(data: PickerData, a: PickerTool, b: PickerTool, plan: (typeof COMPARE_PLANS)[number]) {
+    const sides = [a, b].map((tool) => ({ tool, cell: tool.plans[plan.context] }));
+    const heading = el("h3", "", `${a.name} vs ${b.name}: ${plan.label}`);
+    heading.id = "picker-result-h";
+
+    const table = el("table");
+    table.setAttribute("aria-labelledby", heading.id);
+    const headRow = el("tr", "", el("th", "", el("span", "sr-only", "Question")), ...sides.map(({ tool }) => el("th", "", siteLink(tool.path, tool.name))));
+    for (const th of headRow.cells) th.scope = "col";
+    const body = el("tbody");
+    for (const [label, value] of ROWS) {
+      const th = el("th", "", label);
+      th.scope = "row";
+      body.append(el("tr", "", th, ...sides.map(({ cell }) => (cell ? el("td", "", ...value(cell, data.labels)) : el("td", "none", NOT_CHECKED)))));
+    }
+    table.append(el("thead", "", headRow), body);
+
+    const notes: Node[] = sides
+      .filter(({ cell }) => !cell)
+      .map(({ tool }) => el("p", "note", `We haven't checked ${tool.name}'s ${plan.label} terms separately, so we give no verdict for that plan. Don't assume another plan's answer applies.`));
+    notes.push(el("p", "note", `"Not on file" means we have no sourced answer, not that the vendor has none. Not legal advice.`));
+
+    const copy = el("button", "btn-secondary", "Copy comparison link");
+    copy.type = "button";
+    const copied = el("span", "copied");
+    copied.setAttribute("role", "status");
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(new URL(comparePickerPath(a.domain, b.domain, plan.context), location.origin).href);
+        copied.textContent = "Link copied.";
+      } catch {
+        copied.textContent = "Couldn't copy. The link is in your address bar.";
+      }
+    });
+    const actions = el("p", "actions", copy, copied);
+    const page = pageFor(data, a.domain, b.domain);
+    if (page) actions.append(siteLink(`/compare/${page.slug}/`, "Full comparison with policy quotes"));
+
+    result.replaceChildren(heading, el("div", "tablewrap", table), ...notes, actions);
+    result.hidden = false;
+  }
+
+  function say(message: string) {
+    status.textContent = message;
+    result.hidden = true;
+    result.replaceChildren();
+  }
+
+  let run = 0;
+  /** `strict`: only an exact match counts, for while someone is still typing. */
+  async function update({ strict = false } = {}) {
+    const mine = ++run;
+    const [qa, qb] = inputs.map((i) => i.value.trim());
+    if (!qa || !qb) return say(strict || (!qa && !qb && !result.hidden) ? "" : "Choose two tools to compare.");
+    let data: PickerData;
+    try {
+      data = await load();
+    } catch {
+      if (mine === run) say("The tool list didn't load. Check your connection and try again.");
+      return;
+    }
+    if (mine !== run) return; // a newer choice has taken over
+    const find = strict ? exactTool : findTool;
+    const [a, b] = [find(data.tools, qa), find(data.tools, qb)];
+    if (!a || !b) {
+      const missing = [!a && qa, !b && qb].filter(Boolean).map((q) => `"${q}"`).join(" or ");
+      return say(strict ? "" : `We couldn't match ${missing} to one tool. Pick a name from the list.`);
+    }
+    if (a === b) return say("Choose two different tools.");
+    const plan = COMPARE_PLANS.find((p) => p.context === planSelect.value) ?? COMPARE_PLANS[0];
+    if (!strict) [inputs[0].value, inputs[1].value] = [optionText(a), optionText(b)];
+    history.replaceState(null, "", comparePickerPath(a.domain, b.domain, plan.context));
+    render(data, a, b, plan);
+    status.textContent = `Showing ${a.name} and ${b.name} on ${plan.label}.`;
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    void update();
+  });
+  planSelect.addEventListener("change", () => inputs.every((i) => i.value.trim()) && void update());
+  for (const input of inputs) {
+    // The browser's list only shows matches for the current text, so select it for easy replacing.
+    input.addEventListener("focus", () => {
+      input.select();
+      load().catch(() => {});
+    });
+    input.addEventListener("input", () => void update({ strict: true }));
+  }
+
+  const query = parseCompareQuery(location.search);
+  if (query.a || query.b) {
+    [inputs[0].value, inputs[1].value] = [query.a, query.b];
+    if (isPlan(query.plan)) planSelect.value = query.plan;
+    void update();
+  }
+</script>
+
+<style>
+  .picker { margin: 1.5rem 0 2.5rem; padding: 1.25rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow-sm); }
+  .picker h2 { margin-top: 0; }
+  form { display: grid; grid-template-columns: 1fr 1fr 11rem auto; gap: 0.75rem; align-items: end; }
+  .field { min-width: 0; }
+  label { display: block; margin-bottom: 0.3rem; font-size: 0.9rem; font-weight: 550; }
+  input, select { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.7rem; border: 1px solid var(--field); border-radius: var(--r-sm); background: var(--bg); color: var(--fg); font-size: 1rem; }
+  form .btn-primary { min-height: 2.75rem; }
+  @media (max-width: 760px) {
+    .picker { padding: 1rem; }
+    form { grid-template-columns: 1fr; }
+  }
+  .status { margin: 0.75rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .status:empty { margin: 0; }
+  /* Built in the browser, so it carries no scope of its own. */
+  [data-picker-result] :global(h3) { margin: 1.25rem 0 0.6rem; overflow-wrap: anywhere; }
+  [data-picker-result] :global(table) { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.92rem; }
+  [data-picker-result] :global(th), [data-picker-result] :global(td) { padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  [data-picker-result] :global(tr > :first-child) { width: 24%; overflow-wrap: break-word; }
+  [data-picker-result] :global(td ul) { margin: 0; padding: 0; list-style: none; }
+  [data-picker-result] :global(.sub) { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.85rem; }
+  [data-picker-result] :global(.none), [data-picker-result] :global(.note) { color: var(--muted); }
+  [data-picker-result] :global(.note) { margin: 0.6rem 0 0; font-size: 0.9rem; }
+  [data-picker-result] :global(.actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin: 1rem 0 0; }
+  [data-picker-result] :global(.copied:empty) { display: none; }
+  @media (max-width: 560px) {
+    [data-picker-result] :global(table) { font-size: 0.82rem; }
+    [data-picker-result] :global(th), [data-picker-result] :global(td) { padding: 0.45rem 0.4rem; }
+    [data-picker-result] :global(.tc-pill) { font-size: 0.74rem; padding-inline: 0.4rem; }
+  }
+</style>

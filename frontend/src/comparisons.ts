@@ -17,6 +17,7 @@ import toolsData from "../data/tools.json";
 import config from "../data/comparisons.json";
 import evidenceData from "../data/policy-facts-evidence.json";
 import type { Tool } from "./types";
+import { categoryFor } from "./categories";
 import { VERDICTS, type Status } from "./verdicts";
 import { datasetRows, type DatasetRow } from "./openDataset";
 import { answerLine, checkedDate, quoteParts, optOut } from "./toolAnswer";
@@ -53,12 +54,16 @@ export interface Side {
   trainsByDefault: string;
   optOut: string;
   optOutHow: string | null;
+  /** Unclear card, but its policy does describe an opt-out. */
+  unclearDefaultOnly: boolean;
   businessNote: string | null;
   source: { href: string; host: string } | null;
   /** Verbatim training clause(s). Empty when there is no product-specific wording to quote. */
   trainingQuotes: Quote[];
   /** Verbatim opt-out clause(s), only for "trains by default, you can opt out". */
   optOutQuotes: Quote[];
+  /** Unclear policy: the card's own explanation, with the pages it was read from. */
+  finding: { text: string; sources: { href: string; host: string }[] } | null;
   /** Direct answer line, same as the tool page (toolAnswer.ts). */
   answer: string;
   /** By-plan /questions/ page, when one is published. */
@@ -110,7 +115,7 @@ export function rankOf(s: Status): number | null {
   }
 }
 
-function trainsText(row: DatasetRow, status: Status): string {
+export function trainsText(row: DatasetRow, status: Status): string {
   if (status === "shared_domain_unverified") return "Not verified for this product (company-wide policy only)";
   return row.trains_by_default === "yes" ? "Yes, according to its policy"
     : row.trains_by_default === "no" ? "No, according to its policy"
@@ -119,7 +124,14 @@ function trainsText(row: DatasetRow, status: Status): string {
 
 const PLAN: Record<string, string> = { free: "all plans, including free", paid: "paid plans only", business: "business plans only" };
 
-function optOutText(row: DatasetRow, status: Status): string {
+/** An unclear card whose policy does describe an opt-out (Cursor's Privacy Mode):
+ *  what's unclear is the default, so we can't say the opt-out is unclear too. */
+const unclearDefaultOnly = (tool: Pick<Tool, "compliance_status" | "opt_out_available">) =>
+  tool.compliance_status === "unrated" && tool.opt_out_available === true;
+
+export function optOutText(row: DatasetRow, tool: Pick<Tool, "compliance_status" | "opt_out_available">): string {
+  const status = tool.compliance_status;
+  if (unclearDefaultOnly(tool)) return "Yes, but the policy doesn't clearly say what the default is";
   const on = String(row.opt_out_available_on);
   switch (status) {
     case "compliant": return "Not needed: doesn't train by default";
@@ -134,6 +146,9 @@ function quotesFor(tool: Tool, src: { href: string; host: string } | null): { tr
   // A company-wide policy has no product-specific wording; its stored summary
   // is our own placeholder line, never a vendor quote.
   if (tool.compliance_status === "shared_domain_unverified") return { training: [], opt: [] };
+  // An unclear policy has no clause that answers the question, and one lifted out
+  // reads as if it did. The card's own explanation is shown instead (Side.finding).
+  if (tool.compliance_status === "unrated" && tool.summary?.trim()) return { training: [], opt: [] };
   // Word-for-word evidence carries its own vendor URL, so it is preferred.
   // Summary pieces (what the tool page quotes) fall back to the dataset's
   // source_url, the page the card's facts come from.
@@ -186,12 +201,16 @@ function side(domain: string, cfg: PairConfig, rows: DatasetRow[]): Side {
     checked: checkedDate(tool),
     checkedIso: iso,
     trainsByDefault: trainsText(row, tool.compliance_status),
-    optOut: optOutText(row, tool.compliance_status),
-    optOutHow: tool.compliance_status === "compliant" ? null : how,
+    optOut: optOutText(row, tool),
+    optOutHow: tool.compliance_status === "compliant" ? null : how ?? (unclearDefaultOnly(tool) ? "See the source policy" : null),
+    unclearDefaultOnly: unclearDefaultOnly(tool),
     businessNote: row.business_plan_differs === "yes" && typeof row.business_plan_note === "string" && row.business_plan_note ? row.business_plan_note : null,
     source,
     trainingQuotes: training,
     optOutQuotes: opt,
+    finding: tool.compliance_status === "unrated" && tool.summary?.trim()
+      ? { text: tool.summary.trim(), sources: tool.source_urls.map(httpUrl).filter((u): u is string => Boolean(u)).map((href) => ({ href, host: host(href) ?? href })) }
+      : null,
     answer: answerLine(tool).split(tool.name).join(name),
     qaPath: qa ? `/questions/${qa.slug}/` : null,
     plans: planRowsFor(domain),
@@ -210,6 +229,7 @@ export function pickWinner(a: Side, b: Side): Side | null {
 
 const unknownWhy = (s: Side) => s.status === "shared_domain_unverified"
   ? `the only policy we found for ${s.name} covers the whole company, not the product`
+  : s.unclearDefaultOnly ? `${s.name}'s policy describes an opt-out but doesn't clearly say what the default is`
   : `${s.name}'s policy doesn't clearly say whether it trains on your data`;
 
 function seoTitle(a: string, b: string): string {
@@ -273,7 +293,7 @@ function optOutAnswer(s: Side): string {
     case "compliant_with_caveats": return `${s.name}: yes${s.optOut.startsWith("Yes, on") ? `, ${s.optOut.slice(5)}` : ""}.${s.optOutHow ? ` ${s.optOutHow.replace(/\.$/, "")}.` : ""}`;
     case "not_compliant": return `${s.name}: ${s.optOut.charAt(0).toLowerCase()}${s.optOut.slice(1)}.`;
     case "shared_domain_unverified": return `${s.name}: not verified; the only policy we found covers the whole company.`;
-    default: return `${s.name}: unclear; the policy doesn't clearly say.`;
+    default: return s.unclearDefaultOnly ? `${s.name}: yes, but its policy doesn't clearly say what the default is.` : `${s.name}: unclear; the policy doesn't clearly say.`;
   }
 }
 
@@ -289,7 +309,8 @@ function build(cfg: PairConfig, rows: DatasetRow[]): Comparison {
   const verdictSentence = text.split(/(?<=\.)\s/)[0];
   const dates = [a.checkedIso, b.checkedIso].filter((d): d is string => Boolean(d)).sort();
   const modified = [cfg.published, ...dates].sort().at(-1)!;
-  const desc = `${a.name} vs ${b.name} on AI training: ${a.label.toLowerCase()} vs ${b.label.toLowerCase()}. Exact policy quotes, sources and check dates.`;
+  const quoted = a.trainingQuotes.length + b.trainingQuotes.length > 0;
+  const desc = `${a.name} vs ${b.name} on AI training: ${a.label.toLowerCase()} vs ${b.label.toLowerCase()}. ${quoted ? "Exact policy quotes" : "What each policy says"}, sources and check dates.`;
   return {
     slug: cfg.slug,
     published: cfg.published,
@@ -298,7 +319,7 @@ function build(cfg: PairConfig, rows: DatasetRow[]): Comparison {
     a, b, winner: w,
     h1: `${a.name} vs. ${b.name}: Which Trains on Your Data?`,
     seoTitle: seoTitle(a.name, b.name),
-    description: desc.length <= 160 ? desc : `${a.name} vs ${b.name}: which trains on your data? Badges, exact policy quotes and check dates.`.slice(0, 160),
+    description: desc.length <= 160 ? desc : `${a.name} vs ${b.name}: which trains on your data? Badges, ${quoted ? "exact policy quotes" : "what each policy says"} and check dates.`.slice(0, 160),
     bluf: text,
     bottomLine: bottomLine(a, b, w),
     faqs: [
@@ -318,6 +339,17 @@ export const COMPARISONS: Comparison[] = PAIRS.map((c) => build(c, ROWS));
   for (const c of COMPARISONS) { if (slugs.has(c.slug)) throw new Error(`comparisons: duplicate slug ${c.slug}`); slugs.add(c.slug); }
 }
 
+/** Other pairs to link from a page: ones sharing a tool first, then the same category, then the rest. */
+export function relatedComparisons(c: Comparison, count = 12): Comparison[] {
+  const domains = [c.a.domain, c.b.domain];
+  const cats = new Set(domains.map((d) => categoryFor(d)?.slug).filter(Boolean));
+  const score = (x: Comparison) => {
+    const sides = [x.a.domain, x.b.domain];
+    return sides.some((d) => domains.includes(d)) ? 2 : sides.some((d) => cats.has(categoryFor(d)?.slug)) ? 1 : 0;
+  };
+  return COMPARISONS.filter((x) => x.slug !== c.slug).sort((x, y) => score(y) - score(x)).slice(0, count);
+}
+
 export const comparePath = (c: Comparison) => `/compare/${c.slug}/`;
 export const compareUrl = (c: Comparison) => `${SITE}${comparePath(c)}`;
 export const comparisonsForDomain = (domain: string) => COMPARISONS.filter((c) => c.a.domain === domain || c.b.domain === domain);
@@ -335,7 +367,8 @@ export function comparisonMarkdown(c: Comparison): string {
   const row = (k: string, f: (s: Side) => string) => `| ${k} | ${mdEsc(f(a))} | ${mdEsc(f(b))} |`;
   const quoteBlock = (s: Side) => {
     const lines = [`### ${s.name}`, ""];
-    if (!s.trainingQuotes.length && !s.optOutQuotes.length) {
+    if (s.finding) lines.push(s.finding.text, "", `Read the sources: ${s.finding.sources.map((x) => `[${x.host}](${x.href})`).join(", ")}.`, "");
+    else if (!s.trainingQuotes.length && !s.optOutQuotes.length) {
       lines.push(s.status === "shared_domain_unverified"
         ? `No product-specific clause to quote: the only policy we found covers the whole company.${s.source ? ` Source: ${src(s)}.` : ""}`
         : `No clause to quote.${s.source ? ` Read the source: ${src(s)}.` : ""}`, "");

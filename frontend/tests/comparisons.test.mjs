@@ -34,10 +34,13 @@ before(() => {
 });
 after(() => dist && rmSync(dist, { recursive: true, force: true }));
 
-test("config: 23 pairs, unique slugs, every domain is a rated tool with policy facts, intros carry no verdict words", () => {
-  assert.equal(comparisons.length, 23);
-  assert.equal(new Set(comparisons.map((c) => c.slug)).size, 23);
-  // windsurf-vs-cursor was taken out of the first release (12 Dec 2026) while the Cursor card is reviewed.
+test("config: 55 pairs, unique slugs, every domain is a rated tool with policy facts, intros carry no verdict words", () => {
+  assert.equal(comparisons.length, 55);
+  assert.equal(new Set(comparisons.map((c) => c.slug)).size, 55);
+  // One page per pair, whichever way round it is written.
+  assert.equal(new Set(comparisons.map((c) => [c.a, c.b].sort().join(" "))).size, 55);
+  // windsurf-vs-cursor was taken out of the first release (12 Dec 2026) while the Cursor card was reviewed. The
+  // review ended with Policy unclear, and the pair came back as cursor-vs-windsurf (29 Dec 2026).
   assert.ok(!comparisons.some((c) => c.slug === "windsurf-vs-cursor"));
   for (const c of comparisons) {
     for (const d of [c.a, c.b]) {
@@ -75,7 +78,7 @@ test("table: badge, training, opt-out, source link and last-checked come from th
     for (const d of [c.a, c.b]) {
       const t = tool(d);
       assert.ok(text(table).includes(label(t.compliance_status)), `${c.slug}: ${d} badge`);
-      assert.ok(table.includes(`href="${t.policy_facts.source_url}"`), `${c.slug}: ${d} source link`);
+      assert.ok(decode(table).includes(`href="${t.policy_facts.source_url}"`), `${c.slug}: ${d} source link`);
       assert.ok(table.includes(`datetime="${t.last_checked_at.slice(0, 10)}"`), `${c.slug}: ${d} date`);
       assert.ok(table.includes(`href="/tools/${d}/"`), `${c.slug}: ${d} card link`);
     }
@@ -92,7 +95,16 @@ test("quotes are word for word from the stored policy wording or evidence, and l
       const ev = Object.values(evidence[d] ?? {}).map((e) => e.quote).filter(Boolean);
       const pool = [t.summary ?? "", ...ev].map(norm);
       const mine = blocks.filter(([, , q]) => pool.some((p) => p.includes(norm(decode(q)))));
+      // An unclear policy has no clause that answers the question: the card's explanation is shown whole, never a piece of it.
+      if (t.compliance_status === "unrated") {
+        assert.equal(mine.length, 0, `${c.slug}: ${d} has no lifted quote`);
+        assert.ok(norm(text(h)).includes(norm(t.summary)), `${c.slug}: ${d} explanation`);
+        assert.ok(norm(read(`compare/${c.slug}.md`)).includes(norm(t.summary)), `${c.slug}.md: ${d} explanation`);
+        for (const u of t.source_urls) assert.ok(decode(h).includes(`href="${u}"`), `${c.slug}: ${d} ${u}`);
+        continue;
+      }
       assert.ok(mine.length >= 1, `${c.slug}: ${d} has a quote`);
+      assert.doesNotMatch(h, /No clause to quote\./, c.slug);
     }
     for (const [, url, q] of blocks) {
       assert.match(url, /^https?:\/\//, c.slug);
@@ -165,8 +177,8 @@ test("tool pages link to every comparison that features them, and only those", (
     assert.ok(sec, `${t.domain} has a Compare section`);
     for (const s of want) assert.ok(sec.includes(`href="/compare/${s}/"`), `${t.domain} -> ${s}`);
   }
-  // openai.com is in three pairs (chatgpt-vs-perplexity, chatgpt-vs-gemini, chatgpt-vs-claude).
-  assert.equal((featured.get("openai.com") ?? []).length, 3);
+  // openai.com is in four pairs (chatgpt-vs-perplexity, chatgpt-vs-gemini, chatgpt-vs-claude, openai-vs-deepseek).
+  assert.equal((featured.get("openai.com") ?? []).length, 4);
 });
 
 test("discovery: /compare/ index, llms.txt ## Comparisons with dates, llms-full, sitemap", () => {
@@ -203,4 +215,38 @@ test("no broken internal links on comparison pages, the index, or tool pages tha
   }
   assert.ok(readdirSync(join(dist, "compare")).length >= 19);
   assert.ok(!existsSync(join(dist, "compare/windsurf-vs-cursor")) && !existsSync(join(dist, "compare/windsurf-vs-cursor.md")));
+});
+
+test("the 32 pairs added 29 Dec 2026 are all published", () => {
+  const added = `cursor-vs-github-copilot cursor-vs-windsurf cursor-vs-claude openai-vs-deepseek claude-vs-gemini groq-vs-fireworks-ai
+    deepgram-vs-assemblyai elevenlabs-vs-cartesia fathom-vs-otter fathom-vs-fireflies granola-vs-otter krisp-vs-otter linear-vs-asana
+    notion-vs-coda figma-vs-framer canva-vs-figma supabase-vs-neon pinecone-vs-weaviate qdrant-vs-pinecone vercel-vs-netlify render-vs-fly-io
+    sentry-vs-datadog posthog-vs-amplitude mixpanel-vs-amplitude intercom-vs-zendesk hubspot-vs-pipedrive klaviyo-vs-mailchimp
+    docusign-vs-pandadoc deel-vs-rippling languagetool-vs-grammarly gamma-vs-beautiful-ai dify-vs-n8n`.split(/\s+/);
+  assert.equal(added.length, 32);
+  for (const slug of added) assert.ok(existsSync(join(dist, `compare/${slug}/index.html`)), slug);
+});
+
+test("meta descriptions are 160 characters or fewer and end as a whole sentence", () => {
+  const seen = new Set();
+  for (const c of comparisons) {
+    const d = decode(read(`compare/${c.slug}/index.html`).match(/<meta name="description" content="([^"]*)"/)[1]);
+    assert.ok(d.length <= 160 && d.endsWith("."), `${c.slug}: ${d.length} ${d}`);
+    assert.ok(!seen.has(d), `${c.slug}: same description as another page`);
+    seen.add(d);
+  }
+});
+
+test("an unclear default isn't called an unclear opt-out", () => {
+  assert.match(text(read("compare/cursor-vs-claude/index.html")), /Yes, but the policy doesn't clearly say what the default is/);
+});
+
+test("each page links to at most 12 other comparisons, those sharing a tool first", () => {
+  for (const c of comparisons) {
+    const more = read(`compare/${c.slug}/index.html`).match(/<section class="more"[\s\S]*?<\/section>/)[0];
+    const slugs = [...more.matchAll(/href="\/compare\/([a-z0-9-]+)\/"/g)].map((m) => m[1]);
+    assert.ok(slugs.length > 0 && slugs.length <= 12 && !slugs.includes(c.slug), c.slug);
+    const shares = slugs.map((s) => comparisons.find((x) => x.slug === s)).map((x) => [x.a, x.b].some((d) => d === c.a || d === c.b));
+    assert.deepEqual(shares, [...shares].sort((x, y) => y - x), c.slug);
+  }
 });
