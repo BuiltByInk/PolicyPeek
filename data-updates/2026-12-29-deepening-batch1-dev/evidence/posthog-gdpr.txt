@@ -1,0 +1,6 @@
+Source: https://posthog.com/docs/privacy/gdpr-compliance
+Read: 2026-12-29T22:44:03.147Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+If you require robust GDPR compliance, we recommend using PostHog Cloud EU – a managed version of PostHog that's hosted on servers based in Frankfurt.

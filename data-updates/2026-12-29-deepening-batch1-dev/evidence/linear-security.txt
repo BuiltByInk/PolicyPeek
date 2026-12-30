@@ -1,0 +1,8 @@
+Source: https://linear.app/docs/security
+Read: 2026-12-29T22:44:12.696Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+When creating a new workspace, you can choose to store data in the United States or European Union. This setting isn’t self-serve to change later.
+
+Most of the data associated with the workspace — including issue descriptions and uploaded attachments — will only be stored in the selected region. Regardless of the region you select for your workspace, the following data is always stored in the United States:

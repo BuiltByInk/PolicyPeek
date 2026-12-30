@@ -1,0 +1,6 @@
+Source: https://cognition.com/legal/platform-terms-of-service
+Read: 2026-12-29T22:46:16.711Z, live page, rendered in Chromium.
+Date on the page: Last updated: November 16, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+4.2 Personal Data: If you use the Services to process personal data, you must obtain necessary consents for processing of personal data by the Services and process such personal data in accordance with applicable data protection laws. If processing “personal data” or “personal information” as defined under applicable data protection laws, Cognition's Data Processing Addendum posted at cognition.ai/dpa shall apply. You agree not to process any medical information or sensitive personal data such as social security numbers, birth dates, passport information, bank account, and credit card numbers in using the Services.

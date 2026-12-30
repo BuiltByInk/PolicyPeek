@@ -1,0 +1,6 @@
+Source: https://www.coderabbit.ai/privacy-policy
+Read: 2026-12-29T22:43:12.196Z, live page, rendered in Chromium.
+Date on the page: UPDATED: OCTOBER 16, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+The servers which process your personal data are located in the United States. If you are in the European Economic Area, the United Kingdom, or Switzerland, we transfer your information to the United States and other countries using safeguards recognized under data protection law, such as the European Commission’s Standard Contractual Clauses, the UK International Data Transfer Addendum, or an applicable adequacy decision. You can ask for a copy of these safeguards at privacy@coderabbit.ai.

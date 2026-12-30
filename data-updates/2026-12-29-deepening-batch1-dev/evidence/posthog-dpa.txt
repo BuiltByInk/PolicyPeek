@@ -1,0 +1,6 @@
+Source: https://posthog.com/dpa
+Read: 2026-12-29T22:43:57.746Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+It's self-serve and takes a couple of minutes. Nobody at PostHog has to approve it — you add your company details, we generate the agreement with our signature already on it, and PandaDoc emails it to you to sign. It's effective the moment you do. Any plan, including the free one.

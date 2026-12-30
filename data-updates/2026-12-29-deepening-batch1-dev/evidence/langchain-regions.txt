@@ -1,0 +1,6 @@
+Source: https://docs.langchain.com/langsmith/cloud-regions
+Read: 2026-12-29T22:45:59.780Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+GCP EU	GCP europe-west4 (Netherlands)	AWS eu-central-1 (Germany)	ClickHouse Cloud, europe-west4 (Netherlands)	*.eu.langgraph.app

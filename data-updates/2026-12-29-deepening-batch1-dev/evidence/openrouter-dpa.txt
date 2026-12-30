@@ -1,0 +1,6 @@
+Source: https://openrouter.ai/data-processing-agreement
+Read: 2026-12-29T22:47:21.385Z, live page, rendered in Chromium.
+Date on the page: Last Updated: December 2, 2026 (effective January 10, 2027)
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Data Processing Agreement, including its Schedules (the "DPA"), forms a part of the Terms of Service or other written or electronic agreement (the "Agreement") between OpenRouter, Inc. ("OpenRouter") and the individual or entity that accepts or otherwise agrees to the Agreement.

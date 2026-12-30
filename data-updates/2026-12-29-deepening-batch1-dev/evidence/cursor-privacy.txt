@@ -1,0 +1,8 @@
+Source: https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy
+Read: 2026-12-29T22:44:58.390Z, live page, rendered in Chromium.
+Date on the page: Last updated December 9, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Grok Build's Data Processing Agreement governs how Grok Build processes personal data under enterprise contracts. For Teams and Enterprise customers, the DPA and privacy and data governance docs describe processor commitments and sub-processor coverage.
+
+For current sub-processors, see the sub-processor list. If you are on an individual plan, the DPA does not apply; your data handling follows the Privacy Policy.

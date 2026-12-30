@@ -1,0 +1,6 @@
+Source: https://linear.app/legal/ai-addendum
+Read: 2026-12-29T22:44:07.847Z, live page, rendered in Chromium.
+Date on the page: EFFECTIVE DATE: NOVEMBER 13, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+13.2. Model Training (Linear). Linear will not use Customer Data, including Prompts or Outputs, to train, fine-tune, or otherwise improve Linear’s own AI models.

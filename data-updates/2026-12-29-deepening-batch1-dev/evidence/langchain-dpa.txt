@@ -1,0 +1,6 @@
+Source: https://www.langchain.com/standard-dpa
+Read: 2026-12-29T22:43:48.474Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Data Processing Addendum (“DPA”) forms an integral part of the agreement between Customer and LangChain (each a “party” and collectively, “the parties”) for the provision of certain services to Customer (the “Agreement”) and is hereby incorporated by reference into the Agreement.

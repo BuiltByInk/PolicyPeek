@@ -1,0 +1,6 @@
+Source: https://cognition.com/legal/data-processing-statement
+Read: 2026-12-29T22:47:21.645Z, live page, rendered in Chromium.
+Date on the page: Last updated: November 12, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Data Processing Addendum (“DPA”) governs Cognition AI, Inc. (“Licensor”)’s processing of Customer Data that Licensor processes on behalf of and under the instruction of Customer through Licensor’s enterprise or software services as applicable (“Services”) under the terms of certain agreement(s) between Customer and Licensor governing the Customer’s use of the Services (the “Agreement”), and is hereby incorporated into the Agreement. To the extent there is a conflict between the Agreement and this DPA, this DPA takes precedence unless the Agreement expressly overrides particular terms of this DPA.

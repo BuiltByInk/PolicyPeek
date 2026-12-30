@@ -1,0 +1,6 @@
+Source: https://posthog.com/docs/posthog-ai/allow-access
+Read: 2026-12-29T22:44:02.385Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This is a separate setting from Internal AI training ("Enable AI training on anonymized data"), which controls whether PostHog can use anonymized, aggregated data to train its own AI features. Internal AI training is on by default for new organizations on US Cloud and off by default on EU Cloud. Signing a BAA turns both settings off. See the PostHog AI FAQ.

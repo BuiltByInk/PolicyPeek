@@ -1,0 +1,6 @@
+Source: https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data
+Read: 2026-12-29T22:44:56.329Z, live page, rendered in Chromium.
+Date on the page: July 1, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation, except:

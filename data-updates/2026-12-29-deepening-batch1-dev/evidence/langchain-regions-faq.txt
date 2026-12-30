@@ -1,0 +1,6 @@
+Source: https://docs.langchain.com/langsmith/regions-faq
+Read: 2026-12-29T22:45:58.750Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Yes, you can sign up for supported regional instances on all plans including free plans.

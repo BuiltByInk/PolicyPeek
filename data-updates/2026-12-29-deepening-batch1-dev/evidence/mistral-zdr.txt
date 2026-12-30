@@ -1,0 +1,10 @@
+Source: https://help.mistral.ai/en/articles/347612-can-i-activate-zero-data-retention-zdr
+Read: 2026-12-29T22:45:08.328Z, live page, rendered in Chromium.
+Date on the page: Updated over 2 weeks ago
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Zero Data Retention (ZDR) is available only with pay-as-you-go and only for stateless API calls.
+
+ZDR is not available for Vibe Work or Chat, regardless of your subscription plan.
+
+We will review your request and, at our discretion, approve or deny it.

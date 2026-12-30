@@ -1,0 +1,26 @@
+Source: https://docs.sentry.io/security-legal-pii/security/data-retention-periods/
+Read: 2026-12-29T22:43:55.040Z, live page, rendered in Chromium.
+Date on the page: Last updated: December 17, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Data Type	Developer	Team	Business / Enterprise
+
+Errors	30 days	90 days	90 days
+
+Logs	30 days	30 days	30 days
+
+Spans/Transactions	30 days	30 days*	30 days + 13 months sampled*
+
+Session Replays	30 days	90 days	90 days
+
+Profiles	30 days	30 days	30 days
+
+Feedback	30 days	90 days	90 days
+
+Crons Check-Ins	30 days	30 days	30 days
+
+Uptime	30 days	90 days	90 days
+
+Attachments	30 days	90 days	90 days
+
+Size Analysis	30 days	30 days	13 months

@@ -1,0 +1,6 @@
+Source: https://cursor.com/terms/dpa
+Read: 2026-12-29T22:45:00.995Z, live page, rendered in Chromium.
+Date on the page: Last updated November 5, 2025
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Data Processing Addendum (“DPA”) governs Anysphere, Inc.’s (“Anysphere” or “Vendor”) processing of Personal Data provided by Customer through the Service, in accordance with the Master Services Agreement between Anysphere and Customer (“Agreement”). This DPA sets forth Customer’s instructions for the processing of Personal Data and the rights and obligations of both Parties. Except as set forth in this DPA, the Agreement shall remain unmodified and in full force and effect. In the event of any conflicts between this DPA and the Agreement, this DPA will govern to the extent of the conflict.

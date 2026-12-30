@@ -1,0 +1,6 @@
+Source: https://www.assemblyai.com/docs/faq/can-i-sign-a-dpa-agreement-with-assemblyai
+Read: 2026-12-29T22:45:16.286Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Yes. As an AssemblyAI customer, you automatically agree to a Data Processing Addendum (DPA) as part of our terms of service. You do not need to sign a separate agreement.

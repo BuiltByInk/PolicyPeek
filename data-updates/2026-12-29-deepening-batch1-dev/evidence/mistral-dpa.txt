@@ -1,0 +1,6 @@
+Source: https://legal.mistral.ai/terms/data-processing-addendum/
+Read: 2026-12-29T22:45:06.677Z, live page, rendered in Chromium.
+Date on the page: Effective: July 27, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Data Processing Addendum (the “Data Processing Addendum” or the “DPA”) forms part of and supplements the Agreement entered into by and between Mistral AI and Customer as of the Effective Date.
