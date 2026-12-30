@@ -1,0 +1,6 @@
+Source: https://www.qualified.com/legal/data-processing-addendum
+Read: 2026-12-30T20:12:40.726Z, live page, rendered in Chromium.
+Date on the page: October 3 2022
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+(b) Anonymized and Aggregated Data. In order to develop, support and improve Qualified’s Services, Customer instructs Qualified to create and derive from data related to Customer’s use of the Services or any Processing related to the Services, Anonymized Data and/or aggregated data that does not identify Customer or any natural person.
