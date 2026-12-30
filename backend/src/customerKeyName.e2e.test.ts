@@ -13,9 +13,9 @@ vi.mock("./extraction", () => ({
 }));
 afterEach(() => vi.unstubAllGlobals());
 
-const DOMAIN = "some-new-tool.com";
+const DOMAIN = "ibm.com";
 
-/** Submits a new domain that publishes without review, and returns what went public. */
+/** Submits a new shared domain that publishes without review, and returns what went public. */
 async function submitWith(key: string) {
   const s = await setup({ env: { GEMINI_API_KEY: "test" } });
   s.db.exec("INSERT INTO users (id, email, plan, subscription_status) VALUES (1, 'pro@example.com', 'pro', 'active')");

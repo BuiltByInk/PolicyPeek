@@ -39,14 +39,15 @@ describe("evaluateAutoPublish", () => {
     const result = evaluateAutoPublish(clean, { sharedDomain: false, isRecheck: false });
     expect(result.eligible).toBe(false);
     expect(result.verdict).toBe("compliant");
-    expect(result.reason).toMatch(/brand-new domain with a favourable verdict/);
+    expect(result.reason).toMatch(/brand-new domain with a training verdict/);
   });
 
-  it("is still eligible for an unfavourable first result (not_compliant) on a fresh domain", () => {
+  it("is NOT eligible for an unfavourable first result (not_compliant) on a fresh domain -- a person reads it first (Elliot, 2026-12-29)", () => {
     const noOptOut: ExtractedFacts = { ...trainsWithOptOut, opt_out_available: false };
     const result = evaluateAutoPublish(noOptOut, { sharedDomain: false, isRecheck: false });
-    expect(result.eligible).toBe(true);
+    expect(result.eligible).toBe(false);
     expect(result.verdict).toBe("not_compliant");
+    expect(result.reason).toMatch(/brand-new domain with a training verdict/);
   });
 
   it("rejects a null trains_on_user_data -- the source page didn't actually answer the question", () => {
