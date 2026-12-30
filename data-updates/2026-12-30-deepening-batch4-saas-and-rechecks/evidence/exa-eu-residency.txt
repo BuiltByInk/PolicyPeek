@@ -1,0 +1,8 @@
+Source: https://exa.ai/docs/admin/security/eu-data-residency
+Read: 2026-12-30T20:10:18.417Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+EU Data Residency runs your Exa Search, Contents, and Exa Agent requests inside the European Union. Send your requests to the EU endpoint, https://api.eu.exa.ai. Exa processes and stores your queries, the results it returns, page contents, and run data in the EU. EU teams run with Zero Data Retention.
+
+Contact sales@exa.ai. Exa creates a separate team for you in the EU region. Exa sets a team’s region when it creates the team, and the region does not change. An existing team cannot move to the EU.

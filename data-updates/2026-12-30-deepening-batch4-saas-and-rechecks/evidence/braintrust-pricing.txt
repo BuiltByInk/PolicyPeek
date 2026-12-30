@@ -1,0 +1,16 @@
+Source: https://www.braintrust.dev/pricing
+Read: 2026-12-30T20:09:13.414Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+For everyone
+
+14-day retention
+
+For AI native teams
+
+30-day retention
+
+Custom data retention and export, RBAC, and premium support with on-prem or hosted deployment for high volume or privacy-sensitive data.
+
+Included data retention

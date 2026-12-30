@@ -1,0 +1,6 @@
+Source: https://www.smartsheet.com/legal/DPA
+Read: 2026-12-30T20:10:27.261Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum ("DPA") is incorporated into and forms a part of the agreement between Smartsheet Inc. ("Smartsheet") and Customer that governs Customer’s access to and use of the Online Services ("Agreement"). Capitalized terms not defined herein have the meaning given in the Agreement.

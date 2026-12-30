@@ -1,0 +1,6 @@
+Source: https://docs.braintrust.dev/admin/organizations
+Read: 2026-12-30T20:20:38.281Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Select a Region for your organization’s data plane (US or EU). The region is pre-selected based on your location, but you can change it before creating the organization.

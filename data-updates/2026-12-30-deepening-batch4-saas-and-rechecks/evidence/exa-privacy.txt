@@ -1,0 +1,6 @@
+Source: https://exa.ai/privacy-policy
+Read: 2026-12-30T20:09:20.561Z, live page, rendered in Chromium.
+Date on the page: Last updated: June 29, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Query Data is used to improve our products and technology, including by training and fine-tuning models that power our Services

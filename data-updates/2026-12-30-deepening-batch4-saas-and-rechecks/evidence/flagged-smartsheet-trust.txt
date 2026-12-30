@@ -1,0 +1,10 @@
+Source: https://www.smartsheet.com/trust
+Read: 2026-12-30T20:09:42.883Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Is your data used to train third-party foundational models?
+
+From a closed question-and-answer panel on the same page:
+
+Your data is not used to train third-party foundational models.

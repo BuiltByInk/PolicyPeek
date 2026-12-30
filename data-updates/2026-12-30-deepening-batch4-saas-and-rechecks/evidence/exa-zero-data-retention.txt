@@ -1,0 +1,6 @@
+Source: https://exa.ai/docs/admin/security/zero-data-retention
+Read: 2026-12-30T20:09:20.900Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Zero Data Retention (ZDR) is available on Growth and Enterprise plans and enabled per team.

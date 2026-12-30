@@ -1,0 +1,10 @@
+Source: https://www.typeform.com/legal/data-processing-agreement
+Read: 2026-12-30T20:11:05.676Z, live page, rendered in Chromium.
+Date on the page: July 20, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Agreement entered into between you and TYPEFORM SL (the “Company”, “we”, or “us”) regulates the particularities of data processing in connection with your use of both the platform accessible through the www.typeform.com and www.videoask.com domain names (the “Site”) and the services we may offer through the Site from time to time, consisting in ‘typeform’ forms and other services (indistinctly referred to as the “Services”). If you are also subject to the CCPA, please check our ‘CCPA Notice’ here to learn which specific provisions apply to you.
+
+Canceling your paid subscription shall not result in a termination of the Services and, therefore, a termination of this DPA. You will still be able to keep using our Services under a free plan, but some of the functionalities offered to you may not be fully available.
+
+If you are an inactive free user, as this term is described in the STC, you accept that data is deleted after the 24-month period of time set forth in these STC.

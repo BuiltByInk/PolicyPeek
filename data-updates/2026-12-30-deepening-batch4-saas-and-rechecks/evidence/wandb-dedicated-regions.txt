@@ -1,0 +1,8 @@
+Source: https://docs.coreweave.com/products/wandb/platform/hosting/hosting-options/dedicated-cloud/regions
+Read: 2026-12-30T20:15:28.201Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+AWS, Google Cloud, and Azure support cloud computing services in multiple locations worldwide. Global regions help ensure that you satisfy requirements such as data residency, compliance, latency, and cost efficiency. Weights & Biases supports many of the available global regions for Dedicated Cloud. The following sections list the supported regions for each cloud provider.
+
+Europe (Frankfurt) eu-central-1

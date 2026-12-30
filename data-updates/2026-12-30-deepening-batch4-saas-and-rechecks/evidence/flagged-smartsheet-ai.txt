@@ -1,0 +1,8 @@
+Source: https://www.smartsheet.com/ai
+Read: 2026-12-30T20:10:30.779Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Your data never trains third-party foundation models, never mixes with other customers' data, and never leaves your control. This isn’t just policy — it’s a contractual guarantee.
+
+Is my data used to train third-party AI models?
