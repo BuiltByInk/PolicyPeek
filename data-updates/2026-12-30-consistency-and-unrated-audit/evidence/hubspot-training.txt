@@ -1,0 +1,10 @@
+Source: https://knowledge.hubspot.com/account-management/hubspot-ai-mode-training
+Read: 2026-12-30T09:33:15.457Z, live page, rendered in Chromium.
+Date on the page: last updated September 8, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+HubSpot’s AI models power features such as CRM deduplication, search, and the mobile business card scanner. HubSpot may use customer data, as defined in the HubSpot Customer Terms of Service, to train and improve HubSpot’s own AI models.
+
+Super Admins can opt out of AI model training at any time by configuring the AI model training option in your AI settings.
+
+On the Access tab, at the bottom, click to toggle the AI Model Training switch off. By default, the setting will be turned on.

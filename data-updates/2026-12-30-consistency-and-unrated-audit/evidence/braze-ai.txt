@@ -1,0 +1,10 @@
+Source: https://www.braze.com/docs/user_guide/brazeai
+Read: 2026-12-30T09:42:20.830Z, live page, rendered in Chromium.
+Date on the page: none
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+BrazeAI™ is the set of AI features built into Braze. Features that reason act on a single user’s context. Features that learn find patterns across many users. Knowing which kind fits your goal is the first step in choosing the right feature.
+
+Features that learn find patterns in outcomes across many users, or across one user’s own history. Predictive Suite, item recommendations, Intelligent Timing, the Intelligent Channel filter, and Decisioning Studio work this way. Features that learn handle numeric behavior at scale, aggregate signals, and large option sets. Features that learn don’t read unstructured text such as a support thread.
+
+BrazeAI features that use a Braze-provided large language model send your prompt and inputs to that model. Data sent to a Braze-provided model is not used to train or improve it. Output belongs to you. Braze asserts no copyright over it. Braze makes no warranty about AI-generated content. AI output can be inaccurate or incomplete, so review it before you use it.

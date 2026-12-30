@@ -1,0 +1,8 @@
+Source: https://www.heygen.com/privacy
+Read: 2026-12-30T09:33:07.312Z, live page, rendered in Chromium.
+Date on the page: last updated and effective December 22, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+User Input. When you use our Services, we collect personal information that is included in the text, voice, scripts, images, videos, and other Input (as defined in our Terms of Service) that you provide to generate videos, avatars, and other forms of output, alongside metadata associated with the Input. As described below, we may use the input that you provide us to improve our services, for example, to train and enhance the models that power our Services. Some of the features of the Services require us to process parts of faces or bodies within a video or photo, and this may include face imagery. The information we use for this process is used to create and personalize avatars. See our Biometric Information Privacy Notice for further information about how we process information to create avatars.
+
+To train and enhance the models that power our products and services, including to make our avatar creation models more accurate. It is necessary for our legitimate interest and subject to appropriate safeguards. You may request to opt-out of this training and enhancement by contacting us at privacy@heygen.com.

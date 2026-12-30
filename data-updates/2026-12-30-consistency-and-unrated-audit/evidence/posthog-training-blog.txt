@@ -1,0 +1,12 @@
+Source: https://posthog.com/blog/training-ai-models
+Read: 2026-12-30T09:33:19.643Z, live page, rendered in Chromium.
+Date on the page: none noted
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Users on our EU cloud instance are opted out by default
+
+So too users with agreements that prevent training (e.g. BAA, MSA, or similar)
+
+All other users on our US cloud instance are opted in by default
+
+You can opt out at any time via your org settings in PostHog (admin access required)

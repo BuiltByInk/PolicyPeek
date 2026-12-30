@@ -1,0 +1,8 @@
+Source: https://elevenlabs.io/privacy-policy
+Read: 2026-12-30T09:33:06.387Z, live page, rendered in Chromium.
+Date on the page: updated 19 December 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Research and develop our AI models: We use your personal information to research, build, train, test and improve our AI models. This includes our models learning patterns in speech and audio.
+
+Opt out of training: If you are an ElevenLabs user, you can opt out of our use of your personal information for training at any time by navigating to the 'Data use' menu in the 'Terms and Privacy' section of your ElevenLabs account. The opt-out only applies to and affects use of your personal information for training after you opt-out.

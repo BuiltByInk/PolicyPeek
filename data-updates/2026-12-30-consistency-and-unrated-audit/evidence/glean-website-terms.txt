@@ -1,0 +1,6 @@
+Source: https://www.glean.com/website-terms
+Read: 2026-12-30T09:33:43.683Z, live page, rendered in Chromium.
+Date on the page: last updated May 17, 2024
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+c. Training Data Restrictions: While using Glean's OpenAI/Azure OpenAI key, customer data will not be used to inform or train Azure OpenAI/OpenAI's generative AI model.

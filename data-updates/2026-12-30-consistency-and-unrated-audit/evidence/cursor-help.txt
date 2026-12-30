@@ -1,0 +1,16 @@
+Source: https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy
+Read: 2026-12-30T09:33:23.481Z, live page, rendered in Chromium.
+Date on the page: last updated December 9, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Privacy Mode ensures your code is never used for training by Grok Build or other AI model providers.
+
+Open Grok Build Settings with Cmd+Shift+J / Ctrl+Shift+J
+
+Click General in the sidebar
+
+Toggle Privacy Mode on
+
+For teams, Privacy Mode is enabled by default for all team members. Admins can enforce it organization-wide in grok.com/dashboard/workspace-settings so members cannot disable it.
+
+Privacy Mode is on by default for Enterprise teams. Teams and Enterprise admins can enforce it organization-wide so members cannot disable it.

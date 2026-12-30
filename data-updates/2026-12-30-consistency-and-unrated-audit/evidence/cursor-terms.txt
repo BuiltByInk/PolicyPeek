@@ -1,0 +1,10 @@
+Source: https://cursor.com/terms-of-service
+Read: 2026-12-30T09:45:28.523Z, live page, rendered in Chromium.
+Date on the page: last updated September 3, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Welcome, and thank you for your interest in Anysphere, Inc. (“Anysphere,” “we,” or “us”), makers of the Cursor software platform. These Terms of Service (“Terms”) govern your access to and use of Anysphere's software, platform, APIs, Documentation, and related tools, including the website www.cursor.com, and all related software made available by Anysphere to build, deploy, host, and manage software projects (collectively, the “Service”). By using the Service, you agree to these Terms including our Acceptable Use Policy.
+
+If you are using the Service as part of your work for a company or organization that has a Master Services Agreement (“MSA”) with Anysphere, your use of the Service is governed by that MSA.
+
+1.3. Model Training. ANYSPHERE WILL NOT USE CONTENT TO TRAIN, OR ALLOW ANY THIRD PARTY TO TRAIN, ANY AI MODELS, UNLESS YOU’VE EXPLICITLY AGREED TO THE USE OF CONTENT FOR TRAINING. You can find instructions in the Service for how to manage your preferences regarding the use of Inputs and Suggestions for training.

@@ -1,0 +1,8 @@
+Source: https://docs.glean.com/administration/protect/sensitive-findings/manage-policies
+Read: 2026-12-30T09:45:21.715Z, live page, rendered in Chromium.
+Date on the page: none noted
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Use the thumbs-up and thumbs-down controls on each analysis to provide feedback. This feedback stays within your deployment and is never used to train models for other customers.
+
+No content extracted from your documents leaves your cloud instance, and your data is never used for model training. Document content and metadata are sent to the cloud-specific LLM provider solely for the purpose of severity classification.

@@ -1,0 +1,6 @@
+Source: https://docs.glean.com/get-started/golive/model-choice
+Read: 2026-12-30T09:45:21.463Z, live page, rendered in Chromium.
+Date on the page: none noted
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Glean's agreements with model providers prohibit training on Customer Data.

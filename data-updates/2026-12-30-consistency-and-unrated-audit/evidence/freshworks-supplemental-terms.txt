@@ -1,0 +1,18 @@
+Source: https://www.freshworks.com/terms/supplemental-terms/
+Read: 2026-12-30T09:33:08.029Z, live page, rendered in Chromium.
+Date on the page: effective December 14, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+b. Free Services. Free Services are Services which are otherwise generally available but provided free of charge for a fixed period of time. This shall include Services which are expressly offered as “Free Trial” or “Free Program” and may, in some cases, include Services which are also part of an Early Access Program.
+
+iii. “AI Training” means the process by which Freshworks uses de-identified Customer Data for the purposes of providing, maintaining, and developing the AI Services. AI Training specifically excludes activities which do not adjust model weights including prompts, prompt engineering, and retrieval augmented generation.
+
+b. Consent. Unless the Customer opts out, as further set forth below, Customer expressly consents to its Customer Data being used and processed by or on behalf of Freshworks for purposes of: (i) providing the Services and performing obligations under the Agreement; (ii) de-identification in order to train Custom Models; (iii) de-identification and aggregation in order to train Collaborative Models and/or create Synthetic Data. Freshworks will not use or permit Customer Data to train third-party hosted generative AI models, including those of its third party subprocessors. For avoidance of doubt, as between Customer and Freshworks, Freshworks retains all ownership in and to all service performance data, machine learning algorithms, results of any AI Training, and Synthetic Data. As between Customer and Freshworks, Customer owns and shall continue to own Customer Data as set forth in the Agreement as well as AI Output.
+
+c. Opt Out Disclosures. Freshworks enables Customers to exercise freedom of choice in how their Customer Data is used. Customers who opt out of any AI Services or AI Training do so at acknowledge that by doing so, they may experience diminished performance of the AI Services, and that in some cases such AI Services may be completely inoperable. Customer acknowledges that any such reduction in performance or inoperability shall not constitute a breach of any warranty or performance obligation under the Agreement. Freshworks will stop processing Customer Data for the purposes of AI Training or AI Services within seven (7) business days after the date of notice to Freshworks in accordance with the opt out procedure below. Within ninety (90) days thereafter, any remaining de-identified Customer Data shall be deleted from Freshworks models, but for clarity Synthetic Data will not be deleted.
+
+i. Opt Out of Training Collaborative Models. Customers who wish to opt out of their Customer Data being used to train Collaborative Models may do so by emailing support@freshworks.com and indicating they wish to opt out of Collaborative Model training.
+
+ii. Opt Out of All AI Training. Customers who wish to opt out of their Customer Data being used to train both Collaborative Models and Custom Models may do so by emailing support@freshworks.com and indicating they wish to opt out of all AI Training.
+
+iv. Opt Out of Synthetic Data. Customers who do not wish to have their Customer Data and AI Output processed as part of the creation of Synthetic Data may do so at any time by emailing support@freshworks.com and indicating they wish to opt out of Synthetic Data processing.
