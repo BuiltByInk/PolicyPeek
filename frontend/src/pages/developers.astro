@@ -56,6 +56,10 @@ const SECTIONS = [
         <h3 id={`h-${s.id}`}>{s.label}</h3>
         <p>{s.where}</p>
         <div class="snippet" data-file={s.code.startsWith("{") ? "JSON" : "Terminal"}><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{s.code}</code></pre></div>
+        {s.hosted && <>
+          <p>Or use the hosted server. It needs no Node.js, but can't scan local files:</p>
+          <div class="snippet" data-file={s.hosted.startsWith("{") ? "JSON" : "Terminal"}><button type="button" data-copy hidden>Copy</button><pre tabindex="0"><code>{s.hosted}</code></pre></div>
+        </>}
       </section>
     ))}
   </div>

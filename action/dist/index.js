@@ -25474,7 +25474,7 @@ ${DISCLAIMER}`
 }
 
 // ../packages/cli/src/io.ts
-var VERSION = "0.1.0";
+var VERSION = "0.2.0";
 
 // ../packages/cli/src/scanner/index.ts
 import { readdirSync, readFileSync as readFileSync2, statSync } from "node:fs";

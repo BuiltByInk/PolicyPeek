@@ -1,6 +1,6 @@
 {
   "name": "@policypeek/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared Privacy-as-Code contracts, deterministic tier/policy evaluators, AI-PBOM builder, and Web Crypto Ed25519 verification for PolicyPeek.",
   "license": "MIT",
   "type": "module",
@@ -35,6 +35,7 @@
   },
   "files": [
     "dist",
+    "CHANGELOG.md",
     "README.md"
   ],
   "engines": {

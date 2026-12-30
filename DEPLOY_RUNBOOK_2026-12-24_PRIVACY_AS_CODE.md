@@ -708,13 +708,14 @@ next release works, set each package's publishing access there to disallow token
 
 ### 9d. Every later release
 
-1. Set the same new version in `package.json` for `packages/core`, `packages/cli` and `packages/mcp`,
-   and merge it.
+1. Set the same new version everywhere it is stated, add it to the three `CHANGELOG.md` files, rebuild
+   `action/dist`, and merge it. `packages/mcp/test/server-json.test.ts` lists every place and fails if one
+   differs. (Done for v0.2.0.)
 2. From an up-to-date `main` with green checks, using the new version:
 
    ```bash
-   git tag v0.1.1
-   git push origin v0.1.1
+   git tag v0.2.0
+   git push origin v0.2.0
    ```
 
 3. Approve the waiting `npm` job, then check as in 9b.
@@ -726,7 +727,28 @@ next release works, set each package's publishing access there to disallow token
   environment in `npm trust list` must match exactly, capitals included.
 - **`E422` about provenance:** `repository.url` in that `package.json` must be this repo.
 
-**Way back:** `npm deprecate <package>@0.1.0 "<reason>"`, then publish a fixed version.
+**Way back:** `npm deprecate <package>@<version> "<reason>"`, then publish a fixed version.
+
+### 9e. List the MCP server in the official MCP Registry
+
+Only after `@policypeek/mcp` at the version in `packages/mcp/server.json` is on npm. The registry reads
+`mcpName` from the published package and refuses the listing if it is missing or different. A listed
+version can't be changed, only followed by a new one.
+
+The name starts with `io.github.BuiltByInk/`. If BuiltByInk is a GitHub organisation, the
+registry's docs say the browser login can't publish for it: use a token from an owner of the organisation, or GitHub Actions.
+
+1. Install `mcp-publisher` from the releases of `github.com/modelcontextprotocol/registry`.
+2. Check the file, sign in and publish:
+
+   ```bash
+   cd packages/mcp
+   mcp-publisher validate       # against the registry's real schema
+   mcp-publisher login github
+   mcp-publisher publish
+   ```
+
+3. Search for `policypeek` at `registry.modelcontextprotocol.io`.
 
 ## 10. Remove the "Not released yet" notice (prod)
 

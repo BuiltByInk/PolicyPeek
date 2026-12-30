@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { painter, type Paint } from "./formatters/pretty.ts";
 import { CliError } from "./errors.ts";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 /** Everything a command touches outside its arguments, so tests can watch it. */
 export interface Io {

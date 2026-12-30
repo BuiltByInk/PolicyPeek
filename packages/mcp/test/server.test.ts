@@ -474,6 +474,6 @@ describe("published stdio server", () => {
     expect(JSON.stringify(r)).not.toContain(SECRET);
     await client.close();
     const pack = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: pkg, encoding: "utf8" }));
-    expect(pack[0].files.map((f: { path: string }) => f.path).sort()).toEqual(["README.md", "dist/cli.js", "dist/index.js", "package.json"]);
+    expect(pack[0].files.map((f: { path: string }) => f.path).sort()).toEqual(["CHANGELOG.md", "README.md", "dist/cli.js", "dist/index.js", "package.json"]);
   }, 30_000);
 });
