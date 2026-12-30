@@ -1,0 +1,8 @@
+Source: https://www.smartsheet.com/trust/responsible-ai
+Read: 2026-12-30T20:10:29.001Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Customer data is never used to train third-party foundation models.
+
+Your data never mixes with other customers' data. We never allow a third party to train foundation models on your data. It never leaves your control. Every AI action or recommendation can be explained, audited, and traced back to its source.

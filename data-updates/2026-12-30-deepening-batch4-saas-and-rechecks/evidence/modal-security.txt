@@ -1,0 +1,10 @@
+Source: https://modal.com/docs/guide/security
+Read: 2026-12-30T20:09:33.561Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Inputs and outputs Functions (.remote, .spawn, .map, Web Functions, Scheduled Functions) Up to 7 days, then deleted
+
+App and container logs Functions, Sandboxes, Servers, Endpoints Plan-dependent: 1 day on Starter, 30 days on Team, configurable on Enterprise (see pricing)
+
+Servers, Endpoints, and Model APIs have zero data retention. Request and response payloads are never written to disk and pass through Modal only as in-flight network traffic.

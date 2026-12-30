@@ -1,0 +1,6 @@
+Source: https://www.docusign.com/legal/terms-and-conditions/data-protection-attachment
+Read: 2026-12-30T20:11:05.974Z, live page, rendered in Chromium.
+Date on the page: Version Date: September 4, 2024
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Protection Attachment for Docusign Services (“DPA”) is incorporated into and made part of the Agreement. Unless otherwise defined in this DPA, capitalized terms will have the meaning given to them in the Agreement. In the event of any conflict between these documents, the following order of precedence applies (in descending order): (a) Binding Corporate Rules; (b) the Standard Contractual Clauses as provided in herein; (c) the body of the DPA; (d) any documents attached to the DPA; and (e) the Agreement.

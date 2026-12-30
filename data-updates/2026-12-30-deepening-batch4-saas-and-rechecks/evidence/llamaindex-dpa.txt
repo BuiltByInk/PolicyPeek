@@ -1,0 +1,8 @@
+Source: https://www.llamaindex.ai/data-processing-addendum
+Read: 2026-12-30T20:11:11.035Z, live page, rendered in Chromium.
+Date on the page: Version: October 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data processing addendum ("DPA") forms part of the LlamaIndex Terms of service at https://www.llamaindex.ai/terms-of-service (the "Terms") between LlamaIndex, Inc., a Delaware corporation with its principal place of business at 447 Sutter St. Ste. 405 PMB 1259, San Francisco, CA 94108 ("LlamaIndex"), and the Organization or individual that has accepted the Terms ("Customer"). It applies automatically, without signature, from the date Customer accepts the Terms. It governs LlamaIndex's Processing of Customer Personal Data in connection with the Service, including LlamaParse, LlamaExtract and LlamaCloud, on both the United States instance (cloud.llamaindex.ai) and the European Union instance (cloud.eu.llamaindex.ai).
+
+11.1Customer Personal Data is stored in the region associated with Customer's account: AWS us-east-1 (United States) for the US instance, or AWS eu-central-1 (Frankfurt, Germany) for the EU instance. Sub-processors Process Customer Personal Data in the locations stated for them on the Sub-processor List. LlamaIndex personnel in the United States may access systems remotely for engineering, support and security purposes.

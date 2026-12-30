@@ -1,0 +1,6 @@
+Source: https://www.braintrust.dev/legal/terms-of-service
+Read: 2026-12-30T20:09:13.887Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+2.6 Data region. When creating an organization, you must select a data plane region, which determines where your data is processed and stored. The data plane includes sensitive data generated through your use of the Services, such as experiment records, logs, traces, datasets, and prompt completions. A data region cannot be changed after an organization is created. To use a different region, you must create a new organization. You are responsible for selecting a region that meets your legal, regulatory, and contractual obligations.

@@ -1,0 +1,8 @@
+Source: https://docs.e2b.dev/faq/eu-region
+Read: 2026-12-30T20:15:28.032Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Yes. E2B offers a shared EU cluster on every plan, for workspaces verified by adding a payment method. Contact support to get access.
+
+To get access, contact support and let us know you’d like to use the EU region. We’ll guide you through setup.

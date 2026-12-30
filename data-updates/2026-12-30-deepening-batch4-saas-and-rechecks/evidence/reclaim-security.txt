@@ -1,0 +1,6 @@
+Source: https://reclaim.ai/security
+Read: 2026-12-30T20:09:38.622Z, live page, rendered in Chromium.
+Date on the page: Last updated May 06, 2025
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+From the very beginning, Reclaim has been proud to offer a self-service delete capability. You can click a button in your account, confirm the deletion, and our software will automatically kick off a job to wipe all your calendar data from our systems within one hour, and also clean up your calendar to remove any Reclaim-created events. It’s that simple.

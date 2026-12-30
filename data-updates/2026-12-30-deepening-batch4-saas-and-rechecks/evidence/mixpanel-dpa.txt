@@ -1,0 +1,8 @@
+Source: https://mixpanel.com/legal/dpa/
+Read: 2026-12-30T20:09:34.780Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum (“DPA”) sets forth obligations for the Processing and security of Personal Information in connection with Mixpanel’s provision, and Customer’s use, of the Application Services. This DPA is incorporated into the agreement in place between Customer and Mixpanel covering Customer’s use of the Application Services ("Agreement"). The purpose of this DPA is to reflect the Parties’ agreement regarding the Processing of Personal Information in the Application Services, in accordance with Data Privacy Law.
+
+Following termination or expiration of the Agreement and/or upon Customer’s written request, Mixpanel shall securely make Personal Information available to Customer for a period of 30 days, then destroy such Personal Information, unless retention is required by law. Customer may request a certificate of destruction necessary to demonstrate compliance with this obligation.

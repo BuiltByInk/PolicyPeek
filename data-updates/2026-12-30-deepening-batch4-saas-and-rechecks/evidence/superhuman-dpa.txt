@@ -1,0 +1,8 @@
+Source: https://superhuman.com/legal/dpa
+Read: 2026-12-30T20:10:22.936Z, live page, rendered in Chromium.
+Date on the page: Effective Date: November 16, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Privacy Addendum (“Addendum”) is incorporated into and subject to the terms and conditions of the current version of any agreements (“Agreement”) between you (“Customer”) and Superhuman Platform Inc. (“Superhuman”) (each a “Party” and collectively the “Parties”) governing the Customer’s use of the Services.
+
+Docs is hosted on Amazon Web Services (AWS). Encryption key management is provided through AWS Key Management Service (KMS). Production data is replicated across multiple AWS Availability Zones and to a second geographical region. Access to production systems employs Just-in-Time (JIT) access grants in addition to the standard RBAC model described in Section 1.3. Unless otherwise directed by the account holder, documents are retained in primary storage for seven (7) days to allow for recovery, then permanently removed from primary storage. Deleted documents are retained in backups for an additional thirty-five (35) days, after which they are permanently purged.
