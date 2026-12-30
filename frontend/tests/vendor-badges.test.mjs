@@ -88,11 +88,11 @@ test("compliant tool pages render the embed section with canonical badge URL; no
   for (const t of compliantTools) {
     const html = readFileSync(join(dist, "tools", t.domain, "index.html"), "utf8");
     assert.ok(html.includes("data-vendor-badge"), `${t.domain}: missing embed section`);
-    assert.ok(html.includes(`<img src="/badges/${t.domain}.svg"`), `${t.domain}: missing live badge preview`);
-    assert.ok(
-      html.includes(`https://getpolicypeek.com/badges/${t.domain}.svg`),
-      `${t.domain}: missing canonical badge URL`
-    );
+    assert.ok(html.includes(`<img src="/badges/${t.domain}.svg"`), `${t.domain}: missing badge preview`);
+    // Both snippets use the live badge, the address in our vendor emails. The static file is only the preview.
+    assert.equal(html.split(`https://api.getpolicypeek.com/v2/badge/${t.domain}.svg`).length - 1, 2, `${t.domain}: live badge URL in both snippets`);
+    assert.ok(!html.includes(`https://getpolicypeek.com/badges/${t.domain}.svg`), `${t.domain}: static badge URL in a snippet`);
+    assert.match(html, /This preview is a static copy/, `${t.domain}: says which badge is static`);
     assert.ok(
       html.includes(`https://getpolicypeek.com/tools/${t.domain}/`),
       `${t.domain}: missing canonical tool URL`

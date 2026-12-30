@@ -149,8 +149,32 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
     }
   </script>
 
+  <section class="path" aria-labelledby="path-h">
+    <h2 id="path-h">Check one tool, then your repo, then keep watch.</h2>
+    <ol>
+      <li>
+        <h3>Look up a tool</h3>
+        <p class="path-price">Free</p>
+        <p>See whether it trains on your data, with the quote. No account.</p>
+        <a href="/tools/">Browse the tools</a>
+      </li>
+      <li>
+        <h3>Check your repo</h3>
+        <p class="path-price">Free</p>
+        <p>Drop in a package.json or name a public GitHub repo. See every AI vendor we recognise, plan by plan.</p>
+        <a href="/stack/#scan">Check your stack</a>
+      </li>
+      <li>
+        <h3>Get told when a verdict changes</h3>
+        <p class="path-price">Starter $29/mo · Pro $89/mo</p>
+        <p>Starter watches up to 25 tools. Pro watches up to 75 and adds signed AI-PBOM exports: a list of your AI vendors that customers can verify.</p>
+        <a href="/pricing/#preview">See a sample alert and the plans</a>
+      </li>
+    </ol>
+  </section>
+
   <section class="code-tools" aria-labelledby="code-h">
-    <h2 id="code-h">Building with AI? Check it from your code.</h2>
+    <h2 id="code-h">Check from your code</h2>
     <ul>
       {CODE_TOOLS.map((c) => (
         <li>
@@ -201,7 +225,7 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
 
   <section class="register" aria-labelledby="reg-h">
     <h2 id="reg-h">{ratedCount} AI tool{ratedCount === 1 ? "" : "s"} checked. Here's how they score.</h2>
-    <p class="reg-def">Each badge says what the tool's own published policy says about training on your data. Green means it doesn't train on your data by default (or only if you opt in). It's not legal advice or a finding about any law.</p>
+    <p class="reg-def">Each badge sums up the tool's own published policy. Green means it doesn't train on your data, or only if you opt in. Not legal advice.</p>
     <ul>
       {registerRows.map((v, i) => (
         <li class={`reg-row${i === 3 ? " group-start" : ""}`}>
@@ -246,9 +270,9 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
   <section class="how">
     <h2>How a rating gets made</h2>
     <ol>
-      <li>An AI model extracts the facts from the tool's own published privacy policy. We don't guess.</li>
-      <li>Then fixed rules, the same for every tool, decide the badge.</li>
-      <li>Clear-cut results publish automatically. Anything uncertain gets a person's eyes first.</li>
+      <li>An AI model pulls the facts from the tool's published privacy policy.</li>
+      <li>Fixed rules, the same for every tool, decide the badge.</li>
+      <li>Clear results publish automatically. A person checks the uncertain ones first.</li>
     </ol>
     <p><a href="/about/">Read the full methodology →</a></p>
   </section>
@@ -315,6 +339,16 @@ const demo = tools.some((t) => t.domain === "openai.com") ? planRowsFor("openai.
     .find input { padding-inline: 0.6rem; font-size: 1rem; }
     .find button { padding-inline: 1rem; }
   }
+
+  /* ---- free lookup, repo check, monitoring ---- */
+  .path ol { list-style: none; counter-reset: path; margin: 1.1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .path li { counter-increment: path; display: flex; flex-direction: column; align-items: flex-start; padding: 1.3rem 1.4rem; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow-sm); }
+  .path li::before { content: counter(path); margin-bottom: 0.5rem; font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); }
+  .path h3 { margin: 0; font-size: 1.1rem; }
+  .path p { margin: 0 0 0.9rem; font-size: 0.95rem; line-height: 1.5; color: var(--muted); }
+  .path .path-price { margin: 0.25rem 0 0.7rem; color: var(--fg); font-weight: 550; }
+  .path a { margin-top: auto; font-size: 0.95rem; font-weight: 550; }
+  @media (max-width: 720px) { .path ol { grid-template-columns: minmax(0, 1fr); } }
 
   /* ---- Privacy-as-Code cards ---- */
   .code-tools > h2 { margin-bottom: 1.1rem; }

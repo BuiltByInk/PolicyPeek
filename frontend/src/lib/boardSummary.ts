@@ -36,13 +36,13 @@ const POSTURE: Record<AupGroup, Posture> = { restricted: "red", opt_out: "amber"
 /** Most urgent first. */
 const ORDER: Posture[] = ["red", "amber", "unchecked", "green"];
 /** Card order and wording. The colour is never the only signal. */
-const CARDS: { id: Posture; name: string; text: string }[] = [
+export const CARDS: { id: Posture; name: string; text: string }[] = [
   { id: "green", name: "Green", text: "Doesn't train by default" },
   { id: "amber", name: "Amber", text: "Trains by default, opt-out available" },
   { id: "red", name: "Red", text: "Trains by default, no opt-out found" },
   { id: "unchecked", name: "Unchecked", text: "Unclear policy, or this plan not checked" },
 ];
-const NAME: Record<Posture, string> = { red: "Red", amber: "Amber", unchecked: "Unchecked", green: "Green" };
+export const NAME: Record<Posture, string> = { red: "Red", amber: "Amber", unchecked: "Unchecked", green: "Green" };
 
 export interface BoardVendor {
   name: string;
@@ -136,7 +136,7 @@ export function shownActions(actions: readonly BoardAction[]): BoardAction[] {
   return last.checked === null && last.posture === "unchecked" ? [...actions.slice(0, MAX_ACTIONS - 1), last] : actions.slice(0, MAX_ACTIONS);
 }
 
-function headline({ counts, vendors }: BoardFacts, plan: string): string {
+export function headline({ counts, vendors }: BoardFacts, plan: string): string {
   const n = vendors.length;
   const trains = counts.red + counts.amber;
   const vendorsText = `${n} AI ${n === 1 ? "vendor" : "vendors"}`;

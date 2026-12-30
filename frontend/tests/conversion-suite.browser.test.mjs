@@ -160,6 +160,9 @@ for (const width of [375, 1280]) {
         await page.context().close();
       };
       await check("/slack/", ["main"]);
+      await check("/", [".path", ".code-tools"]);
+      await check("/pricing/", ["#pt-alert"]);
+      await check("/pricing/?tab=proof", ["#pt-proof"], { prepare: (page) => page.click("#pt-tab-proof") });
       await check("/tools/cursor.com/", ["[data-monitor-cta]"]);
       await check("/tools/openai.com/", ["[data-monitor-cta]"]);
       await check(STACK, ["[data-monitor-cta]", "[data-board]", "[data-sample-pbom]"], {
@@ -285,7 +288,7 @@ test("the stack goes from /stack/ and a tool page through /pricing/ to checkout"
   await page.context().close();
 });
 
-test("a customer who already pays goes from checkout to the billing portal, not the activation fallback", { skip }, async () => {
+test("a customer who already pays goes from checkout to the billing portal, not the checkout error", { skip }, async () => {
   const PORTAL = "https://billing.stripe.com/p/session/test_123";
   const api = (portal) => (_method, path) =>
     path === "/v1/billing/checkout" ? { status: 409, json: { error: "existing_subscription" } } : path === "/v1/billing/portal" ? portal : { status: 404, json: {} };
@@ -304,6 +307,61 @@ test("a customer who already pays goes from checkout to the billing portal, not 
     assert.ok(!calls.some((c) => c.path.startsWith("https://evil")));
     await page.context().close();
   }
+});
+
+test("any other checkout error offers a retry and our email, and hostile input runs nothing", { skip }, async () => {
+  const evil = "<img src=x onerror=window.pwned=1>";
+  const init = () => localStorage.setItem("policypeek:stack:v1", JSON.stringify(["openai.com", "<img src=x onerror=window.pwned=1>"]));
+  const CHECKOUT = "https://checkout.stripe.com/c/pay/cs_test_123";
+  const failures = [
+    { status: 503, json: { error: "stripe_not_configured" } },
+    { status: 502, json: { error: evil, message: evil } },
+    { status: 400, json: { error: "invalid_plan_or_interval" } },
+    { json: { checkout_url: "https://evil.example/" } },
+    { json: { checkout_url: "javascript:window.pwned=1" } },
+  ];
+  for (const failure of failures) {
+    let answer = failure;
+    const { page, calls } = await open("/pricing/", { init, api: () => answer });
+    await page.click('[data-select-plan="pro"]');
+    await page.waitForSelector("[data-checkout-panel]:visible");
+    const panel = await text(page, "[data-checkout-panel]");
+    assert.match(panel, /Checkout didn't open\s*Nothing was charged\. Try again, or email hello@getpolicypeek\.com/);
+    assert.match(panel, /Pro \/ Agency/);
+    assert.doesNotMatch(await text(page, "main"), /not yet enabled|stripe_|on this environment/i);
+    assert.equal(await page.locator("[data-checkout-panel] img").count(), 0);
+    assert.match(await page.getAttribute("[data-cp-mailto]", "href"), /^mailto:hello@getpolicypeek\.com\?/);
+    await page.click("[data-cp-retry]");
+    await page.getByText("That didn't work either").waitFor();
+    assert.equal(await text(page, "[data-cp-retry]"), "Try again");
+    answer = { json: { checkout_url: CHECKOUT } };
+    await Promise.all([page.waitForRequest(CHECKOUT), page.click("[data-cp-retry]")]);
+    assert.deepEqual(calls.filter((c) => c.path === "/v1/billing/checkout").map((c) => c.body.plan), ["pro", "pro", "pro"]);
+    assert.ok(!calls.some((c) => c.path.startsWith("https://evil")));
+    await page.context().close();
+  }
+  // A 409 with an unreadable body still goes to the portal, never to the error panel.
+  const { page } = await open("/pricing/", { init, api: (_m, path) => (path === "/v1/billing/checkout" ? { status: 409 } : { status: 502, json: {} }) });
+  await page.click('[data-select-plan="starter"]');
+  await page.getByText("We couldn't open the Stripe billing portal").waitFor();
+  assert.equal(await page.isVisible("[data-checkout-panel]"), false);
+  assert.equal(await page.evaluate(() => window.pwned), undefined);
+  await page.context().close();
+});
+
+test("the /pricing/ samples are two tabs, by mouse and keyboard", { skip }, async () => {
+  const { page, errors } = await open("/pricing/");
+  const shown = () => page.$$eval("[data-pt-panel]:not([hidden])", (els) => els.map((e) => e.id));
+  assert.deepEqual(await shown(), ["pt-alert"]);
+  await page.focus("#pt-tab-alert");
+  await page.keyboard.press("ArrowRight");
+  assert.deepEqual(await shown(), ["pt-proof"]);
+  assert.equal(await page.evaluate(() => document.activeElement.id), "pt-tab-proof");
+  await page.click("#pt-tab-alert");
+  assert.deepEqual(await shown(), ["pt-alert"]);
+  assert.equal(await page.getAttribute("#pt-tab-alert", "aria-selected"), "true");
+  assert.deepEqual(errors, []);
+  await page.context().close();
 });
 
 test("sample AI-PBOM: checked, labelled as a sample everywhere, and the visitor's stack is untouched", { skip }, async () => {

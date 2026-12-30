@@ -57,7 +57,10 @@ test("pricing doesn't promise clause diffs, nightly checks or DPA monitoring", (
 // and the monthly email only says that no verdict change was recorded.
 test("pricing doesn't promise priority rechecks, archived snapshots, attestations or audit-ready packs", () => {
   const html = readFileSync(DIST_PRICING, "utf8");
-  assert.doesNotMatch(html, /priority re-?check|fresh review|snapshot|archived|all-?clear|attestation|audit[- ](?:ready|pack|trail|export)|evidence pack|(?:dated|audit-ready) evidence/i);
+  // "attestation" is a field name in the AI-PBOM file, so the sample's JSON is left out. The rest of the page is checked.
+  const copy = html.replace(/<pre[^>]*aria-label="AI-PBOM excerpt"[\s\S]*?<\/pre>/, "");
+  assert.notEqual(copy, html);
+  assert.doesNotMatch(copy, /priority re-?check|fresh review|snapshot|archived|all-?clear|attestation|audit[- ](?:ready|pack|trail|export)|evidence pack|(?:dated|audit-ready) evidence/i);
   for (const s of ["of recorded verdict changes, sent even when there are none", "CSV export</strong> and printable watchlist"]) assert.ok(html.includes(s), s);
   // The CSV really has the two fields the bullet names.
   const csv = readFileSync(resolve(HERE, "../src/lib/auditPack.ts"), "utf8");
