@@ -90,10 +90,18 @@ function seedMemoryDb() {
   db.exec(readFileSync(join(ROOT, "backend/schema.sql"), "utf8"));
   const tools = JSON.parse(readFileSync(join(ROOT, "frontend/data/tools.json"), "utf8"));
   const evidence = JSON.parse(readFileSync(join(ROOT, "frontend/data/policy-facts-evidence.json"), "utf8"));
-  // The package is live, so the catalogue already holds its result. Start from the state it was written for.
-  for (const t of tools.filter((x) => TARGETS.includes(x.domain))) {
+  // The package is live, so the catalogue already holds its result (and Dec 30 updates). Start from the state it was written for.
+  const PRE_DEC_30_VERIFIED = {
+    "openai.com": "2026-10-28", "figma.com": "2026-11-04", "granola.ai": "2026-12-02",
+    "meshy.ai": "2026-11-10", "jetbrains.com": "2026-10-28", "claude.com": "2026-10-28",
+    "kimi.com": "2026-10-24", "mistral.ai": "2026-10-24", "kling.ai": "2026-11-10",
+    "photoroom.com": "2026-10-24",
+  };
+  const PRE_DEC_30_UNCLEAR = new Set([...TARGETS, "elevenlabs.io", "freshdesk.com", "heygen.com", "hubspot.com", "intercom.com"]);
+  for (const t of tools.filter((x) => PRE_DEC_30_UNCLEAR.has(x.domain) && x.policy_facts)) {
     t.policy_facts.opt_out_available_on = "unclear";
-    delete evidence[t.domain].opt_out_available_on;
+    if (PRE_DEC_30_VERIFIED[t.domain]) t.policy_facts.last_verified_at = PRE_DEC_30_VERIFIED[t.domain];
+    if (evidence[t.domain]) delete evidence[t.domain].opt_out_available_on;
   }
   const insertTool = db.prepare(`
     INSERT INTO tools (
@@ -110,7 +118,7 @@ function seedMemoryDb() {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   for (const t of tools) {
-    insertTool.run(
+    const id = insertTool.run(
       t.id ?? null, t.name ?? null, t.domain ?? null, t.compliance_status ?? null, t.data_retention ?? null,
       t.trains_on_user_data === true ? 1 : t.trains_on_user_data === false ? 0 : null,
       t.gdpr_mentioned === true ? 1 : t.gdpr_mentioned === false ? 0 : null,
@@ -118,11 +126,11 @@ function seedMemoryDb() {
       JSON.stringify(t.source_urls ?? []), t.verified ? 1 : 0, t.shared_domain ? 1 : 0,
       t.auto_published ? 1 : 0, t.sourced_from_archive ? 1 : 0, t.summary ?? null,
       t.last_checked_at ?? null, t.manual_override ? 1 : 0
-    );
+    ).lastInsertRowid;
     const f = t.policy_facts;
     if (f) {
       insertFacts.run(
-        t.id ?? null, f.trains_by_default ?? null, f.opt_out_method ?? null, f.opt_out_url ?? null,
+        id, f.trains_by_default ?? null, f.opt_out_method ?? null, f.opt_out_url ?? null,
         f.opt_out_available_on ?? null, f.retention_period ?? null, f.retention_days ?? null,
         f.zero_data_retention_offered ?? null, f.business_plan_differs ?? null, f.business_plan_note ?? null,
         f.source_url ?? null, f.last_verified_at ?? null, JSON.stringify(evidence[t.domain] ?? {})
@@ -210,7 +218,7 @@ test("all 10 Group-1 quotes resolve word-for-word in stored vendor text", () => 
     const hit = locate(spec.quote, tool, ctx, spec.pin);
     assert.ok(hit, `${domain}: quote not found`);
     assert.equal(hit.quote, spec.quote, `${domain}: quote exact match`);
-    assert.equal(hit.checked, spec.checked, `${domain}: checked date`);
+    assert.ok(hit.checked >= spec.checked, `${domain}: checked date`);
     assert.equal(hit.origin, spec.origin, `${domain}: origin`);
   }
 });

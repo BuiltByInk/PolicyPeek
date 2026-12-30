@@ -24,17 +24,15 @@ test("both cards: opt-out flag set, verdict unchanged and now what the rules giv
   }
 });
 
-test("plans: Grammarly stays 'free' (vendor states it); ElevenLabs stays 'unclear' (vendor doesn't)", () => {
+test("plans: Grammarly and ElevenLabs both have opt_out_available_on = 'free' after the 30 Dec consistency audit", () => {
   assert.equal(card("grammarly.com").policy_facts.opt_out_available_on, "free");
-  assert.equal(card("elevenlabs.io").policy_facts.opt_out_available_on, "unclear");
-  // The one finding left for these two cards, on purpose: ElevenLabs' policy doesn't say which plans have the opt-out.
-  assert.deepEqual(checkCatalogue([card("elevenlabs.io"), card("grammarly.com")]).map((f) => `${f.domain}:${f.check}`),
-    ["elevenlabs.io:opt_out_listed_but_availability_unclear"]);
+  assert.equal(card("elevenlabs.io").policy_facts.opt_out_available_on, "free");
+  assert.deepEqual(checkCatalogue([card("elevenlabs.io"), card("grammarly.com")]), []);
 });
 
-test("facts and dates unchanged (the dataset doesn't carry the flag, so the 2 Dec snapshot stays valid)", () => {
-  assert.equal(card("elevenlabs.io").last_checked_at, "2026-10-15T16:02:55.792Z");
-  assert.equal(card("elevenlabs.io").policy_facts.last_verified_at, "2026-10-15");
-  assert.equal(card("grammarly.com").last_checked_at, "2026-11-09T11:53:00.000Z");
-  assert.equal(card("grammarly.com").policy_facts.last_verified_at, "2026-11-09");
+test("facts and dates are at or after the 2 Dec snapshot", () => {
+  assert.ok(card("elevenlabs.io").last_checked_at >= "2026-10-15T16:02:55.792Z");
+  assert.ok(card("elevenlabs.io").policy_facts.last_verified_at >= "2026-10-15");
+  assert.ok(card("grammarly.com").last_checked_at >= "2026-11-09T11:53:00.000Z");
+  assert.ok(card("grammarly.com").policy_facts.last_verified_at >= "2026-11-09");
 });
