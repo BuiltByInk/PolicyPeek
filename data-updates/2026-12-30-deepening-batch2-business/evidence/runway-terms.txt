@@ -1,0 +1,6 @@
+Source: https://runway.com/terms-of-use
+Read: 2026-12-30T09:33:08.275Z, live page, rendered in Chromium.
+Date on the page: Last updated October 23, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+[…] You acknowledge that Inputs and Outputs may be used by the Company to train and improve its AI models, algorithms and related technology, products and services (including for labeling, classification, content moderation and model training purposes). […]

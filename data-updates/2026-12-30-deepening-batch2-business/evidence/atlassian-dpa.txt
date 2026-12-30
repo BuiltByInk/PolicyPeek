@@ -1,0 +1,6 @@
+Source: https://www.atlassian.com/legal/data-processing-addendum
+Read: 2026-12-30T09:32:46.631Z, live page, rendered in Chromium.
+Date on the page: Effective starting: August 17, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum (“DPA”) supplements the Atlassian Customer Agreement, or other agreement in place between Customer and Atlassian covering Customer’s use of Atlassian’s Products and related Support and Advisory Services (the “Agreement”). Unless otherwise defined in this DPA or in the Agreement, all capitalized terms used in this DPA will have the meanings given to them in Section 9 of this DPA. Customer enters into this DPA on behalf of itself and in the name and on behalf of its Authorised Affiliates permitted to use the Products and related Support and Advisory Services under the Agreement. For the purposes of this DPA only, the term “Customer” includes Customer and such Authorised Affiliates.

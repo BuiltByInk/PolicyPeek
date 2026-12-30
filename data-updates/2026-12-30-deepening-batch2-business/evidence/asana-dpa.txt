@@ -1,0 +1,6 @@
+Source: https://asana.com/terms/data-processing
+Read: 2026-12-30T09:42:37.256Z, live page, rendered in Chromium.
+Date on the page: Last updated: September 1, 2026, Effective Date: 1 September 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum, including the Standard Contractual Clauses where applicable (“DPA”), is entered into between Asana, Inc. (“Asana”) and the entity identified in the Agreement (“Customer”) (each referred to as a “Party” and collectively as the “Parties”). This DPA is incorporated by reference into the applicable subscription agreement governing use of the Service (the “Agreement”) between the Parties. All capitalized terms used in this DPA but not defined will have the meaning set forth in the Agreement. To the extent of any conflict or inconsistency between this DPA, any previously executed data processing agreement, and the remaining terms of the Agreement, this DPA will govern.

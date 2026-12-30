@@ -1,0 +1,8 @@
+Source: https://support.airtable.com/articles/2711120237-gdpr-at-airtable
+Read: 2026-12-30T09:45:04.297Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Airtable enters into Data Processing Agreements (DPAs) with customers upon request. Airtable’s DPA includes standard contractual clauses ("Model Clauses") that are the mechanism for GDPR-compliant data transfer. Click here to learn how to view and sign our DPA.
+
+By default, Airtable servers are located in the US and hosted using US-based AWS servers (US-East-1). Customers on the Enterprise Scale plan can choose to enable European Data Residency to store some customer data at rest in European-based AWS servers (EU-Central-1). If you’d like a deeper understanding of how Airtable approaches security, you can read more here, or contact your account team for more details.

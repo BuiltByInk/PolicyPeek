@@ -1,0 +1,10 @@
+Source: https://www.notion.com/help/data-residency
+Read: 2026-12-30T09:42:22.947Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+If you’re on an Enterprise Plan, you can request to move existing workspace data to your selected data region. If you work with a Notion account team, contact them to set up data residency migration for an existing workspace.
+
+Enterprise organizations can specify a default region for newly created workspaces by going to your organization settings → Data & Compliance → Data Residency. Setting the region to Europe will prevent needing to migrate net new workspaces.
+
+EU-Central-1 (Frankfurt)

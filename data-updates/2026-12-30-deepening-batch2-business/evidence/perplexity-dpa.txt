@@ -1,0 +1,6 @@
+Source: https://www.perplexity.ai/hub/legal/dpa
+Read: 2026-12-30T09:45:48.165Z, live page, rendered in Chromium.
+Date on the page: Last updated August 13, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum (“DPA”) forms part of and is incorporated into any terms of service or other agreement between Perplexity AI, Inc. (“Perplexity”) and a business customer (“Customer”) that expressly references it […]

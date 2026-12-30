@@ -1,0 +1,6 @@
+Source: https://help.gong.io/docs/faqs-for-security-privacy-and-compliance.md
+Read: 2026-12-30T09:46:46.259Z, live page, rendered in Chromium.
+Date on the page: updated: 2025-09-15T16:02:23Z
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+New Gong customers can decide to store their data in data centers in either the US or EU. The default storage location is in the US. Both data centers are Amazon Web Services (AWS) and follow the same standards around security, privacy, and compliance.

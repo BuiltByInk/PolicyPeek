@@ -1,0 +1,6 @@
+Source: https://www.gong.io/platform/trust
+Read: 2026-12-30T09:32:54.075Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+By default, Gong retains customer data for up to three years or the duration of your contract — whichever is shorter. You can request a custom retention period, and all data is permanently deleted 30 days after contract termination.

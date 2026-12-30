@@ -1,0 +1,6 @@
+Source: https://www.intercom.com/legal/data-processing-agreement
+Read: 2026-12-30T09:32:51.049Z, live page, rendered in Chromium.
+Date on the page: Effective November 4, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This DPA forms part of the Agreement and sets out the terms that apply when Customer Personal Data is processed by Intercom under the Agreement. The purpose of the DPA is to ensure such processing is conducted in accordance with applicable laws and with due respect for the rights and freedoms of individuals whose Personal Data is processed.

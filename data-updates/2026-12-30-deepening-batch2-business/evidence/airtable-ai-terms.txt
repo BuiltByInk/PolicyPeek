@@ -1,0 +1,8 @@
+Source: https://www.airtable.com/company/ai-terms
+Read: 2026-12-30T09:33:26.816Z, live page, rendered in Chromium.
+Date on the page: Last Updated: July 23, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+For workspaces on the Enterprise Scale or Business plan: Third-Party AI Providers will not (a) log Input or Output for human review, or (b) save or retain Input or Output.* Third-Party AI Providers may retain and use metadata associated with Airtable AI usage solely for billing, safety, and compliance purposes.
+
+For workspaces on the Free, Team, Pro, or Plus plan: Third-Party AI Providers may retain Input and Output for up to thirty (30) days for the purpose of safety and compliance moderation.* If Input or Output is confirmed through moderation to be prohibited (such as child sexual abuse material (CSAM) or other content that violates applicable law), such Input or Output may be retained for the duration necessary to comply with legal reporting obligations and regulatory requirements. In addition, Third-Party AI Providers may retain and use metadata associated with Airtable AI usage solely for billing, safety, and compliance purposes.
