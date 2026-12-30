@@ -1,0 +1,14 @@
+Source: https://www.highspot.com/product/security/
+Read: 2026-12-30T20:11:20.090Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Customer data is never stored, never shared, and never used to train third-party models.
+
+[…]
+
+Highspot is certified to meet global standards including SOC 2 Type II, ISO 27001, ISO 27701, GDPR, and the EU AI Act. With advanced governance controls and audit visibility, you stay compliant without slowing down GTM execution.
+
+[…]
+
+Highspot is part of Seismic. Together, we help go-to-market teams turn strategy into execution and drive measurable growth.

@@ -1,0 +1,22 @@
+Source: https://www.pendo.io/contract-center/customers/
+Read: 2026-12-30T20:13:48.921Z, live page, rendered in Chromium. The passage is inside a tab or FAQ answer, opened by clicking it.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+We apply GDPR principles across our global customer base. As your data processor, we rely on you to: 
+
+[…]
+
+Available data center locations:
+
+[…]
+
+European Economic Area
+
+[…]
+
+We train subscription-specific machine-learning models (non-generative) using your behavioral data in isolation of other customers' data. Typically, we train one model for each customer. In some cases, we train one model for each product feature for each customer.
+
+[…]
+
+The Customer model (and the related Customer data used with the model) is never shared with other customers or with third parties and such customer model is deleted upon deletion of customer's account. Additionally, note that this is only for the purpose of providing the services to you.
