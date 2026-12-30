@@ -1,0 +1,7 @@
+Source: https://www.smartsheet.com/ai
+Read: 2026-12-30T20:58:17.676Z, live page, rendered in Chromium.
+Only the lines used here. Not a full page capture.
+
+From question-and-answer panels on the same page:
+
+Is my data used to train third-party AI models? No. Your data never trains third-party foundation models, never mixes with other customers' data, and never leaves your control. This is a contractual guarantee, not just a policy.
