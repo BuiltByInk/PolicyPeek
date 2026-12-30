@@ -8,7 +8,7 @@
 | Tool | Verdict now | Recommendation |
 |---|---|---|
 | Tabnine | compliant | **Keep.** Recheck soon, because Tricentis now owns it |
-| Smartsheet | compliant | **Change to unrated.** Needs Elliot's approval |
+| Smartsheet | compliant | **Change to unrated.** Elliot agreed on 30 December 2026. The package isn't built yet |
 
 ### Tabnine: keep "compliant"
 
@@ -47,12 +47,16 @@ The verdict rests on this quote, captured on 27 December 2026 from `smartsheet.c
   combined or stripped of identifying details. System Data can be created by processing customer content.
 
 **The case for keeping "compliant":** "never mixes with other customers' data" and "never leaves your control" suggest no shared
-training. Neither says so directly.
+training. The privacy FAQs also say "System Data does not include or reveal Customer Content". None of these says directly that
+Smartsheet doesn't train its own AI on customer content.
+
+A second live read the same evening found the same thing. The Services Privacy Notice, which the FAQs point to, doesn't mention
+training AI models either way.
 
 "Not compliant" isn't supported either: no page read says Smartsheet trains its own models on customer content. "Unrated" is the
 verdict for a policy that doesn't make it clear.
 
-If approved, it needs its own package. The business row's training "no" uses the same missing quote, so it should change to
+The change needs its own package. The business row's training "no" uses the same missing quote, so it should change to
 unknown in that package too. Run batch 4 first: its guard stops if Smartsheet's verdict has changed.
 
 ## Method
