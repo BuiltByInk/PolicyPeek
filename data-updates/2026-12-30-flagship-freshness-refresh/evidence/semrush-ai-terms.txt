@@ -1,0 +1,7 @@
+Source: https://www.semrush.com/company/legal/semrush-artificial-intelligence-services-terms/
+Read: 2026-12-30T10:40:59.603Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none shown
+SHA-256 of the full rendered text: cfe695d4645031d5f9f618ebeaefbd612a8f6c98b6c987dc4ea2f44d3d3d4dd3
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Semrush does not train or develop its models, and does not allow its third-party providers to train or develop its models on User Input.

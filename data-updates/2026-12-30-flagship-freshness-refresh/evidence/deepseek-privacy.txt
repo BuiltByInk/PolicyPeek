@@ -1,0 +1,9 @@
+Source: https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html
+Read: 2026-12-30T10:42:49.354Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last Update: Feb 10, 2026
+SHA-256 of the full rendered text: 587a970abb894070304f65a0662405597b317b334d6425bdebced9104f9c4d99
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+To improve and develop the Services and to train and improve our technology, such as our machine learning models and algorithms. Including by monitoring interactions and usage across your devices, analyzing how people are using it, and training and improving our technology.
+
+the right to opt-out of using your Personal Data for training our models or optimizing our technologies.

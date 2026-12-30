@@ -1,0 +1,7 @@
+Source: https://www.copy.ai/terms-of-service
+Read: 2026-12-30T10:42:43.902Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last Updated: October 12th 2023
+SHA-256 of the full rendered text: 107ccc0e99c8cdd5b3880ad6bea87fa7056a4c110a7211124597907ccdafa9b4
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+(b) Permissions to Your User Content. By making any User Content available through the Services you hereby grant to Copy.AI, its licensors, and their affiliates a non-exclusive, transferable, perpetual, irrevocable, worldwide, royalty-free, fully paid-up license, with the right to sublicense, to use, host, store, copy, communicate, modify, create derivative works based upon, distribute, publish, publicly display, and publicly perform your User Content in connection with Copy.AI, its licensors, and their affiliate providing, operating, securing, and improving their services.

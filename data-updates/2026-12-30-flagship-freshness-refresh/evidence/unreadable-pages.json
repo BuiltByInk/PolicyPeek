@@ -1,0 +1,122 @@
+{
+  "note": "Every page this review could not use, as seen on 30 December 2026. Nothing here was worked around.",
+  "pages": [
+    {
+      "domain": "openai.com",
+      "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "landed_on": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "http_status": 403,
+      "title": "Just a moment...",
+      "read": "2026-12-30T10:40:29.397Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "openai.com",
+      "url": "https://openai.com/policies/row-privacy-policy/",
+      "landed_on": "https://openai.com/policies/row-privacy-policy/",
+      "http_status": 403,
+      "title": "Just a moment...",
+      "read": "2026-12-30T10:40:29.401Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "midjourney.com",
+      "url": "https://docs.midjourney.com/hc/en-us/articles/48067080311309-Public-Summary-of-Training-Content",
+      "landed_on": "https://docs.midjourney.com/hc/en-us/articles/48067080311309-Public-Summary-of-Training-Content",
+      "http_status": 403,
+      "title": "Just a moment...",
+      "read": "2026-12-30T10:40:35.552Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "midjourney.com",
+      "url": "https://docs.midjourney.com/hc/en-us/articles/42829949256205-AB2013-Documentation",
+      "landed_on": "https://docs.midjourney.com/hc/en-us/articles/42829949256205-AB2013-Documentation",
+      "http_status": 403,
+      "title": "Just a moment...",
+      "read": "2026-12-30T10:40:35.517Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "otter.ai",
+      "url": "https://help.otter.ai/hc/en-us/articles/25352082563863-Provide-feedback-to-Otter",
+      "landed_on": "https://help.otter.ai/hc/en-us/articles/25352082563863-Provide-feedback-to-Otter",
+      "http_status": 403,
+      "title": "Just a moment...",
+      "read": "2026-12-30T10:41:16.855Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "zoom.com",
+      "url": "https://www.zoom.com/en/trust/terms/",
+      "landed_on": "chrome-error://chromewebdata/",
+      "http_status": null,
+      "title": null,
+      "read": "2026-12-30T10:40:52.954Z",
+      "reason": "loads by way of zoom.us, which this session's network does not allow"
+    },
+    {
+      "domain": "zoom.com",
+      "url": "https://www.zoom.com/en/trust/privacy/privacy-statement/",
+      "landed_on": "chrome-error://chromewebdata/",
+      "http_status": null,
+      "title": null,
+      "read": "2026-12-30T10:40:52.971Z",
+      "reason": "loads by way of zoom.us, which this session's network does not allow"
+    },
+    {
+      "domain": "deepl.com",
+      "url": "https://www.deepl.com/en/privacy",
+      "landed_on": null,
+      "http_status": null,
+      "title": null,
+      "read": null,
+      "reason": "host not allowed by this session's network"
+    },
+    {
+      "domain": "deepl.com",
+      "url": "https://www.deepl.com/en/terms-of-use",
+      "landed_on": null,
+      "http_status": null,
+      "title": null,
+      "read": null,
+      "reason": "host not allowed by this session's network"
+    },
+    {
+      "domain": "github.com",
+      "url": "https://github.blog/changelog/2026-03-25-updates-to-our-privacy-statement-and-terms-of-service-how-we-use-your-data/",
+      "landed_on": null,
+      "http_status": null,
+      "title": null,
+      "read": null,
+      "reason": "github.blog is not allowed by this session's network; docs.github.com was used"
+    },
+    {
+      "domain": "github.com",
+      "url": "https://github.blog/news-insights/company-news/updates-to-github-copilot-interaction-data-usage-policy/",
+      "landed_on": null,
+      "http_status": null,
+      "title": null,
+      "read": null,
+      "reason": "github.blog is not allowed by this session's network; docs.github.com was used"
+    },
+    {
+      "domain": "remove.bg",
+      "url": "https://www.remove.bg/",
+      "landed_on": "https://www.canva.com/features/background-remover/?utm_source=removebg&utm_medium=acquisitions&utm_campaign=remove_bg_sunsetting",
+      "http_status": 403,
+      "title": "Just a moment...",
+      "read": "2026-12-30T10:43:53.207Z",
+      "reason": "home page redirects to Canva, then a bot check"
+    },
+    {
+      "domain": "remove.bg",
+      "url": "https://www.remove.bg/terms",
+      "landed_on": "https://www.canva.com/help/removebg-migrated-to-canva/?utm_source=removebg&utm_medium=acquisitions&utm_campaign=remove_bg_sunsetting",
+      "http_status": 403,
+      "title": "Just a moment...",
+      "read": "2026-12-30T10:43:16.622Z",
+      "reason": "terms page redirects to a Canva help page, then a bot check"
+    }
+  ]
+}

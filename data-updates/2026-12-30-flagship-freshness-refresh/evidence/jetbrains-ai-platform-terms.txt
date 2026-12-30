@@ -1,0 +1,10 @@
+Source: https://www.jetbrains.com/legal/docs/terms/jetbrains-ai-platform/
+Read: 2026-12-30T10:41:11.187Z, live page, rendered in headless Chromium, HTTP 200.
+Redirected from: https://www.jetbrains.com/legal/docs/terms/jetbrains-ai-service/
+Date on the page: Version 3.1, effective as of December 15, 2026
+SHA-256 of the full rendered text: 1b6bf7daccea7cad0de3d8e0c23765e4ea4331a16dad294a12ba519815702653
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+These JetBrains Air Platform Terms of Service (“Terms”) apply to Your use of JetBrains Air and any other JetBrains services that reference these Terms (collectively, “JetBrains Services”). The Terms constitute a legally binding agreement, and it is important that You read them carefully.
+
+We undertake that We will not use Your Inputs, Data, Outputs, and Suggestions to train any language models that generate code, text, or another type of data from which Your Inputs, Data, Outputs, or Suggestions could be extracted, unless You expressly agree to it.

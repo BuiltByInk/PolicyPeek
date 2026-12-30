@@ -1,0 +1,13 @@
+Source: https://www.anthropic.com/legal/privacy
+Read: 2026-12-30T10:40:30.011Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Effective Dec 10, 2026
+SHA-256 of the full rendered text: 9d17578d7000ab17ff15a47d0953b1d2263e4827b294375758d2bad8deeaef07
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Privacy Policy explains how we collect, use, disclose, and process your personal data when you use our website, Claude.ai, or other Anthropic products and services (the “Services”). This Privacy Policy does not apply to content that we process on behalf of customers of our business offerings, such as our Enterprise accounts. Our use of that data is governed by our customer agreements covering access to and use of those offerings.
+
+Data that our users or crowd workers provide, including Inputs and Outputs from our Services (unless users opt out)
+
+We may use your Inputs and Outputs to train and improve Anthropic AI models, unless you opt out through your account settings. Even if you opt-out, we will use Inputs and Outputs for model improvement when: (i) your conversations or account are flagged for safety review to improve our ability to detect harmful content, enforce our policies, or advance AI safety research, or (ii) you've explicitly reported the materials to us (for example via our feedback mechanisms). We may use automated systems, including AI models, to review activity across your conversations and account for potential harm.
+
+Deletion: the right to request that we delete personal data collected from you when you use our Services, subject to certain exceptions. You also are able to delete individual conversations, which will be removed immediately from your conversation history and automatically deleted from our back-end within 30 days. Learn more here.

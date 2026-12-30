@@ -1,0 +1,15 @@
+Source: https://slack.com/intl/en-gb/trust/data-management/privacy-principles
+Read: 2026-12-30T10:40:48.652Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none shown
+SHA-256 of the full rendered text: 206b5d2421a4b7bb5e0ae759ed19de5f57cf9a8872ee6cea661c49cd572f0e68
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Machine learning (ML) and artificial intelligence (AI) are useful tools that we use to enhance our product mission. We do not develop generative AI models using Customer Data. To develop predictive models for features such as emoji and channel recommendations, our systems analyse Customer Data (e.g. messages, content and files) submitted to Slack as well as Other Information (including usage information) as defined in our Privacy Policy and in your customer agreement. To ensure the privacy and security of Customer Data in this particular context, we have a few guiding principles:
+
+We offer customers a choice around these practices. If you want to exclude your Customer Data from helping to train Slack global models, you can opt out. If you opt out, Customer Data on your workspace will only be used to improve the experience on your own workspace and you will still enjoy all the benefits of our globally trained ML models without contributing to the underlying models.
+
+Contact us to opt out. If you want to exclude your Customer Data from Slack global models, you can opt out. To opt out, please have your org, workspace owners or primary owner contact our Customer Experience team at feedback@slack.com with your workspace/org URL and the subject line ‘Slack global model opt-out request’. We will process your request and respond once the opt-out has been completed.
+
+Slack takes privacy seriously and our confidentiality obligations as described in our customer agreements and privacy policy apply in each of these scenarios. Customers own their own Customer Data. Slack aggregates and disassociates Customer Data such that Slack’s use of Customer Data to update the Services will never identify any of our customers or individuals as the source of any of these improvements to any third party, other than to Slack’s affiliates or sub-processors.
+
+Slack will not use Customer Data to train generative AI models unless Customer provides affirmative opt-in consent. AI in Slack uses off-the-shelf LLMs where the models are not updated by and don’t in other ways retain Customer Data after a request to them. AI in Slack uses LLMs hosted within our secure cloud infrastructure (e.g. AWS) or uses them directly through their APIs. Customer Data stays in Slack’s trust boundary, and the providers of the LLM don’t have access to Customer Data. To be notified of changes to subprocessors, please sign up for updates on the trust and compliance web page.

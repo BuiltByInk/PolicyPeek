@@ -1,0 +1,13 @@
+Source: https://www.copy.ai/privacy-notice
+Read: 2026-12-30T10:40:54.289Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last Updated: November 27, 2023
+SHA-256 of the full rendered text: f71cee011688a8fa3da240e0ba56d98cd5e3972b88890586cbe37295cac0ba2c
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Data retention and deletion – We retain different types of Personal Data for different periods, depending on the purposes for processing the information, our legitimate business purposes as well as pursuant to legal requirements.
+
+• To improve, upgrade or enhance our Services;
+
+Our legitimate interests in protecting our Services from abuse, fraud, or security risks, or in developing,     improving, or promoting our Services. This may include the processing of account information, Content, and Technical Information.
+
+We retain different types of Personal Data for different periods, depending on the purposes for processing such information, our legitimate business purposes as well as pursuant to legal requirements under the applicable laws.

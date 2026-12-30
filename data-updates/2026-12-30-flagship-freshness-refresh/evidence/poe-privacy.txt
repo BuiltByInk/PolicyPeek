@@ -1,0 +1,13 @@
+Source: https://poe.com/pages/privacy
+Read: 2026-12-30T10:41:05.154Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last updated: Dec 10, 2026
+SHA-256 of the full rendered text: ddaba34aeb08db9457ea66e3c41f61acd8c461082dd941978b7ae8184f42e375
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Interactions with bots and apps on Poe. Our third party AI model providers and third party developers may receive details about your interactions with bots and apps on Poe (including the contents of your chats and photos or documents you upload) to provide and generally improve their services, which they may process in their legitimate business interests, or based on the settings in your Poe account. For example, if you use Poe’s memory feature, Poe will remember helpful context from your interactions with bots or apps powered by model providers and share that memory with other model providers you interact with on Poe, making responses to chats more personalized and relevant.
+
+Your Poe user account information (e.g., username and email) is not shared with AI model providers or developers, unless you interact with other users in a group chat, in which case AI model providers and developers may receive limited personally identifiable information to help them distinguish between users. Developers that create bots and apps on Poe using APIs may view and store your chats on their servers to train their models. We may use your interactions on Poe to provide you a personalized experience, such as recommending other bots or apps to explore or topics to discuss.
+
+Opt-out search: every line with "opt out" or "opt in" on this page (0).
+
+None.
