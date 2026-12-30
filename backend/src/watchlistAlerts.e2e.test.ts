@@ -169,6 +169,49 @@ describe.skipIf(!DatabaseSync)("Watchlist change alerts and the Monthly Verdict-
     expect(sentSlack).toHaveLength(1);
   });
 
+  it("emails the opt-out link when the new verdict is that you can opt out, from the consumer terms only", async () => {
+    const policy = (id: number, url: string | null) =>
+      db.prepare("INSERT OR REPLACE INTO tool_policy_facts (tool_id, opt_out_url, source_url, last_verified_at) VALUES (?, ?, 'https://claude.com/p', '2026-12-20')").run(id, url);
+    const tier = (id: number, name: string, url: string) =>
+      db.prepare("INSERT INTO tool_tier_facts (tool_id, tier, opt_out_url, source_url, last_verified_at) VALUES (?, ?, ?, 'https://claude.com/p', '2026-12-20')").run(id, name, url);
+    db.prepare("INSERT OR IGNORE INTO watchlist_items (watchlist_id, domain) VALUES (1, 'claude.com')").run();
+    const flip = async (to: string) => {
+      db.prepare("UPDATE tools SET compliance_status = ? WHERE domain = 'claude.com'").run(to);
+      sentEmails = [];
+      await dispatchWatchlistChangeAlerts(env);
+      expect(sentEmails).toHaveLength(1);
+      return sentEmails[0].text;
+    };
+
+    tier(2, "business_team", "https://claude.com/business-opt-out");
+    expect(await flip("compliant_with_caveats")).not.toContain("How to opt out");
+    expect(await flip("compliant")).not.toContain("How to opt out");
+
+    tier(2, "consumer_free", "https://claude.com/settings");
+    expect(await flip("compliant_with_caveats")).toContain("\n\nHow to opt out: https://claude.com/settings\nTool report: https://getpolicypeek.com/tools/claude.com/\n");
+    expect(await flip("not_compliant")).not.toContain("How to opt out");
+
+    policy(2, "https://claude.com/first");
+    expect(await flip("compliant_with_caveats")).toContain("How to opt out: https://claude.com/first\n");
+    await flip("compliant");
+
+    policy(2, "https://claude.com/x\nTool report: https://evil.example/");
+    expect(await flip("compliant_with_caveats")).not.toContain("evil.example");
+    await flip("compliant");
+
+    // No facts tables: the alert still goes out.
+    db.exec("DROP TABLE tool_tier_facts");
+    expect(await flip("compliant_with_caveats")).not.toContain("How to opt out");
+  });
+
+  it("ends a long summary on a whole word", async () => {
+    db.prepare("UPDATE tools SET summary = ?, compliance_status = 'not_compliant' WHERE domain = 'openai.com'").run("sentence ".repeat(60));
+    await dispatchWatchlistChangeAlerts(env);
+    const summary = /^Summary: (.*)$/m.exec(sentEmails[0].text)![1];
+    expect(summary).toMatch(/ sentence…$/);
+    expect(summary.length).toBeLessThanOrEqual(300);
+  });
+
   it("sends the Monthly Verdict-Change Summary with and without changes, and shows which tools were not checked", async () => {
     db.prepare("UPDATE tools SET last_checked_at = '2026-11-20T00:00:00Z' WHERE domain = 'claude.com'").run();
     db.prepare("INSERT INTO watchlist_items (watchlist_id, domain) VALUES (1, 'unlisted.example')").run();

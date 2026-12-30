@@ -1,5 +1,5 @@
 import type { Env } from "./index";
-import { cleanText } from "./textUtil";
+import { cleanText, cutAtWord } from "./textUtil";
 import { VERDICT_LABELS, verdictLabel } from "./verdictLabels";
 import {
   TIMED_OUT,
@@ -24,6 +24,7 @@ const NOT_A_REPEAT = `NOT EXISTS (
 
 interface PendingChangeAlertRow extends WebhookColumns {
   changelog_id: number;
+  tool_id: number;
   old_status: string;
   new_status: string;
   note: string | null;
@@ -227,7 +228,37 @@ export function customerNote(note: string | null): string | null {
   return note.replace(/\b(?:not_compliant|compliant_with_caveats|shared_domain_unverified|not_ai_tool)\b/g, (code) => `"${VERDICT_LABELS[code]}"`);
 }
 
-export function formatChangeAlertText(row: PendingChangeAlertRow, baseUrl: string): { subject: string; body: string } {
+/**
+ * The opt-out page for each tool id whose new verdict is "you can opt out". The verdict is
+ * about the default consumer terms, so only facts for those are used, never another plan's.
+ * An alert matters more than its link: if this lookup fails, the emails go out without one.
+ */
+async function optOutUrls(env: Env, rows: PendingChangeAlertRow[]): Promise<Map<number, string>> {
+  const ids = [...new Set(rows.filter((r) => r.new_status === "compliant_with_caveats").map((r) => r.tool_id))];
+  const urls = new Map<number, string>();
+  if (ids.length === 0) return urls;
+  try {
+    const { results } = await env.DB.prepare(
+      `SELECT t.id AS tool_id, COALESCE(f.opt_out_url, c.opt_out_url) AS url
+         FROM tools t
+         LEFT JOIN tool_policy_facts f ON f.tool_id = t.id
+         LEFT JOIN tool_tier_facts c ON c.tool_id = t.id AND c.tier = 'consumer_free'
+        WHERE t.id IN (SELECT value FROM json_each(?))
+          AND t.compliance_status = 'compliant_with_caveats'`,
+    )
+      .bind(JSON.stringify(ids))
+      .all<{ tool_id: number; url: string | null }>();
+    for (const { tool_id, url } of results) {
+      // One line of plain text in an email: a real https address, with nothing that could break the line.
+      if (url && /^https:\/\/[^\s<>"]+$/.test(url) && URL.canParse(url)) urls.set(tool_id, url);
+    }
+  } catch {
+    console.warn("[alerts] opt-out links unavailable");
+  }
+  return urls;
+}
+
+export function formatChangeAlertText(row: PendingChangeAlertRow, baseUrl: string, optOutUrl: string | null = null): { subject: string; body: string } {
   const toolUrl = `${baseUrl}/tools/${encodeURIComponent(row.domain)}/`;
   const changesUrl = `${baseUrl}/changes/`;
   const subject = `[PolicyPeek Alert] ${row.tool_name} (${row.domain}) changed from "${verdictLabel(row.old_status)}" to "${verdictLabel(row.new_status)}"`;
@@ -239,11 +270,12 @@ export function formatChangeAlertText(row: PendingChangeAlertRow, baseUrl: strin
     `New verdict: ${verdictLabel(row.new_status)}`,
     `Recorded at: ${row.changed_at}`,
   ];
-  if (row.tool_summary) lines.push(`Summary: ${cleanText(row.tool_summary, 300)}`);
+  if (row.tool_summary) lines.push(`Summary: ${cutAtWord(row.tool_summary, 300)}`);
   const note = customerNote(row.note);
-  if (note) lines.push(`Change note: ${cleanText(note, 300)}`);
+  if (note) lines.push(`Change note: ${cutAtWord(note, 300)}`);
+  lines.push("");
+  if (optOutUrl) lines.push(`How to opt out: ${optOutUrl}`);
   lines.push(
-    "",
     `Tool report: ${toolUrl}`,
     `Public change log: ${changesUrl}`,
     "",
@@ -265,6 +297,7 @@ export async function dispatchWatchlistChangeAlerts(
 
   const { results } = await env.DB.prepare(
     `SELECT cl.id AS changelog_id,
+            cl.tool_id,
             cl.old_status,
             cl.new_status,
             cl.note,
@@ -298,10 +331,11 @@ export async function dispatchWatchlistChangeAlerts(
 
   result.checked = results.length;
 
+  const optOut = await optOutUrls(env, results);
   const stalled = new Set<number>();
   for (const row of results) {
     const refKey = `changelog:${row.changelog_id}`;
-    const { subject, body } = formatChangeAlertText(row, baseUrl);
+    const { subject, body } = formatChangeAlertText(row, baseUrl, optOut.get(row.tool_id));
     const message: WebhookMessage = {
       event: "verdict_changed",
       id: `${row.watchlist_id}:${refKey}`,

@@ -42,8 +42,12 @@ export const COPILOT_CHANGE = {
 
 const label = (s: Status) => VERDICTS.find((v) => v.status === s)!.label;
 const reportUrl = (c: SampleChange) => `${SITE}/tools/${encodeURIComponent(c.domain)}/`;
-/** Like the backend's cleanText(value, 300): one line, cut at 300 characters. */
-const cut = (s: string) => [...s.replace(/\s+/g, " ").trim()].slice(0, 300).join("");
+/** Like the backend's cutAtWord(value, 300): one line, ending on a whole word. */
+function cut(s: string): string {
+  const points = [...s.replace(/\s+/g, " ").trim()];
+  if (points.length <= 300) return points.join("");
+  return `${points.slice(0, 300).join("").replace(/\s\S*$/, "").replace(/[\s.,;:—–-]+$/, "")}…`;
+}
 
 const subject = (c: SampleChange) => `[PolicyPeek Alert] ${c.name} (${c.domain}) changed from "${label(c.from)}" to "${label(c.to)}"`;
 
@@ -59,6 +63,7 @@ export function alertEmail(c: SampleChange): { subject: string; body: string } {
       `Recorded at: ${c.changedAt}`,
       `Summary: ${cut(c.summary)}`,
       "",
+      `How to opt out: ${COPILOT_CHANGE.optOutUrl}`,
       `Tool report: ${reportUrl(c)}`,
       `Public change log: ${SITE}/changes/`,
       "",
@@ -77,7 +82,6 @@ export const sampleChange = (tool: { name: string; domain: string; summary?: str
   from: "compliant",
   to: "compliant_with_caveats",
   changedAt: `${COPILOT_CHANGE.effective}T03:30:00.000Z`,
-  // The card's summary up to the business-plan sentence. The email has room for 300 characters.
-  summary: (tool.summary ?? "").split(" GitHub says ")[0]!,
+  summary: tool.summary ?? "",
   watchlist: SAMPLE_WATCHLIST,
 });

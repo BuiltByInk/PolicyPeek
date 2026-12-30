@@ -12,6 +12,14 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-30: Opt-out link in alert emails (built and tested locally, not deployed)
+
+- **Alert emails:** when the new verdict is "Trains by default, you can opt out", the email has a "How to opt out" link if we hold
+  one for the consumer terms. If the lookup fails, the alert still goes out. Slack, Teams, Discord and webhooks are unchanged.
+- **Long summaries and change notes** in those emails end on a whole word with an ellipsis. They used to stop mid-word.
+- **`/pricing/`:** the sample email matches the new format.
+- **`/privacy/`:** the line about badge emails to companies names privacy@, security@, hello@ and partnerships@ addresses.
+
 ## 2026-12-30: Conversion polish (built and tested locally, not deployed)
 
 - **Homepage:** a three-step path under the hero: free lookup, free repo check on `/stack/`, then Starter ($29) or Pro ($89)

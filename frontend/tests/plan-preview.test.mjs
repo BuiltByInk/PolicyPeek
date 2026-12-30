@@ -42,14 +42,15 @@ test("the sample alert is word for word what the backend sends", async () => {
 
   const c = sampleChange(copilot);
   const row = { tool_name: c.name, domain: c.domain, old_status: c.from, new_status: c.to, changed_at: c.changedAt, tool_summary: c.summary, note: null, watchlist_name: c.watchlist };
-  const real = formatChangeAlertText(row, "https://getpolicypeek.com");
+  const real = formatChangeAlertText(row, "https://getpolicypeek.com", COPILOT_CHANGE.optOutUrl);
+  // The catalog really has this link for the free plan, so a real email would carry it.
+  const free = JSON.parse(readFileSync(join(dist, "stack/evaluations.json"), "utf8")).contexts.consumer_free.find((t) => t.domain === c.domain);
+  assert.equal(copilot.policy_facts.opt_out_url ?? free.opt_out_url, COPILOT_CHANGE.optOutUrl);
   assert.deepEqual(alertEmail(c), real);
   // Slack: *subject*, the watchlist, then the tool's page.
   const slack = readFileSync(join(FRONTEND, "../backend/src/webhooks.ts"), "utf8");
   assert.ok(slack.includes('case "verdict_changed": return { text: `*${m.subject}*\\nWatchlist: ${m.watchlist.name}\\n${toolUrl(m, m.change.domain)}` };'));
   assert.deepEqual(alertSlack(c), { title: real.subject, lines: ["Watchlist: Primary AI Stack", "https://getpolicypeek.com/tools/github.com/"] });
-  assert.match(c.summary, /\.$/);
-  assert.ok([...c.summary].length <= 300, "the summary isn't cut off");
   assert.ok(decode(preview).includes(real.subject));
   assert.ok(decode(preview).includes(real.body));
 });
@@ -62,7 +63,7 @@ test("the sample shows a sourced change, and says what is not in a real alert", 
   for (const s of [COPILOT_CHANGE.before.quote, COPILOT_CHANGE.after.quote]) assert.ok(decode(preview).includes(s));
   for (const u of [COPILOT_CHANGE.before.source, COPILOT_CHANGE.after.source, COPILOT_CHANGE.optOutUrl]) assert.ok(preview.includes(`href="${u}"`), u);
   assert.match(preview, /We weren't sending alerts then/);
-  assert.match(preview, /This comparison isn't part of the message/);
+  assert.match(preview, /The before and after quotes aren't part of the message/);
 });
 
 test("the board and AI-PBOM samples are labelled, and name the plan they come with", () => {
