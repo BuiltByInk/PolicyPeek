@@ -76,6 +76,10 @@ database_id = "1c15b227-8642-4642-9301-b1e8598a966a"
 #   PBOM_SIGNING_KID           id of that key
 #   PBOM_SIGNING_PUBLIC_JWKS   JSON array of public JWKs, current key first
 
+# Slack slash command, POST /v2/slack/command (src/v2/slackCommand.ts). Elliot sets this
+# as a Worker secret, never here. Without it the endpoint answers 503.
+#   SLACK_SIGNING_SECRET       the Slack app's Signing Secret (Basic Information page)
+#
 # Per-client limits for API v2 (src/clientRateLimit.ts). Counted per IP (IPv6: per
 # /64) in each Cloudflare location, and approximate by design. They replace no
 # other limit: /v1/check keeps its own daily cap. period must be 10 or 60, and

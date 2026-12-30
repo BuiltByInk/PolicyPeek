@@ -6,7 +6,7 @@
 // with backend/src/rateLimit.ts (IP purge at 03:30 UTC),
 // backend/src/v2/unknownDemand.ts (domain counts and their purge), backend/wrangler.toml
 // (invocation_logs = false), backend/src/customerAuth.ts, billing.ts, apiKeys.ts, watchlist.ts and
-// webhooks.ts (customer accounts), src/lib/githubRepo.ts (repo scan), the Cloudflare Web Analytics beacon in
+// webhooks.ts (customer accounts), backend/src/v2/slackCommand.ts (Slack command), src/lib/githubRepo.ts (repo scan), the Cloudflare Web Analytics beacon in
 // layouts/Layout.astro, and, once they ship, workers/outreach (emails, replies,
 // suppression, retention purge) and workers/policy-watcher (policy snapshots).
 // Do not claim ICO registration unless confirmed.
@@ -14,7 +14,7 @@ import Layout from "../layouts/Layout.astro";
 import { orgRef, SITE } from "../siteEntity";
 const title = "Privacy notice";
 const description = "What personal data PolicyPeek handles (site, extension, optional accounts, emails to companies and policy snapshots), why, how long it's kept, and your rights.";
-const updated = "25 December 2026";
+const updated = "30 December 2026";
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebPage",
@@ -22,7 +22,7 @@ const jsonLd = {
   description,
   url: `${SITE}/privacy/`,
   inLanguage: "en-GB",
-  dateModified: "2026-12-25",
+  dateModified: "2026-12-30",
   publisher: orgRef,
 };
 ---
@@ -110,6 +110,16 @@ const jsonLd = {
       first and last dates. We don't record who asked. We delete a domain about
       14 days after it was asked about if that happened only once, and otherwise
       about 90 days after the last request. The extension's lookups aren't counted.
+    </li>
+    <li>
+      When our Slack command (<code>/policypeek</code>) launches: each time
+      someone uses it, Slack will send us what they typed, along with details
+      such as their user ID and name, workspace and channel. We'll use the text
+      to answer and the workspace ID briefly to limit how many lookups one
+      workspace can send. We won't store or log any of it. We rely on our
+      legitimate interest in answering the request and preventing abuse (UK GDPR
+      Article 6(1)(f)). If you add <code>share</code>, the answer is posted to the
+      channel for everyone there to see.
     </li>
     <li>
       Our own application logs don't record IP addresses. Cloudflare, which hosts
@@ -341,4 +351,5 @@ const jsonLd = {
     If this notice changes in a way that matters, we'll update the date at the
     top and say what changed.
   </p>
+  <p>30 December 2026: added how our planned Slack command will handle data.</p>
 </Layout>
