@@ -1,9 +1,10 @@
 # Consistency warnings and unrated tools: live re-check, 30 December 2026
 
 Vendor pages were read live on 30 December 2026 (UTC) in a browser. The quoted lines are in
-`data-updates/2026-12-30-consistency-and-unrated-audit/evidence/`. The proposed changes are in that folder, held for Elliot.
+`data-updates/2026-12-30-consistency-and-unrated-audit/evidence/`. The changes are in that folder. Elliot approved them on
+30 December 2026, including Cursor. They are not applied yet.
 
-Result: 27 tools checked, 7 cards updated, 1 verdict change proposed (Cursor), 6 of 12 warnings cleared.
+Result: 27 tools checked, 7 cards updated, 1 verdict change (Cursor), 6 of 12 warnings cleared.
 
 ## The 12 consistency warnings
 
@@ -12,7 +13,7 @@ the vendor says its opt-out covers, so a page that names no plan leaves it uncle
 
 | Tool | Finding | Result |
 |---|---|---|
-| HeyGen | **Real mismatch.** Terms (22 Dec 2026) give the opt-out to paid plans only. The privacy policy, same date, names no plan. | Set to paid, text rewritten, verdict kept. Needs a decision on free accounts. |
+| HeyGen | **Real mismatch.** Terms (22 Dec 2026) give the opt-out to paid plans only. The privacy policy, same date, names no plan. | Set to paid, text rewritten, verdict kept. Elliot agreed on 30 December. |
 | Freshdesk | **Stale wording.** Terms replaced on 14 Dec 2026. The opt-out is still there. No free plan. | Set to business, text rewritten |
 | ElevenLabs | **Stale wording.** Quote changed slightly. Terms give the opt-out to free and paid users. | Set to free, text updated |
 | HubSpot | Missing fact. Settings page says "All products and plans". | Set to free |
@@ -28,14 +29,14 @@ the vendor says its opt-out covers, so a page that names no plan leaves it uncle
 ### Asana needs a closer look
 
 The opt-out on Asana's card covers "LLM analysis". The same page separately describes using metadata for its own machine learning,
-and doesn't clearly say the opt-out covers that. If it doesn't, the verdict might be `not_compliant`. This is a
-judgement for Elliot, or a question for Asana. Nothing was changed.
+and doesn't clearly say the opt-out covers that. If it doesn't, the verdict might be `not_compliant`. Nothing was
+changed, and Elliot agreed on 30 December to leave it. Asking Asana would settle it.
 
 ## The 15 "Policy unclear" tools
 
 | Tool | What the live pages say | Result |
 |---|---|---|
-| Cursor | Terms: no training "UNLESS YOU’VE EXPLICITLY AGREED". The privacy policy agrees, with exceptions for security review and feedback. | **Propose `compliant`** |
+| Cursor | Terms: no training "UNLESS YOU’VE EXPLICITLY AGREED". The privacy policy agrees, with exceptions for security review and feedback. | **`compliant`**, approved by Elliot |
 | Canva | Policy (11 Dec 2026) says it may train on content and that you can manage this. It doesn't state the default. | Stay unrated |
 | Brex | Rules out training "third-party AI models". Silent on Brex's own. | Stay unrated |
 | Ramp | Pages disagree: "AI models never train on or view your data", but also models trained on "aggregated and masked customer data" (2024 post). | Stay unrated |

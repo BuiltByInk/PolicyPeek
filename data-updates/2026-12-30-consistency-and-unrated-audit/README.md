@@ -1,13 +1,15 @@
 # Consistency warnings and "Policy unclear" re-check, 30 December 2026
 
-**HELD, for Elliot to approve.** Nothing here has been run on any D1, and the live site is unchanged.
-It updates 7 cards. **One verdict changes: Cursor, from "Policy unclear" to `compliant`.** That reverses your 13 December
-decision, so please read the next section first.
+**Approved by Elliot on 30 December 2026, not applied yet.** Nothing here has been run on any D1, and the live site is unchanged.
+It updates 7 cards. **One verdict changes: Cursor, from "Policy unclear" to `compliant`.** That reverses the 13 December
+decision. The reasons are in the next section.
 
 Every quote comes from the vendor's own live page, read on 30 December 2026 (UTC). Results for all 27 tools checked,
 including the 20 left alone, are in `research/2026-12-30-consistency-and-unrated-audit.md`.
 
-## Please decide: Cursor
+## Cursor: approved
+
+Elliot approved this change on 30 December 2026, because the terms are an explicit opt-in promise.
 
 Cursor's terms (updated 3 September 2026, https://cursor.com/terms-of-service, section 1.3) say:
 
@@ -28,7 +30,7 @@ The terms and privacy policy do.
 - A governance page mentions "personal accounts (which might not have Privacy Mode enabled)".
 - If Privacy Mode starts off for some people, the pages don't show what counts as their explicit agreement.
 
-The new card text tells people to check the setting. To leave Cursor unclear, remove `cursor.com` from `CHANGES` in
+The new card text tells people to check the setting. To drop the change and leave Cursor unclear, remove `cursor.com` from `CHANGES` in
 `sources.mjs`. `LINKED_TIER` and the Cursor checks in `generate.mjs` and the test have to go too, so ask an agent to do it.
 
 ## What changes
@@ -45,7 +47,9 @@ The new card text tells people to check the setting. To leave Cursor unclear, re
 
 All seven get today's check date and today's quotes. The consistency check goes from 12 warnings to 6.
 
-## Please check these
+## Other judgement calls
+
+Elliot decided on 30 December 2026 to keep HeyGen's verdict with the clearer wording, and to leave Asana unchanged.
 
 - **HeyGen is a real mismatch, not stale wording.** Its terms give an opt-out for paid plans only. On the Free Plan they
   let HeyGen train on eligible content and pass it to third parties to train their models, and name no opt-out. Its privacy
