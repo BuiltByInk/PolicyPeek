@@ -1,0 +1,6 @@
+Source: https://www.cockroachlabs.com/cloud-terms-and-conditions/data-processing-addendum/
+Read: 2026-12-30T20:12:00.076Z, live page, rendered in Chromium.
+Date on the page: Last Updated February 7, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Upon termination of this Agreement, Cockroach Labs will delete the Personal Data as soon as reasonably practicable and no later than thirty (30) days following such termination and Company may download the Personal Data any time prior to it being deleted. Notwithstanding the foregoing, Cockroach Labs may retain Personal Data beyond termination solely if, and for so long as, such Personal Data must be retained in order to comply with applicable law.

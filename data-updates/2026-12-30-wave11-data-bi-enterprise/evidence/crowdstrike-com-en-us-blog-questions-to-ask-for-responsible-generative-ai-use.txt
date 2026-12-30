@@ -1,0 +1,6 @@
+Source: https://www.crowdstrike.com/en-us/blog/questions-to-ask-for-responsible-generative-ai-use/
+Read: 2026-12-30T20:15:30.615Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Charlotte AI uses LLMs in two principal ways: first, to semantically understand user questions and identify how to use the Falcon platform to obtain the answers needed, and second, to decide how to present and summarize findings to users. To perform these tasks, Charlotte AI’s LLMs are trained on the product documentation and APIs of the CrowdStrike Falcon® platform. This makes Charlotte AI an expert in the Falcon platform, endowed with the ability to query and extract data from the many modules and APIs of the platform.

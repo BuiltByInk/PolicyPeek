@@ -1,0 +1,6 @@
+Source: https://www.mongodb.com/docs/voyageai/management/model-training-data/
+Read: 2026-12-30T20:15:22.706Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+MongoDB can collect the data that you send to the Atlas Embedding and Reranking API and use it to improve Voyage AI models. You manage this setting for your organization from the Organization Settings page in the Atlas UI.

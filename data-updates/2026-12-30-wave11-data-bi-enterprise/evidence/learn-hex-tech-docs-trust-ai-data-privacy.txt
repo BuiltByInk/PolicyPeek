@@ -1,0 +1,16 @@
+Source: https://learn.hex.tech/docs/trust/ai-data-privacy
+Read: 2026-12-30T20:11:06.028Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+AI training opt-out​
+
+Depending on your plan, Hex may use data from your AI sessions to improve Hex's AI features. You can opt out of this at any time in Settings > AI & agents without disabling AI features. See your applicable Terms of Service for details.
+
+[…]
+
+Hex's LLM providers do not train on customer data. By default, Hex's LLM providers operate under a zero data retention policy. Certain advanced models require the model provider to retain prompts and outputs for a limited period for safety and security monitoring purposes. These models are only available when enabled by a workspace Admin. Retained data is not used for training and is automatically deleted at the end of the applicable retention period. Retention periods are dictated by the model provider and may vary by model. Hex's use of AI session data to improve its AI features is governed by your applicable Terms of Service. Hex does not disclose customer data to other customers.
+
+[…]
+
+AI training opt-out

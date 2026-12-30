@@ -1,0 +1,12 @@
+Source: https://www.mongodb.com/docs/atlas/tutorial/manage-organization-settings/
+Read: 2026-12-30T20:15:22.782Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+For requests that you send directly to the self-serve Atlas Embedding and Reranking API, you can opt out from your prompts and generations being used to train Voyage models in your dashboard settings. You must have a valid payment method on file in your self-serve account to manage this setting.
+
+For sales-sold Atlas Embedding and Reranking API customers, and for all requests that you send to MongoDB database features such as Automated embeddings and Native reranking, we do not use your data to train Voyage models.
+
+[…]
+
+Toggle the button next to Help Improve Voyage AI Models.

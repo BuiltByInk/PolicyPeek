@@ -1,0 +1,16 @@
+Source: https://planetscale.com/docs/how-we-use-ai
+Read: 2026-12-30T20:15:39.080Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Postgres index recommendations use a large language model to interpret query patterns and identify potential indexes that could improve performance of those patterns. The prompt sent to the LLM includes one or more query patterns and one or more table schemas. Query patterns and table schemas include the names of tables and columns, but not any actual row data. This process runs automatically on each database each night.
+
+[…]
+
+Google Gemini encrypts all communication in transit, does not use prompts for training, and retains prompts only long enough to screen for abuse.
+
+Anthropic and OpenAI do not train on customer data. We send requests to them with our own provider keys through Cloudflare AI Gateway. Cloudflare does not train on customer data or retain it for other purposes.
+
+[…]
+
+We understand that not every customer wants to use AI. You can disable the LLM-based features for all the databases in your account or organization on the organization settings page. Insights Agent has its own organization setting, separate from the LLM setting. It is on by default, and organization administrators can turn it on or off on the organization settings page. Insights Agent requires LLM usage, so turning off LLM usage also turns off Insights Agent.

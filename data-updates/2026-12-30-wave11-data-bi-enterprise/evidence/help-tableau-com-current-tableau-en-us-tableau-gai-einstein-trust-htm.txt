@@ -1,0 +1,14 @@
+Source: https://help.tableau.com/current/tableau/en-us/tableau_gai_einstein_trust.htm
+Read: 2026-12-30T20:11:28.509Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Zero-data retention: Prompts, metadata, data samples, and generated outputs are never retained by third-party model providers (such as Anthropic on AWS Bedrock) or used to train foundation models.
+
+[…]
+
+Techniques like this ensure our products adopt generative AI in a trusted manner. At the same time, your customer data isn’t used to train any global model.
+
+[…]
+
+Tableau Server: The prompt doesn’t use the Einstein Trust Layer. Tableau Studio sends your request and a small random sample of values per field directly to your organization’s LLM provider. PII protection, data retention, and security are governed by your agreement with that provider.

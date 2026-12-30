@@ -1,0 +1,6 @@
+Source: https://www.alteryx.com/trust
+Read: 2026-12-30T20:11:27.743Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Alteryx has implemented a global privacy program to address the needs of its users, customers, and partners. With respect to any personal data collected and used by Alteryx in our relationship with users (e.g., via Alteryx Community, events or certification training), Alteryx will comply with applicable data protection law, including the GDPR and CCPA, consistent with the obligations and representations set out in its published Privacy Policy and, with respect to customer data, our DPA.

@@ -1,0 +1,10 @@
+Source: https://temporal.io/security
+Read: 2026-12-30T20:12:05.299Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+The Data Converter allows you to employ client-side encryption so that your data is encrypted in accordance with your requirements before it ever leaves your environment and then transparently decrypted upon return.
+
+[…]
+
+Our DPA reflects the requirements of GDPR.

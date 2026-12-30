@@ -1,0 +1,6 @@
+Source: https://planetscale.com/docs/insights-agent
+Read: 2026-12-30T20:11:09.942Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Insights Agent sends code from the connected repository, query patterns, and schema information to third-party LLM providers. This data isn’t used to train models. See How PlanetScale uses AI.

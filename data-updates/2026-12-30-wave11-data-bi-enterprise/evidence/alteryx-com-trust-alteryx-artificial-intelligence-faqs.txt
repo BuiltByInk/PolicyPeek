@@ -1,0 +1,10 @@
+Source: https://www.alteryx.com/trust/alteryx-artificial-intelligence-faqs
+Read: 2026-12-30T20:13:35.252Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+We do not train our AI models on customer data or personal data collected from users of our software.
+
+[…]
+
+Your prompt is sent to the applicable third-party LLM to generate a response. Ask Alteryx and Alteryx Agents use Google Gemini through a global endpoint. Alteryx-side processing occurs in the applicable Alteryx One region, but model inference may occur outside that region. Alteryx does not guarantee in-region model inference. Please refer to the data handling information provided by that third party.

@@ -1,0 +1,10 @@
+Source: https://docs.getdbt.com/docs/dbt-ai/dbt-ai-faqs
+Read: 2026-12-30T20:13:35.168Z, live page, rendered in Chromium.
+Date on the page: Last updated on Dec 17, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+dbt Wizard stores your conversation history — including your prompts, responses, and any query results returned during your session — so you can revisit past chats. Conversation history is retained for 90 days; feedback you submit on a dbt Wizard conversation is retained for 400 days. You can delete your conversation history or feedback at any time in the product.
+
+[…]
+
+No. dbt does not use customer content processed by dbt Wizard — including warehouse query results, prompts, or conversation history — for AI model training. Our terms with AI providers prevent training on the provider side as well.
