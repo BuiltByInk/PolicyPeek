@@ -1,0 +1,65 @@
+{
+  "card": {
+    "compliance_status": "compliant",
+    "trains_on_user_data": false,
+    "opt_out_available": false,
+    "source_urls": [
+      "https://www.smartsheet.com/enterprise-grade-security",
+      "https://www.smartsheet.com/trust"
+    ],
+    "last_checked_at": "2026-12-27T12:00:00.000Z",
+    "shared_domain": false,
+    "auto_published": false,
+    "manual_override": true,
+    "summary": "Smartsheet's security page asks \"Does Smartsheet use customer data to train AI models?\" and answers: \"No, we do not.\" It adds: \"Smartsheet will never use your information to train our LLM providers’ models, nor do we aggregate or share your data across customers.\" Its Trust Center covers only outside companies' models. You can choose to store data in the US, EU or Australia."
+  },
+  "facts": {
+    "trains_by_default": "no",
+    "opt_out_method": "Not applicable (does not train by default)",
+    "opt_out_url": null,
+    "opt_out_available_on": "not_applicable",
+    "retention_period": null,
+    "retention_days": null,
+    "zero_data_retention_offered": "unclear",
+    "business_plan_differs": "unclear",
+    "business_plan_note": null,
+    "source_url": "https://www.smartsheet.com/enterprise-grade-security",
+    "last_verified_at": "2026-12-27"
+  },
+  "facts_evidence": {
+    "trains_by_default": {
+      "quote": "Does Smartsheet use customer data to train AI models? […] No, we do not. […] Smartsheet will never use your information to train our LLM providers’ models, nor do we aggregate or share your data across customers.",
+      "url": ["https://www.smartsheet.com/enterprise-grade-security"],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  },
+  "tier": {
+    "trains_by_default": "no",
+    "opt_out_available": "not_applicable",
+    "opt_out_method": null,
+    "opt_out_url": null,
+    "zero_data_retention": "unclear",
+    "retention_days": null,
+    "retention_note": "Your content is deleted within 180 days of the contract ending",
+    "dpa_available": "yes",
+    "dpa_url": "https://www.smartsheet.com/legal/DPA",
+    "eu_data_residency": "yes",
+    "source_url": "https://www.smartsheet.com/enterprise-grade-security",
+    "last_verified_at": "2026-12-27"
+  },
+  "tier_evidence": {
+    "trains_by_default": {
+      "quote": "Does Smartsheet use customer data to train AI models? […] No, we do not. […] Smartsheet will never use your information to train our LLM providers’ models, nor do we aggregate or share your data across customers.",
+      "url": ["https://www.smartsheet.com/enterprise-grade-security"],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    },
+    "opt_out_available": {
+      "quote": "Does Smartsheet use customer data to train AI models? […] No, we do not. […] Smartsheet will never use your information to train our LLM providers’ models, nor do we aggregate or share your data across customers.",
+      "url": ["https://www.smartsheet.com/enterprise-grade-security"],
+      "checked": "2026-12-27",
+      "origin": "live-page-2026-12-27"
+    }
+  }
+}
