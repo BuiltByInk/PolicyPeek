@@ -1,0 +1,213 @@
+{
+  "note": "Every page this review needed and could not use, as seen on 30 December 2026. No bot check was worked around.",
+  "pages": [
+    {
+      "domain": "deepl.com",
+      "url": "https://www.deepl.com/en/privacy",
+      "landed_on": null,
+      "http_status": null,
+      "read": "2026-12-30T14:45:48.643Z",
+      "reason": "host not allowed by this session's network"
+    },
+    {
+      "domain": "deepl.com",
+      "url": "https://www.deepl.com/en/terms-of-use",
+      "landed_on": null,
+      "http_status": null,
+      "read": "2026-12-30T14:45:48.647Z",
+      "reason": "host not allowed by this session's network"
+    },
+    {
+      "domain": "openai.com",
+      "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "landed_on": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "http_status": 403,
+      "read": "2026-12-30T14:46:17.538Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "openai.com",
+      "url": "https://openai.com/policies/row-privacy-policy/",
+      "landed_on": "https://openai.com/policies/row-privacy-policy/",
+      "http_status": 403,
+      "read": "2026-12-30T14:46:23.976Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "midjourney.com",
+      "url": "https://docs.midjourney.com/hc/en-us/articles/48067080311309-Public-Summary-of-Training-Content",
+      "landed_on": "https://docs.midjourney.com/hc/en-us/articles/48067080311309-Public-Summary-of-Training-Content",
+      "http_status": 403,
+      "read": "2026-12-30T14:46:23.808Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "midjourney.com",
+      "url": "https://docs.midjourney.com/hc/en-us/articles/42829949256205-AB2013-Documentation",
+      "landed_on": "https://docs.midjourney.com/hc/en-us/articles/42829949256205-AB2013-Documentation",
+      "http_status": 403,
+      "read": "2026-12-30T14:46:23.833Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "zoom.com",
+      "url": "https://www.zoom.com/en/trust/terms/",
+      "landed_on": "chrome-error://chromewebdata/",
+      "http_status": null,
+      "read": "2026-12-30T14:46:30.036Z",
+      "reason": "loads by way of zoom.us, which this session's network does not allow"
+    },
+    {
+      "domain": "zoom.com",
+      "url": "https://www.zoom.com/en/trust/privacy/privacy-statement/",
+      "landed_on": "chrome-error://chromewebdata/",
+      "http_status": null,
+      "read": "2026-12-30T14:46:30.016Z",
+      "reason": "loads by way of zoom.us, which this session's network does not allow"
+    },
+    {
+      "domain": "kimi.com",
+      "url": "https://www.kimi.com/en/help/others/data-usage",
+      "landed_on": null,
+      "http_status": null,
+      "read": "2026-12-30T14:46:24.120Z",
+      "reason": "host not allowed by this session's network"
+    },
+    {
+      "domain": "otter.ai",
+      "url": "https://help.otter.ai/hc/en-us/articles/25352082563863-Provide-feedback-to-Otter",
+      "landed_on": "https://help.otter.ai/hc/en-us/articles/25352082563863-Provide-feedback-to-Otter",
+      "http_status": 403,
+      "read": "2026-12-30T14:46:35.892Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "zendesk.com",
+      "url": "https://support.zendesk.com/hc/en-us/articles/4408831944730-Supplemental-terms-Zendesk-s-service-specific-terms",
+      "landed_on": "https://support.zendesk.com/hc/en-us/articles/4408831944730-Supplemental-terms-Zendesk-s-service-specific-terms",
+      "http_status": 403,
+      "read": "2026-12-30T14:46:35.864Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "zendesk.com",
+      "url": "https://support.zendesk.com/hc/en-us/articles/5729714731290-Zendesk-AI-Data-Use-Information",
+      "landed_on": "https://support.zendesk.com/hc/en-us/articles/5729714731290-Zendesk-AI-Data-Use-Information",
+      "http_status": 403,
+      "read": "2026-12-30T14:46:42.157Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "meshy.ai",
+      "url": "https://www.meshy.ai/terms-of-use",
+      "landed_on": "https://www.meshy.ai/terms-of-use",
+      "http_status": 403,
+      "read": "2026-12-30T14:46:42.277Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "microsoft.com",
+      "url": "https://support.microsoft.com/en-us/microsoft-copilot/privacy-faq-for-microsoft-copilot",
+      "landed_on": null,
+      "http_status": null,
+      "read": "2026-12-30T14:46:50.470Z",
+      "reason": "host not allowed by this session's network"
+    },
+    {
+      "domain": "miro.com",
+      "url": "https://help.miro.com/hc/en-us/articles/22874000865554-Miro-AI-quality-improvements",
+      "landed_on": "https://help.miro.com/hc/en-us/articles/22874000865554-Miro-AI-quality-improvements",
+      "http_status": 403,
+      "read": "2026-12-30T14:47:02.366Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "miro.com",
+      "url": "https://help.miro.com/hc/en-us/articles/11277533556626-Miro-AI-Admin-security",
+      "landed_on": "https://help.miro.com/hc/en-us/articles/11277533556626-Miro-AI-Admin-security",
+      "http_status": 403,
+      "read": "2026-12-30T14:47:02.378Z",
+      "reason": "vendor bot check"
+    },
+    {
+      "domain": "miro.com",
+      "url": "https://trust.miro.com/",
+      "landed_on": null,
+      "http_status": null,
+      "read": "2026-12-30T14:46:56.768Z",
+      "reason": "host not allowed by this session's network"
+    },
+    {
+      "domain": "kling.ai",
+      "url": "https://kling.ai/docs/privacy-policy",
+      "landed_on": "https://kling.ai/docs/privacy-policy",
+      "http_status": 200,
+      "read": "2026-12-30T14:48:52.171Z",
+      "reason": "page rendered with no policy text"
+    },
+    {
+      "domain": "stability.ai",
+      "url": "https://dreamstudio.ai/",
+      "landed_on": null,
+      "http_status": null,
+      "read": "2026-12-30T14:49:00.784Z",
+      "reason": "host not allowed by this session's network"
+    },
+    {
+      "domain": "stability.ai",
+      "url": "https://dreamstudio.stability.ai/",
+      "landed_on": null,
+      "http_status": null,
+      "read": "2026-12-30T14:49:00.792Z",
+      "reason": "host not allowed by this session's network"
+    },
+    {
+      "domain": "remove.bg",
+      "url": "https://www.remove.bg/",
+      "landed_on": "https://www.canva.com/features/background-remover/?utm_source=removebg&utm_medium=acquisitions&utm_campaign=remove_bg_sunsetting",
+      "http_status": 403,
+      "read": "2026-12-30T14:47:09.978Z",
+      "reason": "redirects to Canva, then a bot check"
+    },
+    {
+      "domain": "remove.bg",
+      "url": "https://www.remove.bg/pricing",
+      "landed_on": "https://www.canva.com/pricing/?utm_source=removebg&utm_medium=acquisitions&utm_campaign=remove_bg_sunsetting",
+      "http_status": 403,
+      "read": "2026-12-30T14:47:10.335Z",
+      "reason": "redirects to Canva, then a bot check"
+    },
+    {
+      "domain": "remove.bg",
+      "url": "https://www.remove.bg/terms",
+      "landed_on": "https://www.canva.com/help/removebg-migrated-to-canva/?utm_source=removebg&utm_medium=acquisitions&utm_campaign=remove_bg_sunsetting",
+      "http_status": 403,
+      "read": "2026-12-30T14:47:10.344Z",
+      "reason": "redirects to Canva, then a bot check"
+    },
+    {
+      "domain": "remove.bg",
+      "url": "https://www.remove.bg/help",
+      "landed_on": "https://www.canva.com/en_au/help/background-remover/?utm_source=removebg&utm_medium=acquisitions&utm_campaign=remove_bg_sunsetting",
+      "http_status": 403,
+      "read": "2026-12-30T14:47:10.569Z",
+      "reason": "redirects to Canva, then a bot check"
+    },
+    {
+      "domain": "remove.bg",
+      "url": "https://www.remove.bg/blog",
+      "landed_on": "https://www.canva.com/learn/background-remover/?utm_source=removebg&utm_medium=acquisitions&utm_campaign=remove_bg_sunsetting",
+      "http_status": 403,
+      "read": "2026-12-30T14:49:07.186Z",
+      "reason": "redirects to Canva, then a bot check"
+    },
+    {
+      "domain": "remove.bg",
+      "url": "https://www.canva.com/help/removebg-migrated-to-canva/",
+      "landed_on": "https://www.canva.com/help/removebg-migrated-to-canva/",
+      "http_status": 403,
+      "read": "2026-12-30T14:47:16.206Z",
+      "reason": "vendor bot check"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+Source: https://www.veed.io/privacy
+Read: 2026-12-30T14:46:56.598Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: last updated on: November, 2026
+SHA-256 of the full rendered text: f4ae666630a1369cc460563c0e34fe14bd02730c32db9c7e11262fd1bf98635a
+Only the lines that hold a quote or a fact used here, in page order, and every line about opting out or model training. Not a full page capture.
+
+To develop or improve our Applications and any of our related products and services using relevant personal data included in content submitted or uploaded to our Applications by users under a ‘Free’ subscription. For the avoidance of doubt, this does not include any content submitted or uploaded via our mobile applications. This processing activity includes training and developing any relevant artificial intelligence models (including associated pre-training, testing, benchmarking, adaptation and refinement), as well as creating, training and developing (as described above) new, improved or augmented algorithms and models. We call this processing activity “Development and Improvement Processing”
+
+You can ask us or third parties to stop sending you marketing messages at any time by following the opt-out links on any marketing message sent to you (where such links are available) or by contacting us at any time.
+
+Where you opt out of receiving these marketing messages, this will not apply to personal data provided to us as a result of a service purchase, service experience or other transactions.
+
+You may, in most cases, opt-out of receiving push notifications by visiting your device settings (such as the notification settings for mobile phones and then change those settings for the Applications).
+
+You may also, in most cases (except where we send you email notifications for the purposes set out in the table in section 4 above), opt-out of the email notifications we send by contacting us, clicking the “Unsubscribe” button at the end of our emails or by managing your communication preferences on the Applications.
+
+Where you are or have been a free-tier user and you have exercised your right to request erasure of your personal data used for the purposes of Development and Improvement Processing (e.g., after having deleted your account or upgraded to a paid-for subscription), where there is no other valid reason for us to retain it (e.g., to comply with law), we will delete any personal data used for that purpose. However, we may continue to use any information derived through the Development and Improvement Processing provided that it is deidentified, anonymised, and/or aggregated in such a manner that such information no longer identifies you, your content or any other person(s)
+
+If you are or have been a free-tier user and you wish to object and opt-out of the Development and Improvement Processing and associated use of your personal data contained in content uploaded to our Applications under your ‘Free’ subscription, you may do so at any time. However, if you do object and opt-out of the Development and Improvement Processing during the term of your ‘Free’ subscription, please note that you cannot continue to use our Applications under that ‘Free’ tier, and must either delete your account or upgrade to a paid-for subscription.

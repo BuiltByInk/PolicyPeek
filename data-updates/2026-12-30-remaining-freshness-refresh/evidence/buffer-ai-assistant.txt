@@ -1,0 +1,9 @@
+Source: https://buffer.com/ai-assistant
+Read: 2026-12-30T14:48:41.238Z, live page with this FAQ answer opened, rendered in headless Chromium, HTTP 200.
+Date on the page: none
+SHA-256 of the full rendered text: c9ae7881a15faed06cb57f0dab76e61111fce0003909aa12d5c6727d400aa100
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Does Buffer scrape my content to train the AI?
+
+We use OpenAI's Large Language Models to provide AI-powered responses and assistance. If you use AI Assistant to generate ideas or refine a post, the text you enter into the assistant will be shared with OpenAI. No other information (your account details, media files, or any other part of your post or work in Buffer) is shared.

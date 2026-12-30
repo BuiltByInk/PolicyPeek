@@ -1,0 +1,39 @@
+Source: https://stability.ai/privacy-center
+Read: 2026-12-30T14:49:29.717Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none
+SHA-256 of the full rendered text: 5be85d1446b50084ec349e48a9843f4368989f6fdf952a0e3320ee052db0984d
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+For Brand Studio:
+
+For Stable Audio:
+
+For Stable Assistant:
+
+For Stable Artisan:
+
+Can I opt out of the use of my inputs and outputs for training Stability AI’s models?
+
+Yes, you can opt out by taking the following steps:
+
+Log in and select your avatar in the top right corner.
+
+In the drop down, select the account “Settings.”
+
+View the right column with the heading, “User Preferences.”
+
+Under that heading, view the “Training: Improve the Model for Everyone” and toggle to “Off.”
+
+For Platform API:
+
+Navigate to https://platform.stability.ai/account/overview.
+
+View the toggle “Training: Improve the Model for Everyone” and toggle to “No.”
+
+For Stable Assistant, please go to: Profile, then Settings, and then use the toggle for “Disable History and Training.”
+
+Your uploaded audio is only used during your interactions with Stable Audio without becoming part of the model's training data. However, note that the generated audio resulting from your interactions (not your uploaded audio) may be used to improve and train the model.
+
+To opt-out of having your outputs used for training Stable Audio:
+
+Log in to StableAudio.com, click on your avatar in the top right or go to your account page here.
