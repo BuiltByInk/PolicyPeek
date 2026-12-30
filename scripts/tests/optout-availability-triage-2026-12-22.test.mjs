@@ -191,8 +191,8 @@ test("all 10 Group-1 quotes resolve word-for-word in stored vendor text", () => 
     "kimi.com": {
       quote: "A core commitment of Kimi Business (the enterprise plan) is that enterprise data does not enter the model training pipeline, and personal and enterprise workspaces are fully isolated.",
       pin: undefined,
-      checked: "2026-10-24",
-      origin: "d1-raw:pending_checks#114",
+      checked: "2026-12-23",
+      origin: "web-fetch-2026-12-23", // re-read 23 Dec 2026, same words
     },
     "mistral.ai": {
       quote: "Vibe: users are not opted out by default and can opt out at any time in their settings.",
@@ -218,7 +218,7 @@ test("all 10 Group-1 quotes resolve word-for-word in stored vendor text", () => 
     const hit = locate(spec.quote, tool, ctx, spec.pin);
     assert.ok(hit, `${domain}: quote not found`);
     assert.equal(hit.quote, spec.quote, `${domain}: quote exact match`);
-    assert.ok(hit.checked >= spec.checked, `${domain}: checked date`);
+    assert.equal(hit.checked, spec.checked, `${domain}: checked date`);
     assert.equal(hit.origin, spec.origin, `${domain}: origin`);
   }
 });
