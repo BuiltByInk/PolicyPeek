@@ -8,7 +8,7 @@
 | Tool | Verdict now | Recommendation |
 |---|---|---|
 | Tabnine | compliant | **Keep.** Recheck soon, because Tricentis now owns it |
-| Smartsheet | compliant | **Change to unrated.** Elliot agreed on 30 December 2026. The package isn't built yet |
+| Smartsheet | compliant | **Change to unrated.** Elliot agreed on 30 December 2026. Held in `data-updates/2026-12-30-smartsheet-verdict-unrated/` |
 
 ### Tabnine: keep "compliant"
 
@@ -56,8 +56,8 @@ training AI models either way.
 "Not compliant" isn't supported either: no page read says Smartsheet trains its own models on customer content. "Unrated" is the
 verdict for a policy that doesn't make it clear.
 
-The change needs its own package. The business row's training "no" uses the same missing quote, so it should change to
-unknown in that package too. Run batch 4 first: its guard stops if Smartsheet's verdict has changed.
+The change has its own package. The business row's training "no" uses the same missing quote, so it changes to
+unknown there too. Run batch 4 first: its guard stops if Smartsheet's verdict has changed.
 
 ## Method
 
