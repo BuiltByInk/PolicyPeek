@@ -1,0 +1,6 @@
+Source: https://www.vanta.com/resources/ai-commitments-to-customers
+Read: 2026-12-30T14:52:13.805Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Vanta keeps you in control of how your data are used for AI systems. Vanta does not train models on customer data today. Should this change, we will provide our customers with advanced notice so that you can stay in control of how your information is used. In addition, if Vanta incorporates other third-party models in the future, we will always require a formal DPA that stipulates no customer data will ever be used to train their models.

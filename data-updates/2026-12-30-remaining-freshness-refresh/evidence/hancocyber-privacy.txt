@@ -1,0 +1,15 @@
+Source: https://hancocyber.com/privacy-policy/
+Read: 2026-12-30T14:45:58.809Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Updated 8 December 2026
+SHA-256 of the full rendered text: 87dd97a7e044fa9be23ee3b217879b2a8b32c0b720faced7180bed031c350b64
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+If you leave a comment on our site you may opt-in to saving your name, email address and website in cookies. These are for your convenience so that you do not have to fill in your details again when you leave another comment. These cookies will last for one year.
+
+When you log in, we will also set up several cookies to save your login information and your screen display choices. Login cookies last for two days, and screen options cookies last for a year. If you select “Remember Me”, your login will persist for two weeks. If you log out of your account, the login cookies will be removed.
+
+If you edit or publish an article, an additional cookie will be saved in your browser. This cookie includes no personal data and simply indicates the post ID of the article you just edited. It expires after 1 day.
+
+If you leave a comment, the comment and its metadata are retained indefinitely. This is so we can recognize and approve any follow-up comments automatically instead of holding them in a moderation queue.
+
+Updated 8 December 2026. This notice explains the use of the SOC Cost Calculator on https://hancocyber.com. The website is operated by Hanco CyberTech LLC, trading as HancoCyber. For questions about the calculator or personal data, please use our contact page.

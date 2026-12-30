@@ -1,0 +1,6 @@
+Source: https://about.gitlab.com/privacy/
+Read: 2026-12-30T14:51:37.864Z, live page, rendered in Chromium.
+Date on the page: Last updated: April 23, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+When our processing is subject to international laws, including but not limited to the General Data Protection Regulation ("GDPR") that governs individuals located in the European Economic Area ("EEA"), we have attributed one of the legal bases enumerated under the GDPR to the “Purpose of Processing” activity. To the extent a jurisdiction allows for different legal bases than those enumerated under GDPR, we will apply only those appropriate legal bases to the purposes of processing as required under applicable law.

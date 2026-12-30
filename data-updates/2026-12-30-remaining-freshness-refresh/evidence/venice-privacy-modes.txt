@@ -1,0 +1,7 @@
+Source: https://venice.ai/privacy
+Read: 2026-12-30T14:46:49.711Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none
+SHA-256 of the full rendered text: 8c5ed25537dddd1f9dba98684bbc7eb9651c2a0510ce9b3f855cc5334b464f3b
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Venice proxies your request to leading frontier model providers. Your identity is obscured from the provider, but you should assume the provider is storing your content.

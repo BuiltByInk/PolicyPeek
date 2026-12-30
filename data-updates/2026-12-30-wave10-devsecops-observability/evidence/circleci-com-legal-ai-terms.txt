@@ -1,0 +1,10 @@
+Source: https://circleci.com/legal/ai-terms/
+Read: 2026-12-30T14:52:14.064Z, live page, rendered in Chromium.
+Date on the page: Last updated: August 15, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+In accordance with our Privacy Policy and other data privacy terms, you shall instruct us and AI Providers if Personal Data is processed through AI Features. We do not permit our AI Providers to use Your Data/Customer Data to train or improve their foundation or large language models, or for any purpose other than to provide AI Features.
+
+[…]
+
+AI Features require the use of certain of Your Data/Customer Data, which may be aggregated or combined with data we have collected from our other customers and partners. You acknowledge and agree that we may process, store, and otherwise use Your Data/Customer Data to build, and improve existing and new versions of the Services and Al Features, unless you expressly opt out with written notice to us. You acknowledge and agree that CircleCI is under no obligation to keep, store, or maintain any Input or Output that has been processed by the AI Features.

@@ -1,0 +1,12 @@
+Source: https://docs.snyk.io/snyk-data-and-governance/how-snyk-handles-your-data
+Read: 2026-12-30T14:52:12.011Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Snyk’s cloud-first deployment options offer ease of use and scalability while also including standard data protection measures. Snyk supports multi- and single-tenant options in the US, EU, and AU regions.
+
+[…]
+
+For AWS tenants - EU/AU/Private Tenant: 24 to 48 hours under the S3 policy
+
+For GCP tenants - US (Default): 24 hours under the Google Cloud Storage Policy

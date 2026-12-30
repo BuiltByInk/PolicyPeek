@@ -1,0 +1,11 @@
+Source: https://docs.venice.ai/guides/features/prompt-caching
+Read: 2026-12-30T14:46:50.013Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none
+SHA-256 of the full rendered text: 8ee3cb39555c3dc4f69e2b2c0bce80cba898c2aa40e90e56aa0e0abba7daba4d
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+By default, Claude cache entries last five minutes. To keep a block cached for an hour, set ttl to "1h" in its cache_control object:
+
+prompt_cache_retention	string	Earlier GPT models	"extended" or "24h" keeps cached prefixes for up to 24 hours on models that support extended retention, such as GPT-5.2, GPT-5.4 and GPT-5.5.
+
+For Claude, you can extend a cache entry to one hour with a one-hour cache lifetime. OpenAI’s GPT-5.6 and later keep entries for at least 30 minutes. On earlier GPT models that support extended retention, set prompt_cache_retention to "24h" to keep entries for up to 24 hours.

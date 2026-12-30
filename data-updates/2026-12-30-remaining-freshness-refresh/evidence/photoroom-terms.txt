@@ -1,0 +1,9 @@
+Source: https://www.photoroom.com/legal/terms-and-conditions
+Read: 2026-12-30T14:46:05.503Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Effective date: July 29, 2026
+SHA-256 of the full rendered text: f7ee26985d495e826d6095b82d902d2c90dbb42eb5832be7b823e4a38c28ef38
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We grant Free Accounts a non-exclusive, non-transferable license to access and use the Services, in accordance with the Terms, for your own personal, non commercial purposes.
+
+By using the Services, you acknowledge and expressly authorize Photoroom to use User Content to improve, train and develop Photoroom’s products and services. You can opt-out of this at any time by changing the settings on your account in the app under Data Control. Note that in some cases opting-out as described above may limit the ability of the Services to better address your specific use case. To the extent permitted under applicable law, we take no responsibility and assume no liability for any User Content that Customer or any Authorized User or third-party submits, posts, or otherwise makes available through the Services. As between Customer and us, Customer shall be fully responsible for the User Content and the consequences of submitting, posting, or otherwise making it available via the Services, and Customer acknowledges and agrees that we are acting only as a passive conduit for Customer’s and its Authorized Users’ online distribution of such User Content.

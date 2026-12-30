@@ -1,0 +1,14 @@
+Source: https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/privacy-and-security/privacy/
+Read: 2026-12-30T14:52:19.427Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Grafana Assistant doesn’t offer country-level geolocation control. If your stack is in the EU, Assistant stores and processes your data and runs LLM inference in the EU. Grafana doesn’t guarantee that data is limited to a specific EU country. Grafana also doesn’t guarantee exclusive data processing within the EU, because engineers outside the EU might access your data for on-call incident response and regular development.
+
+[…]
+
+Assistant chat and investigations	Anthropic, Google Vertex AI, or Amazon Bedrock using Claude models	Prompts and responses are processed with zero retention and aren’t used to train models. Conversation history is stored in Grafana Cloud so you can reopen chats, provide feedback, and manage history.
+
+[…]
+
+Select a retention period of 30, 90, or 180 days.

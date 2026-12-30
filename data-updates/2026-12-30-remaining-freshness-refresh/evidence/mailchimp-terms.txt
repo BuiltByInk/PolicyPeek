@@ -1,0 +1,7 @@
+Source: https://mailchimp.com/legal/terms/
+Read: 2026-12-30T14:46:43.560Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Updated December 18, 2026
+SHA-256 of the full rendered text: 7b336552a5c34e05be3138fc44aadc1f4d7f7dcb5f63fa3dcf1b426bc8cff1fe
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We may use your Inputs and Outputs, including Customer Data, for machine learning purposes in order to develop and improve the AI Model, the Services, and similar products and features, and you instruct us to process Customer Data for such purposes. You may select preferences about your data by visiting your account settings.

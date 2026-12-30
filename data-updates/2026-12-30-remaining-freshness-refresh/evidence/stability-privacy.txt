@@ -1,0 +1,17 @@
+Source: https://stability.ai/privacypolicy
+Read: 2026-12-30T14:47:18.262Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Effective: September 30, 2026
+SHA-256 of the full rendered text: 47af9022f88d48989b783569ccbfeac88b9c8eaa22f72a1ac396708aa0d62ba2
+Only the lines that hold a quote or a fact used here, in page order, and every line about opting out or model training. Not a full page capture.
+
+Stability AI (“Stability”) is a multi-modal generative AI company providing products and services you can use to create and generate content or Outputs (as defined below).  This Privacy Policy explains how we collect, use, and when we may disclose your personal data when you use our website, applications, and other places where Stability acts as a data controller – for example, when you interact with our applications such as Brand Studio or Stable Audio, or our Application Programming Interface (“API”) (collectively, our “Services”).
+
+To conduct research and development, including to train, fine-tune, and evaluate machine learning models. When we use your Inputs and Outputs to train our models, you can opt-out of our use of this personal data for these training purposes.  Learn more.
+
+Third-Party Partners.  We may provide the personal data of individuals who visit our website to third-party partners, such as advertising partners, analytics providers, and social networks, who may assist us in advertising our Services to you. See our Cookie Policy.  Where legally required, we provide you with the option to opt out of targeted advertising on our site and honor Global Privacy Controls (GPC).
+
+Objection: You have the right to object to how we process your personal data. If we use your information for marketing, you can opt out of future marketing messages using the unsubscribe link in those messages. If we use your information for training our models, you can opt-out from your Account Settings. Learn more.
+
+Sale & targeted advertising: We do not sell or share your personal data with third parties in exchange for payment.  However, we may provide the personal data of individuals who visit our website to third-party partners, such as advertising partners, analytics providers, and social networks, who may assist us in advertising our Services to you.  Where legally required, we provide you with the option to opt out of some cookies on our site and honor Global Privacy Controls (GPC).
+
+Stability retains your personal data for as long as reasonably necessary for the purposes outlined in this Privacy Policy, including for as long as your account is active and the data is needed to provide our Services to you. Actual length of retention depends on factors such as the terms of your agreement, our purposes for processing the data (including whether the data is needed to resolve disputes and to enforce our agreements), and any legal requirements that we are subject to.

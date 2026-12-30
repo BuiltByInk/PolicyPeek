@@ -1,0 +1,7 @@
+Source: https://duckduckgo.com/duckai/privacy-terms
+Read: 2026-12-30T14:46:36.515Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last updated: December 15, 2026
+SHA-256 of the full rendered text: fc2ca5934a6fbe5f2d92a591ec647d7915ddb59320651520ec97e1c35519bed1
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+As noted above, we call model providers on your behalf, so your personal information (for example, IP address) is not exposed to them. In addition, we have agreements in place with all model providers that further limit how they can use data from these anonymous requests, including not using Prompts and Outputs to develop or improve their models, as well as deleting all information received once it is no longer necessary to provide Outputs (at most within 30 days, with limited exceptions for safety and legal compliance). Some models have different levels of privacy protections, including Zero Data Retention and Zero Provider Visibility. Those are described on a per-chat basis in the privacy dialogue for that chat session.

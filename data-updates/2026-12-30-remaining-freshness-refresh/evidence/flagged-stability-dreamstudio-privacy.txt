@@ -1,0 +1,7 @@
+Source: https://stability.ai/ds-pp
+Read: 2026-12-30T14:45:56.561Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: effective July 31, 2025
+SHA-256 of the full rendered text: 7345587ec6885d98ec72ca1e484170d90c09575e0fa10fdf322c83a070599ac2
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Privacy Policy describes how Dream Studio and its affiliates ("Stable Diffusion", “Dream Studio”,”Stability.ai”, "we," "our" or "us") collect, use, and share information in connection with a customer’s use of our platforms, services, products and solutions (collectively, the "Services"). Except as expressly set forth herein, the use of information collected through the Services will be limited to the purpose of providing the Services for which you have paid for. If you do not agree with the terms, do not access or use the Services, sites, solutions, products or other aspects of the Dream Studio business.

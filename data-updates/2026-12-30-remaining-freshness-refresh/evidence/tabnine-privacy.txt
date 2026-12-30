@@ -1,0 +1,15 @@
+Source: https://docs.tabnine.com/main/welcome/readme/privacy.md
+Read: 2026-12-30T14:46:04.310Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none
+SHA-256 of the full rendered text: 8ab3b2d3f7dc8ba24f7db91605c27a24ef323876750f6ea148c2b9698efc3088
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Tabnine has a *no-train-no-retain* policy. This is in place regardless which model is being used.
+
+The sole purpose of the **context window** is to facilitate the most accurate answers possible. The moment that output is generated, the code is discarded and is never stored.
+
+#### **Tabnine does not train its models on your code**
+
+* Tabnine does not train on your code.
+
+The Tabnine cluster sends operational metrics and logs (every 1 second) to Tabnine’s servers. Metrics and logs data are retained for a week. This includes:

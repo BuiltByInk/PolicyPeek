@@ -1,0 +1,18 @@
+Source: https://www.patronus.ai/privacy-policy
+Read: 2026-12-30T14:51:33.739Z, live page, rendered in Chromium.
+Date on the page: LAST UPDATED AUG 7, 2024
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+We do not train models on your data.
+
+[…]
+
+To develop,  modify, and improve the Platform and the Services; however, this does not include training models on your data.
+
+[…]
+
+Request the complete deletion of your data, including all past data sent to third-party services used for tracking and analysis, by reaching out to contact@patronus.ai. Your data will be deleted within 30 days. We will not delete the posts or comments you've written and shared publicly, including on social media or in any review.
+
+[…]
+
+In accordance with GDPR and other applicable data privacy regulations, users in the European Economic Area (EEA) may also opt out of the collection and use of their personal data for marketing and advertising purposes by visiting our vendor’s GDPR opt-out page at https://www.rb2b.com/rb2b-gdpr-opt-out. This opt-out process is in addition to the data protection rights and account deletion options already offered by Patronus AI.

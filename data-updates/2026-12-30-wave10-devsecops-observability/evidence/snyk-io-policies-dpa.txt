@@ -1,0 +1,6 @@
+Source: https://snyk.io/policies/dpa/
+Read: 2026-12-30T14:52:12.230Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+This Data Processing Addendum, including all schedules attached hereto (the “DPA”), is incorporated into and subject to the Terms of Service or the Snyk Master Service Agreement, as applicable (the “Agreement”), entered into by and between Customer and Snyk. All capitalized terms used, but not defined in this DPA, shall have the meanings set forth in the Agreement. In the event of an express conflict between the Agreement and the DPA, the terms of the DPA shall prevail.

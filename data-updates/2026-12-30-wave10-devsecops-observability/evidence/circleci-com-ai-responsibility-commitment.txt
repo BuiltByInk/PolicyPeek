@@ -1,0 +1,6 @@
+Source: https://circleci.com/ai-responsibility-commitment/
+Read: 2026-12-30T15:02:25.503Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Your code and data remain exclusively yours - never used for model training without explicit consent

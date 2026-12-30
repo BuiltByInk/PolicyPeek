@@ -1,0 +1,10 @@
+Source: https://coder.com/docs/coder-agents
+Read: 2026-12-30T14:52:47.388Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Coder Agents is self-hosted infrastructure for AI coding workflows. The entire workflow runs inside your Coder deployment, whether that's a virtual private cloud (VPC), an on-premises data center, or an air-gapped network. Orchestration, chat history, and tool execution stay on infrastructure you control, and prompts go only to the LLM providers you approve, including self-hosted models.
+
+[…]
+
+Coder Agents isn't a cloud-hosted agent service. There is no SaaS or managed component, and your code never passes through Coder's infrastructure.

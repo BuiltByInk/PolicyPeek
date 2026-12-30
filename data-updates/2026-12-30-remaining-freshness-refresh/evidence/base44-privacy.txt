@@ -1,0 +1,14 @@
+Source: https://base44.com/about-us/legal/privacy-policy
+Read: 2026-12-30T14:46:11.951Z, live page, rendered in headless Chromium, HTTP 200.
+Redirected from: https://base44.com/privacy-policy
+Date on the page: Last updated: November 5, 2026
+SHA-256 of the full rendered text: 08658f26fa7e8effbf87cbd92a96f8251e88519ab63c6bea8044e4bed0101540
+Only the lines that hold a quote or a fact used here, in page order, and every line about opting out or model training. Not a full page capture.
+
+It is important that you are always able to receive such messages. For this reason, you are unable to opt-out of receiving such messages unless you no longer have an active account.
+
+Right to Opt Out of the Sale of Your Personal Information: You can tell us not to “sell” your personal information according to applicable law, even though we don’t technically sell your information in the traditional sense. We may share certain categories of Personal Information with our Third Party Service Providers. However, the current regulation uses a very broad (and somewhat scary) definition of “Sale”.
+
+Right to Limit Use of Your Personal Information for Targeted Advertising (defined in California as “Sharing”): You can ask us not to use or disclose your personal information for targeted advertising. Just visit our Do Not Sell My Personal Information page. You also can use the Global Privacy Control to signal your opt-out preference. To learn more about the GPC please visit https://globalprivacycontrol.org
+
+We may process Sensitive Personal Information in accordance with applicable laws and do not use or disclose Sensitive Personal Information in any way that would require us to provide an opt-out opportunity under the applicable laws.

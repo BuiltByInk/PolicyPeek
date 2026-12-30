@@ -1,0 +1,6 @@
+Source: https://www.vanta.com/legal/terms
+Read: 2026-12-30T14:51:30.175Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+4.6.1. AI Features. Customer acknowledges that the Services offer features that leverage the use of artificial intelligence, machine learning, or similar technologies provided by Vanta and/or its licensors (“AI Features”). Use of AI Features by Customer is voluntary. Customer will have the ability to disable AI Features within the Services at the admin level for all Authorized Users by using the functionality of the Services. Vanta will not, and will not permit any third party to, use any Customer Information to train any artificial intelligence or machine learning models.
