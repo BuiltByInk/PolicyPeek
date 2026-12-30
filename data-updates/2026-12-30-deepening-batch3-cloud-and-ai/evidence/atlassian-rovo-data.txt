@@ -1,0 +1,8 @@
+Source: https://support.atlassian.com/rovo/docs/rovo-data-privacy-and-usage-guidelines/
+Read: 2026-12-30T10:42:06.234Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+For Chat and agents, we store each conversation in its entirety for 12 months after the last message is sent. You can delete individual conversations sooner or your organization administrator can contact Atlassian Support to store conversations for 28 days only.
+
+Separately, we retain your inputs and outputs for 30 days in a security system to support security investigations.

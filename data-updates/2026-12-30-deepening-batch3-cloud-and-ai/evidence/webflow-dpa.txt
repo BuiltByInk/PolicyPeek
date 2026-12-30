@@ -1,0 +1,10 @@
+Source: https://webflow.com/legal/dpa
+Read: 2026-12-30T10:40:58.184Z, live page, rendered in Chromium.
+Date on the page: Effective date: November 15, 2023
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Webflow Data Processing Addendum (this "DPA") forms part of, and is subject to the provisions of, the Agreement. This DPA will apply to the extent Customer is subject to relevant Data Protection Laws.
+
+1.2. “Agreement” means any subscription agreement governing Customer’s access to and use of the Platform, which may mean, as applicable, Webflow’s online Terms of Service (available at webflow.com/legal/terms), a Master Subscription Agreement, or other related Platform subscription agreement between Webflow and Customer.
+
+Customer Personal Information will be retained during the term of the Agreement. Upon the termination of the Agreement, Webflow will delete all Personal Information processed on behalf of Customer unless local laws, regulations, or other requirements applicable to Webflow prohibit the deletion of the Personal Information.

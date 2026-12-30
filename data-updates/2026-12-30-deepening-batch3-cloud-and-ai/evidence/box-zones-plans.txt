@@ -1,0 +1,6 @@
+Source: https://support.box.com/hc/en-us/articles/56479882466835-New-Box-Zones-in-Switzerland-Singapore-and-Israel-with-expanded-in-region-processing-for-France-and-Canada-Oct-2026
+Read: 2026-12-30T11:08:46.481Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Box Zones is available as an add-on for Enterprise Plus and Enterprise Advanced. To add Switzerland, Singapore, Israel, or any other Zone to your deployment, contact your Box account team.

@@ -1,0 +1,8 @@
+Source: https://clerk.com/legal/dpa
+Read: 2026-12-30T10:40:44.802Z, live page, rendered in Chromium.
+Date on the page: Last updated: November 26, 2024
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+(A) Customer (“Customer”) has entered into an agreement with Clerk, Inc. (“Clerk”) (each a “Party” and collectively the “Parties”) under which Clerk has agreed to provide the Services in accordance with such agreement (the “Agreement”). This Data Processing Addendum (the “DPA”) is incorporated into and forms part of the Agreement and shall be effective on the effective date of the Agreement.
+
+Clerk shall (a) if requested to do so by Customer by the date of termination or expiry of the Agreement, return a copy of all Customer Personal Data or provide self-service functionality allowing Customer to do the same; and (b) within 90 days of the termination or expiry of the Agreement, delete and use all reasonable efforts to procure the deletion of all other copies of Customer Personal Data processed by Clerk or any Sub-processors.

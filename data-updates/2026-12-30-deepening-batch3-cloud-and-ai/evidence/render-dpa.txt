@@ -1,0 +1,6 @@
+Source: https://render.com/dpa
+Read: 2026-12-30T10:40:40.437Z, live page, rendered in Chromium.
+Date on the page: Last Modified: January 13, 2025
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum (“DPA”) supplements the Render Terms of Service (the “Agreement”) entered into by and between a User (hereinafter, "Customer") and Render Services, Inc. (“Company”). This DPA incorporates the terms of the Agreement, and any terms not defined in this DPA shall have the meaning set forth in the Agreement.

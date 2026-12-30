@@ -1,0 +1,6 @@
+Source: https://vercel.com/legal/dpa
+Read: 2026-12-30T10:40:40.457Z, live page, rendered in Chromium.
+Date on the page: Last Updated March 17, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum ("Addendum") forms part of Vercel Enterprise Terms and Conditions or other agreement executed between Vercel and Customer for Vercel's provision of Services on an Enterprise plan (the "Agreement") as of the effective date of such Agreement ("Effective Date") and is by and between Vercel Inc., a Delaware corporation ("Vercel"), and the Customer that executed the Agreement. This Addendum applies to Vercel's Processing of Personal Data as a Processor under the Agreement for Customers who are on Enterprise and Pro plans.

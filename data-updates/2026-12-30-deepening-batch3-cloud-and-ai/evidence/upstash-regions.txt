@@ -1,0 +1,8 @@
+Source: https://upstash.com/docs/redis/features/globaldatabase
+Read: 2026-12-30T10:42:55.343Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+User selects a single primary region and multiple read regions. For the best performance, you should select the primary region in the same location where your writes happen. Select the read regions where your clients that read the Redis located. You may have your database with a primary region only and no read regions. You can add or remove regions on a running Redis database.
+
+Frankfurt, Germany	eu-central-1

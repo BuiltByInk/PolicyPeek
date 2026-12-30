@@ -1,0 +1,7 @@
+Source: https://www.netlify.com/pdf/netlify-dpa.pdf
+Read: 2026-12-30T11:07:04.619Z, live PDF, opened in Chromium and read as text.
+Date on the page: Last Updated: December 4, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Agreement (“DPA”) forms part of the Enterprise Master Subscription Agreement and the Self-
+Serve Subscription Agreement, as applicable, unless Customer has entered into a superseding written agreement

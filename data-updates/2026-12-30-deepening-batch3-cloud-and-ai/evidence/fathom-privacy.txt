@@ -1,0 +1,6 @@
+Source: https://www.fathom.ai/privacy
+Read: 2026-12-30T11:06:23.584Z, live page, rendered in Chromium.
+Date on the page: Last Updated: August 16, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+You can delete your Fathom account at any time from your account settings. If you no longer use our Service, your account and the personal information in it will remain unless you actively delete the account from your account settings. If we receive an account deletion request, we will use commercially reasonable efforts to delete your recordings and personal information within 30 days of your account deletion request, although we cannot guarantee that deletion will always occur within this timeframe. However, if we are legally required to retain that information under applicable laws, we will retain your personal information, subject to the “Data Retention” Section above, but we will take measures to pseudonymize it.

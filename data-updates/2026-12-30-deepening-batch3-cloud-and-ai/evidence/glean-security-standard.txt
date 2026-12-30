@@ -1,0 +1,8 @@
+Source: https://assets.glean.com/marketing/Legal/Glean%20Technologies%2C%20Inc.%20Security%20and%20Privacy%20Standard%20Aug%202026.pdf
+Read: 2026-12-30T11:07:04.857Z, live PDF, opened in Chromium and read as text.
+Date on the page: Last updated Aug 25, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+            c.​ Regional Data Residency. Customers may select supported hosting regions to address data
+
+hosting regions are the United States and the EU. Customers may request deployment in alternative, supported

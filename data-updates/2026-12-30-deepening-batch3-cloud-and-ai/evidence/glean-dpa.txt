@@ -1,0 +1,8 @@
+Source: https://glean.com/legal/dpa
+Read: 2026-12-30T11:07:04.955Z, live PDF, opened in Chromium and read as text. That address led to https://assets.glean.com/marketing/Legal/Glean%20Technologies%2C%20Inc.%20DPA%20Mar%206%202026%20(Online).pdf
+Date on the page: Last Updated: March 6, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum (“DPA”) forms part of the Terms of Service or other mutually accepted written agreement
+between Glean and Customer governing Customer’s use of the Service (“Agreement”). This DPA becomes effective on the
+date that the Customer signs the DPA. This DPA includes the following Exhibits: (i) Annexes to the SCCs, which shall be

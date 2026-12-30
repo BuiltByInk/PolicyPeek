@@ -1,0 +1,6 @@
+Source: https://www.harvey.ai/security
+Read: 2026-12-30T10:40:56.421Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+With Harvey, you retain full control over your data. Decide which data to upload, set retention policies, delete data anytime, and keep everything in-region—EU or Switzerland, US, or Australia.

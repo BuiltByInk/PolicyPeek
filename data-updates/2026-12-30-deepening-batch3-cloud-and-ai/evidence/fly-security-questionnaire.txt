@@ -1,0 +1,8 @@
+Source: https://fly.io/legal/security-questionnaire/
+Read: 2026-12-30T11:06:07.748Z, live page, rendered in Chromium.
+Date on the page: Last updated: 2026-12-29
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Yes. We take daily snapshots of Fly Volumes and store them in AWS S3 in the United States (us-east-1), regardless of the volume’s region. Snapshots of encrypted volumes (the default) are stored as encrypted block data. Retention is 5 days by default and configurable from 1 to 60 days, and automatic snapshots can be disabled per volume. Managed Postgres backups are stored in an AWS S3 bucket in the same geographic area as the cluster. See COMPLIANCE-6 for where data is held.
+
+Yes, every plan. Yes. The DPA is available to every organization on every plan, self-service from the Trust Center in the Fly.io dashboard. We do not send it by email. The current version is dated January 2022. It is pre-signed by Fly.io and becomes binding when your signed copy comes back to us. It covers all Fly.io products, including Sprites and Managed Postgres, and can be re-executed under a new entity name from the Trust Center. An individual customer with no legal entity signs in their own full name. The full text is shown in the Dropbox Sign request before you sign.

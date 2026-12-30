@@ -1,0 +1,6 @@
+Source: https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/data-storage.html
+Read: 2026-12-30T11:06:37.012Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+If you're an IAM Identity Center workforce user, at the Amazon Q Developer Pro tier, your content is stored in the AWS Region where your Amazon Q Developer profile was created only for the following features:

@@ -1,0 +1,8 @@
+Source: https://www.raycast.com/dpa
+Read: 2026-12-30T10:41:01.326Z, live page, rendered in Chromium.
+Date on the page: Last Updated: December 4, 2025
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum (the “Addendum”) is incorporated into the Terms of Service (“Agreement”) between Raycast Technologies, Ltd. (“Raycast”), and you, the customer (“Customer”) that has signed up for the Services and agreed to the terms of the Agreement.
+
+All customer data is transferred securely using TLS v1.3 via HTTPS and encrypted at rest using AES-256 encryption. Customer data is stored both locally on encrypted databases on customers' hard drives and on our SOC 2 Type II compliant cloud infrastructure located in the US, which undergoes regular third-party security assessments including penetration testing. Additional security documentation is available through our Trust Center at https://trust.raycast.com. Cloud storage is limited to account data and opt-in features such as Cloud Sync and Teams Plan. We use OAuth for authentication and authorization where possible, and JWT (JSON Web Tokens) with Bearer token authentication for API requests. Multi-factor authentication (MFA) is available to enhance account security. Credentials for third-party services are stored securely in users' Keychain. And, all extension data is deleted when users log out.

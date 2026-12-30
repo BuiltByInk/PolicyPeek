@@ -1,0 +1,10 @@
+Source: https://docs.n8n.io/deploy/use-n8n-cloud/configure-cloud/manage-your-data
+Read: 2026-12-30T11:06:32.065Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Start and Starter plans: max 2500 executions saved and 7 days execution log retention;
+
+Pro plans: max 25000 executions saved and 30 days execution log retention;
+
+Enterprise plan: max 50000 executions saved and unlimited execution log retention time.

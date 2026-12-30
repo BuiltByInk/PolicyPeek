@@ -1,0 +1,8 @@
+Source: https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/q-admin-setup-subscribe-regions.html
+Read: 2026-12-30T11:08:56.564Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+The Amazon Q Developer console and Amazon Q Developer profile are supported in the following Regions:
+
+Europe (Frankfurt)
