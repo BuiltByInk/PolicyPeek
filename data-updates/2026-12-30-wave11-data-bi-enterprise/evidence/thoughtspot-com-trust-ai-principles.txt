@@ -1,0 +1,14 @@
+Source: https://www.thoughtspot.com/trust/ai-principles
+Read: 2026-12-30T20:11:44.076Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+No training on customer data: We do not allow training of third-party LLM models on customer data.
+
+[…]
+
+AI governance	AI features are opt-in with logging and a Conversations Liveboard for compliance and review.
+
+[…]
+
+Zero training policy: We ensure that third-party LLMs do not use customer data for training purposes.

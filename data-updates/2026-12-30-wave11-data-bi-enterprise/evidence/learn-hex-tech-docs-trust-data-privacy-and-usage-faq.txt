@@ -1,0 +1,6 @@
+Source: https://learn.hex.tech/docs/trust/data-privacy-and-usage-faq
+Read: 2026-12-30T20:11:05.547Z, live page, rendered in Chromium.
+Date on the page: Last Modified: June 8th, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Hex is an active participant in the Data Privacy Framework and is both GDPR and CCPA compliant. Hex may enter into Data Processing Agreements (DPAs) with customers that require additional privacy guarantees.

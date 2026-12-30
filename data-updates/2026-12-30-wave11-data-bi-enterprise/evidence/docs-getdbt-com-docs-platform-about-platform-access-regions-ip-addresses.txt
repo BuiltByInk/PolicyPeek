@@ -1,0 +1,10 @@
+Source: https://docs.getdbt.com/docs/platform/about-platform/access-regions-ip-addresses
+Read: 2026-12-30T20:11:38.415Z, live page, rendered in Chromium.
+Date on the page: Last updated on Sep 9, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+dbt Enterprise-tier plans can choose to have their account hosted in any of the regions listed in the following table.
+
+[…]
+
+EMEA	eu-central-1 (Frankfurt)	ACCOUNT_PREFIX.eu1.dbt.com	3.123.45.39

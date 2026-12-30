@@ -1,0 +1,10 @@
+Source: https://www.mongodb.com/legal/terms-and-conditions/cloud
+Read: 2026-12-30T20:11:01.517Z, live page, rendered in Chromium.
+Date on the page: Last updated: October 29, 2026. To see what has changed in this Agreement, click here.
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+(b) Data Processing. The parties will comply with the MongoDB Data Processing Agreement (“DPA”) available at https://www.mongodb.com/legal/data-processing-agreement, which is incorporated into this Agreement.
+
+[…]
+
+(d) AI Features. You may disable the AI Features in accordance with the Documentation, or choose not to use the AI Features. You own any data that you input into AI Features, and we will not use that data to train any model if you opt out. You may opt out through your account settings if you have a payment method on file. You will not use the AI Features to develop or train any AI model. “AI Features” means the AI embedding and reranking model services and various generative AI-powered features included in the Cloud Services for your use.

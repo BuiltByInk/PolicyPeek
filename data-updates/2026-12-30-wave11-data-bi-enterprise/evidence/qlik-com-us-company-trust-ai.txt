@@ -1,0 +1,10 @@
+Source: https://www.qlik.com/us/company/trust/ai
+Read: 2026-12-30T20:11:35.733Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Qlik does not use the customer’s data to train any AI model external to the customer’s tenant. Any training of models internal to the customer’s tenant, such as using the machine learning aspects of Qlik Predict, is exclusively to the benefit of that customer and is not shared with others.
+
+[…]
+
+Generally, no. However, certain AI features may use cross-region data inference to leverage cross-region AI model capabilities, which may result in data leaving your region. For further information, click here.

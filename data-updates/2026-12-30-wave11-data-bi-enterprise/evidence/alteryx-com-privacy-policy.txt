@@ -1,0 +1,6 @@
+Source: https://www.alteryx.com/privacy-policy
+Read: 2026-12-30T20:11:23.778Z, live page, rendered in Chromium.
+Date on the page: Last Updated:  October 12, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+We use artificial intelligence for a number of purposes, including to provide and support our services, security, fraud prevention, compliance, employment screening, and internal operations. We do not use your personal information to train artificial intelligence models, meaning we do not collect or use your personal information for the purpose of training Artificial Intelligence Large Language Models (each, an “LLM”). “Training” in this context means inputting data to modify, update or refine the underlying parameters or weights of an LLM.

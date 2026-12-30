@@ -1,0 +1,6 @@
+Source: https://www.elastic.co/legal/customer-agreements
+Read: 2026-12-30T20:13:39.806Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Elastic's Data Processing Addendum governs the processing of any customer personal data by Elastic (as a processor) during the provision of our Elastic's Cloud Service, Support Services, and/or Consulting Services. Learn more about how Elastic processes customer personal data that might be shared with us.

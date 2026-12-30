@@ -1,0 +1,6 @@
+Source: https://www.crowdstrike.com/en-us/blog/inside-crowdstrikes-science-backed-approach-to-building-soc-agents/
+Read: 2026-12-30T20:15:30.296Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+We continue to generate new, high-fidelity training data every day. Falcon Complete analysts review Charlotte AI’s outputs as they use its agents in their daily workflows. These expert-AI interactions flow into a growing corpus of training data. All of this is anchored by the CrowdStrike Falcon® platform, which recently delivered a flawless 100% performance in the 2025 MITRE Engenuity ATT&CK® Evaluations.

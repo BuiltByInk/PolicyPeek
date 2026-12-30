@@ -1,0 +1,8 @@
+Source: https://www.getdbt.com/legal/ai-principles
+Read: 2026-12-30T20:11:33.858Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+We may use your Client Data to train our AI models to improve your experience with the platform and not for the benefit of other users. We will not allow your Client Data to be used to train third-party provider models. We do not currently use Client Data for any internal model training, but if we introduce those features in the future, we will provide a disclosure to you through the dbt Cloud application or direct communications before enabling the features and allow you to opt-out of using our AI features.
+
+We may use Platform Data to train internal AI models to improve the platform generally. This data will be de-identified and aggregated before being used for model training. We see this data as providing opportunities to improve our overall platform performance. We do not currently use Platform Data for any internal model training, but should we introduce those features in the future, we will inform you. You will not have an ability to opt-out of this type of training.
