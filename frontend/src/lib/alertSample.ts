@@ -77,6 +77,7 @@ export const sampleChange = (tool: { name: string; domain: string; summary?: str
   from: "compliant",
   to: "compliant_with_caveats",
   changedAt: `${COPILOT_CHANGE.effective}T03:30:00.000Z`,
-  summary: tool.summary ?? "",
+  // The card's summary up to the business-plan sentence. The email has room for 300 characters.
+  summary: (tool.summary ?? "").split(" GitHub says ")[0]!,
   watchlist: SAMPLE_WATCHLIST,
 });

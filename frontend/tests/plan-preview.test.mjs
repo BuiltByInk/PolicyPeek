@@ -48,6 +48,8 @@ test("the sample alert is word for word what the backend sends", async () => {
   const slack = readFileSync(join(FRONTEND, "../backend/src/webhooks.ts"), "utf8");
   assert.ok(slack.includes('case "verdict_changed": return { text: `*${m.subject}*\\nWatchlist: ${m.watchlist.name}\\n${toolUrl(m, m.change.domain)}` };'));
   assert.deepEqual(alertSlack(c), { title: real.subject, lines: ["Watchlist: Primary AI Stack", "https://getpolicypeek.com/tools/github.com/"] });
+  assert.match(c.summary, /\.$/);
+  assert.ok([...c.summary].length <= 300, "the summary isn't cut off");
   assert.ok(decode(preview).includes(real.subject));
   assert.ok(decode(preview).includes(real.body));
 });
