@@ -1,0 +1,10 @@
+Source: https://www.twilio.com/en-us/legal/ai-terms/predictive-generative-ai-features
+Read: 2026-12-30T20:13:50.807Z, live page, rendered in Chromium.
+Date on the page: Last Updated: December 18, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+(a) Customer Instructions.  Customer and Twilio agree that, in accordance with Customer’s instructions, Twilio and its affiliates will process AI/ML Content (i) as set forth in the Agreement and this Addendum; (ii) as necessary to make available and improve the performance, functionality, safety, and security of the AI/ML Features, which includes, without limitation, development and model training to detect, investigate, and prevent security incidents, network exploits and abuse, spam, and violations of our Twilio Acceptable Use Policy; (iii) as necessary to comply with applicable law or regulation; and (iv) to improve, train, or fine-tune the AI/ML Features solely for Customer’s benefit in connection with Customer’s use of such AI/ML Features.
+
+[…]
+
+(b) Training Other AI/ML Features.  Twilio agrees that AI/ML Content will not be used to improve, train, and fine-tune Twilio’s other AI/ML Features and any related models not used by Customer, without Customer’s acceptance of or agreement to supplemental terms granting Twilio the right to do so.

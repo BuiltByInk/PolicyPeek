@@ -1,0 +1,6 @@
+Source: https://www.sanity.io/legal/tos
+Read: 2026-12-30T20:12:57.364Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+2.3. Data Processing Addendum. To the extent Sanity processes Personal Data on behalf of Subscriber in connection with the Service, Sanity’s Data Processing Addendum, available at https://sanity.io/legal/dpa (“DPA”), is incorporated by reference into and forms part of the Agreement. In the event of a conflict between the DPA and another provision of the Agreement, the DPA will control solely with respect to the processing of Personal Data.

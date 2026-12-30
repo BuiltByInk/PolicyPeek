@@ -1,0 +1,6 @@
+Source: https://docs.sonarsource.com/sonarqube-cloud/getting-started/choosing-your-region
+Read: 2026-12-30T20:13:47.578Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+SonarQube Cloud is available in three regions: EU (European Union), US (United States), and AU (Australia). Your choice of region determines where your data is stored and cannot be changed after sign-up. Use the comparison table below to choose the region that's right for you. New accounts are created in the EU region by default. To set up an account in the AU region, contact your Sonar sales representative.

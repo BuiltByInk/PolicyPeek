@@ -1,0 +1,10 @@
+Source: https://www.algolia.com/doc/guides/ai-relevance/neuralsearch/model-training
+Read: 2026-12-30T20:16:44.897Z, live page, rendered in Chromium.
+Date on the page: Last modified on September 22, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+By default, all applications in your organization are automatically included in model training. Application owners can change this setting at any time in the dashboard.
+
+[…]
+
+In the General section, click Model Training.

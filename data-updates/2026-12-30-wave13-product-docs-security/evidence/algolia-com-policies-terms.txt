@@ -1,0 +1,6 @@
+Source: https://www.algolia.com/policies/terms
+Read: 2026-12-30T20:12:51.370Z, live page, rendered in Chromium.
+Date on the page: Last Updated: January 12, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+To the extent Algolia processes any Subscriber Personal Data (as defined in the DPA) contained in Subscriber Data on behalf of Subscriber, the terms of the Data Processing Addendum available at https://www.algolia.com/policies/data-processing-addendum (the "DPA"), which are incorporated herein by reference, will apply and the parties agree to comply with such terms.

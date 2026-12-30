@@ -1,0 +1,6 @@
+Source: https://www.sonarsource.com/legal/ai/
+Read: 2026-12-30T20:13:43.906Z, live page, rendered in Chromium.
+Date on the page: Last Update August 27 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Customer IP. As between the Customer and SonarSource, all right, title, and interest in and to Input Data, including all Intellectual Property rights in the Input Data, belong exclusively to Customer. Customer grants to SonarSource the right to use Input Data for the purpose of providing the Customer with the Sonar AI Software and the Suggestions. SonarSource will Train on the Input Data of Customers of SonarQube Cloud Enterprise or SonarQube Server only if such Training is solely for the benefit of Customer.

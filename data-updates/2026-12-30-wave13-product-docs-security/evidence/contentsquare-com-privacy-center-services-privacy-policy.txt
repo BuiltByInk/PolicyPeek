@@ -1,0 +1,10 @@
+Source: https://contentsquare.com/privacy-center/services-privacy-policy/
+Read: 2026-12-30T20:13:34.662Z, live page, rendered in Chromium.
+Date on the page: Effective Date: October 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+“Internal Development” means when Contentsquare improves and better develops the Services for our Customers including testing, research, reporting, machine learning (development, training, fine-tuning, evaluation and improvement), analysis about our Services performance, predictions and trend analysis in order to support our business decision-making, to analyze our Customers’ engagement with our Services, to assess the quality of our Services and to consider our Customers’ feedback and needs.
+
+[…]
+
+Please note that for our Internal Development, we process de-identified and aggregated data to the extent possible. We may use samples of real data, for example, to test the quality and the performance of our Services. If you do not wish to be part of this test, you can let us know at any time.

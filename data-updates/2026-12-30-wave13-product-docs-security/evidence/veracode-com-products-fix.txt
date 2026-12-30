@@ -1,0 +1,6 @@
+Source: https://www.veracode.com/products/fix/
+Read: 2026-12-30T20:12:25.874Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Veracode Fix was built from the outset to be secure. The architecture does not retain customer code, so proprietary source never leaves the organization’s control.

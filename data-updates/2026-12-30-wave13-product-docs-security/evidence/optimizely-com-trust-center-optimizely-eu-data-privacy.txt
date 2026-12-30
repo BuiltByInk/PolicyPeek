@@ -1,0 +1,6 @@
+Source: https://www.optimizely.com/trust-center/Optimizely-EU-Data-Privacy
+Read: 2026-12-30T20:13:40.677Z, live page, rendered in Chromium.
+Date on the page: Last Updated: September 23, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Optimizely EU Data Hosting provides a solution for customers in the European Union (EU) to use Optimizely products and services in compliance with their internal privacy and residency requirements. If you choose to select the EU Data Hosting (where applicable), your data will be stored in EU data centers ensuring that you have full control over data location. This provides an added layer of assurance for customers. Optimizely remains committed to supporting your data requirements while delivering reliable and secure services across its platforms.

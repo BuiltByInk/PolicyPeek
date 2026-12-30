@@ -1,0 +1,14 @@
+Source: https://www.algolia.com/blog/ai/language-model-training
+Read: 2026-12-30T20:12:53.639Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+The data aggregation process in the model training pipeline uses a 90-day data retention period. Before each new training run, the data used previously is automatically purged, ensuring that models are up-to-date with evolving search behavior, while upholding strict privacy and compliance regulations. All data processing happens within two defined regions, the EU or the US, based on where your Algolia infrastructure was originally provisioned. Your data never leaves the regional boundaries.
+
+[…]
+
+At this stage, model training includes anonymized data from customers on the Elevate pricing plan. Data from other plans isn’t included, and customers using Algolia’s HIPAA-enabled features are automatically excluded.
+
+[…]
+
+Customers operating under separate written agreements are automatically excluded from model training by default but can choose to opt in. This gives you full control over how your data contributes to Algolia’s AI systems.

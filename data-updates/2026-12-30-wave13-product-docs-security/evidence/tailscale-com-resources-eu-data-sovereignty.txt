@@ -1,0 +1,6 @@
+Source: https://tailscale.com/resources/eu-data-sovereignty
+Read: 2026-12-30T20:12:40.771Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Aperture still provides tools to ensure that you stay in control of your data. An optional zero-retention mode can be used to ensure that prompts and responses are never written to disk. Usage data can be exported to S3-compatible storage, so you can decide where your data is kept.

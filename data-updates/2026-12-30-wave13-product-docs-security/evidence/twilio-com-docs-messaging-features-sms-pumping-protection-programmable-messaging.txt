@@ -1,0 +1,6 @@
+Source: https://www.twilio.com/docs/messaging/features/sms-pumping-protection-programmable-messaging
+Read: 2026-12-30T20:15:08.836Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Customer messaging traffic metadata is used for model training.

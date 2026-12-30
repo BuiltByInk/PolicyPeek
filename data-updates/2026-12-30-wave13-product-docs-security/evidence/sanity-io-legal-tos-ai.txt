@@ -1,0 +1,10 @@
+Source: https://www.sanity.io/legal/tos-ai
+Read: 2026-12-30T20:12:57.398Z, live page, rendered in Chromium.
+Date on the page: FEBRUARY 6, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+(b) to help develop new technologies for Sanity; this allows Sanity to develop and explore new features and offerings to the Subscriber.
+
+[…]
+
+4.2 User data used for training models. Sanity verifies that all its Generative AI technology partner integrations can be configured to not use input data to train AI models. All configurations explicitly prohibit or disable such training activity on all data transferred to third party AI providers for the proper operation of Sanity’s Generative AI-enabled Services.

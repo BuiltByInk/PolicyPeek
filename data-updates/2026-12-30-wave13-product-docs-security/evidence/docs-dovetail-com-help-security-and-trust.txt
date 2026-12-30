@@ -1,0 +1,18 @@
+Source: https://docs.dovetail.com/help/security-and-trust
+Read: 2026-12-30T20:12:10.325Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Dovetail runs on Amazon Web Services. When you create a workspace, you choose whether its data is stored in the United States, Europe, or Australia. That choice is made once, at workspace creation, and can’t be changed later.
+
+[…]
+
+Some categories of data — product analytics, billing and contact details, workspace URLs, access logs, and support data — are always stored in the United States, and sub-processors may process data outside your selected region.
+
+[…]
+
+Data retention. Set a retention period — from 90 days up to 12 years, or indefinite — after which audio and video files are automatically deleted, at the workspace level or per project. Highlights, reels, and transcripts survive the deletion, and files can be restored within a 30-day recovery window. Available on the Gold plan and on legacy Enterprise plans.
+
+[…]
+
+Dovetail’s AI features run on tailored AI infrastructure on AWS, deployed alongside where your data already sits. No customer data is used to train or improve models — for Dovetail or for anyone else. Requests are sent to a model and the response is returned; the models don’t learn from your content.

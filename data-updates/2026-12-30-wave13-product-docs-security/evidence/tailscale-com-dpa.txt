@@ -1,0 +1,6 @@
+Source: https://tailscale.com/dpa
+Read: 2026-12-30T20:12:40.087Z, live page, rendered in Chromium.
+Date on the page: Last updated: August 25, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+1.1 “Data Privacy Laws” means all applicable laws, regulations, and other legally binding requirements in any jurisdiction relating to privacy, data protection, data security, breach notification, or the Processing of Personal Data, including to the extent applicable the General Data Protection Regulation, Regulation (EU) 2016/679 (“GDPR”), the United Kingdom Data Protection Act of 2018 (“UK Privacy Act”), the Swiss Federal Act on Data Protection (“FADP”), the California Consumer Privacy Act, Cal. Civ. Code § 1798.100 et seq. and associated amendments and regulations thereto (“CCPA”) and similar U.S. state privacy laws, and the Canadian Personal Information Protection and Electronic Documents Act (“PIPEDA”). For the avoidance of doubt, if Tailscale’s Processing activities involving Personal Data are not within the scope of a given Data Privacy Law, such law is not applicable for purposes of this DPA.
