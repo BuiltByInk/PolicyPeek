@@ -1,0 +1,6 @@
+Source: https://launchdarkly.com/policies/product-specific-terms/
+Read: 2026-12-30T14:52:20.781Z, live page, rendered in Chromium.
+Date on the page: Effective September 8, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+4. Data Usage and Model Training. Information collected from Customer interactions with the Services may be used for product maintenance, improvement and support. Our third-party providers are prohibited from using Customer Data for their own model training. Customer may choose to opt-out of using AI Features (via Admin settings).

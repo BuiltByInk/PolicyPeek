@@ -1,0 +1,6 @@
+Source: https://newrelic.com/blog/ai/protecting-data-privacy-and-security-with-generative-ai
+Read: 2026-12-30T14:52:17.983Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+It was important to us that any vendor used in the design of New Relic AI was not only fully compliant with our standard data security protocols, but aligned with our security-first approach to development. Azure OpenAI is committed to not storing customer information or using customer information to improve their models, and we continue to work closely with Azure to ensure their service data protection guarantees align with our security policy. By leveraging their APIs, we’re not only able to power New Relic AI with a state-of-the art LLM, but also keep our customer data safe. Further information on the data, privacy, and security for the Azure OpenAI Service can be found on the Azure website.

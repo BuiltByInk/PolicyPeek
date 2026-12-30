@@ -1,0 +1,16 @@
+Source: https://docs.gitlab.com/user/gitlab_duo/data_usage/
+Read: 2026-12-30T14:52:14.705Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Certain Anthropic and OpenAI models, including when hosted on Amazon Bedrock and Gemini Enterprise Agent Platform, are subject to limited vendor-side data retention. For more information about these models, see supported AI models for GitLab Duo Agent Platform.
+
+[…]
+
+GitLab does not train generative AI models.
+
+All GitLab AI model sub-processors are restricted from using model input and output to train models. These sub-processors are under data protection agreements with GitLab that prohibit the use of customer content for their own purposes, except to perform their independent legal obligations.
+
+[…]
+
+After you turn on data collection, AI interactions from all projects and subgroups in your namespace are logged with GitLab. This data is used exclusively for service improvement and debugging, and not for training AI models.

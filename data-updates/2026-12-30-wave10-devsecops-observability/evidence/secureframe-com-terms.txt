@@ -1,0 +1,10 @@
+Source: https://secureframe.com/terms
+Read: 2026-12-30T14:51:29.286Z, live page, rendered in Chromium.
+Date on the page: Last Updated: April 4, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+2.2 Data Protection. Secureframe maintains a commercially reasonable security program that is designed to: (a) ensure the security and integrity of Customer data provided by or on behalf of Customer to Secureframe in connection with the Services (“Customer Data”); (b) protect against threats or hazards to the security or integrity of Customer Data; and (c) prevent unauthorized access to Customer Data. Solely if and to the extent Secureframe processes Customer personal data that is subject to applicable data protection laws (as defined in the DPA), the Data Processing Addendum provided at https://secureframe.com/dpa (“DPA”) is hereby incorporated into, and shall be fully governed by, this Agreement.
+
+[…]
+
+4.4 Performance Metrics and Machine Learning. Customer acknowledges that a fundamental component of the Services is the use of machine learning and performance metrics for the purpose of providing and improving Secureframe’s products and services. Notwithstanding anything to the contrary, Secureframe may collect, use, aggregate, de-identify and/or anonymize (during and after the Term) information related to Customer’s use of the Services to train its algorithms through machine learning techniques, monitor performance, create analytics and statistical data, or for any other purpose permitted by Applicable Law.

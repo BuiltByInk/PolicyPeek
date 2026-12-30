@@ -1,0 +1,6 @@
+Source: https://docs.honeycomb.io/security-compliance/ai-policies
+Read: 2026-12-30T14:52:22.429Z, live page, rendered in Chromium.
+Date on the page: Last updated: September 21, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Honeycomb does not use any AI model providers that train foundation models based on input. We may fine-tune pre-trained models to provide a better product offering. Other machine learning systems may require training a different kind of machine learning model on a per-Team basis, or performing a fit operation (training a model on your Team’s data specifically) for a statistical model.
