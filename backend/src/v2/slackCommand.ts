@@ -20,7 +20,7 @@ const SITE = "https://getpolicypeek.com";
 const NOT_CHECKED = "Plan not checked separately";
 const MAX_NAME_CHARS = 80;
 const MAX_QUOTE_CHARS = 400;
-// A Block Kit field holds 2,000 characters. A longer link is left out, never cut.
+// Counted after escaping. A Block Kit field holds 2,000 characters. A longer link is left out, never cut.
 const MAX_URL_CHARS = 1_000;
 
 const PLANS: Readonly<Record<string, UsageContext>> = {
@@ -70,7 +70,10 @@ function safe(value: string, max: number): string {
   return escapeMrkdwn(chars.length > max ? `${chars.slice(0, max - 1).join("").trimEnd()}…` : chars.join(""));
 }
 
-/** `<url>` or `<url|label>`, or null when it isn't a web address. `label` must be fixed text. */
+/** A tool's name without the characters that make bold, strikethrough, code or an emoji such as `:white_check_mark:`. */
+const plainName = (name: string) => safe(name.replace(/[*~`]/g, " ").replace(/:(?=[\w+-]+:)/g, " "), MAX_NAME_CHARS);
+
+/** `<url>` or `<url|label>`, or null when it isn't a plain web address. `label` must be fixed text. */
 function link(raw: string | null | undefined, label?: string): string | null {
   let url: URL;
   try {
@@ -79,10 +82,12 @@ function link(raw: string | null | undefined, label?: string): string | null {
     return null;
   }
   if (!["https:", "http:"].includes(url.protocol)) return null;
+  // https://openai.com@evil.example goes to evil.example.
+  if (url.username || url.password) return null;
   // Slack ends the address at the first |.
-  const href = url.href.replace(/\|/g, "%7C");
+  const href = escapeMrkdwn(url.href.replace(/\|/g, "%7C"));
   if (href.length > MAX_URL_CHARS) return null;
-  return `<${escapeMrkdwn(href)}${label ? `|${label}` : ""}>`;
+  return `<${href}${label ? `|${label}` : ""}>`;
 }
 
 // --- Command ----------------------------------------------------------------
@@ -151,7 +156,7 @@ export function toolCard(tool: ToolRecordV2, host: string, context: UsageContext
   // only as the free plan's, never under the name of the plan that was asked about.
   const shown = unchecked ? evaluateContext(tool, "consumer_free") : asked;
 
-  const name = safe(tool.name, MAX_NAME_CHARS) || escapeMrkdwn(tool.domain);
+  const name = plainName(tool.name) || escapeMrkdwn(tool.domain);
   const verdict = unchecked ? NOT_CHECKED : verdictLabel(asked.effective_status);
   const plan = PLAN_LABEL[context];
   const fact = (value: string, url?: string | null) => {

@@ -291,6 +291,37 @@ describe("mrkdwn escaping", () => {
     }
     expectOnlyWebLinks(m);
   });
+
+  it("counts a link's length after escaping", async () => {
+    const { db, ask } = await slack();
+    // 970 characters as stored, over 4,000 once each & is escaped.
+    setPolicyFacts(db, "openai.com", "We train.", `https://openai.com/${"&".repeat(951)}`);
+    const m = await ask("openai.com");
+    for (const t of texts(m)) expect(t.text.length).toBeLessThanOrEqual(2000);
+    expect(all(m)).not.toContain("&amp;&amp;");
+    expectOnlyWebLinks(m);
+  });
+
+  it("leaves out a link that hides its real host behind a username", async () => {
+    const { db, ask } = await slack();
+    for (const url of ["https://openai.com@evil.example/", "https://openai.com:x@evil.example/", "https://:x@evil.example/"]) {
+      db.prepare("UPDATE tools SET source_urls = ? WHERE domain = 'vague.ai'").run(JSON.stringify([url]));
+      const m = await ask("vague.ai");
+      expect(all(m)).not.toContain("evil.example");
+      expect(all(m)).toContain("*Source:* Not on file");
+    }
+  });
+
+  it("shows a tool's name without formatting or emoji", async () => {
+    const { db, ask } = await slack();
+    const title = async (name: string) => {
+      db.prepare("UPDATE tools SET name = ? WHERE domain = 'openai.com'").run(name);
+      return (await ask("openai.com")).blocks[0].text?.text;
+    };
+    expect(await title(":white_check_mark: *Safe* `ok` ~no~ :+1:")).toBe("*white_check_mark: Safe ok no +1:* (openai.com)");
+    expect(await title("Notion: AI")).toBe("*Notion: AI* (openai.com)");
+    expect(await title("***")).toBe("*openai.com* (openai.com)");
+  });
 });
 
 describe("rate limit", () => {
