@@ -1,0 +1,14 @@
+Source: https://learn.hex.tech/docs/legal/tos
+Read: 2026-12-30T20:15:23.086Z, live page, rendered in Chromium.
+Date on the page: Last Modified: May 14, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+These Terms of Service apply to Community, Professional, and Team plans not under an Order Form. For Enterprise plans, refer to the Hex Service Agreement.
+
+[…]
+
+1.7. Service Improvement. Unless Customer opts out, Hex may use the Inputs and Outputs generated through Customer's use of the AI Services to develop, improve, and evaluate the Services (including the AI Services). This does not grant Hex access to other Customer Data or Customer Systems beyond those specific Inputs and Outputs. Hex will not disclose Customer Data to other customers. Customer may opt out at any time in account settings. Upon opt-out, Hex will cease such use within a commercially reasonable period. Opt-out applies prospectively only and does not require Hex to reverse any prior use. Opting out may limit certain features or the optimization of the Service.
+
+[…]
+
+7.1.2. Personal Data. Each party warrants that it will use, collect, store and/or process personal data as defined under and in accordance with any applicable data privacy laws ("Personal Data"). Customer agrees to the terms of the Hex Data Processing Addendum ("DPA") available at https://learn.hex.tech/docs/legal/dpa, which is hereby incorporated by reference into this Agreement and is subject to its terms.

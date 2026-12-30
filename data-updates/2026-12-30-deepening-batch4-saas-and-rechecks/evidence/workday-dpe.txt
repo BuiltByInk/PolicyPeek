@@ -1,0 +1,6 @@
+Source: https://www.workday.com/content/dam/web/en-us/documents/legal/umsa-universal-data-processing-exhibit-limited.pdf
+Read: 2026-12-30T20:15:28.802Z, live PDF, read as text.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+UNIVERSAL DATA PROCESSING EXHIBIT This Universal Data Processing Exhibit is an exhibit to the Agreement between Workday and Customer and sets forth the obligations and rights of the parties regarding the Processing of Personal Data pursuant to such Agreement.

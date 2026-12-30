@@ -1,0 +1,6 @@
+Source: https://ahrefs.com/legal/data-processing-addendum
+Read: 2026-12-30T20:10:19.385Z, live page, rendered in Chromium.
+Date on the page: Last modified: September 15, 2025
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum and its annexures ("DPA") reflect the agreement between Ahrefs and Customer (as defined below), together referred to as the "Parties", with respect to the Processing of Customer Personal Data (as defined below) by Ahrefs under its Terms and Conditions of use and Privacy Policy (the "Agreement").

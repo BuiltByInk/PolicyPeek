@@ -1,0 +1,10 @@
+Source: https://www.sonarsource.com/legal/cloud-free-and-team/
+Read: 2026-12-30T20:13:46.267Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Privacy Notice Governs. Customer’s use of the Free and Team Plans is governed by SonarSource’s Privacy Notice at sonarsource.com/company/privacy/. The Data Processing Addendum referenced in Section 7 (Personal Data) of the Agreement does not apply to the Free and Team Plans.
+
+[…]
+
+Product Improvement. Notwithstanding anything to the contrary in the Agreement or the AI Annex, SonarSource may use Customer Data and Usage Data provided to Free and Team Plans to develop, train, tune, and improve SonarSource’s products, services, and machine learning models (“Improvements”). SonarSource will apply appropriate technical safeguards to the Improvements in order to avoid disclosure of Customer’s Confidential Information.

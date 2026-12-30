@@ -1,0 +1,10 @@
+Source: https://newrelic.com/termsandconditions/service-specific
+Read: 2026-12-30T14:52:13.559Z, live page, rendered in Chromium.
+Date on the page: Last updated: September 17, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+4.1. Access and Use. New Relic offers Customers generative artificial intelligence features and capabilities (“GenAI”) for the purposes, scopes of use, and operational limits as described in the Documentation. By enabling or using GenAI for and with your Services: (a) Customer will evaluate the accuracy of outputs from GenAI, including with human review, and determine the appropriateness for Customer’s use case, including any applicable laws, rules, and regulations. Customer is responsible for responding to any third-party claims regarding Customer’s use of GenAI; (b) Customer will monitor its inputs and outputs to GenAI to help prevent harmful uses and outputs.  Inputs and outputs to the GenAI are Customer Data excluding New Relic proprietary information and/or IP; (c) if Customer discovers any vulnerabilities or breaches related to your use of GenAI, Customer must promptly notify New Relic and provide details of the vulnerability or breach via the feedback mechanism provided with GenAI; and (d) New Relic will monitor inputs and outputs for harmful content and Customer consents to applicable Customer Data processing and storage in the United States and Europe. Where practicable, New Relic will use reasonable efforts to provide prior notice before New Relic will suspend or discontinue access to and use of GenAI. NEW RELIC MAKES NO WARRANTIES CONCERNING ANY OUTPUTS OR RESULTS TO BE ACHIEVED FROM GENAI.
+
+[…]
+
+The Data Processing Addendum (“DPA”) applies to the extent your configuration or use of the New Relic Services processes Personal Data (as defined in the DPA). If you previously entered into a data processing agreement for New Relic Services, then such data processing agreement controls instead

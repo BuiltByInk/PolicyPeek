@@ -1,0 +1,6 @@
+Source: https://docs.firecrawl.dev/security
+Read: 2026-12-30T20:09:21.357Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Zero Data Retention (ZDR) means Firecrawl does not persist page content or extracted data beyond the lifetime of the request or session, except for short-lived retrieval windows noted below (24 hours for ZDR screenshots, audio and video files, and Agent ZDR results). It is available on Enterprise plans and must be enabled for your team.

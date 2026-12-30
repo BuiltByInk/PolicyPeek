@@ -1,0 +1,6 @@
+Source: https://dovetail.com/legal/ai-features/
+Read: 2026-12-30T20:12:11.254Z, live page, rendered in Chromium.
+Date on the page: LAST UPDATED 16 JULY 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Data Usage and Third Party Models. AI Features may use technology designed and developed by third party Sub-processors (as defined in our DPA). However, Customer Data is never used to train large language models or third party models. We will publish information here about the models and technologies we use, including attribution notices and links to any applicable third party license conditions. You are responsible for reviewing and complying with those license conditions.

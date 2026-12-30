@@ -1,0 +1,18 @@
+Source: https://www.pendo.io/pendo-blog/how-to-get-pendos-ai-features-approved-at-your-company/
+Read: 2026-12-30T20:11:29.254Z, live page, rendered in Chromium.
+Date on the page: Published Jun 22, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Our DPA, Security Exhibit, Terms of Service, and Acceptable Use Policy are all publicly available at pendo.io/contract-center/customers. If your legal team is reviewing AI data handling specifically, the DPA FAQ covers how Pendo uses customer data, where it's hosted, and GDPR compliance in plain language. The short answer on data use: Pendo uses customer data only to provide the services, comply with the agreement, and meet legal requirements. Aggregated and anonymized data may be used to improve the platform, but never in a way that identifies you or your users.
+
+[…]
+
+Pendo does not train on your customer data. Full stop.
+
+[…]
+
+When Pendo uses third-party AI providers like OpenAI and Google Cloud Platform, your data is never submitted to those providers for model training or development.
+
+[…]
+
+EU data residency: For customers in the EU data environment, Google Generative AI, OpenAI, and Pendo AI features are all off by default with opt-in available. Your data doesn't leave your chosen environment without explicit configuration.

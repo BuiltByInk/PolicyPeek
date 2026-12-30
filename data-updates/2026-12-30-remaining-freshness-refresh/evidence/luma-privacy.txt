@@ -1,0 +1,15 @@
+Source: https://lumalabs.ai/legal/privacy-policy
+Read: 2026-12-30T14:46:17.770Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last updated: April 20, 2026
+SHA-256 of the full rendered text: 38f9c19ccee3da42439397a1cfde36c710ad6d68472ac6d6541308203c298952
+Only the lines that hold a quote or a fact used here, in page order, and every line about opting out or model training. Not a full page capture.
+
+Train, develop, and improve the artificial intelligence, machine learning, and models that we use to support our Services;
+
+If you provide your mobile phone number to receive a one-time verification code (OTP), we use it solely to deliver that code and for fraud prevention. Message frequency varies by number of verification attempts, message and data rates may apply, and you can reply HELP for help and STOP to opt out.
+
+No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Text messaging originator opt-in data and consent will not be sold or shared with any third party; sharing with subcontractors that support delivery of the service (such as our SMS verification provider) is permitted solely to deliver the verification message.
+
+Opt out of marketing communications. You may opt out of marketing-related emails or texts by following the opt-out or unsubscribe instructions at the bottom of the marketing communication we send you, or by contacting us at hello@lumalabs.ai. Even if you opt out of marketing-related communications, you may continue to receive service-related and other non-marketing communications.
+
+To opt out of the sharing of your personal data for targeted advertising; and

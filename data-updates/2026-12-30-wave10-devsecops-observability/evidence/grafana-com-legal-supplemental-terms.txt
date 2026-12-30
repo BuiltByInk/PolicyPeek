@@ -1,0 +1,6 @@
+Source: https://grafana.com/legal/supplemental-terms/
+Read: 2026-12-30T14:52:17.756Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Grafana Labs Obligations. Grafana Labs will not use Customer Data to train models or permit its subcontractors, including third-party AI providers, to use Customer Data to train their models.

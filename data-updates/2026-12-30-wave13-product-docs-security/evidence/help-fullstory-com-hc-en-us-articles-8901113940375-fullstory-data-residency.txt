@@ -1,0 +1,6 @@
+Source: https://help.fullstory.com/hc/en-us/articles/8901113940375-Fullstory-Data-Residency
+Read: 2026-12-30T20:12:14.997Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Fullstory uses Google Cloud Platform data centers to process and store data. The default data center for all customers is located in the US.  As of August 2022, Fullstory also has a data center in the European Union (“EU”).  Customers now have the option to designate the location of the data center that supports their Fullstory account.

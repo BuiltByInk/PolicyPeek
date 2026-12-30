@@ -941,17 +941,25 @@ const jsonLd = {
     }
 
     document.querySelector<HTMLButtonElement>("[data-wl-portal]")?.addEventListener("click", async () => {
-      const res = await fetch(`${apiBase}/v1/billing/portal`, {
-        method: "POST",
-        credentials: "include",
-        headers: authHeaders(),
-      });
-      const data = (await res.json()) as { portal_url?: string };
-      if (res.ok && isAllowedStripeUrl(data.portal_url, "billing.stripe.com")) {
-        window.location.href = data.portal_url;
-      } else {
-        showBanner("No Stripe billing profile found for this account.");
+      try {
+        const res = await fetch(`${apiBase}/v1/billing/portal`, {
+          method: "POST",
+          credentials: "include",
+          headers: authHeaders(),
+        });
+        const data = (await res.json()) as { portal_url?: string; error?: string };
+        if (res.ok && isAllowedStripeUrl(data.portal_url, "billing.stripe.com")) {
+          window.location.href = data.portal_url;
+          return;
+        }
+        if (data.error === "no_billing_profile") {
+          showBanner("No Stripe billing profile found for this account.");
+          return;
+        }
+      } catch {
+        // Same message as any other failure.
       }
+      showBanner("We couldn't open the billing portal. Try again in a moment, or email hello@getpolicypeek.com.");
     });
 
     document.querySelector<HTMLButtonElement>("[data-wl-logout]")?.addEventListener("click", async () => {

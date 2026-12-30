@@ -1,0 +1,7 @@
+Source: https://www.frase.io/company/terms
+Read: 2026-12-30T14:46:04.738Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last Updated: April 26, 2026
+SHA-256 of the full rendered text: b1792186c5307effca3639f9463fc3d4ef1b8df9c149f763135d0c18792acaf8
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Important: Frase does not use Customer Data to develop or train generalized artificial intelligence or machine learning models ("AI/ML Models") in a manner that would learn from your Customer Data and apply those learnings broadly across other customers. However, Frase may use aggregated, anonymized, or de-identified data that cannot be associated with you or your organization for analytical purposes and to improve our Services.

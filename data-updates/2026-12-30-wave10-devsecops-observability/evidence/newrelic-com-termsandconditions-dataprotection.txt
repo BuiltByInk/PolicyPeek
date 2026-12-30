@@ -1,0 +1,6 @@
+Source: https://newrelic.com/termsandconditions/dataprotection
+Read: 2026-12-30T14:52:18.446Z, live page, rendered in Chromium.
+Date on the page: Last Updated: July 22, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+11.2. New Relic undertakes to adopt appropriate technical and organizational measures to protect the Personal Data in accordance with the requirements of the EU GDPR and UK GDPR (as applicable), including by implementing appropriate technical and organizational safeguards as set out in Schedule 2 of this Addendum to protect Personal Data against any interference by a government authority that goes beyond what is necessary in a democratic society to safeguard national security, defense, and public security.

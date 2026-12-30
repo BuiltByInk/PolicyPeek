@@ -1,0 +1,14 @@
+Source: https://tailscale.com/terms
+Read: 2026-12-30T20:12:39.352Z, live page, rendered in Chromium.
+Date on the page: Last updated: August 25, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+5.1 Applicable terms. For business entities or individuals using the Services for business purposes, the parties expressly incorporate by reference the Tailscale Data Processing Addendum (the “DPA”). The parties acknowledge and agree that the terms of the DPA, not this Section 5 (Data Protection) or Section 7 (Confidentiality), shall take precedence and govern the parties’ obligations and liabilities with respect to the subject matter of the DPA. If you are an individual using the Services for personal or household purposes, then our Privacy Policy applies. All rights in and to Customer Data, Customer AI Content, and PAM Data shall remain the exclusive property of Customer.
+
+[…]
+
+6.1 No Use of AI with Customer Data, Customer AI Content, or PAM Data. Tailscale will not use, and will not allow third parties to use, Customer Data, Customer AI Content, or PAM Data to train generative artificial intelligence models, large language models, or other foundation models, except where such processing is performed solely for Customer's benefit in connection with the Services and with Customer's prior consent.
+
+[…]
+
+6.2 Usage Data & De-Identified Data. Nothing in this section restricts Tailscale's use of Usage Data or De-Identified Data as permitted under Section 5.3, including through machine learning models used to operate and improve the Services.

@@ -1,0 +1,10 @@
+Source: https://www.apollo.io/dpa
+Read: 2026-12-30T20:09:12.950Z, live page, rendered in Chromium.
+Date on the page: Updated August 10, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+This Data Processing Addendum (the "DPA") between you and Apollo (each a "Party" and collectively the "Parties") is incorporated into and will form part of the Agreement. Signatures of assent of the Parties to the Agreement will be deemed signature to, and acceptance and agreement of, this DPA and the Standard Contractual Clauses incorporated into this DPA.
+
+Deletion of Data. Subject to Section 5(h) below, we will, at your election within 90 (ninety) days of the date of termination of the Agreement:
+
+delete all Customer Personal Data Processed by us or any Subprocessors; or

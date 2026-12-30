@@ -12,6 +12,27 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-30: Opt-out link in alert emails (built and tested locally, not deployed)
+
+- **Alert emails:** when the new verdict is "Trains by default, you can opt out", the email has a "How to opt out" link if we hold
+  one for the consumer terms. If the lookup fails, the alert still goes out. Slack, Teams, Discord and webhooks are unchanged.
+- **Long summaries and change notes** in those emails end on a whole word with an ellipsis. They used to stop mid-word.
+- **`/pricing/`:** the sample email matches the new format.
+- **`/privacy/`:** the line about badge emails to companies names privacy@, security@, hello@ and partnerships@ addresses.
+
+## 2026-12-30: Conversion polish (built and tested locally, not deployed)
+
+- **Homepage:** a three-step path under the hero: free lookup, free repo check on `/stack/`, then Starter ($29) or Pro ($89)
+  monitoring. Shorter copy further down. The title, description, H1 and search bar are unchanged, and a test checks that.
+- **`/pricing/`:** "See what you get", with two tabs. The sample alert uses GitHub Copilot's real April 2026 change, in the exact
+  format the backend sends (tested against its code). The second tab has a board summary and an AI-PBOM excerpt.
+- **Not in real alerts:** the before and after quotes and the opt-out link. The page says so.
+- **Checkout errors:** the old "Live Stripe Checkout is not yet enabled" text is gone. Any error now says nothing was charged and
+  offers a retry and `hello@getpolicypeek.com`. Every 409 goes to the billing portal. `/watchlist/` no longer says "no billing
+  profile" when the portal simply failed.
+- **Badges:** the embed code on tool pages uses the live badge, `https://api.getpolicypeek.com/v2/badge/<domain>.svg`. The static
+  `/badges/<domain>.svg` files stay up for existing embeds and are labelled as a static preview.
+
 ## 2026-12-30: v0.2.0 and MCP Registry listing prepared (built and tested locally, not published or deployed)
 
 - **npm:** `@policypeek/core`, `policypeek` and `@policypeek/mcp` go from 0.1.0 to 0.2.0, each with a `CHANGELOG.md` that ships in

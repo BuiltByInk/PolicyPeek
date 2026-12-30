@@ -1,0 +1,6 @@
+Source: https://www.crowdstrike.com/en-us/legal/data-protection-agreement/
+Read: 2026-12-30T20:11:18.503Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+This Data Protection Agreement (“DPA”) supplements any current CrowdStrike Terms and Conditions, Master Purchase Agreement or other similar agreement (each “Agreement”) made between CrowdStrike, Inc. (“CrowdStrike”) and the Customer (defined below) (collectively, the “Parties”), if and to the extent: (i) this DPA is required under Applicable Laws (defined below), and (ii) CrowdStrike Processes Customer Personal Data (both defined below). This DPA supersedes and replaces any prior data protection agreement, or any other prior understanding or agreement, related to the processing of Customer Personal Data in connection with the Agreement.

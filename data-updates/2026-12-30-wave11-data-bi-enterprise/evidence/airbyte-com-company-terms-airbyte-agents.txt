@@ -1,0 +1,10 @@
+Source: https://airbyte.com/company/terms-airbyte-agents
+Read: 2026-12-30T20:11:46.111Z, live page, rendered in Chromium.
+Date on the page: Effective date April 20, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+(b) “European Data Protection Law” means the General Data Protection Regulation (EU) 2016/679 (“GDPR”) and all other privacy and data protection laws of the European Economic Area (“EEA”), and their respective Member States, Switzerland and the United Kingdom (“UK”) and all laws implementing or supplementing the foregoing.
+
+[…]
+
+3.3  Airbyte Processes Customer Personal Data solely to provide the Services in accordance with Customer’s instructions. Airbyte does not use Customer Personal Data for product improvement, analytics, or model training purposes.

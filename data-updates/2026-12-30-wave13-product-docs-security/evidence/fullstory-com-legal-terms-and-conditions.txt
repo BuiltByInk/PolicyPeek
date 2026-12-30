@@ -1,0 +1,10 @@
+Source: https://www.fullstory.com/legal/terms-and-conditions/
+Read: 2026-12-30T20:12:13.701Z, live page, rendered in Chromium.
+Date on the page: Last Updated: May 20, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+1.6. “Data Processing Addendum” or “DPA” means the applicable Data Protection Addendum available at https://www.fullstory.com/legal/form-of-standard-dpa/, as may be updated by Fullstory if required by applicable Law.
+
+[…]
+
+6.1. Customer Data. As between Fullstory and Customer, Customer owns its Customer Data. By submitting Customer Data to the SaaS Services, Customer hereby grants to Fullstory and its Affiliates and applicable contractors a worldwide, non-exclusive, non-transferable, royalty-free, fully-paid, limited-term license to host, copy, transmit, display, process, and use Customer Data, as reasonably necessary for Fullstory to provide the SaaS Services in accordance with this Agreement and to monitor, develop, and improve the SaaS Services and/or Professional Services. Subject to the limited licenses granted herein, Fullstory acquires no right, title, or interest in any Customer Data. Customer, not Fullstory, will have sole responsibility for the accuracy, quality, integrity, legality, reliability, appropriateness, and intellectual property ownership of or right to use all Customer Data, and for the means by which Customer acquired Customer Data.

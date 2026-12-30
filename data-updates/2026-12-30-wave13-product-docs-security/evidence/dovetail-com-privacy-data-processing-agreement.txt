@@ -1,0 +1,6 @@
+Source: https://dovetail.com/privacy/data-processing-agreement/
+Read: 2026-12-30T20:13:35.031Z, live page, rendered in Chromium.
+Date on the page: LAST UPDATED 4 NOVEMBER 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Our Data Processing Agreement (DPA) is incorporated into our Master Subscription Agreement in certain circumstances. If you are a Dovetail customer subscribed to a paid plan and believe that data you upload to our platform may include the personal information of individuals located in jurisdictions where privacy laws have been enacted that require a written data processing agreement (such as the European Economic Area, United Kingdom, California, and Brazil), you can request to enter into our DPA:

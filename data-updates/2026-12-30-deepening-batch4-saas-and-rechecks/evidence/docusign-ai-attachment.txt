@@ -1,0 +1,30 @@
+Source: https://www.docusign.com/legal/terms-and-conditions/ai-attachment-docusign-services
+Read: 2026-12-30T20:09:18.091Z, live page, rendered in Chromium.
+Date on the page: Service Attachment Version Date: July 8, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Does AI Attachment Apply?
+
+Is Customer Consenting to AI Training Pursuant to Section 4?
+
+Docusign IAM
+
+Yes
+
+Yes
+
+Yes
+
+Yes
+
+Docusign eSignature (alone)
+
+Yes
+
+No**
+
+** For Docusign eSignature customers with a Master Services Agreement, when used as a standalone service, Section 4 below will not apply, and therefore Docusign is not obtaining consent through this AI Attachment to train on Customer Data nor create AI Improvement Data.
+
+4.1 AI Training. Subject to Section 4.2, Customer hereby grants Docusign a perpetual, non-revocable, non-exclusive, worldwide, royalty-free right and license, with the right to sublicense, to use, host, reproduce, display, perform, and modify Customer Data and AI Output, in all Docusign Services used by Customer, to create AI Improvement Data for the purposes of improving the AI Services and Docusign Services generally, including, without limitation, training artificial intelligence and computational algorithms, machine learning models, for creating outputs and datasets, and for other machine learning purposes (“Docusign’s AI Training”). Docusign will exclusively own and retain all rights, title, and interest, and intellectual property rights, in and to AI Improvement Data. For clarity, prior to performing Docusign’s AI Training, Docusign will anonymize and aggregate all Customer Data and AI Output used for such purposes. This Section shall survive expiration or termination of the Agreement, and Docusign has no obligation to delete existing AI Improvement Data upon expiration or termination of the Agreement.
+
+4.2 Opt-Out Rights. Customer may, at any time, and on a go-forward basis, elect to opt-out of Docusign’s AI Training utilizing the applicable “opt-out” toggle or feature within the applicable Docusign Service, whereby Docusign will no longer have Docusign’s AI Training rights to create AI Improvement Data from Customer Data or any AI Output generated. For clarity, Docusign will continue to have Docusign’s AI Training rights to AI Improvement Data created prior to Customer’s opt-out.

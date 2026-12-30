@@ -1,0 +1,6 @@
+Source: https://www.algolia.com/policies/product-specific-terms
+Read: 2026-12-30T20:12:51.228Z, live page, rendered in Chromium.
+Date on the page: July 15, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Algolia’s NeuralSearch language models continuously improve through a training process that learns from anonymized patterns across Algolia’s network of subscribers. To do so, if Subscriber is on a plan that includes access to NeuralSearch, Subscriber hereby grants Algolia and its Affiliates a worldwide, nonexclusive, revocable, transferable, sublicensable, royalty-free and limited license to use, store, copy, modify, transmit, display, reproduce, and create derivative works of Subscriber Data to train Algolia’s NeuralSearch models. This license does not give Algolia the right to train its NeuralSearch models using Subscriber Personal Data. Subscriber can opt-out of training Algolia’s NeuralSearch models at any time via the Algolia user interface dashboard. New Subscriber Data added after the date of opt-out will not be used to train Algolia’s NeuralSearch models.

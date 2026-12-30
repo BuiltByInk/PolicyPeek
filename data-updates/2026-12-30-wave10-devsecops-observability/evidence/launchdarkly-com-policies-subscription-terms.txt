@@ -1,0 +1,6 @@
+Source: https://launchdarkly.com/policies/subscription-terms/
+Read: 2026-12-30T14:51:38.803Z, live page, rendered in Chromium.
+Date on the page: Effective September 8, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+2.3 PROTECTION OF PERSONAL DATA. Any processing of Customer Data that constitutes personal data (as defined by applicable laws) is also governed by the LaunchDarkly Data Processing Addendum (“DPA”), in the form made available at the LaunchDarkly website at the following URL: https://launchdarkly.com/policies/data-processing-addendum/, unless otherwise executed by the parties.

@@ -1,0 +1,17 @@
+Source: https://www.veed.io/terms-of-use
+Read: 2026-12-30T14:46:56.667Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: LAST UPDATED ON: 28th AUGUST, 2026
+SHA-256 of the full rendered text: 534d8e484760089afd6ba478995512ae793c73120c04b49a46769872067f4d78
+Only the lines that hold a quote or a fact used here, in page order, and every line about opting out or model training. Not a full page capture.
+
+Where you use our Applications under a ‘Free’ subscription, you grant us a right to use any content you upload our Applications to improve those Applications and any of our related products and services (including to train and develop any AI models that power our Applications). This does not apply if you have a paid-for subscription (e.g., ‘Basic’, ‘Pro’ or ‘Business’); nor does it apply to our enterprise customers nor any of the content they provide us.
+
+Further, you may not use our Applications or any functionality or content available on our Applications to perform any form of text and/or data mining or in connection with the development of any software, model or functionality that is intended to compete with our Applications or any functionality thereon (including, but not limited to, training any machine learning or artificial intelligence).
+
+If you use our Applications under a ‘Free’ subscription, you grant us the following additional right to use content you upload or post to our Applications under that ‘Free’ subscription: a worldwide, nonexclusive, royalty free, transferable right and licence to use that content to develop or improve our Applications and any of our related products and services (including to train, test and develop any relevant artificial intelligence models and/or to create, train, test and develop new, improved or augmented algorithms, models, model weights etc.). For so long as you maintain a ‘Free’ subscription to use our Applications this right and licence is irrevocable. If you wish to object to our use of your content in this way and to revoke this right and licence, you may do so:
+
+after you have deleted your account or upgraded to a paid-for subscription (e.g., ‘Basic’, ‘Pro’ or ‘Business’); or
+
+at any time during the term of your ‘Free’ subscription, provided however, that in such cases you will no longer be permitted to use our Applications under our ‘Free’ subscription tier, and must either delete your account or upgrade to a paid-for subscription.
+
+Following any objection and revocation of this licence, you acknowledge that we may retain and continue to freely use any information derived from use of your content for these development and improvement purposes, which has been deidentified, anonymised, and/or aggregated in such a manner that the resultant information no longer identifies you, your content or any other person(s)).

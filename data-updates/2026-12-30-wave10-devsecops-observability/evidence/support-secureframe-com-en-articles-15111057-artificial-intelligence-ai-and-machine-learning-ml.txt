@@ -1,0 +1,10 @@
+Source: https://support.secureframe.com/en/articles/15111057-artificial-intelligence-ai-and-machine-learning-ml
+Read: 2026-12-30T14:58:33.125Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Secureframe maintains a commercial license to OpenAI’s API Platform for its product-related use cases. As part of this commercial license, OpenAI is not permitted to use any Secureframe or Secureframe customer data for machine learning or to train its algorithms. You can learn more about OpenAI’s privacy commitments here: https://openai.com/enterprise-privacy.
+
+[…]
+
+No. Secureframe does not use any customer data to train AI or machine learning models.

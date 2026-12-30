@@ -1,0 +1,10 @@
+Source: https://www.qualified.com/legal/privacy
+Read: 2026-12-30T20:11:45.058Z, live page, rendered in Chromium.
+Date on the page: Effective Date: September 25, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Information that we process as a “processor” (“Service Data”). If you are a visitor to or user of a website, application, or service on which a Customer uses our Services (an “End User”), then any information that we collect through our Services is subject to the Customer’s privacy policy and applicable terms. When we provide our Services to a Customer, we process such data as a “data processor” for or on behalf of our Customer, and the Customer is considered the “data controller”. If you are an End User of one of our Customer’s websites, applications, services, you should review that Customer’s privacy policy to learn more about that Customer’s privacy practices in relation to our Services, including its collection and use of your data, its legal bases for processing your data, its policies and options around marketing and its data retention policies.
+
+[…]
+
+To generate content or responses using artificial intelligence for the purposes set forth in this Section 3. Your information is not used to develop, improve, or train generalized AI and/or ML models and will not be stored by our AI service providers;

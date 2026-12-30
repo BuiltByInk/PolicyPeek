@@ -1,0 +1,11 @@
+Source: https://mailchimp.com/help/set-account-security-options/
+Read: 2026-12-30T14:46:50.361Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none
+SHA-256 of the full rendered text: 33257c4a68c78c08567b62b4bc34816e770509e3ed2e1d8db74c5c2cccff166a
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Our data analytics projects use data from Mailchimp accounts to improve some of our most powerful features. We track things like your sending habits and subscriber details, so we can make more informed predictions, decisions, and products for our users. If you prefer not to share your data, you can opt out of data analytics.
+
+If you'd like to opt out of our data analytics projects, follow these steps.
+
+To opt out, scroll to the Data analytics setting heading and uncheck the box next to Include my data in Mailchimp's data analytics projects.

@@ -1,0 +1,10 @@
+Source: https://www.optimizely.com/products/ai
+Read: 2026-12-30T20:12:21.520Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Yes. Optimizely provides robust AI governance and security. Your data (prompts, inputs, and outputs) is processed in-memory and is not persistently stored in the LLMs we use.
+
+[…]
+
+Crucially, your data is never used to train any general models, and you retain full ownership of all AI-generated content.

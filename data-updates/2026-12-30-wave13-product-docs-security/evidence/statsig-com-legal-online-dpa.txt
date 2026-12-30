@@ -1,0 +1,6 @@
+Source: https://statsig.com/legal/online-dpa
+Read: 2026-12-30T20:12:22.514Z, live page, rendered in Chromium.
+Date on the page: Effective August 4, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+“Data Protection Laws” means the data protection or privacy laws and regulations directly applicable to the processing of Customer Personal Data under this DPA, including: (a) US state privacy laws, including the California Consumer Privacy Act (“CCPA”), the Colorado Privacy Act, the Connecticut Data Privacy Act, the Utah Consumer Privacy Act, and the Virginia Consumer Data Protection Act, (b) the General Data Protection Regulation (Regulation (EU) 2016/679) ( “GDPR”), (c) the Swiss Federal Act on Data Protection (“FADP”), and (d) GDPR as it forms part of the law of England and Wales by virtue of section 3 of the European Union (Withdrawal) Act 2018.

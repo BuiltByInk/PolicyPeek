@@ -1,0 +1,8 @@
+Source: https://www.smartsheet.com/sites/default/files/2026-11/Smartsheet_AI_Whitepaper_Nov_2026.pdf
+Read: 2026-12-30T20:13:28.991Z, live PDF, read as text.
+Date on the page: November 2026 (file name and title)
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Your data never mixes with other customers' data. We never allow a third party to train its foundation models on your data. It never leaves your control. Every AI action or recommendation can be explained, audited, and traced back to its source.
+
+Input prompts and generated outputs are not stored by our AI model providers beyond what is necessary to generate a response, and our enterprise contracts with AI model providers include explicit prohibitions on using customer data for model training purposes. Smartsheet may retain the input prompt and generated output to enable AI experiences and for support and abuse monitoring. Authorized Smartsheet employees may review input prompts and generated outputs should they trigger content filters indicating potential abusive content or violation of Smartsheet's Acceptable Use Policy.

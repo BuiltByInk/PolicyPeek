@@ -54,6 +54,7 @@ test("/privacy/ covers blocker 1: who, purpose, lawful basis, retention, recipie
     // Slack command: backend/src/v2/slackCommand.ts.
     "each time someone uses it, Slack will send us what they typed", "We won't store or log any of it",
     // Badge and listing emails to vendors.
+    "a role address that the company publishes (such as privacy@, security@, hello@ or partnerships@)",
     "to tell a company about its PolicyPeek page and the free badge it can use, with the same limits, records and right to object as below",
     "Information Commissioner's Office", "ico.org.uk/make-a-complaint",
     "Reply \"stop\"", "object",

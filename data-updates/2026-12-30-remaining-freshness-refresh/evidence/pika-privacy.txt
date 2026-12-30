@@ -1,0 +1,37 @@
+Source: https://pika.art/privacy-policy
+Read: 2026-12-30T14:48:58.159Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last modified: 11/25/2026
+SHA-256 of the full rendered text: 3adbbfaced7592b72584fb398b8dfd827f49e3ee25a0724cc3cce45d577ee3d3
+Only the lines that hold a quote or a fact used here, in page order, and every line about opting out or model training. Not a full page capture.
+
+We may also use these Tracking Technologies to collect information about your online activities over time and across third-party websites or other online services (behavioral tracking) and to target, deliver and measure interest-based advertising. For information on how you can opt out of behavioral tracking and targeted advertising on the Service and how we respond to web browser signals and other mechanisms that enable consumers to exercise choice about behavioral tracking, please see the section below, Choices About How We Use and Disclose Your Information.
+
+We do not control these third parties’ Tracking Technologies or how they may be used. If you have any questions about an advertisement or other targeted content, you should contact the responsible provider directly. For information about how you can limit the use opt out of certain Tracking Technologies receiving targeted advertising from many providers, see Choices About How We Use and Disclose Your Information.
+
+To understand and analyze how you use the Service, to improve and enhance the Services, and to solicit feedback and respond to your questions. We may also analyze your activity, content, media uploads and related data to create, operate, train or improve your AI Self.
+
+Where permitted by applicable law or with your consent, we may also use content you submit—including Inputs and Outputs—to improve our artificial intelligence models and related technologies. This includes using associated metadata (such as tags or location information), and usage data (such as API call volumes, feature usage, performance metrics, error logs, and other technical or operational data) for training, evaluation, moderation, and optimization purposes. Notwithstanding the foregoing, any personal information included in the Inputs used to create an AI Self (including your likeness, voice samples, and personal characteristics) will only be used to develop, operate, improve and train your AI Self and will not be used to train other artificial intelligence models or create artificial intelligence representations for other users. On the other hand, personal information that you include in Inputs through the API platform will generally be used to improve and train artificial intelligence models.
+
+That said, if you access the Service under an enterprise, business, or other separate written agreement with us, the data use and model training terms of that agreement will govern to the extent they conflict with this section, including any agreed limitations on using your content (including Inputs and Outputs) or usage data to train or otherwise improve our models or those of third-party model providers.
+
+Finally, we may deidentify or anonymize your information such that it cannot reasonably be used to infer information about you or otherwise be linked to you (or we may collect information that has already been deidentified/anonymized), and we may use deidentified information for any purpose, including to train, improve, and develop our machine learning models, algorithms, and related technologies and services. To the extent we possess or process any deidentified information, we will maintain and use such information in deidentified form and not attempt to re-identify the information, except for the purpose of determining whether our deidentification process satisfies legal requirements.
+
+Tracking Technologies and Advertising. Most browsers accept Tracking Technologies automatically, but you may be able to set your browser to refuse all or some Tracking Technologies or to alert you when Tracking Technologies are being sent. If you block, disable or refuse certain Tracking Technologies, please note that some parts of this site and the Services may then be inaccessible or not function properly. You can opt out of Google Analytics here: https://tools.google.com/dlpage/gaoptout.
+
+Promotional Offers from Pika. If you do not wish to have your email address used by Pika to promote our own or third parties’ products or services, you can opt out by sending us an email stating your request to support@pika.art. If we have sent you a promotional email, you may send us a return email asking to be omitted from future email distributions.
+
+Targeted Advertising. If you do not want us to use or disclose information that we collect or that you provide to us to deliver targeted advertisements, please submit a request through the Your Privacy Choices link available in the footer of our website. You may also opt out by sending us an email stating your request to support@pika.art.
+
+Your browser settings may allow you to transmit a “Do Not Track” signal, “opt-out preference” signal or other mechanism for exercising your choice regarding the collection or processing of your information when you visit various websites. Our website recognizes the Global Privacy Control (GPC) signal, which enables you to opt-out of certain uses or disclosures of your information. If you notify us of your preference through GPC, we will honor your request only for the browser or device that sends the GPC signal.
+
+Platform settings. Opt out of personalized advertising on platforms such as Google (https://adssettings.google.com/) and Facebook (https://www.facebook.com/about/ads).
+
+Industry opt-out tools. You may also opt-out of the collection and use of information for interest-based advertising by advertisers that are part of certain industry alliances. Use the Digital Advertising Alliance (https://optout.aboutads.info), Network Advertising Initiative (http://www.networkadvertising.org/managing/opt_out.asp), European Interactive Digital Advertising Alliance (https://www.youronlinechoices.com), or AppChoices (https://www.youradchoices.com/appchoices).
+
+Request to opt-out of personal data processing for:
+
+Request to either limit (opt-out of) or require consent to process sensitive personal data.
+
+Exercising Your Rights. To exercise any of these rights, please email us at support@pika.art. We will not discriminate against you for exercising your privacy rights. To exercise the right to opt out of the sale or sharing or processing of your personal information for targeted advertising, please submit a request through the Your Privacy Choices link located in the footer of our website. For further information about how to opt-out of targeted advertising and the use of certain Tracking Technologies, and on how we process opt-out preference signals, please see the section above, Choices About How We Use and Disclose Your Information.
+
+Nevada. Nevada provides its residents with a limited right to opt-out of certain personal information sales. Residents who wish to exercise this sale opt-out rights may submit a request to this designated address: support@pika.art. However, please know we do not currently sell data triggering that statute’s opt-out requirements.

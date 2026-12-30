@@ -1,0 +1,6 @@
+Source: https://www.cockroachlabs.com/blog/introducing-cockroach-aegis/
+Read: 2026-12-30T20:12:03.209Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Aegis has been designed to read system metadata, cluster shape, query fingerprints and latencies, metrics, event logs, settings, and schema names, never your application table data or row values. Every customer instance is fully isolated, access is protected by SSO, and while some parts of Aegis use AI, your data is never used to train or fine-tune any model.

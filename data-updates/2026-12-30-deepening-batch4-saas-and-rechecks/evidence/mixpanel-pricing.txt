@@ -1,0 +1,6 @@
+Source: https://mixpanel.com/pricing/
+Read: 2026-12-30T20:09:34.064Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Customizable data retention policy (Automatic delayed deletion of data after ingestion. Default 2 years for Free, Growth, and Enterprise plans.): Free – Not available; Growth – Not available; Enterprise – Available.

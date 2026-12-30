@@ -1,0 +1,10 @@
+Source: https://airbyte.com/company/privacy-policy
+Read: 2026-12-30T20:11:44.821Z, live page, rendered in Chromium.
+Date on the page: Effective date April 14, 2026.
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Agentic data: Data from connected sources may be stored and indexed within Airbyte’s infrastructure (for example, in the context layer) to enable retrieval and agent-based workflows. This data is retained for as long as the customer’s connection or context layer is active, and is deleted upon the customer’s request or account termination.
+
+[…]
+
+Training Data: Airbyte does not collect or use customer data to develop, improve, or train generalized artificial intelligence and/or machine learning models. Customer data processed through Airbyte agentic services may be transmitted to third-party AI model providers (such as Anthropic and OpenAI) to deliver product functionality; these providers are contractually prohibited from using customer data for model training.

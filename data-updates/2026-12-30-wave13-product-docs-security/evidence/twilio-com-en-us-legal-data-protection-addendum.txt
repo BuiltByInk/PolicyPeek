@@ -1,0 +1,10 @@
+Source: https://www.twilio.com/en-us/legal/data-protection-addendum
+Read: 2026-12-30T20:12:57.849Z, live page, rendered in Chromium.
+Date on the page: Last Updated: April 9, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+(d) European Economic Area: General Data Protection Regulation EU 2016/679 and the Privacy and Electronic Communications Directive 2002/EC/58;
+
+[…]
+
+6.2 SendGrid Services.  Upon termination of the Agreement, Twilio will (a) at Customer’s election, delete or return to Customer any Customer Content (including copies) stored within any services and application programming interfaces branded as “SendGrid” or “Twilio SendGrid” (collectively, “SendGrid Services”) and (b) automatically delete any stored Customer Content in the SendGrid Services on Twilio’s back-up systems one (1) year after the termination effective date.

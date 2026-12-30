@@ -1,0 +1,6 @@
+Source: https://www.okta.com/content/dam/okta---digital/en_us/legal/trustandcompliance/okta-model-card-for-okta-identity-threat-protection-09-30-25.pdf
+Read: 2026-12-30T20:08:58.229Z, live page, PDF text extracted with pdftotext, line breaks within paragraphs joined.
+Date on the page: Last Updated September 30, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Data ●​ Model Inputs: The inputs are system-generated telemetry from Okta's authentication pipeline. These inputs may include data attributes such as: IP, device type, browser, operating system, device identification code, device name. ●​ Model Outputs: The model's output is a risk level. This output determines if a user or a user’s session has changed and generates a Syslog event for changes with the corresponding risk level. ●​ Data Minimization: The model processes telemetry needed for threat detection. ●​ Training Data: The model uses historical usage data, telemetry data, and synthetic data for training. ●​ Is the model trained on Customer Data (as defined in Okta’s Master Subscription Agreement at https://www.okta.com/legal/)? The model does not train on Customer Data.

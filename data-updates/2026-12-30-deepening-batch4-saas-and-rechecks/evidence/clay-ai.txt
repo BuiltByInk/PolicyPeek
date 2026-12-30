@@ -1,0 +1,6 @@
+Source: https://university.clay.com/docs/ai-in-clay
+Read: 2026-12-30T20:15:51.521Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Data deletion: You can delete your data at any time; workspace deletion removes all data after 30 days.

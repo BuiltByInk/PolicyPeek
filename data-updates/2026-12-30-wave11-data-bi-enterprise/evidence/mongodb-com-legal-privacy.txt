@@ -1,0 +1,6 @@
+Source: https://www.mongodb.com/legal/privacy
+Read: 2026-12-30T20:11:01.373Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+MongoDB is committed to protecting the privacy of our customers as well as anyone who interacts with us through our website or our events. This page provides data protection documentation and answers to frequently asked questions about how we comply with the GDPR and other privacy laws.

@@ -1,0 +1,6 @@
+Source: https://help.fullstory.com/hc/en-us/articles/30944300173719-Overview-of-StoryAI
+Read: 2026-12-30T20:12:14.847Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Your data will always remain your data. Your data is not used by any of our sub-processors to train their generative AI models. StoryAI features in Fullstory are powered by Google Gemini. Google is a required sub-processor for data storage and processing, per Fullstory's data processing agreement. Google's policy on generative AI and data governance can be viewed here. A list of Fullstory's sub-processors can be viewed here.

@@ -1,0 +1,7 @@
+Source: https://abacus.ai/privacy-policy
+Read: 2026-12-30T14:46:23.839Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none
+SHA-256 of the full rendered text: f2793411df80b97bee620e1a659123e73106bcdaf556d811559349ee86f7cb6a
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We do not use any personal information, Google user data, or customer-provided content (including prompts, uploads, or API data) to develop, improve, or train any generalized or proprietary AI or ML models.

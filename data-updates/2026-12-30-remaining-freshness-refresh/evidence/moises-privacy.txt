@@ -1,0 +1,7 @@
+Source: https://moises.ai/privacy/
+Read: 2026-12-30T14:46:11.423Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last Updated: June 8, 2026
+SHA-256 of the full rendered text: 32251c4e6d2f458850bea09d53a13921f2c1c3a6fad8560d4f5e0e9aa3d6b59b
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Notification Settings (accessible when logged into the Moises Service) - Allows you to choose which marketing communications you receive from Moises. You may toggle these settings to opt-in or out of receiving different types of email and push notifications. You can use the Notification Settings page to exercise choices about all categories of email and push marketing communication. Please note that if you opt-out of marketing communications, Moises may still send you non-marketing communications, such as those about your account or purchases.

@@ -1,0 +1,6 @@
+Source: https://cloud.google.com/terms/cloud-acquisitions-privacy-notice
+Read: 2026-12-30T14:52:49.159Z, live page, rendered in Chromium.
+Date on the page: Effective Date: December 21, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+This Annex also serves to supplement the Google Cloud Acquisitions Privacy Notice by detailing additional data processing activities specific to Wiz. Unless specifically addressed in this Annex, the Google Cloud Acquisitions Privacy Notice also applies with respect to Service Data, as applicable.

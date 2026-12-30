@@ -1,0 +1,20 @@
+Source: https://www.elastic.co/trust/faq
+Read: 2026-12-30T20:11:51.772Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+We’re committed to transparency, compliance with regulations including the General Data Protection Regulation (GDPR) and the California Consumer Privacy Act (CCPA), and privacy best practices.
+
+[…]
+
+Elastic Cloud customers have the option to select EU servers for hosting to best meet their data residency needs. By default, backups are also configured in the same region you select for your deployment.
+
+[…]
+
+Elastic's built-in models are trained on public and open source data only. Customer data is never used to train, validate, or fine-tune these models. Model performance is benchmarked publicly against standard retrieval-accuracy benchmarks, and bias and fairness are assessed as part of the model development process under Elastic's AI governance framework.
+
+[…]
+
+Generative AI training: Elastic does not use the data you store in Elastic, or your AI inputs and outputs, to train, fine-tune, or develop any Elastic or third-party generative AI models, unless you affirmatively enable a customer-specific feature that is clearly identified in the product as learning from your data solely for your benefit and not shared with other customers.
+
+Security products: Where your agreement permits, Elastic may use security event data, such as alerts and related log events, to develop and test detection rules and security analytics in Elastic Security for detecting emerging threats. This data remains protected by the confidentiality and security commitments in your agreement and is not used to train generative AI.

@@ -1,0 +1,6 @@
+Source: https://help.tableau.com/current/online/en-us/web_author_einstein.htm
+Read: 2026-12-30T20:11:31.041Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+and inherits all of its security, governance, and Trust capabilities. As you interact with Tableau Agent, neither your data nor your conversations that are sent to the Large Language Model (LLM) are saved to the LLM, and no customer data is ever used to train the model.

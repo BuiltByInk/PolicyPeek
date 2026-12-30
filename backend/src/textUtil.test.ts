@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cleanText } from "./textUtil";
+import { cleanText, cutAtWord } from "./textUtil";
 
 // Built from code points so the invisible characters are visible in this file.
 const c = (n: number) => String.fromCodePoint(n);
@@ -32,5 +32,22 @@ describe("cleanText", () => {
   it("marks truncation with an ellipsis when asked", () => {
     expect(cleanText("abcdefghij", 5, { ellipsis: true })).toBe("abcd…");
     expect(cleanText("abc", 5, { ellipsis: true })).toBe("abc");
+  });
+});
+
+describe("cutAtWord", () => {
+  it("leaves short text alone and ends long text after a whole word", () => {
+    expect(cutAtWord("one two", 7)).toBe("one two");
+    expect(cutAtWord("one two three", 9)).toBe("one two…");
+    expect(cutAtWord("one two three", 8)).toBe("one two…");
+    expect(cutAtWord("one two. Three", 10)).toBe("one two…");
+    expect(cutAtWord(" \n ", 9)).toBeNull();
+  });
+
+  it("never exceeds the limit or splits a character, even without a space", () => {
+    expect(cutAtWord("abcdefghij", 5)).toBe("abcd…");
+    expect(cutAtWord("😀😀😀😀😀", 3)).toBe("😀😀…");
+    const long = "word ".repeat(200);
+    for (let max = 2; max < 60; max++) expect([...cutAtWord(long, max)!].length).toBeLessThanOrEqual(max);
   });
 });

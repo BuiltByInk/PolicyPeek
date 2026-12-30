@@ -1,0 +1,10 @@
+Source: https://assets.linearb.io/image/upload/v1757449068/resources/LinearB-AI-Features-SecurityFAQ.pdf
+Read: 2026-12-30T14:58:33.873Z, live page, PDF text extracted with pdftotext, line breaks within paragraphs joined.
+Date on the page: March 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+No, LinearB does not use customer data to train our AI models. We ensure that all customer data remains private and is never incorporated into any training dataset.
+
+[…]
+
+yishai@linearb.io Yes, our AI features are developed in compliance with GDPR, SOC 2 Type II, DPF, ISO 27001, and other relevant security frameworks. We ensure all processing adheres to these security and privacy standards.

@@ -1,0 +1,6 @@
+Source: https://docs.optimizely.com/agent-platform/docs/agent-platform-overview
+Read: 2026-12-30T20:16:40.896Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+LLM interaction – Mark uses advanced AI models to process complex information, generate creative content, and derive actionable insights. This is where raw data transforms into intelligent solutions. Mark uses foundational LLMs through business accounts. Your data is never used to train the model or shared across customers.

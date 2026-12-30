@@ -1,0 +1,6 @@
+Source: https://www.honeycomb.io/terms
+Read: 2026-12-30T14:51:37.974Z, live page, rendered in Chromium.
+Date on the page: Effective Date: May 22, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+If Customer uses the Service to process personal data or personal information (each as defined under applicable laws), Customer further agrees that: (i) Customer is responsible for providing legally adequate privacy notices and obtaining necessary consents for the processing of such personal data and/or personal information via the Service as set forth in these Terms, and (ii) these Terms further incorporate the terms of the Honeycomb Data Processing Addendum, available at https://www.honeycomb.io/dpa (the “DPA”). Customer represents and warrants that Customer has provided all necessary privacy notices and obtained all necessary consents prior to submitting any personal data or personal information to the Service for processing as set forth in these Terms, including the DPA, and any applicable Supplemental Terms. Customer is responsible for processing such personal data and/or personal information in accordance with all applicable laws and regulations.

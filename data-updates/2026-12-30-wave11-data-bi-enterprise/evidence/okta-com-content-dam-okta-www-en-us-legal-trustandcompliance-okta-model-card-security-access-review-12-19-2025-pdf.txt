@@ -1,0 +1,6 @@
+Source: https://www.okta.com/content/dam/okta-www/en_us/legal/trustandcompliance/okta-model-card-security-access-review-12-19-2025.pdf
+Read: 2026-12-30T20:08:57.633Z, live page, PDF text extracted with pdftotext, line breaks within paragraphs joined.
+Date on the page: Last Updated: December 19, 2025
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Model Inputs: Access Governance data (e.g. which users have access to applications and resources, how such access was granted, etc.) in JSON format. Model Outputs: Summaries of a user’s access to applications/resources and whether that access should be continued. Data Minimization: Guardrails are in place to filter the input and output of the LLM for personal information. Training Data: The model is not trained by Okta, it is trained by the model provider. Is the model trained on Customer Data (as defined in Okta’s Master Subscription Agreement at https://www.okta.com/legal)? The model does not train on Customer Data.
