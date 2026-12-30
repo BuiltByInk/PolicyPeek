@@ -1,0 +1,6 @@
+Source: https://www.twilio.com/en-us/legal/tos
+Read: 2026-12-30T20:12:58.049Z, live page, rendered in Chromium.
+Date on the page: Last Updated: July 16, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+“Twilio Data Protection Addendum” means the personal data processing-related terms for the Services, the current version of which is available at https://www.twilio.com/legal/data-protection-addendum

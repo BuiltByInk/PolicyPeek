@@ -1,0 +1,6 @@
+Source: https://www.veracode.com/blog/how-measurably-reduce-software-security-risk-veracode-fix/
+Read: 2026-12-30T20:15:03.791Z, live page, rendered in Chromium.
+Date on the page: Jun 28, 2023
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Regarding the training dataset, Veracode Fix is trained on a fully proprietary, curated dataset of reference patches sourced from our team of expert security researchers. Veracode does not use open-source code, code in the wild, or customer data to train the model. Veracode Fix handles customer data with the highest responsibility encrypting data in transit and discarding it immediately after generating fix suggestions. To train the model, Veracode leverages our team of security researchers to provide supervised training and alignment, so Veracode Fix delivers secure code patches with high reliability, repeatability, and confidence.

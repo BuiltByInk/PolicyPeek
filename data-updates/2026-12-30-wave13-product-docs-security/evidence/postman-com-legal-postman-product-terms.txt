@@ -1,0 +1,6 @@
+Source: https://www.postman.com/legal/postman-product-terms/
+Read: 2026-12-30T20:13:56.239Z, live page, rendered in Chromium.
+Date on the page: Effective Date: October 1, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+a. EU Regional Data Center. Postman's European Union (EU) Regional Data Center (currently operated by AWS and located in Germany) is an option for some Customers who have purchased an Enterprise Plan. Features and functionality in the EU Regional Data Center may vary from those available in the US Data Center; Customer should review the current Documentation for the EU Regional Data Residency option (as may be updated from time to time) to confirm current feature and product availability. For the avoidance of doubt, Customers that opt for the EU Data Center acknowledge that all account credentials for the Organization Account and User Account(s) will remain hosted in the US Data Center.

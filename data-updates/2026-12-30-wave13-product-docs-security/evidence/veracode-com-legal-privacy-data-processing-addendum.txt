@@ -1,0 +1,6 @@
+Source: https://www.veracode.com/legal-privacy/data-processing-addendum/
+Read: 2026-12-30T20:12:27.118Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Veracode takes data privacy and data security matters very seriously and it is important to us that we comply with data privacy laws, including GDPR, in many jurisdictions. Veracode has implemented various mechanisms to enable the lawful transfer of personal data from the European Economic Area (EEA) and Switzerland to other countries globally. Veracode has prepared a data processing addendum (“DPA”), which sets out Veracode’s commitment to privacy and data protection when processing the personal data of our customers in connection with the provision of our Solutions. If you would like to see Veracode’s Customer Data Processing Addendum please contact privacy@veracode.com.

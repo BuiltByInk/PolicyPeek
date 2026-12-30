@@ -1,0 +1,6 @@
+Source: https://www.twilio.com/en-us/legal/privacy
+Read: 2026-12-30T20:12:56.502Z, live page, rendered in Chromium.
+Date on the page: Last Updated: April 09, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+The SendGrid Services also collect additional data through web beacons placed in the body of emails delivered via our platform. This allows us to track email engagement, including whether a message was delivered, opened, or clicked, bounced, or marked as spam. You can learn more about our use of web beacons in the section titled “Cookies and Tracking Technologies” above.

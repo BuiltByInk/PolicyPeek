@@ -1,0 +1,10 @@
+Source: https://www.productboard.com/legal/productboard-ai-terms/
+Read: 2026-12-30T20:12:10.918Z, live page, rendered in Chromium.
+Date on the page: Effective Date: November 15, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+No Training or Fine-tuning of AI Models. Productboard will not use Customer Property to train or fine-tune any proprietary AI models. Productboard may use third-party AI models and services to support Productboard AI, provided that Productboard has prohibited such third parties from using your Customer Property to train or fine-tune their AI models or for other commercial purposes.
+
+[…]
+
+License to AI Content. Subject to Section 3 above, Customer hereby grants Productboard a royalty-free, worldwide, transferable, sublicensable, irrevocable, perpetual license to use AI Content for quality monitoring, statistical analysis, and diagnostics.

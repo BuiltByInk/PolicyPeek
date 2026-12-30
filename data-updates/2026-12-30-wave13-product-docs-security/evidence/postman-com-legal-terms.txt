@@ -1,0 +1,6 @@
+Source: https://www.postman.com/legal/terms/
+Read: 2026-12-30T20:12:47.820Z, live page, rendered in Chromium.
+Date on the page: Effective Date: June 8, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+8.1. Applicable Privacy Terms. Customer agrees that Postman's Privacy Policy, available at https://privacy.postman.com/policies/, applies to its access and use of the Services. To the extent Postman processes Personal Data for Customer in providing the Services to Customer, the Data Privacy Agreement or Data Processing Addendum ("DPA") applies and shall govern. Postman's Privacy Policy explains how Postman collects, uses, and shares information from visitors to Postman's Sites and how it collects and processes Users' personal data.

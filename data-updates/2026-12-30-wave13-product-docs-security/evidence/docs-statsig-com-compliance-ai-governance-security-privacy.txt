@@ -1,0 +1,10 @@
+Source: https://docs.statsig.com/compliance/ai_governance_security_privacy
+Read: 2026-12-30T20:12:28.896Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Statsig doesn't use your data to build or develop any AI models unless you provide explicit written consent. You own the data you provide and control which internal sources are connected to the Statsig platform. You also control who has access to the Statsig platform within your organization. For information on single sign-on, refer to the SSO overview.
+
+[…]
+
+AI features on the Statsig platform use third-party large language models (LLMs). The underlying third-party model providers don't retain, access, or use data processed through these LLMs. Statsig never shares your data with other customers. Statsig permits its subprocessors to use data only as Statsig directs and in accordance with contractual commitments. You can find a list of Statsig's subprocessors at statsig.com/legal/subprocessors.
