@@ -70,6 +70,16 @@ test("the editor extension is 'Coming soon' until the stores list it, and nothin
 
 test("snippets are valid and the config example passes the CLI's own check", () => {
   for (const s of MCP_SETUPS) if (s.code.startsWith("{")) JSON.parse(s.code);
+  // Each client names the hosted address differently.
+  const url = "https://mcp.getpolicypeek.com/mcp";
+  const hosted = Object.fromEntries(MCP_SETUPS.filter((s) => s.hosted).map((s) => [s.id, s.hosted.startsWith("{") ? JSON.parse(s.hosted) : s.hosted]));
+  assert.deepEqual(hosted, {
+    "claude-code": `claude mcp add --transport http policypeek ${url}`,
+    cursor: { mcpServers: { policypeek: { url } } },
+    windsurf: { mcpServers: { policypeek: { serverUrl: url } } },
+    vscode: { servers: { policypeek: { type: "http", url } } },
+  });
+  assert.equal(read("developers/index.html").split("Or use the hosted server.").length - 1, 4);
   const config = JSON.parse(CONFIG_EXAMPLE);
   validateConfig(config);
   assert.equal(config.$schema, json("policypeek.schema.json").$id);

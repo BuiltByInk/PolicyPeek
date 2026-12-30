@@ -21,7 +21,7 @@ import { resolveVendor } from "../../cli/src/resolve.ts";
 import { isRecord } from "../../cli/src/scanner/manifests.ts";
 import type { PolicyPeekAdapter } from "./adapter.ts";
 
-export const SERVER_INFO = { name: "policypeek", title: "PolicyPeek", version: "0.1.0" };
+export const SERVER_INFO = { name: "policypeek", title: "PolicyPeek", version: "0.2.0" };
 
 /** Only the stdio server has one, because it is the only one near the user's files. */
 export type LocalScanner = (path: string | undefined) => { vendors: DetectedVendor[]; warnings: string[]; config: PolicyConfig; name: string };

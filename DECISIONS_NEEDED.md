@@ -52,6 +52,7 @@ Pointer: the resolved 2026-09-19 entry "security audit decisions - 1-3 and 6 bui
 - [x] **`/tools/gemini.com` and `/tools/chatgpt.ai` redirects.** Removed (Elliot, 2026-12-26).
 - [x] **Company-wide cards contradict themselves.** The "Trains on user data" row now says "Varies by product" (Elliot, 2026-12-26).
 - [ ] **CLI and MCP release.** The lookup fixes reach npm users only with a new version of `policypeek` and `@policypeek/mcp`.
+      v0.2.0 is prepared (2026-12-30), not published. Elliot: runbook steps 9c and 9d, then 9e for the MCP Registry.
 
 ## Open (2026-12-25): found while finishing the launch catalogue
 

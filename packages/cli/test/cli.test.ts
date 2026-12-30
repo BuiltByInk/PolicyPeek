@@ -264,6 +264,6 @@ describe("published package", () => {
     assert.match(readFileSync(join(cwd, "dist/cli.js"), "utf8"), /^#!\/usr\/bin\/env node\n/);
     const { stdout: pack } = await exec("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd });
     const files = (JSON.parse(pack)[0].files as { path: string }[]).map((f) => f.path).sort();
-    assert.deepEqual(files, ["README.md", "dist/cli.js", "dist/index.js", "package.json"]);
+    assert.deepEqual(files, ["CHANGELOG.md", "README.md", "dist/cli.js", "dist/index.js", "package.json"]);
   });
 });

@@ -11,6 +11,9 @@ training on your data, with quotes and sources.
 }
 ```
 
+Or connect to the hosted server at `https://mcp.getpolicypeek.com/mcp` (Streamable HTTP). It
+can't scan local files. [Setup for each client](https://getpolicypeek.com/developers/#mcp).
+
 | Tool | What it does |
 |---|---|
 | `lookup_tool` | One vendor, by domain, product, package, key name or MCP server |

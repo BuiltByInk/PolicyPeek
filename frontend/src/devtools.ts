@@ -28,13 +28,15 @@ export interface Snippet {
   label: string;
   where: string;
   code: string;
+  /** The same client set up with the hosted server instead. */
+  hosted?: string;
 }
 
 export const MCP_SETUPS: Snippet[] = [
-  { id: "claude-code", label: "Claude Code", where: "Run in a terminal:", code: "claude mcp add policypeek -- npx -y @policypeek/mcp" },
-  { id: "cursor", label: "Cursor", where: "Add to .cursor/mcp.json in your project, or ~/.cursor/mcp.json:", code: json({ mcpServers: { policypeek: local } }) },
-  { id: "windsurf", label: "Windsurf", where: "Add to ~/.codeium/windsurf/mcp_config.json:", code: json({ mcpServers: { policypeek: local } }) },
-  { id: "vscode", label: "VS Code (Copilot)", where: "Add to .vscode/mcp.json:", code: json({ servers: { policypeek: { type: "stdio", ...local } } }) },
+  { id: "claude-code", label: "Claude Code", where: "Run in a terminal:", code: "claude mcp add policypeek -- npx -y @policypeek/mcp", hosted: `claude mcp add --transport http policypeek ${REMOTE_MCP_URL}` },
+  { id: "cursor", label: "Cursor", where: "Add to .cursor/mcp.json in your project, or ~/.cursor/mcp.json:", code: json({ mcpServers: { policypeek: local } }), hosted: json({ mcpServers: { policypeek: { url: REMOTE_MCP_URL } } }) },
+  { id: "windsurf", label: "Windsurf", where: "Add to ~/.codeium/windsurf/mcp_config.json:", code: json({ mcpServers: { policypeek: local } }), hosted: json({ mcpServers: { policypeek: { serverUrl: REMOTE_MCP_URL } } }) },
+  { id: "vscode", label: "VS Code (Copilot)", where: "Add to .vscode/mcp.json:", code: json({ servers: { policypeek: { type: "stdio", ...local } } }), hosted: json({ servers: { policypeek: { type: "http", url: REMOTE_MCP_URL } } }) },
   { id: "antigravity", label: "Antigravity", where: "In the agent panel, open Manage MCP Servers, then View raw config, and add:", code: json({ mcpServers: { policypeek: local } }) },
   { id: "remote", label: "Remote HTTP", where: "For clients that take a Streamable HTTP address. It can't scan local files:", code: json({ mcpServers: { policypeek: { type: "http", url: REMOTE_MCP_URL } } }) },
 ];

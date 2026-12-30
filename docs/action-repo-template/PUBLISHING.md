@@ -156,4 +156,4 @@ workflow, start `v2` and leave `v1` where it is.
 | `'using: node22' is not supported` | The wrong `action.yml` was copied. This one uses `node24` |
 | The step can't reach the API | Set `offline: true` until the hosted API is live |
 
-The version inside the SARIF file is the CLI's (`0.1.0` now), not the release tag.
+The version inside the SARIF file is the CLI's (`0.2.0` now), not the release tag.

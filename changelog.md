@@ -12,6 +12,15 @@ real record, not an empty log.
 
 ---
 
+## 2026-12-30: v0.2.0 and MCP Registry listing prepared (built and tested locally, not published or deployed)
+
+- **npm:** `@policypeek/core`, `policypeek` and `@policypeek/mcp` go from 0.1.0 to 0.2.0, each with a `CHANGELOG.md` that ships in
+  the package. They cover the 26 December fixes and the larger catalogue. A test checks that every stated version agrees. The
+  Action bundle was rebuilt, so its SARIF files say 0.2.0 on merge.
+- **MCP Registry:** `packages/mcp/server.json` lists the npm package and the hosted server. The test uses the registry's limits
+  written out by hand, not its schema file, so run `mcp-publisher validate` before publishing (runbook step 9e).
+- **`/developers/`:** Claude Code, Cursor, Windsurf and VS Code each show the hosted setup next to the local one.
+
 ## 2026-12-29: Wave 9 catalogue, 199 to 235 tools (built and tested locally, not deployed)
 
 - **Catalogue:** 36 new vendors from the two wave 9 packages, pulled from live D1. The ten cards whose policy facts differ from live D1
