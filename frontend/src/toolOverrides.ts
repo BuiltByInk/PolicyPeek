@@ -139,7 +139,7 @@ export const TOOL_OVERRIDES: Record<string, ToolOverride> = {
   "cursor.com": {
     seoName: "Grok Build (Cursor)",
     faq: [
-      { q: "How do I check Privacy Mode in Grok Build desktop app (formerly Cursor)?", a: "Open Grok Build Settings (Cmd+Shift+J / Ctrl+Shift+J), click General in the sidebar, and verify Privacy Mode is on. Cursor's terms state it will not use your content to train unless you explicitly agree, and Teams and Enterprise accounts enforce Privacy Mode by default." },
+      { q: "How do I check Privacy Mode in Grok Build desktop app (formerly Cursor)?", a: "Open Grok Build Settings (Cmd+Shift+J / Ctrl+Shift+J), click General in the sidebar, and verify Privacy Mode is on. Cursor's terms state it will not use your content to train unless you explicitly agree, and Privacy Mode is on by default for teams. No page we read says whether it starts on for individual accounts." },
     ],
   },
 };

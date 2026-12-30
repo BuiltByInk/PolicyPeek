@@ -15,8 +15,8 @@ WHERE tool_id = (SELECT id FROM tools WHERE domain = 'asana.com')
 
 DELETE FROM tool_policy_facts
 WHERE tool_id = (SELECT id FROM tools WHERE domain = 'raycast.com')
-  AND trains_by_default IS 'no' AND opt_out_method IS 'Not applicable (does not train by default)' AND opt_out_url IS NULL AND opt_out_available_on IS 'not_applicable' AND retention_period IS NULL AND retention_days IS NULL AND zero_data_retention_offered IS 'yes' AND business_plan_differs IS 'unclear' AND business_plan_note IS NULL AND source_url IS 'https://www.raycast.com/privacy' AND last_verified_at IS '2026-12-23'
-  AND evidence = '{"trains_by_default":{"quote":"Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.","url":["https://www.raycast.com/privacy"],"checked":"2026-12-23","origin":"catalog-summary-quote"},"zero_data_retention_offered":{"quote":"Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.","url":["https://www.raycast.com/privacy"],"checked":"2026-12-23","origin":"catalog-summary-quote"}}';
+  AND trains_by_default IS 'no' AND opt_out_method IS 'Not applicable (does not train by default)' AND opt_out_url IS NULL AND opt_out_available_on IS 'not_applicable' AND retention_period IS NULL AND retention_days IS NULL AND zero_data_retention_offered IS 'yes' AND business_plan_differs IS 'unclear' AND business_plan_note IS NULL AND source_url IS 'https://www.raycast.com/terms-of-service' AND last_verified_at IS '2026-12-30'
+  AND evidence = '{"trains_by_default":{"quote":"Raycast does not use Inputs to train, tune or customise its models.","url":["https://www.raycast.com/terms-of-service"],"checked":"2026-12-30","origin":"quote-source-fixes-2026-12-30:live-page-2026-12-30"},"zero_data_retention_offered":{"quote":"Where available, we configure AI providers so that inputs and outputs are not used to train their models and are subject to zero data retention.","url":["https://www.raycast.com/privacy"],"checked":"2026-12-30","origin":"quote-source-fixes-2026-12-30:live-page-2026-12-30"}}';
 
 DELETE FROM tool_policy_facts
 WHERE tool_id = (SELECT id FROM tools WHERE domain = 'read.ai')
@@ -30,8 +30,8 @@ WHERE tool_id = (SELECT id FROM tools WHERE domain = 'recraft.ai')
 
 DELETE FROM tool_policy_facts
 WHERE tool_id = (SELECT id FROM tools WHERE domain = 'retool.com')
-  AND trains_by_default IS 'no' AND opt_out_method IS 'Not applicable (does not train by default)' AND opt_out_url IS NULL AND opt_out_available_on IS 'not_applicable' AND retention_period IS NULL AND retention_days IS NULL AND zero_data_retention_offered IS 'unclear' AND business_plan_differs IS 'unclear' AND business_plan_note IS NULL AND source_url IS 'https://docs.retool.com/legal/privacy-policy' AND last_verified_at IS '2026-12-23'
-  AND evidence = '{"trains_by_default":{"quote":"With respect to Google Workspace APIs, Retool does not retain user data obtained through Google Workspace APIs to develop, improve, or train generalized AI and/or ML models.","url":["https://docs.retool.com/legal/privacy-policy"],"checked":"2026-12-23","origin":"catalog-summary-quote"}}';
+  AND trains_by_default IS 'no' AND opt_out_method IS 'Not applicable (does not train by default)' AND opt_out_url IS NULL AND opt_out_available_on IS 'not_applicable' AND retention_period IS NULL AND retention_days IS NULL AND zero_data_retention_offered IS 'unclear' AND business_plan_differs IS 'unclear' AND business_plan_note IS NULL AND source_url IS 'https://docs.retool.com/agents/concepts/faq' AND last_verified_at IS '2026-12-30'
+  AND evidence = '{"trains_by_default":{"quote":"Neither Retool nor the providers of the third-party models will use agent inputs or outputs to train or fine-tune models. […] Retool does not use chat history to train or fine-tune internal models and does not permit external LLM providers to do so.","url":["https://docs.retool.com/agents/concepts/faq","https://docs.retool.com/build/apps/concepts/security"],"checked":"2026-12-30","origin":"quote-source-fixes-2026-12-30:live-page-2026-12-30"}}';
 
 DELETE FROM tool_policy_facts
 WHERE tool_id = (SELECT id FROM tools WHERE domain = 'spellbook.com')

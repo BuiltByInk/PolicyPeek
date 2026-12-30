@@ -1,6 +1,6 @@
 // Cursor -> Grok Build rename (2 Dec 2026, Elliot's request). Name and title
 // only: the card stays at /tools/cursor.com/ (no redirect), the sources moved
-// 13 Dec, the badge became Policy unclear 15 Dec, and "cursor" still finds it in /tools/ search.
+// 13 Dec, the badge was Policy unclear from 15 Dec and compliant from 30 Dec, and "cursor" still finds it in /tools/ search.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -15,21 +15,22 @@ const NAME = "Grok Build desktop app (formerly Cursor)";
 const tools = JSON.parse(readFileSync(join(FRONTEND, "data/tools.json"), "utf8"));
 const card = tools.find((t) => t.domain === "cursor.com");
 
-test("catalog: renamed, same domain; sources moved 13 Dec 2026; Policy unclear from 15 Dec 2026", () => {
+test("catalog: renamed, same domain; compliant from 30 Dec 2026, on the terms' opt-in promise", () => {
   assert.equal(card.name, NAME);
   assert.equal(tools.filter((t) => t.name === "Cursor").length, 0);
-  // Elliot, 13 Dec 2026 (data-updates/2026-12-13-cursor-policy-unclear): the individual default isn't stated,
-  // so the badge is Policy unclear; the opt-out (Privacy Mode) stays.
-  assert.equal(card.compliance_status, "unrated");
-  assert.equal(card.trains_on_user_data, null);
-  assert.equal(card.opt_out_available, true);
-  assert.equal(card.last_checked_at, "2026-12-15T12:00:00.000Z");
-  assert.equal(card.policy_facts.trains_by_default, "unclear");
+  // Elliot, 30 Dec 2026 (data-updates/2026-12-30-consistency-and-unrated-audit): the terms and privacy policy
+  // rule out training unless the user explicitly agrees. This reverses the 13 Dec Policy unclear decision.
+  assert.equal(card.compliance_status, "compliant");
+  assert.equal(card.trains_on_user_data, false);
+  assert.equal(card.opt_out_available, false);
+  assert.equal(card.last_checked_at, "2026-12-30T10:00:00.000Z");
+  assert.equal(card.policy_facts.trains_by_default, "no");
+  assert.match(card.summary, /UNLESS YOU’VE EXPLICITLY AGREED/);
+  // The card still says how to check the setting, and what isn't stated.
   assert.match(card.summary, /Grok Build Settings/);
+  assert.match(card.summary, /No page we read says whether Privacy Mode starts on for individual accounts/);
   assert.doesNotMatch(card.summary, /cursor\.com\/help|Cursor Settings|\u2014/);
-  assert.match(card.summary, /re-read 13 December 2026/);
-  // 13 Dec 2026: the cursor.com help page 302s to Grok Build docs, so the card cites that page (data-updates/2026-12-13-cursor-sources).
-  assert.deepEqual(card.source_urls, ["https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy", "https://cursor.com/data-use"]);
+  assert.deepEqual(card.source_urls, ["https://cursor.com/terms-of-service", "https://cursor.com/privacy", "https://cursor.com/data-use", "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy"]);
 });
 
 test("catalog stays in the generator's name order", () => {

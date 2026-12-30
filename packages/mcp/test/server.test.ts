@@ -450,7 +450,7 @@ describe("resources and prompts", () => {
     expect((await c.listResourceTemplates()).resourceTemplates.map((r) => r.uriTemplate)).toEqual(["policypeek://tool/{domain}"]);
     const summary = await read("policypeek://catalog/summary");
     expect([summary.tools, summary.last_checked]).toEqual([234, SNAPSHOT_DATE]);
-    expect((await read("policypeek://registry/fingerprints")).entries).toHaveLength(234);
+    expect((await read("policypeek://registry/fingerprints")).entries).toHaveLength(282);
     expect((await read("policypeek://tool/openai.com")).evaluations).toHaveLength(4);
     await expect(read("policypeek://tool/never-rated.example")).rejects.toThrow(/not in the PolicyPeek catalog/);
   });

@@ -143,11 +143,11 @@ test("tool meta descriptions: truthful CTR hook, GDPR/quotes mention, checked da
 
 test("titles and descriptions for the six striking-distance pages in the CTR PR", () => {
   const expect = {
-    "heygen.com": ["Does HeyGen train on your data? Opt-Out & GDPR · PolicyPeek", /^Find out when HeyGen trains on your data, how to opt out.*GDPR.* Checked 28 Oct 2026\.$/],
-    "notion.com": ["Does Notion AI train on your data? Policy & GDPR", /^See what Notion AI's .*policy says about AI training.*GDPR.* Checked 28 Oct 2026\.$/],
-    "deepseek.com": ["Does DeepSeek train on your data? Opt-Out & GDPR", /^Find out when DeepSeek trains on your data, how to opt out.*GDPR.* Checked 24 Oct 2026\.$/],
+    "heygen.com": ["Does HeyGen train on your data? Opt-Out & GDPR · PolicyPeek", /^Find out when HeyGen trains on your data, how to opt out.*GDPR.* Checked 30 Dec 2026\.$/],
+    "notion.com": ["Does Notion AI train on your data? Policy & GDPR", /^See what Notion AI's .*policy says about AI training.*GDPR.* Checked 30 Dec 2026\.$/],
+    "deepseek.com": ["Does DeepSeek train on your data? Opt-Out & GDPR", /^Find out when DeepSeek trains on your data, how to opt out.*GDPR.* Checked 30 Dec 2026\.$/],
     "amazon.com": ["Does Amazon Q Developer train on your data? Policy & GDPR", /^See what Amazon Q Developer's company-wide policy says.*GDPR.* Checked 21 Nov 2026\.$/],
-    "runway.com": ["Does Runway train on your data? Policy & GDPR · PolicyPeek", /^See what Runway's .*policy says about AI training, opt-out limits, and GDPR.* Checked 4 Nov 2026\.$/],
+    "runway.com": ["Does Runway train on your data? Policy & GDPR · PolicyPeek", /^See what Runway's .*policy says about AI training, opt-out limits, and GDPR.* Checked 30 Dec 2026\.$/],
     "kimi.com": ["Does Kimi train on your data? Opt-Out & GDPR · PolicyPeek", /^Find out when Kimi trains on your data, how to opt out.*GDPR.* Checked 9 Nov 2026\.$/],
   };
   for (const [domain, [title, meta]] of Object.entries(expect)) {

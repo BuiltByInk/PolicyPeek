@@ -33,8 +33,8 @@ export const CATEGORIES: Category[] = [
     name: "AI developer platforms",
     title: "AI developer platforms: which train on your data?",
     pageTitle: "Developer platforms: which train on data?",
-    description: "PolicyPeek badges for AI model, agent, hosting, data, docs and monitoring platforms in the catalog, sourced from each vendor's own policy.",
-    domains: ["arize.com", "braintrust.dev", "browserbase.com", "cerebras.ai", "databricks.com", "datadoghq.com", "e2b.dev", "exa.ai", "fal.ai", "firecrawl.dev", "fireworks.ai", "groq.com", "helicone.ai", "huggingface.co", "langchain.com", "langfuse.com", "modal.com", "openrouter.ai", "pinecone.io", "portkey.ai", "posthog.com", "replicate.com", "sentry.io", "snowflake.com", "tavily.com", "together.ai", "vercel.com", "voyageai.com", "wandb.ai", "apify.com", "auth0.com", "clerk.com", "cloudflare.com", "composio.dev", "fly.io", "litellm.ai", "llamaindex.ai", "milvus.io", "neon.com", "netlify.com", "qdrant.tech", "railway.com", "render.com", "stackblitz.com", "turso.tech", "unstructured.io", "upstash.com", "weaviate.io", "anyscale.com", "baseten.co", "crewai.com", "deepinfra.com", "dify.ai", "getzep.com", "gitbook.com", "lambda.com", "lepton.ai", "lmstudio.ai", "mastra.ai", "mem0.ai", "mintlify.com", "novita.ai", "ollama.com", "runpod.io"],
+    description: "PolicyPeek badges for AI model, agent, hosting, data, security and monitoring platforms in the catalog, sourced from each vendor's own policy.",
+    domains: ["arize.com", "braintrust.dev", "browserbase.com", "cerebras.ai", "databricks.com", "datadoghq.com", "e2b.dev", "exa.ai", "fal.ai", "firecrawl.dev", "fireworks.ai", "groq.com", "helicone.ai", "huggingface.co", "langchain.com", "langfuse.com", "modal.com", "openrouter.ai", "pinecone.io", "portkey.ai", "posthog.com", "replicate.com", "sentry.io", "snowflake.com", "tavily.com", "together.ai", "vercel.com", "voyageai.com", "wandb.ai", "apify.com", "auth0.com", "clerk.com", "cloudflare.com", "composio.dev", "fly.io", "litellm.ai", "llamaindex.ai", "milvus.io", "neon.com", "netlify.com", "qdrant.tech", "railway.com", "render.com", "stackblitz.com", "turso.tech", "unstructured.io", "upstash.com", "weaviate.io", "anyscale.com", "baseten.co", "crewai.com", "deepinfra.com", "dify.ai", "getzep.com", "gitbook.com", "lambda.com", "lepton.ai", "lmstudio.ai", "mastra.ai", "mem0.ai", "mintlify.com", "novita.ai", "ollama.com", "runpod.io", "airbyte.com", "algolia.com", "alteryx.com", "circleci.com", "cockroachlabs.com", "coder.com", "crowdstrike.com", "getdbt.com", "elastic.co", "gitlab.com", "grafana.com", "hex.tech", "honeycomb.io", "launchdarkly.com", "linearb.io", "mongodb.com", "newrelic.com", "okta.com", "pagerduty.com", "palantir.com", "patronus.ai", "planetscale.com", "postman.com", "qlik.com", "readme.com", "sanity.io", "sendgrid.com", "snyk.io", "sonarsource.com", "statsig.com", "tableau.com", "tailscale.com", "temporal.io", "thoughtspot.com", "twilio.com", "veracode.com", "wiz.io"],
   },
   {
     slug: "writing",
@@ -85,15 +85,15 @@ export const CATEGORIES: Category[] = [
     name: "AI marketing tools",
     title: "AI marketing tools: which train on your data?",
     description: "PolicyPeek badges for marketing, analytics, website and form tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["ahrefs.com", "semrush.com", "buffer.com", "mailchimp.com", "framer.com", "webflow.com", "typeform.com", "amplitude.com", "braze.com", "klaviyo.com", "mixpanel.com", "segment.com"],
+    domains: ["ahrefs.com", "semrush.com", "buffer.com", "mailchimp.com", "framer.com", "webflow.com", "typeform.com", "amplitude.com", "braze.com", "klaviyo.com", "mixpanel.com", "segment.com", "contentsquare.com", "fullstory.com", "optimizely.com", "pendo.io", "qualified.com"],
   },
   {
     slug: "business",
     name: "AI business tools",
     title: "AI business and support tools: which train on your data?",
     pageTitle: "Business tools: which train on your data?",
-    description: "PolicyPeek badges for workplace, HR, finance, legal and sales tools in the catalog, sourced from each tool's own published policy.",
-    domains: ["hubspot.com", "intercom.com", "zendesk.com", "freshdesk.com", "monday.com", "slack.com", "miro.com", "apollo.io", "harvey.ai", "asana.com", "spellbook.com", "airtable.com", "atlassian.com", "box.com", "clay.com", "clickup.com", "docusign.com", "dropbox.com", "glean.com", "gong.io", "hebbia.com", "linear.app", "beautiful.ai", "calendly.com", "front.com", "gamma.app", "helpscout.com", "lucid.co", "pipedrive.com", "reclaim.ai", "smartsheet.com", "superhuman.com", "usemotion.com", "aircall.io", "ashbyhq.com", "bamboohr.com", "brex.com", "deel.com", "freshworks.com", "greenhouse.io", "intuit.com", "ironcladapp.com", "outreach.io", "pandadoc.com", "ramp.com", "rippling.com", "salesloft.com", "workday.com", "xero.com", "zoho.com", "zoominfo.com"],
+    description: "PolicyPeek badges for workplace, HR, finance, legal, security and sales tools in the catalog, sourced from each tool's own published policy.",
+    domains: ["hubspot.com", "intercom.com", "zendesk.com", "freshdesk.com", "monday.com", "slack.com", "miro.com", "apollo.io", "harvey.ai", "asana.com", "spellbook.com", "airtable.com", "atlassian.com", "box.com", "clay.com", "clickup.com", "docusign.com", "dropbox.com", "glean.com", "gong.io", "hebbia.com", "linear.app", "beautiful.ai", "calendly.com", "front.com", "gamma.app", "helpscout.com", "lucid.co", "pipedrive.com", "reclaim.ai", "smartsheet.com", "superhuman.com", "usemotion.com", "aircall.io", "ashbyhq.com", "bamboohr.com", "brex.com", "deel.com", "freshworks.com", "greenhouse.io", "intuit.com", "ironcladapp.com", "outreach.io", "pandadoc.com", "ramp.com", "rippling.com", "salesloft.com", "workday.com", "xero.com", "zoho.com", "zoominfo.com", "1password.com", "dovetail.com", "highspot.com", "productboard.com", "secureframe.com", "vanta.com"],
   },
 ];
 

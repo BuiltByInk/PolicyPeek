@@ -23,7 +23,7 @@ export interface SampleChange {
 
 /**
  * Before: GitHub's documentation for individual plans, as quoted by a GitHub maintainer on 9 May 2025.
- * After: the announcement of 25 March 2026. The same quote is on the Copilot card in the catalog.
+ * After: GitHub's Copilot settings page, read 30 December 2026. The same quote is on the Copilot card in the catalog.
  */
 export const COPILOT_CHANGE = {
   effective: "2026-04-24",
@@ -33,11 +33,11 @@ export const COPILOT_CHANGE = {
     label: "GitHub maintainer quoting the docs, 9 May 2025",
   },
   after: {
-    quote: "from April 24 onward we will begin using interaction data—specifically inputs, outputs, code snippets, and associated context—from Copilot Free, Pro, and Pro+ users to train and improve our AI models unless you opt out.",
-    source: "https://github.blog/changelog/2026-03-25-updates-to-our-privacy-statement-and-terms-of-service-how-we-use-your-data/",
-    label: "GitHub changelog, 25 March 2026",
+    quote: "Starting on April 24, 2026, if you have a Copilot Free, Copilot Pro, Copilot Pro+, or Copilot Max plan, GitHub may use your interactions with GitHub features and services—including inputs, outputs, code snippets, and associated context—to train and improve AI models.",
+    source: "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies",
+    label: "GitHub Copilot docs, checked 30 December 2026",
   },
-  optOutUrl: "https://github.com/settings/copilot/features",
+  optOutUrl: "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies",
 } as const;
 
 const label = (s: Status) => VERDICTS.find((v) => v.status === s)!.label;

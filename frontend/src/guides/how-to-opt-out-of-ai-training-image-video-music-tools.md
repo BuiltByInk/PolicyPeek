@@ -1,6 +1,6 @@
 # How to Opt Out of AI Training: Image, Video, Voice and Music Tools (2026)
 
-Of the 14 creative AI tools compared here, only Moises and Pictory say they don't train on your content. ElevenLabs, Photoroom, HeyGen, Kling AI, Meshy and InVideo train by default but offer an opt-out. Suno, Pika, Remove.bg, Ideogram, Luma and Midjourney train with no opt-out found. InVideo was checked on 27 December 2026, the rest by 10 November 2026. [Figma AI](https://getpolicypeek.com/tools/figma.com/) also trains by default with an opt-out; see its tool page for the quoted policy. [Stability AI (DreamStudio)](https://getpolicypeek.com/tools/stability.ai/) is rated **Policy unclear**.
+Of the 14 creative AI tools compared here, only Moises and Pictory say they don't train on your content. ElevenLabs, Photoroom, HeyGen, Kling AI, Meshy and InVideo train by default but offer an opt-out. Suno, Pika, Remove.bg, Ideogram, Luma and Midjourney train with no opt-out found. ElevenLabs and HeyGen were checked on 30 December 2026 and InVideo on 27 December 2026, the rest by 10 November 2026. [Figma AI](https://getpolicypeek.com/tools/figma.com/) also trains by default with an opt-out; see its tool page for the quoted policy. [Stability AI (DreamStudio)](https://getpolicypeek.com/tools/stability.ai/) is rated **Policy unclear**.
 
 *Last checked: 27 December 2026 (InVideo); 10 November 2026 for the other tools. Verdicts come from each company's own published policy, read by [PolicyPeek](https://getpolicypeek.com/). Not legal advice.*
 
@@ -10,8 +10,8 @@ Of the 14 creative AI tools compared here, only Moises and Pictory say they don'
 |---|---|---|---|---|
 | [Moises](https://getpolicypeek.com/tools/moises.ai/) | **Doesn't train on your data** | "MOISES DOES NOT HAVE THE RIGHT TO AND WILL NOT USE YOUR USER CONTENT OR OUTPUT TO TRAIN OR FINE-TUNE ARTIFICIAL INTELLIGENCE OR MACHINE LEARNING MODELS UNLESS YOU HAVE EXPRESSLY AUTHORIZED SUCH USE IN WRITING OR VIA AN ELECTRONIC OPT-IN MECHANISM." | [policy](https://moises.ai/terms/) | 2026-10-24 |
 | [Pictory AI](https://getpolicypeek.com/tools/pictory.ai/) | **Doesn't train on your data** | "Pictory will not use your Customer Content or Pictoried Content to train or fine-tune its general artificial intelligence or machine learning models, except as expressly agreed by you in writing." | [policy](https://pictory.ai/terms-of-service) | 2026-10-24 |
-| [ElevenLabs](https://getpolicypeek.com/tools/elevenlabs.io/) | **Trains by default, you can opt out** | "We use your personal information to research, build, train and improve our AI models." "You can opt out ... by navigating to the 'Data use' menu in the 'Terms and Privacy' section of your ElevenLabs account." | [policy](https://elevenlabs.io/privacy-policy) | 2026-10-15 |
-| [HeyGen](https://getpolicypeek.com/tools/heygen.com/) | **Trains by default, you can opt out** | HeyGen says it "may use the input that you provide us to improve our services, for example, to train and enhance the models". "You may request to opt-out of this training and enhancement by contacting us". | [policy](https://www.heygen.com/privacy) | 2026-10-28 |
+| [ElevenLabs](https://getpolicypeek.com/tools/elevenlabs.io/) | **Trains by default, you can opt out** | "We use your personal information to research, build, train, test and improve our AI models." You can opt out "by navigating to the 'Data use' menu in the 'Terms and Privacy' section of your ElevenLabs account." | [policy](https://elevenlabs.io/privacy-policy) | 2026-12-30 |
+| [HeyGen](https://getpolicypeek.com/tools/heygen.com/) | **Trains by default, you can opt out** | Rated on paid plans: the terms let HeyGen use paid-plan content to train its models, and you can opt out by emailing privacy@heygen.com. The terms name no opt-out on the Free plan. | [terms](https://www.heygen.com/terms) | 2026-12-30 |
 | [Photoroom](https://getpolicypeek.com/tools/photoroom.com/) | **Trains by default, you can opt out** | "By using the Services, you acknowledge and expressly authorize Photoroom to use User Content to improve, train and develop Photoroom's products and services." "You can opt-out of this at any time by changing the settings on your account in the app under… | [policy](https://www.photoroom.com/legal/terms-and-conditions) | 2026-10-24 |
 | [Kling AI](https://getpolicypeek.com/tools/kling.ai/) | **Trains by default, you can opt out** | Training is on by default under the content licence. "If you do not wish us to continue using all or part of the Content, you may notify us to revoke the authorization by sending an email to support@kling.ai." That revocation may not reach usage or aggregated data. | [policy](https://kling.ai/docs/user-policy) | 2026-11-10 |
 | [Meshy](https://getpolicypeek.com/tools/meshy.ai/) | **Trains by default, you can opt out** | "Meshy may use Customer Inputs and Customer Outputs … from non-Enterprise Customers to train, validate, test, or improve Services unless otherwise agreed to in the Order. You may opt out of such use by contacting support@meshy.ai." Training is on for Free/Pro unless you email support. Enterprise is not trained on under this clause. | [policy](https://www.meshy.ai/terms-of-use) | 2026-11-10 |
@@ -33,7 +33,7 @@ Photoroom's terms say you can opt out at any time by changing your account setti
 
 ## How do I opt out in HeyGen?
 
-By emailing HeyGen's privacy team; PolicyPeek notes there isn't an account setting. ([HeyGen](https://getpolicypeek.com/tools/heygen.com/))
+On a paid plan, email privacy@heygen.com. The terms name no opt-out on the Free plan, although the privacy policy offers one by email without naming a plan. ([HeyGen](https://getpolicypeek.com/tools/heygen.com/))
 
 ## How do I opt out in Kling AI?
 
@@ -61,6 +61,7 @@ An AI model extracts the facts from the company's own policy, then fixed rules p
 - 10 November 2026: Kling AI and Meshy moved to **Trains by default, you can opt out** (opt out by emailing support@kling.ai or support@meshy.ai).
 - 5 November 2026: Midjourney moved from **Policy unclear** to **Trains on your data, no opt-out** (Public Summary of Training Content + AB2013).
 - 4 November 2026: Midjourney kept on the site as **Policy unclear** while PolicyPeek re-checks it.
+- 30 December 2026: HeyGen and ElevenLabs re-read; HeyGen is now rated on paid plans.
 - 28 October 2026: HeyGen source updated to its current privacy page.
 
 ## FAQ
