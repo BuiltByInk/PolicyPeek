@@ -1,0 +1,6 @@
+Source: https://docs.snyk.io/snyk-data-and-governance/how-snyk-incorporates-generative-ai-into-the-platform
+Read: 2026-12-30T14:52:11.889Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+No training on customer code: Snyk does not use customer proprietary software code to train, optimize, fine-tune, or improve any AI models, and does not use or incorporate any third-party AI models into the platform unless they make the same commitments.

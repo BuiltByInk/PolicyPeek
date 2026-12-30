@@ -1,0 +1,6 @@
+Source: https://circleci.com/legal/privacy/
+Read: 2026-12-30T14:51:38.565Z, live page, rendered in Chromium.
+Date on the page: Last updated: May 31, 2026
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Data Subjects may exercise their rights under GDPR by visiting CircleCI’s Privacy Center at https://privacy.circleci.com/ and selecting the specific request(s) (e.g., right of access, right to erasure, etc.).

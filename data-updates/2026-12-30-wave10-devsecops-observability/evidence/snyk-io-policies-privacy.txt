@@ -1,0 +1,6 @@
+Source: https://snyk.io/policies/privacy/
+Read: 2026-12-30T14:51:29.644Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+As a global company, Snyk adheres to the General Data Protection Regulation (“EU GDPR”) and the UK General Data Protection Regulation (“UK GDPR”, together with the EU GDPR “GDPR”).

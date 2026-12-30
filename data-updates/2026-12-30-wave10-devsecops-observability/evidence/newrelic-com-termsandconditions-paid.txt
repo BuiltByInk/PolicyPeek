@@ -1,0 +1,6 @@
+Source: https://newrelic.com/termsandconditions/paid
+Read: 2026-12-30T14:52:40.960Z, live page, rendered in Chromium.
+Date on the page: Last Updated: November 8, 2022
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+2.2. Use of Customer Data to Provide the Service. New Relic needs a limited license to Customer Data in order to provide the Service. For example, depending on the Service subscribed to, the Service and related features may create visualization aides, such as dashboards, charts, and graphs, which requires, among other rights, a right to create derivative works. Customer grants New Relic a non-exclusive, worldwide right to use, copy, store, transmit, display, modify, and create derivative works of the Customer Data, to the extent necessary to manage, improve, and provide the Service and related services, as well as to provide support to Customer.

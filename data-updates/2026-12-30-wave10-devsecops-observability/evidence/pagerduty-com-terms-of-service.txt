@@ -1,0 +1,6 @@
+Source: https://www.pagerduty.com/terms-of-service/
+Read: 2026-12-30T14:52:17.557Z, live page, rendered in Chromium.
+Date on the page: Effective: December 21, 2023
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Protection of Contact Information. PagerDuty shall maintain industry-standard administrative, physical, and technical safeguards for protection of the security, confidentiality, and integrity of Contact Information. These shall include, but may not be limited to, the protections set forth in the Data Security Policy, available at https://www.pagerduty.com/data-security-policy. Each party agrees to comply with the applicable terms of the PagerDuty Data Processing Addendum, available at https://www.pagerduty.com/data-processing-addendum (“DPA”), which is incorporated by reference and which PagerDuty may update from time to time.

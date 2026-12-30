@@ -1,0 +1,8 @@
+Source: https://launchdarkly.com/docs/home/infrastructure/eu
+Read: 2026-12-30T15:02:19.426Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+To comply with these data principles, the LaunchDarkly EU instance includes additional controls on its infrastructure and security configurations. These controls allow management of customer data flows that are not available in the US instance of LaunchDarkly. The EU instance resides in the AWS Frankfurt (eu-central-1) region and operates nearly the same as the US instance of LaunchDarkly. Operational monitoring with Datadog and edge delivery/CDN (Fastly) still operate from regions within the United States.
+
+The EU instance only supports net new Enterprise plan accounts and LaunchDarkly trials.

@@ -1,0 +1,10 @@
+Source: https://www.pagerduty.com/security/generative-ai-guidelines/
+Read: 2026-12-30T14:52:18.952Z, live page, rendered in Chromium.
+Date on the page: none found
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+Customer Choice Over Whether to Use an Generative AI Feature (Opt-In and Opt-Out): Generative AI will not be used to provide the PagerDuty service to a customer unless that customer opts-in to the use. A customer may choose to disable, or “opt-out” of, an AI feature at any time.
+
+[…]
+
+Training Generative AI Models: If a customer opts-in for a generative AI feature, we will use that customer’s data for their own functionality; as we as an industry learn the limits of generative AI and data protection, we will not use that customer’s data to train an AI model that may benefit other parties unless that customer gives explicit permission for that type of training.

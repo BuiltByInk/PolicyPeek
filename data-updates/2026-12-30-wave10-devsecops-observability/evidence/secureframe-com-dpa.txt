@@ -1,0 +1,6 @@
+Source: https://secureframe.com/dpa
+Read: 2026-12-30T14:52:15.877Z, live page, rendered in Chromium.
+Date on the page: Last Updated: May 25, 2023
+Only the passages that hold a quote or a fact used here, in page order. […] marks a cut. Not a full page capture.
+
+1.10. "Restricted Transfer" means: (i) where the GDPR applies, a transfer of Personal Data from the EEA to a country outside of the EEA which is not subject to an adequacy determination by the European Commission; (ii) where the UK GDPR applies, a transfer of Personal Data from the UK to any other country which is not based on adequacy regulations pursuant to Section 17A of the Data Protection Act 2018; and (iii) where the Swiss DPA applies, a transfer of Personal Data to a country outside of Switzerland which is not included on the list of adequate jurisdictions published by the Swiss Federal Data Protection and Information Commissioner.
