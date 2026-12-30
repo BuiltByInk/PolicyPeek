@@ -1,0 +1,8 @@
+Source: https://cursor.com/privacy
+Read: 2026-12-30T09:33:24.722Z, live page, rendered in Chromium.
+Date on the page: last updated November 6, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Note: For information about how we collect and use training information to develop our models that power the Service, and your choices with respect to that information, please see our Privacy Overview.
+
+We do not use Inputs or Suggestions to train our models, or permit third parties to use them for training, unless: (1) they are flagged for security review (in which case we may analyze them to improve our ability to detect and enforce our Terms of Service), (2) you explicitly report them to us (for example, as Feedback), or (3) you’ve explicitly agreed to their use for such training purposes. You can find instructions in the Service on how to manage your preferences regarding the use of Inputs and Suggestions for training.

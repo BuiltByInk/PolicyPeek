@@ -1,0 +1,8 @@
+Source: https://cursor.com/data-use
+Read: 2026-12-30T09:33:24.322Z, live page, rendered in Chromium.
+Date on the page: last updated September 3, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+If you enable “Privacy Mode” in Cursor’s settings: Customer Data will not be used for training by Cursor. Cursor maintains zero data retention (ZDR) agreements with all providers, and AI model providers will not store or train on your data. However, please note that subject to their policies, model providers (including Cursor) may run risk classifiers to detect violations of terms and usage policies, and if your prompts or conversations trigger abuse detectors your data may be stored for investigation and deleted in accordance with their retention policies. Non-ZDR models will be designated as such or require an admin to opt-in to enable the model for your workspace. See documentation from SpaceXAI, OpenAI, Anthropic and Meta for more details about their retention policies.
+
+If you choose to turn off “Privacy Mode”: we may use and store codebase data, prompts, editor actions, code snippets, and other code data and actions to improve our AI features and train our models. Some of our inference providers may temporarily access and store model inputs and outputs to improve our inference performance; this data is deleted after use.

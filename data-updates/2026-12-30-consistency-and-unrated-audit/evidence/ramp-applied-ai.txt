@@ -1,0 +1,6 @@
+Source: https://ramp.com/applied-ai-solutions
+Read: 2026-12-30T09:33:33.395Z, live page, rendered in Chromium.
+Date on the page: none
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Strict allow lists for every customer. AI models never train on or view your data.

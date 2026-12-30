@@ -1,0 +1,6 @@
+Source: https://cursor.com/security
+Read: 2026-12-30T09:33:25.414Z, live page, rendered in Chromium.
+Date on the page: last updated December 15, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Privacy Mode can be enabled in settings or by a team or enterprise admin. Privacy Mode is available to anyone (free or Pro). New team members inherit the team's Privacy Mode settings. When enabled, we will not train on your data. We also implement technical controls and contractual requirements with our model providers to protect your data.

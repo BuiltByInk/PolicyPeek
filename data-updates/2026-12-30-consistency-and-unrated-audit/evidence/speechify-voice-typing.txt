@@ -1,0 +1,6 @@
+Source: https://speechify.com/voice-typing-dictation/
+Read: 2026-12-30T09:45:22.027Z, live page, rendered in Chromium.
+Date on the page: none
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Your dictation is processed with encryption, and Privacy Mode lets you opt out of your data being used to improve Speechify's speech models. On-screen context used to improve accuracy is never stored. You control your dictation history and can clear it anytime.

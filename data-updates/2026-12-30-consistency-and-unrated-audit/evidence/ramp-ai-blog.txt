@@ -1,0 +1,6 @@
+Source: https://ramp.com/blog/how-ramp-builds-customer-first-ai
+Read: 2026-12-30T09:45:29.201Z, live page, rendered in Chromium.
+Date on the page: published June 13, 2024
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+General models trained on aggregated and masked customer data to handle common tasks. These shared models learn patterns across customers by understanding the structure of the data rather than the actual contents.

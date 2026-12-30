@@ -1,0 +1,6 @@
+Source: https://docs.grok.com/build/agents-window/enterprise/privacy-and-data-governance
+Read: 2026-12-30T09:45:28.944Z, live page, rendered in Chromium.
+Date on the page: none noted
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+MDM enforcement: For additional assurance, use the Allowed Team IDs policy. This prevents users from logging into personal accounts (which might not have Privacy Mode enabled) on corporate devices.

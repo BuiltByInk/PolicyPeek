@@ -1,0 +1,10 @@
+Source: https://www.canva.com/policies/privacy-policy/
+Read: 2026-12-30T09:33:31.002Z, live page, rendered in Chromium.
+Date on the page: last updated December 11, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+For Service improvement (including analytics and machine learning): We may analyze your activity, content, media uploads and related data in your account to improve the service and train our algorithms, models and AI products and services using machine learning to develop, improve and provide our Service. You can manage the use of your data for training AI to improve our Service in the privacy controls page under your privacy settings(opens in a new tab or window).
+
+You can manage(opens in a new tab or window) your preferences relating to how Canva and the third party service providers we engage to enable functionality within the Service, may use your data for training AI, including through the use of machine learning technologies. Please visit this page(opens in a new tab or window) for further information.
+
+Consent: You consent to us, and our third party partners, using your information in a certain way – for example, to hear about new features or offers, and for machine learning and predictive analysis relating to your User Content.

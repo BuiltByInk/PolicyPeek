@@ -1,0 +1,10 @@
+Source: https://asana.com/terms/privacy-statement
+Read: 2026-12-30T09:42:14.979Z, live page, rendered in Chromium.
+Date on the page: updated August 2026, effective September 1, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Aggregate and/or de-identify data you provide to Asana, such as your interactions with Asana, and use LLMsto analyze and identify usage patterns or judge the accuracy, usefulness, or quality of Asana features including AI responses. Such patterns could include identified themes or categories of a user’s request, such as “request to create a task” and creating an AI-graded quality score for the response. To opt out of data contributions for LLM analysis of usage patterns to improve our products and services, you may change your settings in the Admin Console. For more information, please see Data Contributions.
+
+Some features in Asana are powered by artificial intelligence (AI) and machine learning. Admins and Super Admins can adjust AI preferences for your domain at any time by visiting the admin console.
+
+When features powered by Asana AI are enabled in your domain, we use metadata related to your domain’s use of Asana to train machine learning models. Depending on the model and the feature, these machine learning models power features, both in your domain and other Asana domains.

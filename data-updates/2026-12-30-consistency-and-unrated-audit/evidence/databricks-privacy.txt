@@ -1,0 +1,8 @@
+Source: https://www.databricks.com/legal/privacynotice
+Read: 2026-12-30T09:33:39.322Z, live page, rendered in Chromium.
+Date on the page: last updated December 16, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+We provide the Platform Services to our customers and users (collectively, “Customers”) under an agreement with them and solely for their benefit and the benefit of their personnel authorized to access and use the Platform Services (“Authorized Users”). Our processing of Authorized User data is governed by our agreement with the relevant Customer. This Privacy Notice does not apply to (i) the data that our Customers and their Authorized Users upload, submit or otherwise make available to the Platform Services and other data that we process on their behalf, as defined in our agreement with the Customer; (ii) any products, services, websites, or content that are offered by third parties or that have their own privacy notice; or (iii) personal information that we collect and process in connection with our recruitment activities, which is covered under our Applicant Privacy Notice.
+
+Artificial Intelligence. We may use tools such as large language models and other forms of artificial intelligence and automated technologies to process personal information for the purposes described in this Privacy Notice, including to provide, improve, secure, and personalize our Services and to train and improve our internal models; analyze use of our Services; support our business operations; and develop new products, services, and features. We do not sell your personal information to third parties to train their models.

@@ -1,0 +1,8 @@
+Source: https://ramp.com/legal/customer-terms/platform-agreement/platform-agreement
+Read: 2026-12-30T09:33:37.737Z, live page, rendered in Chromium.
+Date on the page: last updated December 8, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+b. Where Ramp acts as a “Data Processor” (or in an equivalent capacity under applicable data privacy law), Ramp will process Personal Data in accordance with and subject to the Data Processing Addendum (“DPA”). Where Ramp acts as a “Data Controller” (or in an equivalent capacity under applicable data privacy law), Ramp’s Privacy Policy applies to Ramp’s processing of Personal Data. Ramp may process Company Data to generate, use, and disclose De-Identified Data for Ramp’s own business purposes, including to develop and improve Ramp products, services, and marketing efforts (such as developing data products, updating vendor records, and providing aggregate insights to other customers). Ramp may also include De-Identified Data in public and private reports.
+
+d. Where Ramp makes a setting available through the Services that allows Company to control the use of Company Data (e.g., retention or AI training), Ramp will use Company Data consistent with the relevant settings. Nothing in this Agreement or in any Service settings limits Ramp’s use of Company Data for identity verification, underwriting, fraud and loss prevention, and security of the Services.

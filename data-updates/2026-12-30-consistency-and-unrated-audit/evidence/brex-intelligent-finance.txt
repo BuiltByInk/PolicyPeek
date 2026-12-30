@@ -1,0 +1,6 @@
+Source: https://www.brex.com/platform/intelligent-finance
+Read: 2026-12-30T09:33:31.691Z, live page, rendered in Chromium.
+Date on the page: none
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture. Taken from the page's HTML, because it sits in a collapsed or script-filled section.
+
+Yes. Brex maintains strict security protocols with data encryption, secure APIs, and comprehensive audit trails. Your financial data is never used to train third-party AI models, and you maintain complete control over how AI interacts with your information. Every automated action is transparent and reversible, ensuring security without sacrificing the benefits of intelligence.

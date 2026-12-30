@@ -1,0 +1,6 @@
+Source: https://neon.com/platform-terms
+Read: 2026-12-30T09:33:37.920Z, live page, rendered in Chromium.
+Date on the page: last updated October 14, 2026
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+This Schedule is subject to the terms of the then-current Databricks Master Cloud Services Agreement located at https://www.databricks.com/legal/mcsa (the "Agreement"), as supplemented and amended by this Schedule, solely with respect to a Customer's use of the Platform Services. Customer acknowledges that Databricks may make changes to the Agreement, this Schedule, and pricing from time to time, and Customer's continued use of the Platform Services will constitute consent to such changes.

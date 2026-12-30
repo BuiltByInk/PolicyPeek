@@ -1,0 +1,6 @@
+Source: https://apps.make.com/ai-tools
+Read: 2026-12-30T09:46:12.892Z, live page, rendered in Chromium.
+Date on the page: none noted
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture. Taken from the page's HTML, because it sits in a collapsed or script-filled section.
+
+Data privacy: Make﻿ does not store your data and your data is not used to train the AI.

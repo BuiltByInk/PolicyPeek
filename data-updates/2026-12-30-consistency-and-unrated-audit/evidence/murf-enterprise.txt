@@ -1,0 +1,8 @@
+Source: https://murf.ai/api/docs/enterprise
+Read: 2026-12-30T09:42:21.763Z, live page, rendered in Chromium.
+Date on the page: none
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+No-training covenant: your text or audio never feeds Murf model training.
+
+No. The Enterprise covenant explicitly forbids using customer data for model training or human review.
