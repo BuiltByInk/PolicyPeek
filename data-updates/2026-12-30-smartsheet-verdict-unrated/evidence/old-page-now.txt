@@ -1,0 +1,132 @@
+Requested: https://www.smartsheet.com/enterprise-grade-security
+Source: https://www.smartsheet.com/trust/security
+Read: 2026-12-30T20:58:18.821Z, live page, rendered in Chromium. The requested address redirects here.
+All the text shown on the page. It has no question about training and no "No, we do not."
+
+Skip to main content
+Smartsheet
+Product
+Solutions
+Resources
+Pricing
+Contact
+Watch a demo
+Try Smartsheet for free
+Select language
+Select your language
+English
+Deutsch
+Español
+Français
+Italiano
+Português
+Pусский
+日本語
+Open search
+Log in
+Trust Center
+Security
+Compliance
+Privacy
+Reliability
+Data Residency
+Responsible AI
+Resources
+TRUST CENTER
+Security
+Enterprise security isn't one setting. It comes from a platform engineered to be secure by default, and a set of controls that give IT and security teams the tools to implement and enforce enterprise-grade safeguards at scale, so you can innovate faster and operate with confidence.
+Read the whitepaper Contact us
+Identity and Access Management
+Encryption and data protection
+Auditing and Monitoring
+Governance and admin controls
+Secure development and architecture
+Continuous assurance and response
+Single sign-on, MFA, and directory sync
+Authenticate users through SAML or OAuth 2.0 SSO with admin-enforced Multi-factor authentication (MFA), and sync identities from Okta, Entra ID, Google Workspace, or Apple via SCIM so accounts are provisioned and deprovisioned automatically.
+Role-based access control
+Control what every user can see and do with granular roles and permission levels — from platform-wide admin rights down to access controls for individual assets.
+Private by default
+Content is only accessible by its author until explicitly shared. We follow a least-privilege access model, so visibility remains intentional.
+Secure external collaboration
+Restrict collaboration to trusted domains and users, and require SSO and MFA for external guests, so your security policies apply to everyone, not just employees.
+Smartsheet Safeguard
+Advanced security and governance for sensitive and regulated work.
+Learn more
+Compliance
+Certified against the frameworks your auditors expect.
+SOC 2
+ISO 27001
+GDPR
+FedRAMP
+HIPAA (BAA)
+ISO 42001
+Explore all certifications
+85% of Fortune 500 companies trust Smartsheet
+Spotted a security issue? Let us know.
+Report a vulnerability
+Smartsheet
+PRODUCT
+Overview
+Solutions
+Features
+Integrations
+Pricing & plans
+Advanced Work Management
+Professional services
+Trust Center
+Template Gallery
+Why Smartsheet
+Start a trial
+RESOURCES
+Content Center
+Product insights
+Help and Learning
+Smartsheet University
+Training options
+Support
+Community
+Partner program
+Release updates
+Developers & API
+Watch a demo
+COMPANY
+About us
+Leadership
+Newsroom
+Corporate responsibility
+Customer stories
+Careers
+We're hiring!
+Privacy
+Legal
+Contact us
+LEARN
+Project management templates
+Smartsheet dashboard gallery
+5 steps for getting started with the Smartsheet API
+3 formulas to look up data in Smartsheet
+Unlock the power of Smartsheet with AI
+Learn more about ENGAGE
+Select your language
+English
+Deutsch
+Español
+Français
+Italiano
+Português
+Pусский
+日本語
+Facebook
+X
+LinkedIn
+TikTok
+YouTube
+Instagram
+©2026. All Rights Reserved Smartsheet Inc.
+•
+Machine Translation Disclaimer
+•
+Cookie Preferences
+•
+Your Privacy Choices
