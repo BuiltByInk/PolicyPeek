@@ -69,7 +69,7 @@ Only after receiving explicit approval for the listed actions:
    - Run **only** the approved apply SQL via `wrangler d1 execute ... --remote`, then run its paired verify SQL. Keep the rollback SQL ready if verification fails.
 3. **Deploy approved Cloudflare targets:**
    - Backend Worker (`policypeek-backend`): `cd backend && npx wrangler deploy`
-   - Policy Watcher Worker (`policypeek-policy-watcher`): `cd workers && npx wrangler deploy -c policy-watcher/wrangler.jsonc`
+   - Policy Watcher Worker (`policypeek-policy-watcher`): `cd workers && npx wrangler deploy --env production -c policy-watcher/wrangler.jsonc` (without `--env production` this deploys the dev watcher)
    - Frontend Pages (`policypeek-frontend`): `node scripts/refresh-site.mjs --deploy` (or `wrangler pages deploy` from `frontend/` if no D1 catalog refresh is needed)
 4. **Verify live before marking done:**
    - Confirm `https://getpolicypeek.com` serves updated pages cleanly (HTTP 200, expected content/tools).

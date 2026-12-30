@@ -202,7 +202,9 @@ test("/slack/ says it is coming soon, offers no install, and is linked and in th
   assert.match(html, /<strong>Coming soon\.<\/strong> There is no PolicyPeek Slack app to install yet/);
   assert.doesNotMatch(html, /add to slack|slack\.com\/oauth|slack\.com\/apps\/A/i);
   assert.match(html, /\/v2\/slack\/command/);
-  assert.match(html, /SLACK_SIGNING_SECRET/);
+  assert.match(html, /answers 503 until its <code>SLACK_SIGNING_SECRET<\/code> is set/);
+  assert.match(html, /blob\/main\/backend\/src\/v2\/slackCommand\.ts/);
+  assert.doesNotMatch(html, /in review|\/pull\/\d+/);
   assert.match(dist("sitemap-0.xml"), /<loc>https:\/\/getpolicypeek\.com\/slack\/<\/loc>/);
   for (const page of ["stack/index.html", "watchlist/index.html"]) assert.match(main(page), /<a href="\/slack\/"[^>]*>[^<]*<\/a>[^<]*coming soon|<a href="\/slack\/"[^>]*>[^<]*coming soon/, page);
 });

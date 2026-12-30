@@ -26135,13 +26135,15 @@ function isPublicHost(host) {
 import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join as join3 } from "node:path";
+import { dirname, join as join3 } from "node:path";
 import { promisify } from "node:util";
 var exec = promisify(execFile);
+var SAFE_CONFIG = ["core.hooksPath=/dev/null", "core.fsmonitor=false", "safe.bareRepository=explicit"].flatMap((c) => ["-c", c]);
 async function withBaseCheckout(workspace, sha, use) {
   if (!/^[0-9a-f]{40,64}$/.test(sha)) return null;
-  const git = (...args) => exec("git", ["-c", "core.hooksPath=/dev/null", "-C", workspace, ...args], {
-    env: { ...process.env, GIT_LFS_SKIP_SMUDGE: "1", GIT_TERMINAL_PROMPT: "0" },
+  const git = (...args) => exec("git", [...SAFE_CONFIG, "-C", workspace, ...args], {
+    // The ceiling stops git from using a repository that the workspace merely sits inside.
+    env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(workspace), GIT_LFS_SKIP_SMUDGE: "1", GIT_TERMINAL_PROMPT: "0" },
     timeout: 12e4
   });
   const temp = mkdtempSync(join3(tmpdir(), "policypeek-base-"));
@@ -26269,7 +26271,7 @@ function buildComment({ audit, newDomains, isPullRequest, policyChanged, preset 
 
 // src/files.ts
 import { existsSync as existsSync2, lstatSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, relative, resolve as resolve2, sep } from "node:path";
+import { dirname as dirname2, isAbsolute, relative, resolve as resolve2, sep } from "node:path";
 var inside = (root, path) => {
   const rel = relative(root, path);
   return rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
@@ -26279,14 +26281,14 @@ function workspacePath(workspace, path) {
   const full = resolve2(root, path);
   if (!inside(root, full)) throw new CliError(`Path is outside the workspace: ${path}`);
   let existing = full;
-  while (!existsSync2(existing) && existing !== root) existing = dirname(existing);
+  while (!existsSync2(existing) && existing !== root) existing = dirname2(existing);
   if (!inside(root, realpathSync(existing))) throw new CliError(`Path leads outside the workspace: ${path}`);
   return full;
 }
 function writeInside(workspace, path, text) {
   const full = workspacePath(workspace, path);
   if (lstatSync(full, { throwIfNoEntry: false })?.isSymbolicLink()) throw new CliError(`Refusing to write through a symbolic link: ${path}`);
-  mkdirSync(dirname(full), { recursive: true });
+  mkdirSync(dirname2(full), { recursive: true });
   writeFileSync(full, text);
   return relative(realpathSync(workspace), full).split(sep).join("/");
 }
