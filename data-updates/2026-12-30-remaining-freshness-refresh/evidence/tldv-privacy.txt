@@ -1,0 +1,9 @@
+Source: https://tldv.io/privacy/
+Read: 2026-12-30T14:46:18.003Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: CURRENT VERSION PUBLISHED: DECEMBER 22ND, 2026
+SHA-256 of the full rendered text: 2de5aa55fb81257357569c49996771248c66c4b6932957c4e8118b318eeec9ca
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Tldx Solutions GmbH does not use Customer Content, including meeting recordings, transcripts, notes, files, or other data processed through the Services, to train, fine-tune, or improve foundation models, large language models, or other generative AI models for the benefit of tldx Solutions GmbH or any third party.
+
+Where we use third-party AI service providers to deliver features of the Services, Customer Content is processed solely to provide the requested functionality and is not used by tldx Solutions GmbH or such providers to train or improve their general-purpose AI models.

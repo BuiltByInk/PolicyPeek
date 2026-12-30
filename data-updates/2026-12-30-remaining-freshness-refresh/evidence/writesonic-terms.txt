@@ -1,0 +1,9 @@
+Source: https://writesonic.com/legal/terms
+Read: 2026-12-30T14:46:04.539Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: Last updated May 12, 2026
+SHA-256 of the full rendered text: 80c203fa8500a1e39d99793a8dab0c7e23cb363150ae7e07036f499ac8ab372d
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Writesonic does not use Customer Data to train or fine-tune any general-purpose, foundation, or large-language model offered by Writesonic or by any Model Provider, except where Customer has expressly opted into a separate training, feedback, or improvement program. Writesonic may use de-identified, aggregated, anonymized Inputs, Outputs, and Usage Data, that does not identify Customer or any individual, to operate, secure, debug, evaluate, and improve the Service, including the quality and safety of AI Features. Customer acknowledges that Writesonic may generate and retain statistical and usage analytics relating to the operation and performance of the Service, provided such analytics do not identify Customer or any individual.
+
+The no-training commitment in §6.4 applies equally to Inputs, Outputs, and Usage Data generated under any Trial or free tier (collectively, "Trial Use"). Writesonic does not sell Trial Use data and does not use Trial Use Inputs or Outputs to train or fine-tune any general-purpose, foundation, or large-language model. Writesonic may use de-identified Trial Use data for the Service-improvement purposes set out in §6.4.

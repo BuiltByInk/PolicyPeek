@@ -1,0 +1,9 @@
+Source: https://pictory.ai/terms-of-service
+Read: 2026-12-30T14:46:11.948Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none
+SHA-256 of the full rendered text: 3942ccaed076986abbfe40c01a3b31a5630fdb2d968cfb2caec607031cc712e2
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+b. Limited Permissions to Your Content. By adding any Customer Content to our Services or generating Pictoried Content via the Services, you hereby grant to Pictory a limited, non-exclusive license, to make the Customer Content and/or Pictoried Content available to you for distribution, public display, to copy, modify, or create derivative works based upon the Customer Content and/or Pictoried Content. This limited license is provided by you on a worldwide royalty-free basis with a right to sub-license so that you may make full operation of our Platform and its features.  You also grant to Pictory the right to use the Customer Content and Pictoried Content, in a non-identifiable aggregated manner for the limited purposes of evaluating, improving, or enhancing the suite of services, for development, diagnostic or corrective purposes, or otherwise to allow for feature development and other offerings. All use of Customer Content will be subject to Pictory’s confidentiality and data protection obligations. For clarity, Pictory will not use the Customer Content or Pictoried Content for any other external commercial purpose or in a stand-alone format. Pictory will not use Customer Content to train machine learning models unless expressly agreed in writing.
+
+4. Pictory will not use your Customer Content or Pictoried Content to train or fine-tune its general artificial intelligence or machine learning models, except as expressly agreed by you in writing.

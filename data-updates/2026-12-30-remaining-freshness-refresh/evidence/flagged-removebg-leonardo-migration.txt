@@ -1,0 +1,11 @@
+Source: https://docs.leonardo.ai/docs/migrate-from-the-removebg-api-to-leonardoai
+Read: 2026-12-30T14:50:18.789Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none
+SHA-256 of the full rendered text: b01af7093e812328d6973144ee518588f1366385f24a02184dd5bb68805aebd7
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+Migrate from the remove.bg API to Leonardo.Ai
+
+Sync API (recommended for remove.bg migrations). A single request returns the processed image in the response. No polling is required. This guide focuses on the Sync API.
+
+The default storage behaviour differs from remove.bg. Remove.bg stores nothing; Leonardo persists the input and output to your Leonardo library and CDN by default (ephemeral: false).

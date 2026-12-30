@@ -1,0 +1,7 @@
+Source: https://duckduckgo.com/duckduckgo-help-pages/optional-ai
+Read: 2026-12-30T14:46:36.008Z, live page, rendered in headless Chromium, HTTP 200.
+Date on the page: none
+SHA-256 of the full rendered text: 139f3689cf0956ed044e5433b399cec9b192315edc823c1daca5ad397ce6d97c
+Only the lines that hold a quote or a fact used here, in page order. Not a full page capture.
+
+All of our AI features are designed with privacy first—they don't track how you use them or train on your data. And unlike most tech companies, we recognize that not everyone wants AI in their lives right now, which is why every AI feature can be turned off or tuned down.
