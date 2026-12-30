@@ -148,18 +148,18 @@
     {
       "domain": "stability.ai",
       "url": "https://dreamstudio.ai/",
-      "landed_on": null,
-      "http_status": null,
-      "read": "2026-12-30T14:49:00.784Z",
-      "reason": "host not allowed by this session's network"
+      "landed_on": "https://brandstudio.com/",
+      "http_status": 301,
+      "read": "2026-12-30T15:01:40Z",
+      "reason": "redirects to brandstudio.com, which this session's network does not allow"
     },
     {
       "domain": "stability.ai",
       "url": "https://dreamstudio.stability.ai/",
-      "landed_on": null,
-      "http_status": null,
-      "read": "2026-12-30T14:49:00.792Z",
-      "reason": "host not allowed by this session's network"
+      "landed_on": "https://brandstudio.com/",
+      "http_status": 301,
+      "read": "2026-12-30T15:01:40Z",
+      "reason": "redirects to brandstudio.com, which this session's network does not allow"
     },
     {
       "domain": "remove.bg",

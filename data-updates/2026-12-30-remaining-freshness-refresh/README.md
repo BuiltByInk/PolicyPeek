@@ -14,8 +14,9 @@ Confirmed live. The company privacy policy (effective 30 September 2026, https:/
 
 The terms (also effective 30 September 2026) say the same. The privacy center gives the steps: turn off "Training: Improve the Model for Everyone".
 
-- **The card is renamed** from "Stability AI (DreamStudio)" to "Stability AI", because the company policy doesn't name DreamStudio.
-  The separate DreamStudio policy is still online and still doesn't mention training. The new card text says both things.
+- **The card is renamed** from "Stability AI (DreamStudio)" to "Stability AI", because DreamStudio appears to have become Brand Studio:
+  `dreamstudio.ai` and `dreamstudio.stability.ai` both redirect permanently to `brandstudio.com`, and the company policy names Brand Studio.
+  The old DreamStudio policy is still online and doesn't mention training. The new card text says both things.
 - **"On by default" is our reading.** The pages describe training and how to turn it off. None says "on by default" outright.
 - **Plans:** no page says which plans have the opt-out, so that fact stays unclear. It will add one warning to the consistency check.
 - **To drop it:** remove `stability.ai` from `CHANGES` and `VERDICT_CHANGES` in `sources.mjs` and from `before.json`. The test expects it,

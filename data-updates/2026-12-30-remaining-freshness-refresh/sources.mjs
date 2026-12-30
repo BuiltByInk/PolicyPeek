@@ -39,7 +39,7 @@ export const CHANGES = {
       name: "Stability AI",
       trains_on_user_data: true,
       opt_out_available: true,
-      summary: `Rated on Stability AI's company privacy policy (effective 30 September 2026), which covers its apps "such as Brand Studio or Stable Audio" and its API. It lists this use of your data: "${STAB_TRAINS}" To opt out: "${STAB_OUT}" The setting is called "${STAB_TOGGLE}", and each product has its own. For Stable Audio, uploads aren't used for training, but "the generated audio resulting from your interactions (not your uploaded audio) may be used to improve and train the model." The separate DreamStudio policy doesn't mention training, and the company policy doesn't name DreamStudio.`,
+      summary: `Rated on Stability AI's company privacy policy (effective 30 September 2026), which covers its apps "such as Brand Studio or Stable Audio" and its API. It lists this use of your data: "${STAB_TRAINS}" To opt out: "${STAB_OUT}" The setting is called "${STAB_TOGGLE}", and each product has its own. For Stable Audio, uploads aren't used for training, but "the generated audio resulting from your interactions (not your uploaded audio) may be used to improve and train the model." DreamStudio's web addresses now redirect to Brand Studio. The old DreamStudio policy is still online and doesn't mention training.`,
       data_retention: "Stability retains your personal data for as long as reasonably necessary for the purposes outlined in this Privacy Policy, including for as long as your account is active and the data is needed to provide our Services to you.",
     },
     facts: {
