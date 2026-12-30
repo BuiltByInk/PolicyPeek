@@ -1,0 +1,8 @@
+Source: https://auth0.com/docs/deploy-monitor/logs/log-data-retention
+Read: 2026-12-30T11:06:12.264Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+B2B Essentials	5 days
+B2B Professional	10 days
+Enterprise	30 days

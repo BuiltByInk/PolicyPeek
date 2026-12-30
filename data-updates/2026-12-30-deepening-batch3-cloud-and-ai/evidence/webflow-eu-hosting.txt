@@ -1,0 +1,8 @@
+Source: https://webflow.com/updates/eu-hosting
+Read: 2026-12-30T11:06:28.752Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+EU Hosting stores your site data at rest in the EU on a separate Webflow deployment, with its own login, APIs, and Webflow Cloud.
+
+EU Hosting is available on specific Enterprise plans. Contact sales or your Webflow account team to get started. Migrations of existing US sites are handled case by case.

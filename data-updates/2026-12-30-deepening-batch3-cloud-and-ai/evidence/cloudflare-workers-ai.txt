@@ -1,0 +1,8 @@
+Source: https://developers.cloudflare.com/workers-ai/platform/data-usage/
+Read: 2026-12-30T11:06:08.522Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Zero data retention: Workers AI processes Customer Content only for as long as needed to provide the service. For standard inference requests that do not invoke a stateful feature, Cloudflare does not retain inputs or outputs after they are no longer needed to process the request and deliver the response, subject to the limited exceptions below.
+
+Some features require storage to work. Our zero data retention commitment does not prevent storage that you direct or that is necessary to provide a stateful feature you select.

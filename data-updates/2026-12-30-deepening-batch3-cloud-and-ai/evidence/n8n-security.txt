@@ -1,0 +1,6 @@
+Source: https://n8n.io/legal/security/
+Read: 2026-12-30T11:08:55.988Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+n8n cloud uses Microsoft Azure for hosting. The physical hardware powering n8n, and the data stored by the platform, is currently hosted in the European Union. Microsoft controls and secures this location. We’re preparing to host in additional locations too. You can read more about Azure’s security practices and compliance certifications.

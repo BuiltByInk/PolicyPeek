@@ -1,0 +1,15 @@
+Source: https://render.com/docs/logging
+Read: 2026-12-30T10:42:59.605Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Pro
+
+	14 days
+
+
+Scale / Enterprise
+
+	30 days
+
+Render stores logs in the same region as the service that generated them.

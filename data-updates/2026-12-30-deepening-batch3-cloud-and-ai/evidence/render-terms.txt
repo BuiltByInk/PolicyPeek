@@ -1,0 +1,6 @@
+Source: https://render.com/terms
+Read: 2026-12-30T10:41:53.097Z, live page, rendered in Chromium.
+Date on the page: Last Modified: July 10, 2026
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+We care about the privacy of our Users. You understand that by using the Services you consent to the collection, use and disclosure of your personally identifiable information and aggregate and/or anonymized data as set forth in our Privacy Policy, and to have your personally identifiable information collected, used, transferred to and processed in the United States. Personal Data that you provide to the Service pursuant to this Agreement is subject to Render’s Data Processing Addendum, available at: https://render.com/dpa, which is incorporated into and forms part of this Agreement.

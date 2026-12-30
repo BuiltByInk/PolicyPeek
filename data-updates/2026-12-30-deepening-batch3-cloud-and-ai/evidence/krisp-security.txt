@@ -1,0 +1,8 @@
+Source: https://krisp.ai/security-for-ai-meeting-assistant/
+Read: 2026-12-30T11:08:22.257Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+	Until you delete them	Storage quota by plan: 10 GB Core, 60 GB Advanced, unlimited Enterprise.
+
+	Summaries and chat history, kept with the meeting until you delete it	Generated with Anthropic Claude on AWS Bedrock, sharing only the minimum data needed. Providers don't train on your data.

@@ -1,0 +1,8 @@
+Source: https://auth0.com/docs/get-started/auth0-overview/create-tenants
+Read: 2026-12-30T11:06:12.757Z, live page, rendered in Chromium.
+Date on the page: none shown
+Only the lines that hold a quote or a fact used here. Not a full page capture.
+
+Europe	EU	EU, EU-2
+
+Each of these localities is separated into a sub-locality (or tenant environment) with a digit after the locality, e.g. EU-2. Tenant environments cannot be chosen manually, but localities based on the selected region may be specified, which control the assigned tenant domain and the region where your data will be hosted.
