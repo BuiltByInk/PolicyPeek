@@ -6,10 +6,11 @@
 // "you may also like" blocks (by whole class/id token or by heading text) and
 // promo/announcement banners are removed; lines that are only link text are
 // marked with LINK_MARK so watch.ts can ignore a diff made only of them.
+// v4 (31 Dec 2026): Adobe Experience Manager "cmp-" content classes are kept.
 // Bump NORMALISER_VERSION whenever the output can change: watch.ts then
 // re-baselines each target once instead of reporting a "change" that is only
 // our own normaliser moving.
-export const NORMALISER_VERSION = "3";
+export const NORMALISER_VERSION = "4";
 
 // Raw-text elements: their bodies are not HTML, so a non-greedy match is right.
 const RAW_BLOCKS = ["script", "style", "noscript", "svg", "template", "iframe", "head", "object", "canvas"];
@@ -23,8 +24,11 @@ const BLOCK_TAGS = /<\/?(p|div|section|article|main|li|ul|ol|h[1-6]|tr|td|th|tab
 // (token list needs "cookie" + a chrome word, see CHROME_CLASS).
 const CHROME_ROLES = new Set(["navigation", "banner", "contentinfo", "complementary", "dialog", "alertdialog", "search", "menu", "menubar", "toolbar"]);
 const CHROME_CLASS = [
-  /^(onetrust|ot-sdk|optanon|cookiebot|cybot|didomi|usercentrics|osano|truste|trustarc|termly|iubenda|cookieyes|cky|cmp|qc-cmp2|sp_message|fc-consent)/i,
+  /^(onetrust|ot-sdk|optanon|cookiebot|cybot|didomi|usercentrics|osano|truste|trustarc|termly|iubenda|cookieyes|cky|qc-cmp2|sp_message|fc-consent)/i,
   /^(cookie|cookies|consent|gdpr|ccpa)[-_]?(banner|bar|notice|popup|modal|consent|dialog|wrapper|container|overlay|manager|preferences|settings)$/i,
+  // v4: consent-manager ids only. A bare "cmp" prefix also matched Adobe Experience
+  // Manager's content classes (cmp-text, cmp-container) and deleted whole policies.
+  /^cmp$|^cmp(box|wrapper|[-_]?(banner|consent|cookie|modal|overlay|popup))/i,
   /^(cc|cky|cmplz)[-_](window|banner|consent|revoke)/i,
   // v3: related-content / recommendation blocks (whole tokens only).
   /^(related|related[-_]?(posts?|articles?|content|links?|resources?|reading|stories|items|entries|topics|products|docs|guides|news)|more[-_]?(from|posts|articles|stories|like[-_]?this|to[-_]?read)|(you[-_]?)?may[-_]?also[-_]?like|also[-_]?like|recommended[-_]?(posts|articles|content|reading|for[-_]?you)|read[-_]?next|yarpp([-_][a-z0-9]+)*|jp[-_]relatedposts|crp[-_]related)$/i,

@@ -261,7 +261,7 @@ describe(`watch: normaliser bump to v${NORMALISER_VERSION}`, () => {
     env.SNAPSHOTS.store.set(key, { body: prefixText + v.body, meta: { ...v.meta, normaliser: version } });
     if (prefixText) env.raw.prepare("UPDATE snapshots SET sha256 = 'v2hash'").run();
   };
-  it("is v3", () => expect(NORMALISER_VERSION).toBe("3"));
+  it("is v4", () => expect(NORMALISER_VERSION).toBe("4"));
   it("a v2 snapshot whose text differs (old related-posts lines) re-baselines once: ok_first, no change row", async () => {
     await check(ghPage(TITLES_A));
     ageSnapshot("2", "Related posts\nCopilot code review now supports custom instructions\nNov 20\n");
@@ -272,7 +272,7 @@ describe(`watch: normaliser bump to v${NORMALISER_VERSION}`, () => {
     expect((await check(ghPage(TITLES_A))).status).toBe("ok_unchanged");
     expect(changes()).toBe(0);
   });
-  it("a v2 snapshot with identical text is stamped v3 (no change row), so the next real change is NOT swallowed", async () => {
+  it("a v2 snapshot with identical text is stamped with the current version (no change row), so the next real change is NOT swallowed", async () => {
     await check(wsPage(""));
     ageSnapshot("2");
     const r = await check(wsPage(""));
